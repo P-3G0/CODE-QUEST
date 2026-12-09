@@ -13,6 +13,8 @@ const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
+  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables">("lesson");
+  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState(starterCode);
@@ -25,6 +27,15 @@ export default function App() {
   useEffect(() => () => workerRef.current?.terminate(), []);
 
   function openVariables() { setScreen("variables"); }
+
+  function openEditor(nextCode: string, from: "lesson" | "variables") {
+    setCode(nextCode);
+    setOutput("Il risultato del tuo programma apparirà qui.");
+    setRuntimeStatus("Runtime Python non ancora avviato");
+    setEditorReturnScreen(from);
+    setEditorNextLesson(from === "lesson" ? "variables" : null);
+    setScreen("editor");
+  }
 
   function openLesson() {
     setAnswer(null);
@@ -58,12 +69,12 @@ export default function App() {
     workerRef.current.postMessage({ code });
   }
 
-  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => { setCode(nextCode); setOutput("Il risultato del tuo programma apparirà qui."); setRuntimeStatus("Runtime Python non ancora avviato"); setScreen("editor"); }} />;
+  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
       <header className="topbar">
-        <button className="back-button" onClick={() => setScreen("lesson")} type="button">← Lezione</button>
+        <button className="back-button" onClick={() => setScreen(editorReturnScreen)} type="button">← Lezione</button>
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
         <span className="beta-label">PYTHON LAB</span>
       </header>
@@ -87,6 +98,7 @@ export default function App() {
           <div className="output-heading"><span>TERMINALE · OUTPUT</span><span>{running ? "IN ESECUZIONE" : "PRONTO"}</span></div>
           <pre className="output-content">{output}</pre>
         </section>
+        {editorNextLesson && <section className="next-step lab-next-step"><p className="completion-note">Hai fatto pratica: quando vuoi, puoi continuare subito con la prossima missione del percorso.</p><button className="primary-button" onClick={() => { setScreen("variables"); setEditorNextLesson(null); }} type="button">PROSEGUI ALLA LEZIONE SUCCESSIVA →</button></section>}
         <div className="concept-note runtime-note">
           <strong>⚙️ Python nel browser</strong>
           <p>CODE-QUEST utilizza Pyodide, un runtime Python basato su WebAssembly. Il codice viene eseguito in un Web Worker separato dall'interfaccia.</p>
@@ -126,7 +138,7 @@ export default function App() {
           </div>
           {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +10 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
           {isCorrect && <button className="primary-button" onClick={() => setCompleted(true)} type="button">{completed ? "MISSIONE COMPLETATA ✓" : "CONCLUDI LA MISSIONE →"}</button>}
-          {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => setScreen("editor")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
+          {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
         </section>
       </section>
     </main>
