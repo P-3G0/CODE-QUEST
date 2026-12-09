@@ -20,7 +20,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.getByRole("heading", { name: "CODEQUEST" })).toBeVisible();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(50);
   await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
-  await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
+  await page.getByRole("button", { name: /INIZIA DAL LIVELLO INTERMEDIO/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
   await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
