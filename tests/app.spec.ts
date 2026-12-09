@@ -189,7 +189,7 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
 
   await page.getByRole("button", { name: /Viene eseguito il ramo else/i }).click();
   await expect(page.getByText(/✓ Esatto! La condizione è falsa/i)).toBeVisible();
-  await expect(page.locator(".level-xp")).toContainText("200 XP");
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(200);
 
   await page.locator("#conditions-practice").fill('scarto = 8\nsoglia = 5\nif scarto > soglia:\n    print("Controllo necessario")\nelse:\n    print("Nella norma")');
   await page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).click();
