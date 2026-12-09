@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Python: le basi",
   "language": "it",
   "description": "Il primo percorso per imparare a dare istruzioni al computer.",
@@ -21,10 +21,17 @@
         {
           "id": "python-002",
           "title": "Le variabili",
-          "objective": "Assegnare, modificare e riutilizzare valori con variabili.",
-          "estimatedMinutes": 7,
+          "objective": "Dichiarare variabili, riconoscere stringhe, interi e decimali, riassegnare valori e riutilizzarli in print().",
+          "estimatedMinutes": 10,
           "type": "interactive-visual-and-practice",
-          "status": "prototype"
+          "status": "prototype",
+          "activities": [
+            "visual-variable-box",
+            "data-type-explorer",
+            "reassignment-demo",
+            "concept-checkpoint",
+            "free-code-practice"
+          ]
         }
       ]
     }
