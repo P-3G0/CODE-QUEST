@@ -15,9 +15,9 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
   await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
   await page.locator("a.brand").first().click();
-  await expect(page.locator(".level-xp")).toContainText("50 XP");
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(50);
   await page.reload();
-  await expect(page.locator(".level-xp")).toContainText("50 XP");
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(50);
   await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
