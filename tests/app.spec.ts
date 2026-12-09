@@ -1,7 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "CODEQUEST" })).toBeVisible();
+  await expect(page.locator(".welcome-logo")).toHaveAttribute("src", "/codequest-logo.png");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await expect(page.getByRole("heading", { name: /La tua Academy/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Il tuo livello/i })).toBeVisible();
   await expect(page.locator(".level-xp")).toContainText("0 XP");
@@ -47,7 +50,8 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
 
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await expect(page.getByRole("heading", { name: /Fai level up/i })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -58,7 +62,8 @@ test("mobile layout has no horizontal page overflow", async ({ page }) => {
 
 
 test("Python assessment can be skipped and is separate from XP", async ({ page }) => {
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await expect(page.getByRole("heading", { name: /Da dove partiamo/i })).toBeVisible();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
@@ -74,7 +79,8 @@ test("Python assessment can be skipped and is separate from XP", async ({ page }
 
 
 test("Python assessment scores answers and persists the recommended starting level", async ({ page }) => {
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
 
@@ -124,7 +130,8 @@ test("Python assessment scores answers and persists the recommended starting lev
 
 
 test("Python assessment stops at a level with two correct answers", async ({ page }) => {
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
 
@@ -167,7 +174,8 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
 
 
 test("Python mission 4 teaches if/else and opens the real Python lab", async ({ page }) => {
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
 
@@ -199,7 +207,8 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
 
 
 test("Python mission 5 teaches for and while, completes XP and opens the lab", async ({ page }) => {
-  await page.goto("/");\n  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
