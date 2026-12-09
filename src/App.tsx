@@ -146,7 +146,9 @@ export default function App() {
 
   if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} onComplete={() => completeMission(3)} onNext={openConditions} />;
 
-  if (screen === "conditions") return <ConditionsLesson onBack={() => setScreen("operations")} onOpenLab={(nextCode) => openEditor(nextCode, "conditions")} onComplete={() => completeMission(4)} onNext={() => setScreen("loops")} />;\n\n  if (screen === "loops") return <LoopsLesson onBack={() => setScreen("conditions")} onOpenLab={(nextCode) => openEditor(nextCode, "loops")} onComplete={() => completeMission(5)} />;
+  if (screen === "conditions") return <ConditionsLesson onBack={() => setScreen("operations")} onOpenLab={(nextCode) => openEditor(nextCode, "conditions")} onComplete={() => completeMission(4)} onNext={() => setScreen("loops")} />;
+
+  if (screen === "loops") return <LoopsLesson onBack={() => setScreen("conditions")} onOpenLab={(nextCode) => openEditor(nextCode, "loops")} onComplete={() => completeMission(5)} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
