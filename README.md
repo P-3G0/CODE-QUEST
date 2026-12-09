@@ -23,7 +23,7 @@ La prima materia sarà **Python**. L'architettura è progettata per accogliere i
 
 Prima versione interattiva in sviluppo: include una missione introduttiva e un laboratorio Python basato su Pyodide. Il runtime viene eseguito in un Web Worker; la disponibilità offline completa è ancora da verificare su dispositivo.
 
-## Documentazione
+## Android\n\nLa pipeline prepara anche un APK Android di debug tramite Capacitor, dopo il superamento dei test web. I dettagli sono in [Build Android](docs/ANDROID_BUILD.md).\n\n## Documentazione
 
 - [Architettura](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
