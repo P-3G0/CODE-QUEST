@@ -2,7 +2,7 @@ import { useState } from "react";
 
 type Props = {
   onBack: () => void;
-  onOpenLab: (code: string) => void;
+  onOpenLab: (code: string) => void;\n  onNext: () => void;
 };
 
 const dataExamples = [
@@ -11,7 +11,7 @@ const dataExamples = [
   { id: "float", label: "DECIMALE · float", code: "98.6", value: "98.6", description: "Numero con la parte decimale, scritta con il punto. Per esempio: una misura." },
 ];
 
-export default function VariablesLesson({ onBack, onOpenLab }: Props) {
+export default function VariablesLesson({ onBack, onOpenLab, onNext }: Props) {
   const [value, setValue] = useState("Analisi");
   const [previousValue, setPreviousValue] = useState<string | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export default function VariablesLesson({ onBack, onOpenLab }: Props) {
           <p className="section-copy">Scrivi un codice con una variabile di testo e una numerica. Poi visualizzale con <code>print()</code>. Puoi partire dall'esempio e modificarlo.</p>
           <label className="practice-label" htmlFor="variables-practice">IL TUO CODICE PYTHON</label>
           <textarea id="variables-practice" className="practice-editor" value={practiceCode} onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
-          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>\n          <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE OPERAZIONI →</button>
         </section>
       </section>
     </main>
