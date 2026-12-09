@@ -58,11 +58,12 @@ export default function OperationsLesson({ onBack, onOpenLab, onComplete, onNext
 
         <section className="practice-card">
           <p className="eyebrow">MINI LAB · TOCCA A TE</p><h2>Calcola la percentuale di scarto.</h2>
-          <p className="section-copy">Studia l’esempio, poi scrivi tu le istruzioni nell’area vuota. L’esempio non viene eseguito automaticamente: devi costruire il tuo programma.</p>
+          <div className="mini-lab-task"><strong>LA TUA CONSEGNA</strong><p>Hai analizzato <code>200</code> campioni e ne hai scartati <code>14</code>. Crea le variabili, calcola quanti campioni sono validi e la percentuale di scarto. Stampa entrambi i risultati.</p></div>
+          <p className="section-copy">Scrivi il tuo programma nell’area qui sotto e poi eseguilo per controllare i risultati.</p>
           <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{practiceExample}</pre></div>
           <label className="practice-label" htmlFor="operations-practice">IL TUO CODICE PYTHON</label>
           <textarea id="operations-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={event => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
-          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
           <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE CONDIZIONI →</button>
         </section>
       </section>

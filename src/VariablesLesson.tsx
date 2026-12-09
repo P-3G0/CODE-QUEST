@@ -78,11 +78,12 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext, onComplete 
         <section className="practice-card">
           <p className="eyebrow">MINI LAB · TOCCA A TE</p>
           <h2>Crea due variabili.</h2>
-          <p className="section-copy">Osserva l’esempio, poi riscrivi tu un programma simile nell’area vuota. Devi inserire personalmente il codice per poterlo eseguire.</p>
+          <div className="mini-lab-task"><strong>LA TUA CONSEGNA</strong><p>Crea una variabile <code>campione</code> con il valore <code>"A-104"</code> e una variabile <code>temperatura</code> con il valore <code>23.5</code>. Stampa entrambe le variabili, una per riga.</p></div>
+          <p className="section-copy">Scrivi il programma nell’area qui sotto. Quando hai finito, premi il pulsante per eseguirlo davvero con Python.</p>
           <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{practiceExample}</pre></div>
           <label className="practice-label" htmlFor="variables-practice">IL TUO CODICE PYTHON</label>
           <textarea id="variables-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
-          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
           <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE OPERAZIONI →</button>
         </section>
       </section>

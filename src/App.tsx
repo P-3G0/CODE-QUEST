@@ -12,9 +12,9 @@ type Screen = "welcome" | "home" | "assessment" | "lesson" | "variables" | "oper
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
-  { icon: "🐍", title: "Python", detail: "Il tuo primo percorso", status: "PRIMO CORSO", active: true },
-  { icon: "🗃️", title: "SQL", detail: "Interroga i dati", status: "PROSSIMAMENTE", active: false },
-  { icon: "📊", title: "Data Analytics", detail: "Dai dati alle decisioni", status: "PROSSIMAMENTE", active: false },
+  { logo: "/python-logo.svg", title: "Python", detail: "Il tuo primo percorso", status: "PRIMO CORSO", active: true },
+  { logo: "/sql-logo.svg", title: "SQL", detail: "Interroga i dati", status: "PROSSIMAMENTE", active: false },
+  { logo: "/data-analytics-logo.svg", title: "Data Analytics", detail: "Dai dati alle decisioni", status: "PROSSIMAMENTE", active: false },
 ];
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 type LearningProgress = { xp: number; completedMissions: number[] };
@@ -77,8 +77,8 @@ export default function App() {
   function openConditions() { setScreen("conditions"); }
 
   function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops") {
-    setEditorExample(nextCode);
-    setCode("");
+    setEditorExample(starterCode);
+    setCode(nextCode);
     setOutput("Prima scrivi una o più istruzioni Python: poi potrai eseguirle.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
@@ -165,7 +165,7 @@ export default function App() {
       <section className="editor-wrap">
         <p className="eyebrow">LABORATORIO · PYTHON REALE</p>
         <h1 className="editor-title">Ora tocca <span>a te.</span></h1>
-        <p className="lesson-intro">Osserva l’esempio, poi scrivi personalmente il tuo codice nell’area vuota. Il programma non eseguirà l’esempio al posto tuo.</p>
+        <p className="lesson-intro">La consegna e il codice che hai scritto nel MiniLab ti aspettano qui. Puoi modificarlo e premere ESEGUI CODICE per verificare il risultato.</p>
         <section className="code-demo editor-example"><div className="code-demo-bar"><span /><span /><span /> <small>esempio da studiare · non eseguibile</small></div><pre>{editorExample}</pre></section>
         <section className="editor-card">
           <div className="editor-toolbar">
@@ -247,7 +247,7 @@ export default function App() {
       <section className="course-skill-status" aria-label="Valutazione competenze Python"><div><p className="eyebrow">COMPETENZE PYTHON · INDIPENDENTI DAGLI XP</p><strong>{assessmentResult ? `Livello rilevato: ${assessmentResult.recommendedLevel}` : "Non hai ancora valutato il tuo livello"}</strong><p>{assessmentResult ? `${assessmentResult.percentage}% · ${assessmentResult.correct}/${assessmentResult.attempted} risposte corrette` : "Fai una breve valutazione per trovare il punto di partenza più adatto."}</p></div><button className="secondary-button" onClick={openAssessment} type="button">{assessmentResult ? "RIPETI VALUTAZIONE" : "VALUTA IL MIO LIVELLO"}</button></section>
       <section className="worlds-section" aria-labelledby="worlds-title">
         <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
-        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true">{world.icon}</span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
+        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true"><img src={world.logo} alt={`Logo ${world.title}`} /></span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
       </section>
       <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><span className="offline-indicator"><i /> OFFLINE FIRST</span></footer>
     </main>
