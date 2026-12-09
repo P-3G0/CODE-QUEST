@@ -41,12 +41,12 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
   await expect(page.getByText(/LA TUA CONSEGNA/).first()).toBeVisible();
   await expect(page.locator("#variables-practice")).toHaveValue("");
-  await expect(page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).first()).toBeDisabled();
+  await expect(page.getByRole("button", { name: /TESTA IL TUO CODICE/i }).first()).toBeDisabled();
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }).click();
   await expect(page.getByRole("heading", { name: /Fai calcolare/i })).toBeVisible();
   await expect(page.locator(".calculator-panel")).toBeVisible();
   await expect(page.locator("#operations-practice")).toHaveValue("");
-  await expect(page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /TESTA IL TUO CODICE/i })).toBeDisabled();
   await page.getByRole("button", { name: /DIVISIONE/i }).click();
   await expect(page.locator(".calculator-operator")).toHaveText("/");
 });
@@ -203,7 +203,7 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(200);
 
   await page.locator("#conditions-practice").fill('scarto = 8\nsoglia = 5\nif scarto > soglia:\n    print("Controllo necessario")\nelse:\n    print("Nella norma")');
-  await page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).click();
+  await page.getByRole("button", { name: /TESTA IL TUO CODICE/i }).click();
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   await expect(page.locator("#python-code")).toHaveValue('scarto = 8\nsoglia = 5\nif scarto > soglia:\n    print("Controllo necessario")\nelse:\n    print("Nella norma")');
 });
@@ -229,7 +229,7 @@ test("Python mission 5 teaches for and while, completes XP and opens the lab", a
   await page.getByRole("button", { name: /for, perché attraversa gli elementi della lista/i }).click();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(250);
   await page.locator("#loops-practice").fill('for x in range(3):\n    print(x)');
-  await page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).click();
+  await page.getByRole("button", { name: /TESTA IL TUO CODICE/i }).click();
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   await expect(page.locator("#python-code")).toHaveValue('for x in range(3):\n    print(x)');
 });
