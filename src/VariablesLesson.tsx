@@ -17,7 +17,8 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext }: Props) {
   const [previousValue, setPreviousValue] = useState<string | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState("str");
-  const [practiceCode, setPracticeCode] = useState('campione = "A-104"\nrisultato = 98.6\nprint(campione)\nprint("Risultato:", risultato)');
+  const [practiceCode, setPracticeCode] = useState("");
+  const practiceExample = 'campione = "A-104"\nrisultato = 98.6\nprint(campione)\nprint("Risultato:", risultato)';
 
   function reassignValue(next: string) {
     setPreviousValue(value);
@@ -76,9 +77,10 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext }: Props) {
         <section className="practice-card">
           <p className="eyebrow">MINI LAB · TOCCA A TE</p>
           <h2>Crea due variabili.</h2>
-          <p className="section-copy">Scrivi un codice con una variabile di testo e una numerica. Poi visualizzale con <code>print()</code>. Puoi partire dall'esempio e modificarlo.</p>
+          <p className="section-copy">Osserva l’esempio, poi riscrivi tu un programma simile nell’area vuota. Devi inserire personalmente il codice per poterlo eseguire.</p>
+          <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{practiceExample}</pre></div>
           <label className="practice-label" htmlFor="variables-practice">IL TUO CODICE PYTHON</label>
-          <textarea id="variables-practice" className="practice-editor" value={practiceCode} onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+          <textarea id="variables-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
           <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE OPERAZIONI →</button>
         </section>

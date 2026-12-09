@@ -14,7 +14,8 @@ export default function OperationsLesson({ onBack, onOpenLab }: Props) {
   const [left, setLeft] = useState(12);
   const [right, setRight] = useState(5);
   const [answer, setAnswer] = useState<string | null>(null);
-  const [practiceCode, setPracticeCode] = useState('campioni_totali = 120\ncampioni_scartati = 8\ncampioni_buoni = campioni_totali - campioni_scartati\npercentuale_scarto = campioni_scartati / campioni_totali * 100\n\nprint("Campioni buoni:", campioni_buoni)\nprint("Scarto %:", percentuale_scarto)');
+  const [practiceCode, setPracticeCode] = useState("");
+  const practiceExample = 'campioni_totali = 120\ncampioni_scartati = 8\ncampioni_buoni = campioni_totali - campioni_scartati\npercentuale_scarto = campioni_scartati / campioni_totali * 100\n\nprint("Campioni buoni:", campioni_buoni)\nprint("Scarto %:", percentuale_scarto)';
   const active = operators.find((item) => item.op === selected) ?? operators[0];
   const result = selected === "+" ? left + right : selected === "-" ? left - right : selected === "*" ? left * right : right === 0 ? null : left / right;
   const correct = answer === "b";
@@ -57,7 +58,8 @@ export default function OperationsLesson({ onBack, onOpenLab }: Props) {
 
         <section className="practice-card">
           <p className="eyebrow">MINI LAB · TOCCA A TE</p><h2>Calcola la percentuale di scarto.</h2>
-          <p className="section-copy">Il codice qui sotto calcola quanti campioni sono buoni e la percentuale di scarto. Modifica i numeri, prova altri operatori e osserva l'output.</p>
+          <p className="section-copy">Studia l’esempio, poi scrivi tu le istruzioni nell’area vuota. L’esempio non viene eseguito automaticamente: devi costruire il tuo programma.</p>
+          <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{practiceExample}</pre></div>
           <label className="practice-label" htmlFor="operations-practice">IL TUO CODICE PYTHON</label>
           <textarea id="operations-practice" className="practice-editor" value={practiceCode} onChange={event => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>

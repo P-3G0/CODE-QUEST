@@ -18,7 +18,8 @@ export default function App() {
   const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
-  const [code, setCode] = useState(starterCode);
+  const [code, setCode] = useState("");
+  const [editorExample, setEditorExample] = useState(starterCode);
   const [output, setOutput] = useState("Il risultato del tuo programma apparirà qui.");
   const [runtimeStatus, setRuntimeStatus] = useState("Runtime Python non ancora avviato");
   const [running, setRunning] = useState(false);
@@ -32,8 +33,9 @@ export default function App() {
   function openOperations() { setScreen("operations"); }
 
   function openEditor(nextCode: string, from: "lesson" | "variables" | "operations") {
-    setCode(nextCode);
-    setOutput("Il risultato del tuo programma apparirà qui.");
+    setEditorExample(nextCode);
+    setCode("");
+    setOutput("Prima scrivi una o più istruzioni Python: poi potrai eseguirle.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
     setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : null);
@@ -86,14 +88,15 @@ export default function App() {
       <section className="editor-wrap">
         <p className="eyebrow">LABORATORIO · PYTHON REALE</p>
         <h1 className="editor-title">Ora tocca <span>a te.</span></h1>
-        <p className="lesson-intro">Modifica il codice, premi Esegui e osserva cosa succede. Cambia il testo tra virgolette o aggiungi nuove istruzioni <code>print()</code>.</p>
+        <p className="lesson-intro">Osserva l’esempio, poi scrivi personalmente il tuo codice nell’area vuota. Il programma non eseguirà l’esempio al posto tuo.</p>
+        <section className="code-demo editor-example"><div className="code-demo-bar"><span /><span /><span /> <small>esempio da studiare · non eseguibile</small></div><pre>{editorExample}</pre></section>
         <section className="editor-card">
           <div className="editor-toolbar">
             <div className="editor-file"><span className="file-dot" /> mio_programma.py</div>
             <span className="runtime-state"><i className={running ? "state-dot state-loading" : "state-dot"} />{runtimeStatus}</span>
           </div>
           <label className="sr-only" htmlFor="python-code">Codice Python</label>
-          <textarea id="python-code" className="python-editor" value={code} onChange={(event) => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-describedby="editor-help" />
+          <textarea id="python-code" className="python-editor" value={code} placeholder="Scrivi qui il tuo codice Python…" onChange={(event) => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-describedby="editor-help" />
           <div className="editor-actions">
             <span id="editor-help">Suggerimento: Python distingue maiuscole e minuscole.</span>
             <button className="run-button" onClick={runPython} disabled={running || !code.trim()} type="button">{running ? "ESECUZIONE…" : "▶ ESEGUI CODICE"}</button>
