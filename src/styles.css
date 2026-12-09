@@ -127,3 +127,21 @@ code { color: #9cecf5; background: #263648; border-radius: 4px; padding: 2px 5px
   .runtime-state { max-width: 52%; text-align: right; line-height: 1.4; }
   .python-editor { min-height: 190px; font-size: 13px; }
 }
+
+
+/* Interactive Python variables lesson */
+.progress-variables { display:block; width:34%; height:100%; background:linear-gradient(90deg,#7661d4,#67e8f9); border-radius:inherit; }
+.variable-visual { margin:24px 0 18px; padding:18px; border:1px solid #394765; border-radius:12px; background:linear-gradient(145deg,#1a2940,#171f30); }
+.variable-visual-heading { display:flex; justify-content:space-between; gap:12px; color:#93a4c0; font:10px "DM Mono",monospace; letter-spacing:.1em; }
+.memory-live { color:#8ed8ba; }
+.variable-box { display:flex; align-items:center; gap:14px; margin:22px auto 14px; padding:18px; width:min(440px,100%); min-height:84px; border:2px solid #7661d4; border-radius:10px; background:#0d1422; box-shadow:0 8px 24px #080d1880; }
+.variable-label { color:#9d8df2; font:600 16px "DM Mono",monospace; }
+.variable-equals { color:#8190a8; font:18px "DM Mono",monospace; }
+.variable-value { overflow-wrap:anywhere; color:#9cecf5; font:600 18px "DM Mono",monospace; }
+.variable-visual > p { color:#bac6d8; font-size:13px; text-align:center; line-height:1.6; }
+.variable-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
+.variable-controls button,.secondary-button { padding:10px 13px; border:1px solid #554b91; border-radius:6px; background:#252444; color:#c9c1ff; font:10px "DM Mono",monospace; cursor:pointer; }
+.variable-controls button:hover,.secondary-button:hover { background:#35305e; }
+.question-code { margin:12px 0 18px; padding:14px; border:1px solid #344158; border-radius:7px; background:#0d1422; color:#9cecf5; font:14px "DM Mono",monospace; }
+.secondary-button { width:100%; margin-top:10px; min-height:44px; }
+@media(max-width:600px){.variable-visual{padding:14px}.variable-visual-heading{font-size:8px}.variable-box{gap:9px;padding:14px}.variable-value{font-size:15px}}
