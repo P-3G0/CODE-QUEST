@@ -21,7 +21,7 @@ La prima materia sarà **Python**. L'architettura è progettata per accogliere i
 
 ## Stato
 
-Fase iniziale: definizione dell'architettura e realizzazione dello scheletro applicativo. Le funzionalità saranno aggiunte e verificate per incrementi.
+Prima versione interattiva in sviluppo: include una missione introduttiva e un laboratorio Python basato su Pyodide. Il runtime viene eseguito in un Web Worker; la disponibilità offline completa è ancora da verificare su dispositivo.
 
 ## Documentazione
 
