@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void };
+type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void; onNext: () => void };
 
 const comparisons = [
   { id: ">", label: "MAGGIORE DI", symbol: ">", meaning: "vero solo se il primo valore è strettamente maggiore del secondo." },
@@ -11,7 +11,7 @@ const comparisons = [
   { id: "<=", label: "MINORE O UGUALE", symbol: "<=", meaning: "vero se il primo valore è minore oppure uguale al secondo." },
 ];
 
-export default function ConditionsLesson({ onBack, onOpenLab, onComplete }: Props) {
+export default function ConditionsLesson({ onBack, onOpenLab, onComplete, onNext }: Props) {
   const [left, setLeft] = useState(8);
   const [right, setRight] = useState(5);
   const [operator, setOperator] = useState(">");
