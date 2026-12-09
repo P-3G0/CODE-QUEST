@@ -32,3 +32,6 @@ __pycache__/
 .venv/
 venv/
 *.py[cod]
+
+# Generated Pyodide runtime assets (copied from npm during dev/build)
+public/pyodide/
