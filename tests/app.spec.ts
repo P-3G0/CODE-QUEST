@@ -10,6 +10,13 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toBeVisible();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
   await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+  await page.locator("a.brand").first().click();
+  await expect(page.getByText(/50 XP/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/50 XP/)).toBeVisible();
+  await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
+  await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
+  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
   await page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i }).click();
 
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();

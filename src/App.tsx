@@ -56,11 +56,11 @@ export default function App() {
   const levelProgress = nextLevel ? Math.min(100, ((progress.xp - currentLevel.minXp) / (nextLevel.minXp - currentLevel.minXp)) * 100) : 100;
 
   function completeMission(missionId: number) {
-    setProgress((current) => {
-      if (current.completedMissions.includes(missionId)) return current;
-      setLastUnlocked(missionId);
-      return { xp: current.xp + 50, completedMissions: [...current.completedMissions, missionId] };
-    });
+    if (progress.completedMissions.includes(missionId)) return;
+    setLastUnlocked(missionId);
+    setProgress((current) => current.completedMissions.includes(missionId)
+      ? current
+      : { xp: current.xp + 50, completedMissions: [...current.completedMissions, missionId] });
   }
 
   function openVariables() { setScreen("variables"); }
