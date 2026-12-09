@@ -8,7 +8,7 @@ const requiredFiles = [
   "dist/icon.svg",
   "dist/pyodide/pyodide.js",
   "dist/pyodide/pyodide.asm.wasm",
-  "dist/pyodide/stdlib.zip",
+  "dist/pyodide/python_stdlib.zip",
 ];
 
 for (const file of requiredFiles) {
@@ -27,7 +27,8 @@ assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
 
 const course = JSON.parse(readFileSync("courses/python/course.json", "utf8"));
 assert.equal(course.id, "python");
-assert.ok(Array.isArray(course.missions) && course.missions.length >= 3);
-assert.ok(course.missions.some((mission) => /operaz|calcol/i.test(JSON.stringify(mission))));
+const lessons = course.units?.flatMap((unit) => unit.lessons ?? []) ?? [];
+assert.ok(lessons.length >= 3, "Python course must expose at least three lessons");
+assert.ok(lessons.some((lesson) => /operaz|calcol/i.test(lesson.title ?? "")), "Arithmetic lesson must be registered");
 
 console.log("CODE-QUEST smoke test: build assets, PWA manifest, Pyodide runtime and Python course data OK.");
