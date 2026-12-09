@@ -2,7 +2,8 @@ import { useState } from "react";
 
 type Props = {
   onBack: () => void;
-  onOpenLab: (code: string) => void;\n  onNext: () => void;
+  onOpenLab: (code: string) => void;
+  onNext: () => void;
 };
 
 const dataExamples = [
@@ -78,7 +79,8 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext }: Props) {
           <p className="section-copy">Scrivi un codice con una variabile di testo e una numerica. Poi visualizzale con <code>print()</code>. Puoi partire dall'esempio e modificarlo.</p>
           <label className="practice-label" htmlFor="variables-practice">IL TUO CODICE PYTHON</label>
           <textarea id="variables-practice" className="practice-editor" value={practiceCode} onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
-          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>\n          <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE OPERAZIONI →</button>
+          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+          <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE OPERAZIONI →</button>
         </section>
       </section>
     </main>
