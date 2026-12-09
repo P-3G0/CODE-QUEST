@@ -17,7 +17,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.locator(".output-content")).toContainText("CODE-QUEST Python OK", { timeout: 120_000 });
   await expect(page.locator(".runtime-state")).toContainText("Python pronto");
 
-  await page.getByRole("button", { name: /Lezione/i }).click();
+  await page.locator("button.back-button").click();
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
   await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }).click();
