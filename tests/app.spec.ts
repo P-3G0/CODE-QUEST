@@ -71,3 +71,53 @@ test("Python assessment can be skipped and is separate from XP", async ({ page }
   const learningProgress = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || '{"xp":0}'));
   expect(learningProgress.xp).toBe(0);
 });
+
+
+test("Python assessment scores answers and persists the recommended starting level", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
+
+  const correctByPrompt: Record<string, string> = {
+    'Che cosa visualizza print("Lotto A")?': "Il testo Lotto A nell’output",
+    'Dopo codice = "QC-18", che tipo di dato contiene codice?': "str",
+    "Dopo campioni = 12 e poi campioni = 15, cosa contiene la variabile?": "15",
+    "Quale valore è un numero decimale?": "98.6",
+    "Quale istruzione mostra il contenuto della variabile esito?": "print(esito)",
+    "Qual è il risultato di 7 + 3 * 2?": "13",
+  };
+
+  for (let i = 0; i < 3; i++) {
+    const prompt = (await page.locator(".assessment-question").innerText()).trim();
+    const correctLabel = correctByPrompt[prompt];
+    expect(correctLabel, `Domanda non mappata: ${prompt}`).toBeTruthy();
+    const options = page.locator(".answer-option");
+    const count = await options.count();
+    let wrongOption = -1;
+    for (let n = 0; n < count; n++) {
+      if (!(await options.nth(n).innerText()).includes(correctLabel)) {
+        wrongOption = n;
+        break;
+      }
+    }
+    expect(wrongOption).toBeGreaterThanOrEqual(0);
+    await options.nth(wrongOption).click();
+    await page.getByRole("button", { name: /CONFERMA RISPOSTA/i }).click();
+    await expect(page.getByText(/Risposta non corretta/i)).toBeVisible();
+    await page.getByRole("button", { name: i === 2 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
+  }
+
+  await expect(page.locator(".assessment-score")).toContainText("0%");
+  await expect(page.locator(".assessment-score")).toContainText("0 risposte corrette su 3");
+  await expect(page.locator(".assessment-level-result")).toContainText("Fondamenta");
+
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.assessments.v1") || "{}"));
+  expect(saved.python).toMatchObject({
+    courseId: "python",
+    correct: 0,
+    attempted: 3,
+    percentage: 0,
+    recommendedLevelId: "fondamenta",
+    recommendedLevel: "Fondamenta",
+  });
+});
