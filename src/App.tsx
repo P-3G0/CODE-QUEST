@@ -76,7 +76,7 @@ export default function App() {
 
   function openConditions() { setScreen("conditions"); }
 
-  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions") {
+  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops") {
     setEditorExample(nextCode);
     setCode("");
     setOutput("Prima scrivi una o più istruzioni Python: poi potrai eseguirle.");
