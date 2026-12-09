@@ -4,7 +4,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /La tua Academy/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Il tuo livello/i })).toBeVisible();
-  await expect(page.getByText(/0 XP/)).toBeVisible();
+  await expect(page.locator(".level-xp")).toContainText("0 XP");
 
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toBeVisible();
