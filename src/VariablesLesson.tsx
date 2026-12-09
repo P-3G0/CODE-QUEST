@@ -4,6 +4,7 @@ type Props = {
   onBack: () => void;
   onOpenLab: (code: string) => void;
   onNext: () => void;
+  onComplete: () => void;
 };
 
 const dataExamples = [
@@ -12,7 +13,7 @@ const dataExamples = [
   { id: "float", label: "DECIMALE · float", code: "98.6", value: "98.6", description: "Numero con la parte decimale, scritta con il punto. Per esempio: una misura." },
 ];
 
-export default function VariablesLesson({ onBack, onOpenLab, onNext }: Props) {
+export default function VariablesLesson({ onBack, onOpenLab, onNext, onComplete }: Props) {
   const [value, setValue] = useState("Analisi");
   const [previousValue, setPreviousValue] = useState<string | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
@@ -67,10 +68,10 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext }: Props) {
         <div className="concept-note"><strong>💡 Ricorda</strong><p>Il simbolo <code>=</code> assegna un valore: non è un confronto. A sinistra scrivi il nome della variabile, a destra il valore da conservare. Per verificare il tipo puoi usare <code>type(risultato)</code>.</p></div>
 
         <section className="quiz-card">
-          <p className="eyebrow">CHECKPOINT · 2 DOMANDE</p>
+          <p className="eyebrow">CHECKPOINT · METTI ALLA PROVA LE TUE CONOSCENZE</p>
           <h2>Che cosa succede con queste istruzioni?</h2>
           <pre className="question-code">misura = 12{"\n"}misura = 15</pre>
-          <div className="answer-list">{[{id:"old",label:"La variabile conserva entrambi i numeri."},{id:"new",label:"La variabile contiene 15: il nuovo valore sostituisce 12."},{id:"sum",label:"Python somma automaticamente 12 e 15."}].map(option => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => setAnswer(option.id)} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}</div>
+          <div className="answer-list">{[{id:"old",label:"La variabile conserva entrambi i numeri."},{id:"new",label:"La variabile contiene 15: il nuovo valore sostituisce 12."},{id:"sum",label:"Python somma automaticamente 12 e 15."}].map(option => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => { setAnswer(option.id); if (option.id === "new") onComplete(); }} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}</div>
           {answer && <div className={answer === "new" ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{answer === "new" ? "✓ Esatto! Hai capito la riassegnazione." : "Non ancora: osserva la seconda assegnazione."}</strong><p>{answer === "new" ? "Dopo la seconda riga, misura contiene 15. Il valore 12 non è più quello associato alla variabile." : "La seconda riga assegna un nuovo valore alla stessa variabile: non somma e non conserva una cronologia."}</p></div>}
         </section>
 

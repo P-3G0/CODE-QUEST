@@ -11,6 +11,23 @@ const worlds = [
   { icon: "📊", title: "Data Analytics", detail: "Dai dati alle decisioni", status: "PROSSIMAMENTE", active: false },
 ];
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
+type LearningProgress = { xp: number; completedMissions: number[] };
+const PROGRESS_KEY = "codequest.learning-progress.v1";
+const LEVELS = [
+  { name: "Apprendista", minXp: 0, icon: "🌱" },
+  { name: "Esploratore", minXp: 100, icon: "🧭" },
+  { name: "Costruttore", minXp: 250, icon: "🛠️" },
+  { name: "Programmatore", minXp: 500, icon: "💻" },
+  { name: "Code Master", minXp: 850, icon: "🏆" },
+];
+function readProgress(): LearningProgress {
+  try {
+    const saved = localStorage.getItem(PROGRESS_KEY);
+    if (!saved) return { xp: 0, completedMissions: [] };
+    const parsed = JSON.parse(saved) as LearningProgress;
+    return { xp: Math.max(0, Number(parsed.xp) || 0), completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions.filter((id) => [1, 2, 3].includes(id)) : [] };
+  } catch { return { xp: 0, completedMissions: [] }; }
+}
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -23,10 +40,28 @@ export default function App() {
   const [output, setOutput] = useState("Il risultato del tuo programma apparirà qui.");
   const [runtimeStatus, setRuntimeStatus] = useState("Runtime Python non ancora avviato");
   const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState<LearningProgress>(readProgress);
+  const [lastUnlocked, setLastUnlocked] = useState<number | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const isCorrect = answer === "output";
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+  useEffect(() => {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Storage may be unavailable: the session still works. */ }
+  }, [progress]);
+
+  const currentLevelIndex = LEVELS.reduce((index, level, i) => progress.xp >= level.minXp ? i : index, 0);
+  const currentLevel = LEVELS[currentLevelIndex];
+  const nextLevel = LEVELS[currentLevelIndex + 1];
+  const levelProgress = nextLevel ? Math.min(100, ((progress.xp - currentLevel.minXp) / (nextLevel.minXp - currentLevel.minXp)) * 100) : 100;
+
+  function completeMission(missionId: number) {
+    setProgress((current) => {
+      if (current.completedMissions.includes(missionId)) return current;
+      setLastUnlocked(missionId);
+      return { xp: current.xp + 50, completedMissions: [...current.completedMissions, missionId] };
+    });
+  }
 
   function openVariables() { setScreen("variables"); }
 
@@ -74,9 +109,9 @@ export default function App() {
     workerRef.current.postMessage({ code });
   }
 
-  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} />;
+  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
 
-  if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} />;
+  if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} onComplete={() => completeMission(3)} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
@@ -145,7 +180,7 @@ export default function App() {
             ].map((option) => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => { setAnswer(option.id); setCompleted(false); }} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}
           </div>
           {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +10 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
-          {isCorrect && <button className="primary-button" onClick={() => setCompleted(true)} type="button">{completed ? "MISSIONE COMPLETATA ✓" : "CONCLUDI LA MISSIONE →"}</button>}
+          {isCorrect && <button className="primary-button" onClick={() => { setCompleted(true); completeMission(1); }} type="button">{completed ? "MISSIONE COMPLETATA ✓" : "CONCLUDI LA MISSIONE →"}</button>}
           {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
         </section>
       </section>
@@ -161,9 +196,15 @@ export default function App() {
         <p className="hero-copy">Piccole missioni, concetti visuali e pratica concreta. Costruisci le tue competenze un livello alla volta.</p>
         <div className="hero-meta"><span>⚡ SESSIONI DA 10–15 MIN</span><span>◈ PERCORSI INTERATTIVI</span></div>
       </section>
+      <section className="learning-level" aria-label="Il tuo livello di apprendimento">
+        <div className="level-topline"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Il tuo livello</h2></div><span className="level-xp">⚡ {progress.xp} XP</span></div>
+        <div className="level-main"><span className="level-emblem">{currentLevel.icon}</span><div className="level-details"><div className="level-name-row"><strong>{currentLevel.name}</strong><span>LVL {currentLevelIndex + 1}</span></div><div className="level-track" role="progressbar" aria-label="Avanzamento verso il prossimo livello" aria-valuenow={Math.round(levelProgress)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${levelProgress}%` }} /></div><p>{nextLevel ? `${Math.max(0, nextLevel.minXp - progress.xp)} XP al livello ${currentLevelIndex + 2} · ${nextLevel.name}` : "Hai raggiunto il livello massimo attuale!"}</p></div></div>
+        <div className="level-stats"><span><strong>{progress.completedMissions.length}/3</strong> missioni completate</span><span><strong>{progress.completedMissions.length}</strong> competenze sbloccate</span></div>
+        {lastUnlocked && <p className="level-celebration" role="status">✨ Missione {lastUnlocked} completata! +50 XP. Continua così!</p>}
+      </section>
       <section className="worlds-section" aria-labelledby="worlds-title">
         <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
-        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true">{world.icon}</span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">INIZIA LA PRIMA MISSIONE <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
+        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true">{world.icon}</span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
       </section>
       <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><span className="offline-indicator"><i /> OFFLINE FIRST</span></footer>
     </main>

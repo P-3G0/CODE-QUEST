@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type Props = { onBack: () => void; onOpenLab: (code: string) => void; };
+type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void; };
 
 const operators = [
   { op: "+", name: "ADDIZIONE", meaning: "Somma due valori.", a: 12, b: 5, result: 17, example: "campioni_buoni + campioni_totali" },
@@ -9,7 +9,7 @@ const operators = [
   { op: "/", name: "DIVISIONE", meaning: "Divide il primo valore per il secondo. In Python il risultato è un numero decimale, quando necessario.", a: 17, b: 2, result: 8.5, example: "massa_totale / numero_campioni" },
 ];
 
-export default function OperationsLesson({ onBack, onOpenLab }: Props) {
+export default function OperationsLesson({ onBack, onOpenLab, onComplete }: Props) {
   const [selected, setSelected] = useState("+");
   const [left, setLeft] = useState(12);
   const [right, setRight] = useState(5);
@@ -51,8 +51,8 @@ export default function OperationsLesson({ onBack, onOpenLab }: Props) {
         </section>
 
         <section className="quiz-card">
-          <p className="eyebrow">CHECKPOINT · 1 DOMANDA</p><h2>Un laboratorio analizza 50 campioni e ne scarta 4. Quale espressione calcola i campioni validi?</h2>
-          <div className="answer-list">{[{id:"a",label:"50 + 4"},{id:"b",label:"50 - 4"},{id:"c",label:"50 * 4"}].map(item => <button key={item.id} className={answer === item.id ? "answer-option answer-selected" : "answer-option"} onClick={() => setAnswer(item.id)} type="button"><span className="answer-radio">{answer === item.id ? "●" : "○"}</span>{item.label}</button>)}</div>
+          <p className="eyebrow">CHECKPOINT · METTI ALLA PROVA LE TUE CONOSCENZE</p><h2>Un laboratorio analizza 50 campioni e ne scarta 4. Quale espressione calcola i campioni validi?</h2>
+          <div className="answer-list">{[{id:"a",label:"50 + 4"},{id:"b",label:"50 - 4"},{id:"c",label:"50 * 4"}].map(item => <button key={item.id} className={answer === item.id ? "answer-option answer-selected" : "answer-option"} onClick={() => { setAnswer(item.id); if (item.id === "b") onComplete(); }} type="button"><span className="answer-radio">{answer === item.id ? "●" : "○"}</span>{item.label}</button>)}</div>
           {answer && <div className={correct ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{correct ? "✓ Corretto! 46 campioni validi." : "Non ancora: pensa a cosa significa scartare."}</strong><p>{correct ? "Sottrai i campioni scartati dal totale: 50 - 4 = 46." : "I campioni scartati vanno tolti dal totale, non aggiunti né moltiplicati."}</p></div>}
         </section>
 
