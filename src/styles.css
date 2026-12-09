@@ -93,3 +93,37 @@ code { color: #9cecf5; background: #263648; border-radius: 4px; padding: 2px 5px
 .primary-button:hover { filter: brightness(1.06); }
 .completion-note { color: #9ce9c7; font-size: 13px; line-height: 1.5; margin: 14px 0 0; }
 @media (max-width: 600px) { .lesson-wrap { padding-top: 28px; } .quiz-card { padding: 17px; } .lesson-intro { font-size: 14px; } }
+
+/* Python practice lab */
+.editor-wrap { width: min(820px, 100%); margin: 0 auto; padding: 48px 0 72px; }
+.editor-title { font-size: clamp(42px, 7vw, 66px); }
+.editor-title span { color: var(--cyan); }
+.editor-card, .output-card { overflow: hidden; border: 1px solid #35445c; border-radius: 10px; background: #0b111d; margin-top: 24px; }
+.editor-toolbar, .editor-actions, .output-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.editor-toolbar { min-height: 43px; padding: 0 15px; background: #1a2435; border-bottom: 1px solid #2b384d; }
+.editor-file, .runtime-state { display: flex; align-items: center; gap: 8px; color: #aebbd0; font: 10px "DM Mono", monospace; }
+.file-dot { width: 7px; height: 7px; border-radius: 50%; background: #8d7ce8; }
+.runtime-state { color: #8f9db3; font-size: 9px; }
+.state-dot { width: 6px; height: 6px; border-radius: 50%; background: #75d6a5; }
+.state-loading { background: #e7bd72; animation: pulse 1s infinite alternate; }
+@keyframes pulse { to { opacity: .35; } }
+.python-editor { display: block; width: 100%; min-height: 210px; resize: vertical; padding: 20px; border: 0; outline: 0; background: #0b111d; color: #dce8fa; font: 14px/1.8 "DM Mono", monospace; tab-size: 4; }
+.python-editor:focus-visible { box-shadow: inset 0 0 0 2px #7564d8; }
+.editor-actions { padding: 13px 15px; background: #141e2e; border-top: 1px solid #29364a; }
+.editor-actions > span { color: #8493a9; font-size: 10px; line-height: 1.5; }
+.run-button { flex: 0 0 auto; padding: 11px 15px; border: 1px solid #7765d7; border-radius: 6px; background: linear-gradient(120deg, #5545a8, #7661d4); color: #fff; font: 500 10px "DM Mono", monospace; letter-spacing: .04em; cursor: pointer; }
+.run-button:disabled { opacity: .55; cursor: wait; }
+.output-card { margin-top: 17px; }
+.output-heading { padding: 12px 15px; background: #172235; color: #8fa0ba; font: 9px "DM Mono", monospace; letter-spacing: .1em; }
+.output-heading span:last-child { color: #8ed8ba; }
+.output-content { min-height: 90px; margin: 0; padding: 17px 18px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d4e5f7; font: 13px/1.7 "DM Mono", monospace; }
+.runtime-note { margin-top: 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.next-step { margin-top: 12px; }
+@media (max-width: 600px) {
+  .editor-wrap { padding-top: 28px; }
+  .editor-actions { align-items: stretch; flex-direction: column; }
+  .run-button { width: 100%; min-height: 44px; }
+  .runtime-state { max-width: 52%; text-align: right; line-height: 1.4; }
+  .python-editor { min-height: 190px; font-size: 13px; }
+}
