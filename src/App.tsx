@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import VariablesLesson from "./VariablesLesson";
+import OperationsLesson from "./OperationsLesson";
 
-type Screen = "home" | "lesson" | "variables" | "editor";
+type Screen = "home" | "lesson" | "variables" | "operations" | "editor";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
@@ -13,8 +14,8 @@ const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables">("lesson");
-  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | null>(null);
+  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations">("lesson");
+  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState(starterCode);
@@ -28,12 +29,14 @@ export default function App() {
 
   function openVariables() { setScreen("variables"); }
 
-  function openEditor(nextCode: string, from: "lesson" | "variables") {
+  function openOperations() { setScreen("operations"); }
+
+  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations") {
     setCode(nextCode);
     setOutput("Il risultato del tuo programma apparirà qui.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
-    setEditorNextLesson(from === "lesson" ? "variables" : null);
+    setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : null);
     setScreen("editor");
   }
 
@@ -69,7 +72,9 @@ export default function App() {
     workerRef.current.postMessage({ code });
   }
 
-  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} />;
+  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} />;
+
+  if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
@@ -98,7 +103,7 @@ export default function App() {
           <div className="output-heading"><span>TERMINALE · OUTPUT</span><span>{running ? "IN ESECUZIONE" : "PRONTO"}</span></div>
           <pre className="output-content">{output}</pre>
         </section>
-        {editorNextLesson && <section className="next-step lab-next-step"><p className="completion-note">Hai fatto pratica: quando vuoi, puoi continuare subito con la prossima missione del percorso.</p><button className="primary-button" onClick={() => { setScreen("variables"); setEditorNextLesson(null); }} type="button">PROSEGUI ALLA LEZIONE SUCCESSIVA →</button></section>}
+        {editorNextLesson && <section className="next-step lab-next-step"><p className="completion-note">Hai fatto pratica: quando vuoi, puoi continuare subito con la prossima missione del percorso.</p><button className="primary-button" onClick={() => { if (editorNextLesson) setScreen(editorNextLesson); setEditorNextLesson(null); }} type="button">PROSEGUI ALLA LEZIONE SUCCESSIVA →</button></section>}
         <div className="concept-note runtime-note">
           <strong>⚙️ Python nel browser</strong>
           <p>CODE-QUEST utilizza Pyodide, un runtime Python basato su WebAssembly. Il codice viene eseguito in un Web Worker separato dall'interfaccia.</p>
