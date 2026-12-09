@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "CODE-QUEST",
+  "short_name": "CODE-QUEST",
+  "description": "Impara programmazione e Data Analytics con lezioni interattive.",
+  "lang": "it",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101522",
+  "theme_color": "#101522",
+  "orientation": "portrait-primary"
+}
