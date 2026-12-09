@@ -1,0 +1,24 @@
+{
+  "id": "python",
+  "version": "0.1.0",
+  "title": "Python: le basi",
+  "language": "it",
+  "description": "Il primo percorso per imparare a dare istruzioni al computer.",
+  "level": "beginner",
+  "units": [
+    {
+      "id": "world-01",
+      "title": "Le basi",
+      "lessons": [
+        {
+          "id": "python-001",
+          "title": "La funzione print()",
+          "objective": "Comprendere che print() visualizza un valore nell'output.",
+          "estimatedMinutes": 5,
+          "type": "guided-concept",
+          "status": "prototype"
+        }
+      ]
+    }
+  ]
+}
