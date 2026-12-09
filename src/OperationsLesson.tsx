@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void; };
+type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void; onNext: () => void; };
 
 const operators = [
   { op: "+", name: "ADDIZIONE", meaning: "Somma due valori.", a: 12, b: 5, result: 17, example: "campioni_buoni + campioni_totali" },
@@ -9,7 +9,7 @@ const operators = [
   { op: "/", name: "DIVISIONE", meaning: "Divide il primo valore per il secondo. In Python il risultato è un numero decimale, quando necessario.", a: 17, b: 2, result: 8.5, example: "massa_totale / numero_campioni" },
 ];
 
-export default function OperationsLesson({ onBack, onOpenLab, onComplete }: Props) {
+export default function OperationsLesson({ onBack, onOpenLab, onComplete, onNext }: Props) {
   const [selected, setSelected] = useState("+");
   const [left, setLeft] = useState(12);
   const [right, setRight] = useState(5);
@@ -63,6 +63,7 @@ export default function OperationsLesson({ onBack, onOpenLab, onComplete }: Prop
           <label className="practice-label" htmlFor="operations-practice">IL TUO CODICE PYTHON</label>
           <textarea id="operations-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={event => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+          <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE CONDIZIONI →</button>
         </section>
       </section>
     </main>

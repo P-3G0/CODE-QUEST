@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "title": "Python: le basi",
   "language": "it",
   "description": "Il primo percorso per imparare a dare istruzioni al computer.",
@@ -45,6 +45,21 @@
             "live-calculator",
             "operator-precedence",
             "division-float",
+            "concept-checkpoint",
+            "free-code-practice"
+          ]
+        },
+        {
+          "id": "python-004",
+          "title": "Le condizioni if / else",
+          "objective": "Confrontare valori con gli operatori relazionali e controllare il flusso del programma con if ed else.",
+          "estimatedMinutes": 10,
+          "type": "interactive-condition-explorer-and-practice",
+          "status": "prototype",
+          "activities": [
+            "comparison-operator-explorer",
+            "live-condition-evaluator",
+            "if-else-visualization",
             "concept-checkpoint",
             "free-code-practice"
           ]

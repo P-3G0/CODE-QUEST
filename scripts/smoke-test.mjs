@@ -28,7 +28,8 @@ assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
 const course = JSON.parse(readFileSync("courses/python/course.json", "utf8"));
 assert.equal(course.id, "python");
 const lessons = course.units?.flatMap((unit) => unit.lessons ?? []) ?? [];
-assert.ok(lessons.length >= 3, "Python course must expose at least three lessons");
+assert.ok(lessons.length >= 4, "Python course must expose at least four lessons");
 assert.ok(lessons.some((lesson) => /operaz|calcol/i.test(lesson.title ?? "")), "Arithmetic lesson must be registered");
+assert.ok(lessons.some((lesson) => /condizion|if \/ else/i.test(lesson.title ?? "")), "Conditional lesson must be registered");
 
 console.log("CODE-QUEST smoke test: build assets, PWA manifest, Pyodide runtime and Python course data OK.");

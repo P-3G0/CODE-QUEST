@@ -164,3 +164,35 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.assessments.v1") || "{}"));
   expect(saved.python).toMatchObject({ correct: 2, attempted: 3, percentage: 67, recommendedLevelId: "fondamenta" });
 });
+
+
+test("Python mission 4 teaches if/else and opens the real Python lab", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
+
+  await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
+  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
+
+  await page.getByRole("button", { name: /La variabile contiene 15/i }).click();
+  await page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }).click();
+
+  await page.getByRole("button", { name: /50 - 4/i }).click();
+  await page.getByRole("button", { name: /PROSEGUI · IMPARA LE CONDIZIONI/i }).click();
+  await expect(page.getByRole("heading", { name: /Fai prendere decisioni/i })).toBeVisible();
+
+  await page.getByRole("button", { name: /MAGGIORE DI/i }).click();
+  await expect(page.locator(".condition-result")).toContainText("VERO");
+  await page.getByRole("button", { name: /MINORE O UGUALE/i }).click();
+  await expect(page.locator(".condition-result")).toContainText("FALSO");
+
+  await page.getByRole("button", { name: /Viene eseguito il ramo else/i }).click();
+  await expect(page.getByText(/✓ Esatto! La condizione è falsa/i)).toBeVisible();
+  await expect(page.locator(".level-xp")).toContainText("200 XP");
+
+  await page.locator("#conditions-practice").fill('scarto = 8\nsoglia = 5\nif scarto > soglia:\n    print("Controllo necessario")\nelse:\n    print("Nella norma")');
+  await page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).click();
+  await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
+  await expect(page.locator("#python-code")).toHaveValue("");
+});
