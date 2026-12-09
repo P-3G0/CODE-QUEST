@@ -78,7 +78,7 @@ export default function App() {
 
   function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops") {
     setEditorExample(starterCode);
-    setCode(nextCode);
+    setCode(from === "lesson" ? "" : nextCode);
     setOutput("Prima scrivi una o più istruzioni Python: poi potrai eseguirle.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
