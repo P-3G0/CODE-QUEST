@@ -410,3 +410,19 @@ code { color: var(--cyan); background: #24365F; }
   .assessment-question-panel { padding: 16px; }
   .assessment-question { font-size: 23px; }
 }
+
+
+/* Accent elettrico richiesto + MiniLab guidato */
+:root { --electric: #d901fd; }
+.brand-accent { color: var(--electric); }
+.world-card-active { box-shadow: inset 0 0 0 1px #d901fd44, 0 12px 30px #d901fd12; }
+.start-button, .primary-button, .welcome-enter, .run-button { border-color: var(--electric); }
+.start-button:hover, .primary-button:hover, .welcome-enter:hover, .run-button:hover { box-shadow: 0 0 0 3px #d901fd2b, 0 10px 28px #d901fd30; }
+.world-icon { display:grid; place-items:center; width:54px; height:54px; padding:7px; border:1px solid #d901fd66; border-radius:13px; background:linear-gradient(145deg,#29205a,#15254b); box-shadow:0 0 22px #d901fd18; }
+.world-icon img { display:block; width:100%; height:100%; object-fit:contain; }
+.mini-lab-task { margin:16px 0 12px; padding:15px 17px; border:1px solid #d901fd88; border-left:4px solid var(--electric); border-radius:9px; background:linear-gradient(110deg,#352052,#20264d); box-shadow:0 8px 24px #d901fd12; }
+.mini-lab-task strong { display:block; margin-bottom:8px; color:#f18cff; font:10px "DM Mono",monospace; letter-spacing:.13em; }
+.mini-lab-task p { margin:0; color:#f0e9ff; font-size:13px; line-height:1.7; }
+.mini-lab-task code { color:#ffb8ff; background:#4a2864; }
+.practice-card .primary-button { margin-top:12px; }
+@media(max-width:600px){.mini-lab-task{padding:13px}.world-icon{width:48px;height:48px}}

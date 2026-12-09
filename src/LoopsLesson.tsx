@@ -41,11 +41,11 @@ export default function LoopsLesson({ onBack, onOpenLab, onComplete }: Props) {
         {answer && <div className={answer==="for"?"feedback feedback-correct":"feedback feedback-wrong"} role="status"><strong>{answer==="for"?"✓ Esatto!":"Non ancora: ripensa alla lista."}</strong><p>{answer==="for"?"for permette di visitare ogni elemento della lista, uno alla volta.":"Quando devi passare su tutti gli elementi di una sequenza, for è normalmente la scelta più semplice."}</p></div>}
       </section>
       <section className="practice-card">
-        <p className="eyebrow">MINI LAB · TOCCA A TE</p><h2>Analizza una serie di campioni.</h2><p className="section-copy">Ecco un esempio da studiare. Riscrivilo o modificalo nell'area vuota: prova a stampare ogni valore e a contare quanti campioni hai analizzato.</p>
+        <p className="eyebrow">MINI LAB · TOCCA A TE</p><h2>Analizza una serie di campioni.</h2><div className="mini-lab-task"><strong>LA TUA CONSEGNA</strong><p>Parti dalla lista <code>campioni = [12, 15, 9, 18]</code>. Scrivi un ciclo <code>for</code> che stampi ogni valore con la scritta <code>"Analizzo:"</code>. Alla fine stampa anche quanti campioni sono presenti nella lista.</p></div><p className="section-copy">Scrivi il tuo programma nell’area qui sotto e poi testalo con Python.</p>
         <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{example}{"\n\n"}{whileExample}</pre></div>
         <label className="practice-label" htmlFor="loops-practice">IL TUO CODICE PYTHON</label>
         <textarea id="loops-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event)=>setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
-        <button className="primary-button" disabled={!practiceCode.trim()} onClick={()=>onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+        <button className="primary-button" disabled={!practiceCode.trim()} onClick={()=>onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
       </section>
     </section>
   </main>;
