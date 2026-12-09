@@ -146,7 +146,7 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
     let target = -1;
     for (let n = 0; n < count; n++) {
       const label = await options.nth(n).innerText();
-      if (i < 2 ? label.includes(correctLabel) : !label.includes(correctLabel)) {
+      if (i < 2 ? label.trim().endsWith(correctLabel) : !label.trim().endsWith(correctLabel)) {
         target = n;
         break;
       }
