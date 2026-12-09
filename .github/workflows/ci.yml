@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Evita una raffica di build quando vengono pubblicati più commit ravvicinati.
+concurrency:
+  group: code-quest-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
