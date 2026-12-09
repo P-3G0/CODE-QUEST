@@ -209,7 +209,6 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
 test("Python mission 5 teaches for and while, completes XP and opens the lab", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();

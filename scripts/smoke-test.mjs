@@ -30,6 +30,6 @@ assert.equal(course.id, "python");
 const lessons = course.units?.flatMap((unit) => unit.lessons ?? []) ?? [];
 assert.ok(lessons.length >= 5, "Python course must expose at least five lessons");
 assert.ok(lessons.some((lesson) => /operaz|calcol/i.test(lesson.title ?? "")), "Arithmetic lesson must be registered");
-assert.ok(lessons.some((lesson) => /condizion|if \/ else/i.test(lesson.title ?? "")), "Conditional lesson must be registered");
+assert.ok(lessons.some((lesson) => /condizion|if \/ else/i.test(lesson.title ?? "")), "Conditional lesson must be registered");\nassert.ok(lessons.some((lesson) => /cicl|for e while/i.test(lesson.title ?? "")), "Loops lesson must be registered");
 
 console.log("CODE-QUEST smoke test: build assets, PWA manifest, Pyodide runtime and Python course data OK.");
