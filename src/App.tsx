@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import VariablesLesson from "./VariablesLesson";
 
-type Screen = "home" | "lesson" | "editor";
+type Screen = "home" | "lesson" | "variables" | "editor";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
@@ -22,6 +23,8 @@ export default function App() {
   const isCorrect = answer === "output";
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+
+  function openVariables() { setScreen("variables"); }
 
   function openLesson() {
     setAnswer(null);
@@ -54,6 +57,8 @@ export default function App() {
     }
     workerRef.current.postMessage({ code });
   }
+
+  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => { setCode(nextCode); setOutput("Il risultato del tuo programma apparirà qui."); setRuntimeStatus("Runtime Python non ancora avviato"); setScreen("editor"); }} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
@@ -121,7 +126,7 @@ export default function App() {
           </div>
           {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +10 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
           {isCorrect && <button className="primary-button" onClick={() => setCompleted(true)} type="button">{completed ? "MISSIONE COMPLETATA ✓" : "CONCLUDI LA MISSIONE →"}</button>}
-          {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => setScreen("editor")} type="button">APRI IL LABORATORIO PYTHON →</button></div>}
+          {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => setScreen("editor")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
         </section>
       </section>
     </main>
