@@ -68,11 +68,12 @@ export default function ConditionsLesson({ onBack, onOpenLab, onComplete, onNext
 
         <section className="practice-card">
           <p className="eyebrow">MINI LAB · TOCCA A TE</p><h2>Automatizza un controllo qualità.</h2>
-          <p className="section-copy">L'esempio verifica se il numero di campioni scartati supera una soglia. Riscrivi il programma con i tuoi valori e prova a cambiare la condizione.</p>
+          <div className="mini-lab-task"><strong>LA TUA CONSEGNA</strong><p>Imposta <code>scarto = 8</code> e <code>soglia = 5</code>. Usa <code>if</code> ed <code>else</code>: se lo scarto supera la soglia stampa <code>"Controllo necessario"</code>, altrimenti stampa <code>"Nella norma"</code>.</p></div>
+          <p className="section-copy">Scrivi il codice nell’area qui sotto. Il laboratorio eseguirà proprio quello che hai scritto.</p>
           <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{practiceExample}</pre></div>
           <label className="practice-label" htmlFor="conditions-practice">IL TUO CODICE PYTHON</label>
           <textarea id="conditions-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
-          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
+          <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
         </section>
       </section>
     </main>
