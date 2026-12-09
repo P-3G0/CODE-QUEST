@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState } from "react";
+import VariablesLesson from "./VariablesLesson";
+import OperationsLesson from "./OperationsLesson";
+
+type Screen = "home" | "lesson" | "variables" | "operations" | "editor";
+type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
+
+const worlds = [
+  { icon: "🐍", title: "Python", detail: "Il tuo primo percorso", status: "PRIMO CORSO", active: true },
+  { icon: "🗃️", title: "SQL", detail: "Interroga i dati", status: "PROSSIMAMENTE", active: false },
+  { icon: "📊", title: "Data Analytics", detail: "Dai dati alle decisioni", status: "PROSSIMAMENTE", active: false },
+];
+const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations">("lesson");
+  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | null>(null);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [completed, setCompleted] = useState(false);
+  const [code, setCode] = useState(starterCode);
+  const [output, setOutput] = useState("Il risultato del tuo programma apparirà qui.");
+  const [runtimeStatus, setRuntimeStatus] = useState("Runtime Python non ancora avviato");
+  const [running, setRunning] = useState(false);
+  const workerRef = useRef<Worker | null>(null);
+  const isCorrect = answer === "output";
+
+  useEffect(() => () => workerRef.current?.terminate(), []);
+
+  function openVariables() { setScreen("variables"); }
+
+  function openOperations() { setScreen("operations"); }
+
+  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations") {
+    setCode(nextCode);
+    setOutput("Il risultato del tuo programma apparirà qui.");
+    setRuntimeStatus("Runtime Python non ancora avviato");
+    setEditorReturnScreen(from);
+    setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : null);
+    setScreen("editor");
+  }
+
+  function openLesson() {
+    setAnswer(null);
+    setCompleted(false);
+    setScreen("lesson");
+  }
+
+  function runPython() {
+    setRunning(true);
+    setOutput("Avvio di Python… al primo utilizzo può richiedere qualche secondo.");
+    setRuntimeStatus("Caricamento del runtime Python…");
+    if (!workerRef.current) {
+      const worker = new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" });
+      worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+        const message = event.data;
+        if (message.type === "loading") {
+          setRuntimeStatus("Python in avvio…");
+          return;
+        }
+        setRunning(false);
+        setOutput(message.output);
+        setRuntimeStatus(message.type === "result" ? "Python pronto" : "Esecuzione con errore");
+      };
+      worker.onerror = (event) => {
+        setRunning(false);
+        setRuntimeStatus("Errore del motore Python");
+        setOutput(event.message || "Impossibile avviare il runtime Python.");
+      };
+      workerRef.current = worker;
+    }
+    workerRef.current.postMessage({ code });
+  }
+
+  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} />;
+
+  if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} />;
+
+  if (screen === "editor") return (
+    <main className="app-shell">
+      <header className="topbar">
+        <button className="back-button" onClick={() => setScreen(editorReturnScreen)} type="button">← Lezione</button>
+        <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
+        <span className="beta-label">PYTHON LAB</span>
+      </header>
+      <section className="editor-wrap">
+        <p className="eyebrow">LABORATORIO · PYTHON REALE</p>
+        <h1 className="editor-title">Ora tocca <span>a te.</span></h1>
+        <p className="lesson-intro">Modifica il codice, premi Esegui e osserva cosa succede. Cambia il testo tra virgolette o aggiungi nuove istruzioni <code>print()</code>.</p>
+        <section className="editor-card">
+          <div className="editor-toolbar">
+            <div className="editor-file"><span className="file-dot" /> mio_programma.py</div>
+            <span className="runtime-state"><i className={running ? "state-dot state-loading" : "state-dot"} />{runtimeStatus}</span>
+          </div>
+          <label className="sr-only" htmlFor="python-code">Codice Python</label>
+          <textarea id="python-code" className="python-editor" value={code} onChange={(event) => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-describedby="editor-help" />
+          <div className="editor-actions">
+            <span id="editor-help">Suggerimento: Python distingue maiuscole e minuscole.</span>
+            <button className="run-button" onClick={runPython} disabled={running || !code.trim()} type="button">{running ? "ESECUZIONE…" : "▶ ESEGUI CODICE"}</button>
+          </div>
+        </section>
+        <section className="output-card" aria-live="polite">
+          <div className="output-heading"><span>TERMINALE · OUTPUT</span><span>{running ? "IN ESECUZIONE" : "PRONTO"}</span></div>
+          <pre className="output-content">{output}</pre>
+        </section>
+        {editorNextLesson && <section className="next-step lab-next-step"><p className="completion-note">Hai fatto pratica: quando vuoi, puoi continuare subito con la prossima missione del percorso.</p><button className="primary-button" onClick={() => { if (editorNextLesson) setScreen(editorNextLesson); setEditorNextLesson(null); }} type="button">PROSEGUI ALLA LEZIONE SUCCESSIVA →</button></section>}
+        <div className="concept-note runtime-note">
+          <strong>⚙️ Python nel browser</strong>
+          <p>CODE-QUEST utilizza Pyodide, un runtime Python basato su WebAssembly. Il codice viene eseguito in un Web Worker separato dall'interfaccia.</p>
+        </div>
+      </section>
+    </main>
+  );
+
+  if (screen === "lesson") return (
+    <main className="app-shell">
+      <header className="topbar">
+        <button className="back-button" onClick={() => setScreen("home")} type="button">← Academy</button>
+        <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
+        <span className="beta-label">MISSIONE 01</span>
+      </header>
+      <section className="lesson-wrap">
+        <div className="lesson-progress"><span /></div>
+        <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
+        <div className="lesson-kicker">🐍 <span>PRIMA MISSIONE</span></div>
+        <h1 className="lesson-title">Dai un'istruzione<br /><span>al computer.</span></h1>
+        <p className="lesson-intro">Un programma è una sequenza di istruzioni. In Python, <code>print()</code> serve a mostrare un risultato.</p>
+        <div className="code-demo" aria-label="Esempio di codice Python">
+          <div className="code-demo-bar"><span /><span /><span /> <small>esempio.py</small></div>
+          <pre><span className="code-function">print</span>(<span className="code-string">"Ciao, mondo!"</span>)</pre>
+          <div className="code-output"><span>OUTPUT</span><strong>Ciao, mondo!</strong></div>
+        </div>
+        <div className="concept-note"><strong>💡 Ricorda</strong><p><code>print()</code> non salva il testo in una variabile: lo visualizza nell'output, cioè nell'area dei risultati.</p></div>
+        <section className="quiz-card">
+          <p className="eyebrow">CHECKPOINT · 1 DOMANDA</p>
+          <h2>Cosa succede quando esegui <code>print("Analisi")</code>?</h2>
+          <div className="answer-list">
+            {[
+              { id: "output", label: "La parola Analisi viene mostrata nell'output." },
+              { id: "variable", label: "Viene creata automaticamente una variabile." },
+              { id: "delete", label: "Il programma cancella la parola Analisi." },
+            ].map((option) => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => { setAnswer(option.id); setCompleted(false); }} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}
+          </div>
+          {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +10 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
+          {isCorrect && <button className="primary-button" onClick={() => setCompleted(true)} type="button">{completed ? "MISSIONE COMPLETATA ✓" : "CONCLUDI LA MISSIONE →"}</button>}
+          {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
+        </section>
+      </section>
+    </main>
+  );
+
+  return (
+    <main className="app-shell">
+      <header className="topbar"><a className="brand" href="/" aria-label="CODE-QUEST home"><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">ALPHA · 0.2</span></header>
+      <section className="hero">
+        <p className="eyebrow">LA TUA PROSSIMA SKILL INIZIA QUI</p>
+        <h1>Impara. Prova.<br /><span>Fai level up.</span></h1>
+        <p className="hero-copy">Piccole missioni, concetti visuali e pratica concreta. Costruisci le tue competenze un livello alla volta.</p>
+        <div className="hero-meta"><span>⚡ SESSIONI DA 10–15 MIN</span><span>◈ PERCORSI INTERATTIVI</span></div>
+      </section>
+      <section className="worlds-section" aria-labelledby="worlds-title">
+        <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
+        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true">{world.icon}</span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">INIZIA LA PRIMA MISSIONE <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
+      </section>
+      <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><span className="offline-indicator"><i /> OFFLINE FIRST</span></footer>
+    </main>
+  );
+}

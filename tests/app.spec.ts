@@ -1,0 +1,39 @@
+import { test, expect } from "@playwright/test";
+
+test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /La tua Academy/i })).toBeVisible();
+
+  await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toBeVisible();
+  await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
+  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i }).click();
+
+  await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
+  const editor = page.locator("#python-code");
+  await editor.fill('print("CODE-QUEST Python OK")');
+  await page.getByRole("button", { name: /ESEGUI CODICE/i }).click();
+  await expect(page.locator(".output-content")).toContainText("CODE-QUEST Python OK", { timeout: 120_000 });
+  await expect(page.locator(".runtime-state")).toContainText("Python pronto");
+
+  await page.getByRole("button", { name: /Lezione/i }).click();
+  await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
+  await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
+  await page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }).click();
+  await expect(page.getByRole("heading", { name: /Fai calcolare/i })).toBeVisible();
+  await expect(page.locator(".calculator-panel")).toBeVisible();
+  await page.getByRole("button", { name: /DIVISIONE/i }).click();
+  await expect(page.locator(".calculator-operator")).toHaveText("/");
+});
+
+test("mobile layout has no horizontal page overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /Fai level up/i })).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
