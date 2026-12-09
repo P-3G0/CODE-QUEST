@@ -15,13 +15,15 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.57.0-noble
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Check Node.js runtime
         run: node --version && npm --version
       - name: Install dependencies
@@ -32,6 +34,8 @@ jobs:
         run: npm run build
       - name: Verify production assets and course data
         run: npm run test:smoke
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
       - name: Test navigation, responsive layout and Python runtime
         run: npm run test:e2e
       - name: Upload production build
