@@ -79,7 +79,7 @@ export default function App() {
   function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops") {
     setEditorExample(starterCode);
     setCode(from === "lesson" ? "" : nextCode);
-    setOutput("Prima scrivi una o più istruzioni Python: poi potrai eseguirle.");
+    setOutput("Codice pronto. Premi ESEGUI CODICE per verificarne il risultato.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
     setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : from === "operations" ? "conditions" : from === "conditions" ? "loops" : null);
