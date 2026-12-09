@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "title": "Python: le basi",
   "language": "it",
   "description": "Il primo percorso per imparare a dare istruzioni al computer.",
@@ -29,6 +29,22 @@
             "visual-variable-box",
             "data-type-explorer",
             "reassignment-demo",
+            "concept-checkpoint",
+            "free-code-practice"
+          ]
+        },
+        {
+          "id": "python-003",
+          "title": "Le operazioni matematiche",
+          "objective": "Usare addizione, sottrazione, moltiplicazione e divisione in espressioni Python, comprendere il risultato decimale della divisione e applicare i calcoli a quantità e percentuali.",
+          "estimatedMinutes": 10,
+          "type": "interactive-calculator-and-practice",
+          "status": "prototype",
+          "activities": [
+            "operator-explorer",
+            "live-calculator",
+            "operator-precedence",
+            "division-float",
             "concept-checkpoint",
             "free-code-practice"
           ]
