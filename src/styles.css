@@ -173,3 +173,33 @@ code { color: #9cecf5; background: #263648; border-radius: 4px; padding: 2px 5px
 .practice-editor:focus-visible { border-color:#7661d4; box-shadow:0 0 0 2px #7661d433; }
 .primary-button:disabled { opacity:.45; cursor:not-allowed; }
 @media(max-width:600px){.type-tabs{grid-template-columns:1fr}.type-tab{min-height:40px}.practice-card{padding:16px}.previous-value{font-size:9px}}
+
+
+/* Mission 03 — arithmetic explorer */
+.progress-operations { display:block; width:50%; height:5px; border-radius:9px; background:linear-gradient(90deg,#67e8f9,#8b70e8,#b58cf5); }
+.operator-explorer { margin:28px 0 25px; padding:20px; border:1px solid #394765; border-radius:11px; background:linear-gradient(145deg,#1a2940,#171f30); }
+.operator-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.operator-heading .eyebrow { margin-bottom:8px; }
+.operator-heading h2,.operator-extra h2 { margin:0; font-size:clamp(21px,4vw,28px); }
+.operator-live { color:#80e8c1; font:9px "DM Mono",monospace; white-space:nowrap; }
+.operator-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:18px 0 12px; }
+.operator-tab { min-height:62px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; border:1px solid #394765; border-radius:8px; background:#101827; color:#aebbd0; cursor:pointer; }
+.operator-tab strong { color:#d5ceff; font:700 23px "DM Mono",monospace; }
+.operator-tab span { font:8px "DM Mono",monospace; text-align:center; }
+.operator-tab-active { border-color:#8068df; background:#292747; box-shadow:inset 0 -2px #8068df; }
+.calculator-panel { padding:16px; border:1px solid #35445e; border-radius:9px; background:#0f1725; }
+.calculator-title,.calculator-result span,.operator-example > span { color:#8d9bb4; font:9px "DM Mono",monospace; letter-spacing:.12em; }
+.calculator-inputs { display:grid; grid-template-columns:1fr 32px 1fr; align-items:end; gap:10px; margin:16px 0; }
+.calculator-inputs label { display:grid; gap:7px; color:#8d9bb4; font:9px "DM Mono",monospace; }
+.calculator-inputs input { width:100%; min-width:0; padding:11px 8px; border:1px solid #394765; border-radius:7px; background:#182338; color:#f3f5fb; font:18px "DM Mono",monospace; }
+.calculator-operator { align-self:center; justify-self:center; color:#9d8df2; font:700 23px "DM Mono",monospace; }
+.calculator-result { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 14px; border:1px solid #51458b; border-radius:7px; background:#211f39; }
+.calculator-result strong { color:#8debf4; font:700 22px "DM Mono",monospace; overflow-wrap:anywhere; text-align:right; }
+.calculator-explanation { margin:12px 0 0; color:#bac6d8; font-size:12px; line-height:1.55; }
+.operator-example { display:grid; gap:8px; margin-top:11px; padding:13px 15px; border-left:3px solid #8e79ed; background:#20213a; border-radius:0 7px 7px 0; }
+.operator-example code { color:#a9eaf4; font-size:12px; overflow-wrap:anywhere; }
+.operator-extra { margin:30px 0 24px; }
+.operator-extra .eyebrow { margin-bottom:9px; }
+.operator-extra h2 { margin-bottom:14px; }
+.operator-extra .section-copy { margin-top:12px; }
+@media(max-width:520px){.operator-explorer{padding:14px}.operator-tabs{gap:5px}.operator-tab{min-height:56px}.operator-tab span{font-size:7px}.calculator-inputs{gap:6px}.calculator-inputs input{font-size:16px}}
