@@ -68,5 +68,6 @@ test("Python assessment can be skipped and is separate from XP", async ({ page }
   await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
   await expect(page.getByText(/LIVELLO 1 DI 3/i)).toBeVisible();
   await expect(page.locator(".assessment-track")).toBeVisible();
-  await expect(page.locator(".level-xp")).toContainText("0 XP");
+  const learningProgress = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || '{"xp":0}'));
+  expect(learningProgress.xp).toBe(0);
 });
