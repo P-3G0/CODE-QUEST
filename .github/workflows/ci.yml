@@ -9,14 +9,14 @@ on:
 permissions:
   contents: read
 
-# Evita una raffica di build quando vengono pubblicati più commit ravvicinati.
 concurrency:
   group: code-quest-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,14 +24,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
         run: npm install
-      - name: Type check and production build
+      - name: Type check
+        run: npm run typecheck
+      - name: Production build
         run: npm run build
-      - name: Upload preview build
+      - name: Verify production assets and course data
+        run: npm run test:smoke
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Test navigation, responsive layout and Python runtime
+        run: npm run test:e2e
+      - name: Upload production build
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: code-quest-preview
+          name: code-quest-web-build
           path: dist/
           if-no-files-found: error
+          retention-days: 7
+      - name: Upload browser test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-quest-playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
           retention-days: 7
