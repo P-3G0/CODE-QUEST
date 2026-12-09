@@ -226,7 +226,7 @@ test("Python mission 5 teaches for and while, completes XP and opens the lab", a
   await expect(page.locator(".loop-steps .loop-step")).toHaveCount(4);
   await page.getByRole("button", { name: /for, perché attraversa gli elementi della lista/i }).click();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(250);
-  await page.locator("#loops-practice").fill('for x in range(3):\\n    print(x)');
+  await page.locator("#loops-practice").fill('for x in range(3):\n    print(x)');
   await page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).click();
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   await expect(page.locator("#python-code")).toHaveValue("");
