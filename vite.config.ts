@@ -28,4 +28,5 @@ function pyodideAssets(): Plugin {
 
 export default defineConfig({
   plugins: [react(), pyodideAssets()],
+  worker: { format: "es" },
 });
