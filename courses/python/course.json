@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Python: le basi",
   "language": "it",
   "description": "Il primo percorso per imparare a dare istruzioni al computer.",
@@ -16,6 +16,14 @@
           "objective": "Comprendere che print() visualizza un valore nell'output.",
           "estimatedMinutes": 5,
           "type": "guided-concept",
+          "status": "prototype"
+        },
+        {
+          "id": "python-002",
+          "title": "Le variabili",
+          "objective": "Assegnare, modificare e riutilizzare valori con variabili.",
+          "estimatedMinutes": 7,
+          "type": "interactive-visual-and-practice",
           "status": "prototype"
         }
       ]
