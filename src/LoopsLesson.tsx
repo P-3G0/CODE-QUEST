@@ -42,7 +42,7 @@ export default function LoopsLesson({ onBack, onOpenLab, onComplete }: Props) {
       </section>
       <section className="practice-card">
         <p className="eyebrow">MINI LAB · TOCCA A TE</p><h2>Analizza una serie di campioni.</h2><p className="section-copy">Ecco un esempio da studiare. Riscrivilo o modificalo nell'area vuota: prova a stampare ogni valore e a contare quanti campioni hai analizzato.</p>
-        <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{example}\n\n{whileExample}</pre></div>
+        <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{example}{"\n\n"}{whileExample}</pre></div>
         <label className="practice-label" htmlFor="loops-practice">IL TUO CODICE PYTHON</label>
         <textarea id="loops-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event)=>setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
         <button className="primary-button" disabled={!practiceCode.trim()} onClick={()=>onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>

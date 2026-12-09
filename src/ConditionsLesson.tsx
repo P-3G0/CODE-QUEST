@@ -63,6 +63,7 @@ export default function ConditionsLesson({ onBack, onOpenLab, onComplete, onNext
           <h2>La temperatura è 22 °C. Il programma controlla <code>if temperatura &gt; 25:</code>. Quale blocco viene eseguito?</h2>
           <div className="answer-list">{[{ id: "if", label: "Il ramo if, perché 22 è minore di 25." },{ id: "else", label: "Viene eseguito il ramo else, perché la condizione è falsa." },{ id: "both", label: "Entrambi i rami vengono eseguiti." }].map((item) => <button key={item.id} className={answer === item.id ? "answer-option answer-selected" : "answer-option"} onClick={() => chooseAnswer(item.id)} type="button"><span className="answer-radio">{answer === item.id ? "●" : "○"}</span>{item.label}</button>)}</div>
           {answer && <div className={answer === "else" ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{answer === "else" ? "✓ Esatto! La condizione è falsa." : "Non ancora: confronta 22 con 25."}</strong><p>{answer === "else" ? "22 > 25 è falso. Python salta il blocco if ed esegue il blocco else." : "Il simbolo > significa strettamente maggiore. 22 non è maggiore di 25, quindi la condizione risulta False."}</p></div>}
+          {answer === "else" && <button className="primary-button" onClick={onNext} type="button">PROSEGUI · IMPARA I CICLI →</button>}
         </section>
 
         <section className="practice-card">
