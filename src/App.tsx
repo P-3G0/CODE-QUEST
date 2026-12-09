@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import VariablesLesson from "./VariablesLesson";
 import OperationsLesson from "./OperationsLesson";
+import AssessmentScreen from "./AssessmentScreen";
+import { pythonAssessment } from "./assessment/python";
+import { getResult, saveResult } from "./assessment/storage";
+import type { Result } from "./assessment/types";
 
-type Screen = "home" | "lesson" | "variables" | "operations" | "editor";
+type Screen = "home" | "assessment" | "lesson" | "variables" | "operations" | "editor";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
@@ -41,6 +45,7 @@ export default function App() {
   const [runtimeStatus, setRuntimeStatus] = useState("Runtime Python non ancora avviato");
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<LearningProgress>(readProgress);
+  const [assessmentResult, setAssessmentResult] = useState<Result | null>(() => getResult("python"));
   const [lastUnlocked, setLastUnlocked] = useState<number | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const isCorrect = answer === "output";
@@ -80,8 +85,16 @@ export default function App() {
   function openLesson() {
     setAnswer(null);
     setCompleted(false);
-    setScreen("lesson");
+    setScreen(assessmentResult ? "lesson" : "assessment");
   }
+
+  function completeAssessment(result: Result) {
+    saveResult(result);
+    setAssessmentResult(result);
+  }
+
+  function enterPythonLesson() { setAnswer(null); setCompleted(false); setScreen("lesson"); }
+  function openAssessment() { setScreen("assessment"); }
 
   function runPython() {
     setRunning(true);
@@ -108,6 +121,8 @@ export default function App() {
     }
     workerRef.current.postMessage({ code });
   }
+
+  if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onBack={() => setScreen("home")} />;
 
   if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
 
@@ -202,6 +217,7 @@ export default function App() {
         <div className="level-stats"><span><strong>{progress.completedMissions.length}/3</strong> missioni completate</span><span><strong>{progress.completedMissions.length}</strong> competenze sbloccate</span></div>
         {lastUnlocked && <p className="level-celebration" role="status">✨ Missione {lastUnlocked} completata! +50 XP. Continua così!</p>}
       </section>
+      <section className="course-skill-status" aria-label="Valutazione competenze Python"><div><p className="eyebrow">COMPETENZE PYTHON · INDIPENDENTI DAGLI XP</p><strong>{assessmentResult ? `Livello rilevato: ${assessmentResult.recommendedLevel}` : "Non hai ancora valutato il tuo livello"}</strong><p>{assessmentResult ? `${assessmentResult.percentage}% · ${assessmentResult.correct}/${assessmentResult.attempted} risposte corrette` : "Fai una breve valutazione per trovare il punto di partenza più adatto."}</p></div><button className="secondary-button" onClick={openAssessment} type="button">{assessmentResult ? "RIPETI VALUTAZIONE" : "VALUTA IL MIO LIVELLO"}</button></section>
       <section className="worlds-section" aria-labelledby="worlds-title">
         <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
         <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true">{world.icon}</span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>

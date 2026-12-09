@@ -53,3 +53,18 @@ test("mobile layout has no horizontal page overflow", async ({ page }) => {
   }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test("Python assessment can be skipped and is separate from XP", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await expect(page.getByRole("heading", { name: /Da dove partiamo/i })).toBeVisible();
+  await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
+  await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toBeVisible();
+  await page.locator("a.brand").first().click();
+  await page.getByRole("button", { name: /VALUTA IL MIO LIVELLO/i }).click();
+  await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
+  await expect(page.getByText(/LIVELLO 1 DI 3/i)).toBeVisible();
+  await expect(page.locator(".assessment-track")).toBeVisible();
+  await expect(page.locator(".level-xp")).toContainText("0 XP");
+});
