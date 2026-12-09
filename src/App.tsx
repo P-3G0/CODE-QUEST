@@ -89,7 +89,12 @@ export default function App() {
   function openLesson() {
     setAnswer(null);
     setCompleted(false);
-    setScreen(assessmentResult ? "lesson" : "assessment");
+    if (!assessmentResult) { setScreen("assessment"); return; }
+    // La valutazione determina il punto di ingresso, non gli XP.
+    // Intermedio = condizioni (missione 4); avanzato = argomento più avanzato attualmente disponibile.
+    if (assessmentResult.recommendedLevelId === "intermedio") setScreen("conditions");
+    else if (assessmentResult.recommendedLevelId === "avanzato") setScreen("loops");
+    else setScreen("lesson");
   }
 
   function completeAssessment(result: Result) {

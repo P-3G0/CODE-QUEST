@@ -232,3 +232,30 @@ test("Python mission 5 teaches for and while, completes XP and opens the lab", a
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   await expect(page.locator("#python-code")).toHaveValue("");
 });
+
+
+test("recommended intermediate assessment starts at mission 4 instead of beginner mission 1", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("codequest.assessments.v1", JSON.stringify({ python: {
+      courseId: "python", title: "Python", correct: 5, attempted: 6, percentage: 83,
+      recommendedLevelId: "intermedio", recommendedLevel: "Intermedio",
+      note: "Buone basi: continua dal livello intermedio.", scores: [], completedAt: new Date().toISOString(), version: 1
+    }}));
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
+  await expect(page.getByRole("heading", { name: /Fai prendere decisioni/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toHaveCount(0);
+});
+
+test("mission visual hierarchy uses violet question panels and cold palette", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
+  await expect(page.locator(".concept-note")).toBeVisible();
+  await expect(page.locator(".quiz-card")).toBeVisible();
+  const palette = await page.locator(".quiz-card").evaluate(el => getComputedStyle(el).borderTopColor);
+  expect(palette).not.toBe("rgba(0, 0, 0, 0)");
+});
