@@ -145,3 +145,31 @@ code { color: #9cecf5; background: #263648; border-radius: 4px; padding: 2px 5px
 .question-code { margin:12px 0 18px; padding:14px; border:1px solid #344158; border-radius:7px; background:#0d1422; color:#9cecf5; font:14px "DM Mono",monospace; }
 .secondary-button { width:100%; margin-top:10px; min-height:44px; }
 @media(max-width:600px){.variable-visual{padding:14px}.variable-visual-heading{font-size:8px}.variable-box{gap:9px;padding:14px}.variable-value{font-size:15px}}
+
+
+/* Expanded variables lesson: data types, reassignment and free practice */
+.previous-value { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:9px; margin:15px auto 0; color:#8493aa; font:10px "DM Mono",monospace; }
+.previous-value del { color:#e4a0b1; background:#392633; padding:5px 8px; border-radius:5px; }
+.change-arrow { color:#9d8df2; }
+.types-section { margin:34px 0 24px; }
+.types-section h2,.practice-card h2 { font-size:clamp(23px,4vw,30px); margin:0 0 9px; }
+.section-copy { color:#aebbd0; font-size:14px; line-height:1.65; margin:8px 0 17px; }
+.type-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0 12px; }
+.type-tab { min-height:44px; padding:9px 7px; border:1px solid #344158; border-radius:7px; background:#151e2e; color:#aebbd0; font:10px "DM Mono",monospace; cursor:pointer; }
+.type-tab-active { border-color:#7661d4; background:#292747; color:#d5ceff; box-shadow:inset 0 -2px #7661d4; }
+.type-example { padding:17px; border:1px solid #394765; border-radius:9px; background:linear-gradient(145deg,#19283b,#141d2c); }
+.type-example-code { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:#aebbd0; font:13px "DM Mono",monospace; }
+.type-example-code strong { color:#9cecf5; overflow-wrap:anywhere; }
+.type-example-value { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:17px; padding-top:13px; border-top:1px solid #344158; }
+.type-example-value span,.previous-value span,.practice-label { color:#8493aa; font:9px "DM Mono",monospace; letter-spacing:.1em; }
+.type-example-value strong { color:#a5e6b5; font:13px "DM Mono",monospace; overflow-wrap:anywhere; }
+.type-example > p { margin:12px 0 0; color:#b6c3d6; font-size:13px; line-height:1.6; }
+.type-reminder { margin-top:10px; padding:13px 15px; border-left:3px solid #9d8df2; background:#211f39; border-radius:0 7px 7px 0; }
+.type-reminder strong { color:#c8bfff; font-size:12px; }
+.type-reminder p { margin:5px 0 0; color:#c0c4d6; font-size:12px; line-height:1.55; }
+.practice-card { margin-top:28px; padding:22px; border:1px solid #394765; border-radius:11px; background:linear-gradient(145deg,#1a2940,#171f30); }
+.practice-label { display:block; margin:18px 0 8px; }
+.practice-editor { display:block; width:100%; min-height:160px; resize:vertical; padding:14px; border:1px solid #394765; border-radius:7px; outline:0; background:#0b111d; color:#dce8fa; font:12px/1.8 "DM Mono",monospace; }
+.practice-editor:focus-visible { border-color:#7661d4; box-shadow:0 0 0 2px #7661d433; }
+.primary-button:disabled { opacity:.45; cursor:not-allowed; }
+@media(max-width:600px){.type-tabs{grid-template-columns:1fr}.type-tab{min-height:40px}.practice-card{padding:16px}.previous-value{font-size:9px}}
