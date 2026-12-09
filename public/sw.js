@@ -1,5 +1,5 @@
-const CACHE_NAME = "code-quest-shell-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "code-quest-shell-v3";
+const APP_SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/codequest-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
