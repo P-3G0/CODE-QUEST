@@ -7,6 +7,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.locator(".level-xp")).toContainText("0 XP");
 
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toBeVisible();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
   await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
@@ -15,6 +16,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.reload();
   await expect(page.locator(".level-xp")).toContainText("50 XP");
   await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
+  await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
   await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
   await page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i }).click();
