@@ -61,7 +61,7 @@ export default function OperationsLesson({ onBack, onOpenLab }: Props) {
           <p className="section-copy">Studia l’esempio, poi scrivi tu le istruzioni nell’area vuota. L’esempio non viene eseguito automaticamente: devi costruire il tuo programma.</p>
           <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{practiceExample}</pre></div>
           <label className="practice-label" htmlFor="operations-practice">IL TUO CODICE PYTHON</label>
-          <textarea id="operations-practice" className="practice-editor" value={practiceCode} onChange={event => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
+          <textarea id="operations-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={event => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">ESEGUI NEL LABORATORIO PYTHON →</button>
         </section>
       </section>

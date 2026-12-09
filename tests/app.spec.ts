@@ -12,6 +12,9 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
 
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   const editor = page.locator("#python-code");
+  await expect(page.getByText(/esempio da studiare · non eseguibile/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /ESEGUI CODICE/i })).toBeDisabled();
+  await expect(editor).toHaveValue("");
   await editor.fill('print("CODE-QUEST Python OK")');
   await page.getByRole("button", { name: /ESEGUI CODICE/i }).click();
   await expect(page.locator(".output-content")).toContainText("CODE-QUEST Python OK", { timeout: 120_000 });
@@ -20,9 +23,13 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.locator("button.back-button").click();
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
   await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
+  await expect(page.locator("#variables-practice")).toHaveValue("");
+  await expect(page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i }).first()).toBeDisabled();
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }).click();
   await expect(page.getByRole("heading", { name: /Fai calcolare/i })).toBeVisible();
   await expect(page.locator(".calculator-panel")).toBeVisible();
+  await expect(page.locator("#operations-practice")).toHaveValue("");
+  await expect(page.getByRole("button", { name: /ESEGUI NEL LABORATORIO PYTHON/i })).toBeDisabled();
   await page.getByRole("button", { name: /DIVISIONE/i }).click();
   await expect(page.locator(".calculator-operator")).toHaveText("/");
 });
