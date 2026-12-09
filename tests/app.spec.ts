@@ -121,3 +121,46 @@ test("Python assessment scores answers and persists the recommended starting lev
     recommendedLevel: "Fondamenta",
   });
 });
+
+
+test("Python assessment stops at a level with two correct answers", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
+  await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
+
+  const correctByPrompt: Record<string, string> = {
+    'Che cosa visualizza print("Lotto A")?': "Il testo Lotto A nell’output",
+    'Dopo codice = "QC-18", che tipo di dato contiene codice?': "str",
+    "Dopo campioni = 12 e poi campioni = 15, cosa contiene la variabile?": "15",
+    "Quale valore è un numero decimale?": "98.6",
+    "Quale istruzione mostra il contenuto della variabile esito?": "print(esito)",
+    "Qual è il risultato di 7 + 3 * 2?": "13",
+  };
+
+  for (let i = 0; i < 3; i++) {
+    const prompt = (await page.locator(".assessment-question").innerText()).trim();
+    const correctLabel = correctByPrompt[prompt];
+    expect(correctLabel, `Domanda non mappata: ${prompt}`).toBeTruthy();
+    const options = page.locator(".answer-option");
+    const count = await options.count();
+    let target = -1;
+    for (let n = 0; n < count; n++) {
+      const label = await options.nth(n).innerText();
+      if (i < 2 ? label.includes(correctLabel) : !label.includes(correctLabel)) {
+        target = n;
+        break;
+      }
+    }
+    expect(target).toBeGreaterThanOrEqual(0);
+    await options.nth(target).click();
+    await page.getByRole("button", { name: /CONFERMA RISPOSTA/i }).click();
+    await page.getByRole("button", { name: i === 2 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
+  }
+
+  await expect(page.locator(".assessment-score")).toContainText("67%");
+  await expect(page.locator(".assessment-score")).toContainText("2 risposte corrette su 3");
+  await expect(page.locator(".assessment-level-result")).toContainText("Fondamenta");
+  await expect(page.locator(".assessment-level-result")).toContainText(/consolida/i);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.assessments.v1") || "{}"));
+  expect(saved.python).toMatchObject({ correct: 2, attempted: 3, percentage: 67, recommendedLevelId: "fondamenta" });
+});
