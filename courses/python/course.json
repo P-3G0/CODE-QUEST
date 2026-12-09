@@ -1,6 +1,6 @@
 {
   "id": "python",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Python: le basi",
   "language": "it",
   "description": "Il primo percorso per imparare a dare istruzioni al computer.",
@@ -63,8 +63,23 @@
             "concept-checkpoint",
             "free-code-practice"
           ]
+        },
+        {
+          "id": "python-005",
+          "title": "I cicli for e while",
+          "objective": "Ripetere istruzioni su sequenze e finché una condizione è vera, usare range() e aggiornare i contatori evitando cicli infiniti.",
+          "estimatedMinutes": 12,
+          "type": "interactive-loop-explorer-and-practice",
+          "status": "prototype",
+          "activities": [
+            "loop-iteration-explorer",
+            "for-range-demo",
+            "while-condition-demo",
+            "concept-checkpoint",
+            "free-code-practice"
+          ]
         }
       ]
     }
   ]
-}
+}\n

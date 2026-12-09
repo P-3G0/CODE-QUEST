@@ -269,3 +269,38 @@ code { color: #9cecf5; background: #263648; border-radius: 4px; padding: 2px 5px
 .condition-branch strong{display:block;margin-bottom:8px;color:#c9c1ff;font:12px "DM Mono",monospace}
 .condition-branch p{margin:0;color:#aebbd0;font-size:12px;line-height:1.55}
 @media(max-width:600px){.condition-explorer,.condition-visual{padding:15px}.condition-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.condition-controls{gap:8px}.condition-branches{grid-template-columns:1fr}}
+
+
+/* Welcome / splash presentation */
+.welcome-screen{min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#1d3154 0%,#101a2d 48%,#080e19 100%)}
+.welcome-panel{position:relative;z-index:0;width:min(100% - 36px,620px);min-height:min(760px,90svh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:44px 24px;border:1px solid #34466b;border-radius:24px;background:linear-gradient(155deg,rgba(24,38,64,.88),rgba(12,19,33,.94));box-shadow:0 28px 90px #050914aa}
+.welcome-glow{position:absolute;z-index:-1;width:70%;aspect-ratio:1;border-radius:50%;background:#6556d8;filter:blur(95px);opacity:.2;top:8%}
+.welcome-logo{display:block;width:min(72%,330px);max-height:270px;object-fit:contain;margin:0 auto 30px;filter:drop-shadow(0 14px 35px #02061788)}
+.welcome-panel>.eyebrow{color:#8eddec;letter-spacing:.22em}
+.welcome-panel h1{margin:8px 0 0;font-size:clamp(38px,9vw,66px);font-weight:900;letter-spacing:-.07em;color:#edf4ff}
+.welcome-panel h1 span{color:#a99aff}
+.welcome-copy{margin:12px 0 34px;color:#aab8cf;font-size:16px}
+.welcome-enter{width:min(100%,310px);min-height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border:1px solid #8a7ae8;border-radius:9px;background:linear-gradient(100deg,#6255c8,#3c8cbd);color:#fff;font:700 12px "DM Mono",monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 10px 34px #5b55c544}
+.welcome-enter:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.welcome-version{position:absolute;bottom:22px;color:#667791;font:9px "DM Mono",monospace;letter-spacing:.13em}
+
+/* Mission 05 — loops */
+.progress-loops{display:block;width:84%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#67e8f9,#8b70e8,#bd91f5)}
+.loop-explorer{margin:26px 0;padding:20px;border:1px solid #394765;border-radius:12px;background:linear-gradient(145deg,#1a2940,#171f30)}
+.loop-explorer h2,.loop-visual h2{margin:0 0 8px;font-size:clamp(22px,4vw,28px)}
+.loop-controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:18px 0}
+.loop-controls label{display:grid;gap:8px;color:#93a4c0;font:10px "DM Mono",monospace}
+.loop-controls input{width:100%;accent-color:#8b70e8}
+.loop-count{min-width:56px;padding:10px;border:1px solid #51458b;border-radius:8px;background:#211f39;color:#d5ceff;text-align:center;font:700 20px "DM Mono",monospace}
+.loop-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+.loop-tab{min-height:46px;border:1px solid #344158;border-radius:7px;background:#151e2e;color:#aebbd0;font:11px "DM Mono",monospace;cursor:pointer}
+.loop-tab-active{border-color:#7661d4;background:#292747;color:#d5ceff}
+.loop-steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.loop-step{display:grid;place-items:center;width:39px;height:39px;border:1px solid #3e7180;border-radius:8px;background:#102633;color:#9cecf5;font:700 13px "DM Mono",monospace}
+.loop-summary{margin:0;color:#aebbd0;font-size:12px;line-height:1.6}
+.loop-visual{margin:24px 0;padding:20px;border:1px solid #394765;border-radius:11px;background:#151f30}
+.loop-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.loop-visual-grid>div{padding:15px;border:1px solid #394765;border-radius:8px;background:#0d1422}
+.loop-visual-grid strong{display:block;margin-bottom:8px;color:#c9c1ff;font:12px "DM Mono",monospace}
+.loop-visual-grid p{margin:0;color:#aebbd0;font-size:12px;line-height:1.55}
+@media(max-width:600px){.welcome-panel{min-height:82svh;padding:30px 18px}.welcome-logo{width:82%;max-height:210px}.loop-explorer,.loop-visual{padding:15px}.loop-visual-grid{grid-template-columns:1fr}}

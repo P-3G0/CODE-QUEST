@@ -5,7 +5,7 @@ const requiredFiles = [
   "dist/index.html",
   "dist/manifest.webmanifest",
   "dist/sw.js",
-  "dist/icon.svg",
+  "dist/icon.svg",\n  "dist/codequest-logo.png",
   "dist/pyodide/pyodide.js",
   "dist/pyodide/pyodide.asm.wasm",
   "dist/pyodide/python_stdlib.zip",
@@ -28,7 +28,7 @@ assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
 const course = JSON.parse(readFileSync("courses/python/course.json", "utf8"));
 assert.equal(course.id, "python");
 const lessons = course.units?.flatMap((unit) => unit.lessons ?? []) ?? [];
-assert.ok(lessons.length >= 4, "Python course must expose at least four lessons");
+assert.ok(lessons.length >= 5, "Python course must expose at least five lessons");
 assert.ok(lessons.some((lesson) => /operaz|calcol/i.test(lesson.title ?? "")), "Arithmetic lesson must be registered");
 assert.ok(lessons.some((lesson) => /condizion|if \/ else/i.test(lesson.title ?? "")), "Conditional lesson must be registered");
 

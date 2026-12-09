@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import VariablesLesson from "./VariablesLesson";
 import OperationsLesson from "./OperationsLesson";
 import ConditionsLesson from "./ConditionsLesson";
+import LoopsLesson from "./LoopsLesson";
 import AssessmentScreen from "./AssessmentScreen";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
 
-type Screen = "home" | "assessment" | "lesson" | "variables" | "operations" | "conditions" | "editor";
+type Screen = "welcome" | "home" | "assessment" | "lesson" | "variables" | "operations" | "conditions" | "loops" | "editor";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
@@ -30,14 +31,14 @@ function readProgress(): LearningProgress {
     const saved = localStorage.getItem(PROGRESS_KEY);
     if (!saved) return { xp: 0, completedMissions: [] };
     const parsed = JSON.parse(saved) as LearningProgress;
-    return { xp: Math.max(0, Number(parsed.xp) || 0), completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions.filter((id) => [1, 2, 3, 4].includes(id)) : [] };
+    return { xp: Math.max(0, Number(parsed.xp) || 0), completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions.filter((id) => [1, 2, 3, 4, 5].includes(id)) : [] };
   } catch { return { xp: 0, completedMissions: [] }; }
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("home");
-  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations" | "conditions">("lesson");
-  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | "conditions" | null>(null);
+  const [screen, setScreen] = useState<Screen>("welcome");
+  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations" | "conditions" | "loops">("lesson");
+  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | "conditions" | "loops" | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState("");
@@ -81,7 +82,7 @@ export default function App() {
     setOutput("Prima scrivi una o più istruzioni Python: poi potrai eseguirle.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
-    setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : from === "operations" ? "conditions" : null);
+    setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : from === "operations" ? "conditions" : from === "conditions" ? "loops" : null);
     setScreen("editor");
   }
 
@@ -125,13 +126,27 @@ export default function App() {
     workerRef.current.postMessage({ code });
   }
 
+  if (screen === "welcome") return (
+    <main className="app-shell welcome-screen">
+      <section className="welcome-panel" aria-label="Presentazione CODE-QUEST">
+        <div className="welcome-glow" />
+        <img className="welcome-logo" src="/codequest-logo.png" alt="Logo CODE-QUEST" />
+        <p className="eyebrow">LEARN · BUILD · LEVEL UP</p>
+        <h1>CODE<span>QUEST</span></h1>
+        <p className="welcome-copy">La tua prossima skill inizia qui.</p>
+        <button className="welcome-enter" onClick={() => setScreen("home")} type="button">ENTRA NELL'ACADEMY <span>→</span></button>
+        <span className="welcome-version">ALPHA · BUILDING YOUR NEXT LEVEL</span>
+      </section>
+    </main>
+  );
+
   if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onBack={() => setScreen("home")} />;
 
   if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
 
   if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} onComplete={() => completeMission(3)} onNext={openConditions} />;
 
-  if (screen === "conditions") return <ConditionsLesson onBack={() => setScreen("operations")} onOpenLab={(nextCode) => openEditor(nextCode, "conditions")} onComplete={() => completeMission(4)} />;
+  if (screen === "conditions") return <ConditionsLesson onBack={() => setScreen("operations")} onOpenLab={(nextCode) => openEditor(nextCode, "conditions")} onComplete={() => completeMission(4)} onNext={() => setScreen("loops")} />;\n\n  if (screen === "loops") return <LoopsLesson onBack={() => setScreen("conditions")} onOpenLab={(nextCode) => openEditor(nextCode, "loops")} onComplete={() => completeMission(5)} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
@@ -219,7 +234,7 @@ export default function App() {
       <section className="learning-level" aria-label="Il tuo livello di apprendimento">
         <div className="level-topline"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Il tuo livello</h2></div><span className="level-xp">⚡ {progress.xp} XP</span></div>
         <div className="level-main"><span className="level-emblem">{currentLevel.icon}</span><div className="level-details"><div className="level-name-row"><strong>{currentLevel.name}</strong><span>LVL {currentLevelIndex + 1}</span></div><div className="level-track" role="progressbar" aria-label="Avanzamento verso il prossimo livello" aria-valuenow={Math.round(levelProgress)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${levelProgress}%` }} /></div><p>{nextLevel ? `${Math.max(0, nextLevel.minXp - progress.xp)} XP al livello ${currentLevelIndex + 2} · ${nextLevel.name}` : "Hai raggiunto il livello massimo attuale!"}</p></div></div>
-        <div className="level-stats"><span><strong>{progress.completedMissions.length}/4</strong> missioni completate</span><span><strong>{progress.completedMissions.length}</strong> competenze sbloccate</span></div>
+        <div className="level-stats"><span><strong>{progress.completedMissions.length}/5</strong> missioni completate</span><span><strong>{progress.completedMissions.length}</strong> competenze sbloccate</span></div>
         {lastUnlocked && <p className="level-celebration" role="status">✨ Missione {lastUnlocked} completata! +50 XP. Continua così!</p>}
       </section>
       <section className="course-skill-status" aria-label="Valutazione competenze Python"><div><p className="eyebrow">COMPETENZE PYTHON · INDIPENDENTI DAGLI XP</p><strong>{assessmentResult ? `Livello rilevato: ${assessmentResult.recommendedLevel}` : "Non hai ancora valutato il tuo livello"}</strong><p>{assessmentResult ? `${assessmentResult.percentage}% · ${assessmentResult.correct}/${assessmentResult.attempted} risposte corrette` : "Fai una breve valutazione per trovare il punto di partenza più adatto."}</p></div><button className="secondary-button" onClick={openAssessment} type="button">{assessmentResult ? "RIPETI VALUTAZIONE" : "VALUTA IL MIO LIVELLO"}</button></section>
