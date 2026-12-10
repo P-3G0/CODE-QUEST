@@ -549,3 +549,9 @@ body { background-color: #101A35; color: #F0F2FF; }
   border: 2px solid var(--cq-magenta);
   box-shadow: 5px 5px 0 var(--cq-violet);
 }
+
+
+/* Mobile hit-testing: il contenitore del checkpoint non deve coprire i controlli successivi. */
+.quiz-card { pointer-events: none; }
+.quiz-card .answer-option { pointer-events: auto; }
+.next-step { position: relative; z-index: 1; }

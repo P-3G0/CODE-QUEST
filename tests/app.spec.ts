@@ -262,17 +262,6 @@ test("mission visual hierarchy uses violet question panels and cold palette", as
 });
 
 
-test("8-bit theme can be selected and persists after reload",async({page})=>{
- await page.goto("/");
- await expect(page.locator(".hero")).toBeVisible({timeout:8000});
- await page.getByRole("button",{name:/Attiva grafica 8-bit/i}).click();
- await expect(page.locator("html")).toHaveAttribute("data-theme","8bit");
- await page.reload();
- await expect(page.locator(".hero")).toBeVisible({timeout:8000});
- await expect(page.locator("html")).toHaveAttribute("data-theme","8bit");
- await page.getByRole("button",{name:/Attiva grafica moderna/i}).click();
- await expect(page.locator("html")).toHaveAttribute("data-theme","modern");
-});
 
 test("8-bit theme can be enabled and persists after reload", async ({ page }) => {
   await page.goto("/");
