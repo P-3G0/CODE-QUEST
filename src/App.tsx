@@ -4,6 +4,7 @@ import OperationsLesson from "./OperationsLesson";
 import ConditionsLesson from "./ConditionsLesson";
 import LoopsLesson from "./LoopsLesson";
 import AssessmentScreen from "./AssessmentScreen";
+import ThemeToggle from "./ThemeToggle";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
@@ -53,6 +54,11 @@ export default function App() {
   const isCorrect = answer === "output";
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+  useEffect(() => {
+    if (screen !== "welcome") return;
+    const timeout = window.setTimeout(() => setScreen("home"), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [screen]);
   useEffect(() => {
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Storage may be unavailable: the session still works. */ }
   }, [progress]);
@@ -135,11 +141,11 @@ export default function App() {
     <main className="app-shell welcome-screen">
       <section className="welcome-panel" aria-label="Presentazione CODE-QUEST">
         <div className="welcome-glow" />
-        <img className="welcome-logo" src="/codequest-logo.png" alt="Logo CODE-QUEST" />
+        <ThemeToggle /><img className="welcome-logo" src="/codequest-logo.png" alt="Logo CODE-QUEST" />
         <p className="eyebrow">LEARN · BUILD · LEVEL UP</p>
         <h1>CODE<span>QUEST</span></h1>
         <p className="welcome-copy">La tua prossima skill inizia qui.</p>
-        <button className="welcome-enter" onClick={() => setScreen("home")} type="button">ENTRA NELL'ACADEMY <span>→</span></button>
+        <p className="welcome-auto-entry">ACCESSO AUTOMATICO ALL’ACADEMY · 5 SECONDI</p>
         <span className="welcome-version">ALPHA · BUILDING YOUR NEXT LEVEL</span>
       </section>
     </main>
@@ -160,7 +166,7 @@ export default function App() {
       <header className="topbar">
         <button className="back-button" onClick={() => setScreen(editorReturnScreen)} type="button">← Lezione</button>
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
-        <span className="beta-label">PYTHON LAB</span>
+        <span className="beta-label">PYTHON LAB</span><ThemeToggle />
       </header>
       <section className="editor-wrap">
         <p className="eyebrow">LABORATORIO · PYTHON REALE</p>
@@ -197,7 +203,7 @@ export default function App() {
       <header className="topbar">
         <button className="back-button" onClick={() => setScreen("home")} type="button">← Academy</button>
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
-        <span className="beta-label">MISSIONE 01</span>
+        <span className="beta-label">MISSIONE 01</span><ThemeToggle />
       </header>
       <section className="lesson-wrap">
         <div className="lesson-progress"><span /></div>
@@ -231,7 +237,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <header className="topbar"><a className="brand" href="/" aria-label="CODE-QUEST home"><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">ALPHA · 0.2</span></header>
+      <header className="topbar"><a className="brand" href="/" aria-label="CODE-QUEST home"><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">ALPHA · 0.2</span><ThemeToggle /></header>
       <section className="hero">
         <p className="eyebrow">LA TUA PROSSIMA SKILL INIZIA QUI</p>
         <h1>Impara. Prova.<br /><span>Fai level up.</span></h1>

@@ -4,7 +4,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "CODEQUEST" })).toBeVisible();
   await expect(page.locator(".welcome-logo")).toHaveAttribute("src", "/codequest-logo.png");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole("heading", { name: /La tua Academy/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Il tuo livello/i })).toBeVisible();
   await expect(page.locator(".level-xp")).toContainText("0 XP");
@@ -19,7 +19,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.reload();
   await expect(page.getByRole("heading", { name: "CODEQUEST" })).toBeVisible();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(50);
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
@@ -54,7 +54,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
 test("mobile layout has no horizontal page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole("heading", { name: /Fai level up/i })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -66,7 +66,7 @@ test("mobile layout has no horizontal page overflow", async ({ page }) => {
 
 test("Python assessment can be skipped and is separate from XP", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await expect(page.getByRole("heading", { name: /Da dove partiamo/i })).toBeVisible();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
@@ -83,7 +83,7 @@ test("Python assessment can be skipped and is separate from XP", async ({ page }
 
 test("Python assessment scores answers and persists the recommended starting level", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
 
@@ -134,7 +134,7 @@ test("Python assessment scores answers and persists the recommended starting lev
 
 test("Python assessment stops at a level with two correct answers", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /INIZIA LA VALUTAZIONE/i }).click();
 
@@ -178,7 +178,7 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
 
 test("Python mission 4 teaches if/else and opens the real Python lab", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
 
@@ -211,7 +211,7 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
 
 test("Python mission 5 teaches for and while, completes XP and opens the lab", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
@@ -244,7 +244,7 @@ test("recommended intermediate assessment starts at mission 4 instead of beginne
     }}));
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA DAL LIVELLO INTERMEDIO/i }).click();
   await expect(page.getByRole("heading", { name: /Fai prendere decisioni/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toHaveCount(0);
@@ -252,11 +252,24 @@ test("recommended intermediate assessment starts at mission 4 instead of beginne
 
 test("mission visual hierarchy uses violet question panels and cold palette", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /ENTRA NELL.ACADEMY/i }).click();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await expect(page.locator(".concept-note")).toBeVisible();
   await expect(page.locator(".quiz-card")).toBeVisible();
   const palette = await page.locator(".quiz-card").evaluate(el => getComputedStyle(el).borderTopColor);
   expect(palette).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+
+test("8-bit theme can be selected and persists after reload",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator(".hero")).toBeVisible({timeout:8000});
+ await page.getByRole("button",{name:/Attiva grafica 8-bit/i}).click();
+ await expect(page.locator("html")).toHaveAttribute("data-theme","8bit");
+ await page.reload();
+ await expect(page.locator(".hero")).toBeVisible({timeout:8000});
+ await expect(page.locator("html")).toHaveAttribute("data-theme","8bit");
+ await page.getByRole("button",{name:/Attiva grafica moderna/i}).click();
+ await expect(page.locator("html")).toHaveAttribute("data-theme","modern");
 });
