@@ -82,6 +82,8 @@ code { color: #D4D9FF; background: #263648; border-radius: 4px; padding: 2px 5px
 .quiz-card .eyebrow { margin-bottom: 10px; }
 .quiz-card h2 { font-size: 21px; line-height: 1.45; margin-bottom: 18px; }
 .answer-list { position: relative; z-index: 0; display: grid; gap: 10px; }
+/* Dopo una risposta corretta le opzioni non devono coprire il pulsante successivo su mobile. */
+.answer-list:has(+ .feedback-correct) { pointer-events: none; }
 .answer-option { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 13px 14px; text-align: left; border: 1px solid #5545A8; border-radius: 8px; background: #1c294b; color: #D4D9FF; cursor: pointer; line-height: 1.5; font-size: 13px; }
 .answer-option:hover, .answer-selected { border-color: #76C9F5; background: #1b3040; }
 .answer-radio { color: #A9A1FF; font-size: 15px; }
