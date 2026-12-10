@@ -85,7 +85,7 @@ code { color: #D4D9FF; background: #263648; border-radius: 4px; padding: 2px 5px
 .answer-option { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 13px 14px; text-align: left; border: 1px solid #5545A8; border-radius: 8px; background: #1c294b; color: #D4D9FF; cursor: pointer; line-height: 1.5; font-size: 13px; }
 .answer-option:hover, .answer-selected { border-color: #76C9F5; background: #1b3040; }
 .answer-radio { color: #A9A1FF; font-size: 15px; }
-.feedback { padding: 13px 15px; border-radius: 8px; margin-top: 15px; font-size: 13px; }
+.feedback { padding: 13px 15px; border-radius: 8px; margin-top: 15px; font-size: 13px; } pointer-events: none;
 .feedback p { margin: 5px 0 0; line-height: 1.5; color: #c3ccda; }
 .feedback-correct { border: 1px solid #347b69; background: #15342f; color: #9ce9c7; }
 .feedback-wrong { border: 1px solid #8a653a; background: #35291d; color: #f4c78c; }
