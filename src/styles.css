@@ -94,7 +94,8 @@ code { color: #D4D9FF; background: #263648; border-radius: 4px; padding: 2px 5px
 .primary-button { width: 100%; margin-top: 17px; padding: 13px 16px; border: 0; border-radius: 7px; background: var(--cyan); color: #10202b; font: 500 11px "DM Mono", monospace; letter-spacing: .06em; cursor: pointer; }
 .primary-button:hover { filter: brightness(1.06); }
 /* Mantiene il CTA della lezione sopra gli elementi del feedback su viewport mobile. */
-.quiz-card .primary-button { position: relative; z-index: 10; isolation: isolate; }
+.quiz-card { position: relative; isolation: isolate; }
+.quiz-card .primary-button { position: relative; z-index: 100; isolation: isolate; pointer-events: auto !important; touch-action: manipulation; }
 .completion-note { color: #9ce9c7; font-size: 13px; line-height: 1.5; margin: 14px 0 0; }
 @media (max-width: 600px) { .lesson-wrap { padding-top: 28px; } .quiz-card { padding: 17px; } .lesson-intro { font-size: 14px; } }
 
