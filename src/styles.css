@@ -81,18 +81,18 @@ code { color: #D4D9FF; background: #263648; border-radius: 4px; padding: 2px 5px
 .quiz-card { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 23px; }
 .quiz-card .eyebrow { margin-bottom: 10px; }
 .quiz-card h2 { font-size: 21px; line-height: 1.45; margin-bottom: 18px; }
-.answer-list { display: grid; gap: 10px; }
+.answer-list { position: relative; z-index: 0; display: grid; gap: 10px; }
 .answer-option { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 13px 14px; text-align: left; border: 1px solid #5545A8; border-radius: 8px; background: #1c294b; color: #D4D9FF; cursor: pointer; line-height: 1.5; font-size: 13px; }
 .answer-option:hover, .answer-selected { border-color: #76C9F5; background: #1b3040; }
 .answer-radio { color: #A9A1FF; font-size: 15px; }
-.feedback { padding: 13px 15px; border-radius: 8px; margin-top: 15px; font-size: 13px; } pointer-events: none;
+.feedback { position: relative; z-index: 1; padding: 13px 15px; border-radius: 8px; margin-top: 15px; font-size: 13px; pointer-events: none; }
 .feedback p { margin: 5px 0 0; line-height: 1.5; color: #c3ccda; }
 .feedback-correct { border: 1px solid #347b69; background: #15342f; color: #9ce9c7; }
 .feedback-wrong { border: 1px solid #8a653a; background: #35291d; color: #f4c78c; }
 .primary-button { width: 100%; margin-top: 17px; padding: 13px 16px; border: 0; border-radius: 7px; background: var(--cyan); color: #10202b; font: 500 11px "DM Mono", monospace; letter-spacing: .06em; cursor: pointer; }
 .primary-button:hover { filter: brightness(1.06); }
 /* Mantiene il CTA della lezione sopra gli elementi del feedback su viewport mobile. */
-.quiz-card .primary-button { position: relative; z-index: 5; isolation: isolate; }
+.quiz-card .primary-button { position: relative; z-index: 10; isolation: isolate; }
 .completion-note { color: #9ce9c7; font-size: 13px; line-height: 1.5; margin: 14px 0 0; }
 @media (max-width: 600px) { .lesson-wrap { padding-top: 28px; } .quiz-card { padding: 17px; } .lesson-intro { font-size: 14px; } }
 
