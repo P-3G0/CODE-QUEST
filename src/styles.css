@@ -458,3 +458,94 @@ body{background:#101A35;color:#F0F2FF}
 :root[data-theme="8bit"] h1,:root[data-theme="8bit"] h2,:root[data-theme="8bit"] h3,:root[data-theme="8bit"] .hero-copy,:root[data-theme="8bit"] .lesson-intro,:root[data-theme="8bit"] .section-copy{font-family:"DM Mono","Courier New",monospace;letter-spacing:-.04em}
 :root[data-theme="8bit"] .world-card-active,:root[data-theme="8bit"] .mini-lab-task{border:2px solid #d901fd;box-shadow:5px 5px 0 #5545A8}
 :root[data-theme="8bit"] .brand-mark{box-shadow:3px 3px 0 #d901fd}
+
+/* CODE-QUEST brand system — palette richiesta */
+:root {
+  --cq-cyan: #00E5F5;
+  --cq-blue: #087BFA;
+  --cq-violet: #5427E8;
+  --cq-magenta: #D000E8;
+  --cyan: var(--cq-cyan);
+  --violet: var(--cq-violet);
+  --violet-light: var(--cq-violet);
+  --line: var(--cq-violet);
+  --panel: #142247;
+  --muted: #B9C8F5;
+}
+body { background-color: #101A35; color: #F0F2FF; }
+.eyebrow, .hero-meta, .beta-label, .world-count, .status, .footer-muted,
+.brand-accent, .brand-mark { color: var(--cq-cyan); }
+.primary-button, .welcome-enter {
+  background: linear-gradient(105deg, var(--cq-blue), var(--cq-violet) 58%, var(--cq-magenta));
+  border-color: var(--cq-cyan);
+  color: #FFFFFF;
+  box-shadow: 0 5px 18px #087BFA44;
+}
+.start-button, .run-button {
+  background: linear-gradient(105deg, var(--cq-blue), var(--cq-violet));
+  border-color: var(--cq-cyan);
+  color: #FFFFFF;
+}
+.quiz-card, .practice-card, .learning-level, .world-card, .course-skill-status,
+.variable-visual, .operator-explorer, .condition-explorer, .condition-visual,
+.loop-explorer, .loop-visual, .assessment-question-panel {
+  border-color: var(--cq-violet);
+}
+.quiz-card { background: linear-gradient(145deg, #1B2B52, #142247); }
+.answer-option { border-color: #354D91; background: #101A35; }
+.answer-option:hover, .answer-selected {
+  border-color: var(--cq-cyan);
+  background: #172D5B;
+  box-shadow: inset 3px 0 var(--cq-magenta);
+}
+.concept-note { border-left-color: var(--cq-cyan); }
+.concept-note strong, .type-reminder strong { color: var(--cq-cyan); }
+.lesson-progress span, .assessment-track span {
+  background: linear-gradient(90deg, var(--cq-cyan), var(--cq-blue), var(--cq-violet), var(--cq-magenta));
+}
+.mini-lab-task { border-color: var(--cq-magenta); border-left-color: var(--cq-magenta); }
+.theme-toggle { border-color: var(--cq-violet); background: #172B56; color: #F0F2FF; }
+:root[data-theme="8bit"] {
+  --panel: #142247;
+  --line: var(--cq-violet);
+}
+:root[data-theme="8bit"] body {
+  background-color: #101A35;
+  background-image:
+    linear-gradient(#087BFA22 1px, transparent 1px),
+    linear-gradient(90deg, #087BFA22 1px, transparent 1px);
+  background-size: 16px 16px;
+  image-rendering: pixelated;
+}
+:root[data-theme="8bit"] .world-card,
+:root[data-theme="8bit"] .learning-level,
+:root[data-theme="8bit"] .quiz-card,
+:root[data-theme="8bit"] .practice-card,
+:root[data-theme="8bit"] .operator-explorer,
+:root[data-theme="8bit"] .condition-explorer,
+:root[data-theme="8bit"] .loop-explorer,
+:root[data-theme="8bit"] .assessment-question-panel {
+  border: 2px solid var(--cq-violet);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 #087BFA66;
+}
+:root[data-theme="8bit"] .primary-button,
+:root[data-theme="8bit"] .start-button,
+:root[data-theme="8bit"] .run-button,
+:root[data-theme="8bit"] .theme-toggle,
+:root[data-theme="8bit"] .answer-option,
+:root[data-theme="8bit"] .type-tab,
+:root[data-theme="8bit"] .operator-tab,
+:root[data-theme="8bit"] .condition-tab,
+:root[data-theme="8bit"] .loop-tab {
+  border-radius: 0;
+  border-width: 2px;
+  box-shadow: 3px 3px 0 var(--cq-magenta);
+  font-family: "DM Mono", "Courier New", monospace;
+  letter-spacing: .02em;
+}
+:root[data-theme="8bit"] .world-card-active,
+:root[data-theme="8bit"] .mini-lab-task {
+  border: 2px solid var(--cq-magenta);
+  box-shadow: 5px 5px 0 var(--cq-violet);
+}

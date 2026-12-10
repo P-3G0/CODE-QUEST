@@ -13,7 +13,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await expect(page.getByRole("heading", { name: /Dai un'istruzione/i })).toBeVisible();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
-  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+
   await page.locator("a.brand").first().click();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(50);
   await page.reload();
@@ -23,7 +23,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
-  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+
   await page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i }).click();
 
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
@@ -183,7 +183,7 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
 
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
-  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
 
   await page.getByRole("button", { name: /La variabile contiene 15/i }).click();
@@ -215,7 +215,7 @@ test("Python mission 5 teaches for and while, completes XP and opens the lab", a
   await page.getByRole("button", { name: /INIZIA LA PRIMA MISSIONE/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
-  await page.getByRole("button", { name: /CONCLUDI LA MISSIONE/i }).click();
+
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
   await page.getByRole("button", { name: /La variabile contiene 15/i }).click();
   await page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }).click();
@@ -272,4 +272,16 @@ test("8-bit theme can be selected and persists after reload",async({page})=>{
  await expect(page.locator("html")).toHaveAttribute("data-theme","8bit");
  await page.getByRole("button",{name:/Attiva grafica moderna/i}).click();
  await expect(page.locator("html")).toHaveAttribute("data-theme","modern");
+});
+
+test("8-bit theme can be enabled and persists after reload", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await page.getByRole("button", { name: /Attiva grafica 8-bit/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "8bit");
+  await page.reload();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "8bit");
+  await page.getByRole("button", { name: /Attiva grafica moderna/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "modern");
 });

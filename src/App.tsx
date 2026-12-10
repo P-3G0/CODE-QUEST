@@ -225,11 +225,11 @@ export default function App() {
               { id: "output", label: "La parola Analisi viene mostrata nell'output." },
               { id: "variable", label: "Viene creata automaticamente una variabile." },
               { id: "delete", label: "Il programma cancella la parola Analisi." },
-            ].map((option) => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => { setAnswer(option.id); setCompleted(false); }} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}
+            ].map((option) => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => { setAnswer(option.id); const correct = option.id === "output"; setCompleted(correct); if (correct) completeMission(1); }} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}
           </div>
-          {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +10 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
+          {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +50 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
         </section>
-        {isCorrect && <div className="quiz-actions"><button className="primary-button" onClick={() => { setCompleted(true); completeMission(1); }} type="button">{completed ? "MISSIONE COMPLETATA ✓" : "CONCLUDI LA MISSIONE →"}</button></div>}
+        
         {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
       </section>
     </main>
