@@ -551,7 +551,11 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 
 
-/* Mobile hit-testing: il contenitore del checkpoint non deve coprire i controlli successivi. */
+/* Mobile hit-testing: i contenitori decorativi non devono intercettare i tap. */
+.lesson-wrap { pointer-events: none; }
+.lesson-wrap > * { pointer-events: auto; }
 .quiz-card { pointer-events: none; }
 .quiz-card .answer-option { pointer-events: auto; }
+.completion-note { pointer-events: none; }
 .next-step { position: relative; z-index: 1; }
+.next-step button { position: relative; z-index: 2; pointer-events: auto; }
