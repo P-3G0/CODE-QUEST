@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LessonLayout from "./LessonLayout";
 
 type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void };
 
@@ -13,9 +14,8 @@ export default function LoopsLesson({ onBack, onOpenLab, onComplete }: Props) {
     ? `for numero in range(1, ${count + 1}):\n    print("Campione", numero)`
     : `contatore = 1\nwhile contatore <= ${count}:\n    print("Campione", contatore)\n    contatore += 1`;
   function choose(id: string) { setAnswer(id); if (id === "for") onComplete(); }
-  return <main className="app-shell">
-    <header className="topbar"><button className="back-button" onClick={onBack} type="button">← Missione 4</button><a className="brand" href="/" onClick={(event) => event.preventDefault()}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">MISSIONE 05</span></header>
-    <section className="lesson-wrap">
+  return <LessonLayout backLabel="← Missione 4" missionLabel="MISSIONE 05" onBack={onBack}>
+
       <div className="lesson-progress"><span className="progress-loops" /></div>
       <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
       <div className="lesson-kicker">🐍 <span>QUINTA MISSIONE · 10–12 MIN</span></div>
@@ -47,6 +47,5 @@ export default function LoopsLesson({ onBack, onOpenLab, onComplete }: Props) {
         <textarea id="loops-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event)=>setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
         <button className="primary-button" disabled={!practiceCode.trim()} onClick={()=>onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
       </section>
-    </section>
-  </main>;
+  </LessonLayout>;
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LessonLayout from "./LessonLayout";
 
 type Props = {
   onBack: () => void;
@@ -29,13 +30,8 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext, onComplete 
   const selectedExample = dataExamples.find((item) => item.id === selectedType) ?? dataExamples[0];
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <button className="back-button" onClick={onBack} type="button">← Missione 1</button>
-        <a className="brand" href="/" onClick={(event) => event.preventDefault()}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
-        <span className="beta-label">MISSIONE 02</span>
-      </header>
-      <section className="lesson-wrap">
+    <LessonLayout backLabel="← Missione 1" missionLabel="MISSIONE 02" onBack={onBack}>
+
         <div className="lesson-progress"><span className="progress-variables" /></div>
         <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
         <div className="lesson-kicker">🐍 <span>SECONDA MISSIONE · 8–10 MIN</span></div>
@@ -86,7 +82,6 @@ export default function VariablesLesson({ onBack, onOpenLab, onNext, onComplete 
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
           <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE OPERAZIONI →</button>
         </section>
-      </section>
-    </main>
+    </LessonLayout>
   );
 }

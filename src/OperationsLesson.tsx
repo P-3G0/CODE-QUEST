@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LessonLayout from "./LessonLayout";
 
 type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void; onNext: () => void; };
 
@@ -21,9 +22,8 @@ export default function OperationsLesson({ onBack, onOpenLab, onComplete, onNext
   const correct = answer === "b";
 
   return (
-    <main className="app-shell">
-      <header className="topbar"><button className="back-button" onClick={onBack} type="button">← Missione 2</button><a className="brand" href="/" onClick={(event) => event.preventDefault()}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">MISSIONE 03</span></header>
-      <section className="lesson-wrap">
+    <LessonLayout backLabel="← Missione 2" missionLabel="MISSIONE 03" onBack={onBack}>
+
         <div className="lesson-progress"><span className="progress-operations" /></div>
         <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
         <div className="lesson-kicker">🐍 <span>TERZA MISSIONE · 8–10 MIN</span></div>
@@ -66,7 +66,6 @@ export default function OperationsLesson({ onBack, onOpenLab, onComplete, onNext
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
           <button className="secondary-button" onClick={onNext} type="button">PROSEGUI · IMPARA LE CONDIZIONI →</button>
         </section>
-      </section>
-    </main>
+    </LessonLayout>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LessonLayout from "./LessonLayout";
 
 type Props = { onBack: () => void; onOpenLab: (code: string) => void; onComplete: () => void; onNext: () => void };
 
@@ -27,9 +28,8 @@ export default function ConditionsLesson({ onBack, onOpenLab, onComplete, onNext
   }
 
   return (
-    <main className="app-shell">
-      <header className="topbar"><button className="back-button" onClick={onBack} type="button">← Missione 3</button><a className="brand" href="/" onClick={(event) => event.preventDefault()}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">MISSIONE 04</span></header>
-      <section className="lesson-wrap">
+    <LessonLayout backLabel="← Missione 3" missionLabel="MISSIONE 04" onBack={onBack}>
+
         <div className="lesson-progress"><span className="progress-conditions" /></div>
         <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
         <div className="lesson-kicker">🐍 <span>QUARTA MISSIONE · 8–10 MIN</span></div>
@@ -75,7 +75,6 @@ export default function ConditionsLesson({ onBack, onOpenLab, onComplete, onNext
           <textarea id="conditions-practice" className="practice-editor" value={practiceCode} placeholder="Scrivi qui il tuo codice…" onChange={(event) => setPracticeCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off"/>
           <button className="primary-button" disabled={!practiceCode.trim()} onClick={() => onOpenLab(practiceCode)} type="button">TESTA IL TUO CODICE →</button>
         </section>
-      </section>
-    </main>
+    </LessonLayout>
   );
 }

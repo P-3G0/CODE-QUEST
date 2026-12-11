@@ -5,6 +5,7 @@ import ConditionsLesson from "./ConditionsLesson";
 import LoopsLesson from "./LoopsLesson";
 import AssessmentScreen from "./AssessmentScreen";
 import ThemeToggle from "./ThemeToggle";
+import LessonLayout from "./LessonLayout";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
@@ -199,13 +200,8 @@ export default function App() {
   );
 
   if (screen === "lesson") return (
-    <main className="app-shell lesson-screen">
-      <header className="topbar">
-        <button className="back-button" onClick={() => setScreen("home")} type="button">← Academy</button>
-        <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
-        <span className="beta-label">MISSIONE 01</span><ThemeToggle />
-      </header>
-      <section className="lesson-wrap">
+    <LessonLayout backLabel="← Academy" missionLabel="MISSIONE 01" onBack={() => setScreen("home")}> 
+
         <div className="lesson-progress"><span /></div>
         <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
         <div className="lesson-kicker">🐍 <span>PRIMA MISSIONE</span></div>
@@ -230,9 +226,8 @@ export default function App() {
           {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +50 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
         </section>
         
-      </section>
       {completed && <div className="next-step lesson-next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
-    </main>
+    </LessonLayout>
   );
 
   return (

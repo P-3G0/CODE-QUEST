@@ -553,3 +553,41 @@ body { background-color: #101A35; color: #F0F2FF; }
 
 /* Azioni di completamento: stessa larghezza del contenuto della lezione. */
 .lesson-next-step { width: min(760px, 100%); margin: 12px auto 70px; }
+
+
+/* Layout didattico unificato: contenuto e azioni condividono lo stesso flusso. */
+.lesson-screen {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+.lesson-screen .topbar { flex: 0 0 auto; }
+.lesson-screen .lesson-wrap {
+  display: flex;
+  width: min(760px, 100%);
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-self: center;
+  padding: clamp(28px, 5vw, 42px) 0 36px;
+}
+.lesson-next-step {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 20px 0 0;
+  padding: 18px;
+  border: 1px solid var(--cq-violet);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #142B50, #101A35);
+}
+.lesson-next-step .completion-note { margin: 0 0 4px; }
+.lesson-next-step button,
+.lesson-screen .answer-option,
+.lesson-screen .practice-card > button {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+@media (max-width: 600px) {
+  .lesson-screen .lesson-wrap { padding-top: 24px; padding-bottom: 28px; }
+  .lesson-next-step { padding: 14px; border-radius: 8px; }
+}
