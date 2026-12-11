@@ -556,10 +556,5 @@ body { background-color: #101A35; color: #F0F2FF; }
 .lesson-next-step { width: min(760px, 100%); margin: 12px auto 70px; overflow-anchor: none; }
 
 
-/* Mobile hit-testing: la schermata lezione non deve creare superfici trasparenti sopra le CTA. */
-.lesson-screen { pointer-events: none; }
-.lesson-screen > * { pointer-events: auto; }
-.lesson-screen > .lesson-wrap { pointer-events: none; }
-.lesson-screen > .lesson-wrap > * { pointer-events: auto; }
-.lesson-screen .lesson-next-step { position: relative; z-index: 1; pointer-events: auto; }
-.lesson-screen .completion-note { pointer-events: none; }
+/* CTA missione: livello di sovrapposizione esplicito, senza alterare il hit-testing dei discendenti. */
+.lesson-screen .lesson-next-step { position: relative; z-index: 2; }
