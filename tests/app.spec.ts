@@ -2,8 +2,8 @@ import { test, expect, type Locator } from "@playwright/test";
 
 async function clickCentered(locator: Locator) {
   await expect(locator).toBeVisible();
-  await locator.scrollIntoViewIfNeeded();
-  const hitTest = await locator.evaluate((element) => {
+
+  const diagnoseHitTest = async () => locator.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
@@ -28,13 +28,18 @@ async function clickCentered(locator: Locator) {
       viewport: { width: innerWidth, height: innerHeight },
       intended: describe(element),
       hit: describe(target),
-      ancestors: Array.from((target || element).parentElement ? (target || element).parentElement!.closest("main")?.querySelectorAll(".lesson-wrap, .next-step, .lesson-next-step, .completion-note, button") || [] : []).slice(0, 20).map(describe),
+      scroll: { x: scrollX, y: scrollY },
     };
   });
-  console.log("CODEQUEST_MOBILE_HIT_TEST", JSON.stringify(hitTest));
-  // Playwright esegue il tap reale: se un altro elemento intercetta il punto,
-  // il test deve fallire e lasciare nei log la diagnosi geometrica.
-  await locator.click({ timeout: 10_000 });
+
+  // Let Playwright perform the only scroll-to-element operation. A separate
+  // pre-scroll can make the diagnostic stale if layout/scroll anchoring shifts.
+  try {
+    await locator.click({ timeout: 10_000 });
+  } catch (error) {
+    console.error("CODEQUEST_MOBILE_HIT_TEST_AFTER_FAILED_CLICK", JSON.stringify(await diagnoseHitTest()));
+    throw error;
+  }
 }
 
 test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
