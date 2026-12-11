@@ -2,25 +2,24 @@ import { test, expect, type Locator } from "@playwright/test";
 
 async function clickCentered(locator: Locator) {
   await locator.evaluate((element) => element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
-  const hitTest = await locator.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("Pulsante non visibile dopo lo scroll.");
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const hit = await locator.evaluate((element, point) => {
+    const top = document.elementFromPoint(point.x, point.y);
     return {
-      target: { tag: element.tagName, className: (element as HTMLElement).className, rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } },
+      target: element.tagName + "." + (element as HTMLElement).className,
+      top: top ? top.tagName + "." + (top as HTMLElement).className : "none",
+      sameTarget: top === element || Boolean(top && element.contains(top)),
+      point,
       viewport: { width: window.innerWidth, height: window.innerHeight },
-      hitStack: document.elementsFromPoint(x, y).slice(0, 8).map((node) => ({
-        tag: node.tagName,
-        className: (node as HTMLElement).className,
-        id: (node as HTMLElement).id,
-        pointerEvents: getComputedStyle(node).pointerEvents,
-        position: getComputedStyle(node).position,
-        zIndex: getComputedStyle(node).zIndex,
-      })),
     };
-  });
-  console.log(`[CLICK-HIT-TEST] ${JSON.stringify(hitTest)}`);
-  await locator.click();
+  }, { x: box.width / 2, y: box.height / 2 });
+  expect(hit.sameTarget, `Hit test fallito: ${JSON.stringify(hit)}`).toBe(true);
+  // Usa le coordinate appena misurate: locator.click() eseguiva un secondo auto-scroll
+  // che cambiava il punto di hit-test tra la diagnosi e l'invio dell'input.
+  await locator.page().mouse.click(x, y);
 }
 
 test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
@@ -48,8 +47,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
 
   const openLab = page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i });
-  await openLab.scrollIntoViewIfNeeded();
-  await openLab.click();
+  await clickCentered(openLab);
 
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   const editor = page.locator("#python-code");
@@ -63,7 +61,6 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
 
   await page.locator("button.back-button").click();
   const continueVariables = page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i });
-  await continueVariables.scrollIntoViewIfNeeded();
   await clickCentered(continueVariables);
   await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
   await expect(page.getByText(/LA TUA CONSEGNA/).first()).toBeVisible();
