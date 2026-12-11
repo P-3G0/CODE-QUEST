@@ -3,9 +3,37 @@ import { test, expect, type Locator } from "@playwright/test";
 async function clickCentered(locator: Locator) {
   await expect(locator).toBeVisible();
   await locator.scrollIntoViewIfNeeded();
-  // Lascia a Playwright lo scroll finale, l'hit-test e l'invio dell'input.
-  // Le coordinate calcolate manualmente in mobile divergevano dal viewport
-  // effettivo dopo lo scroll e producevano falsi negativi.
+  const hitTest = await locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const target = document.elementFromPoint(x, y);
+    const describe = (node: Element | null) => {
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const box = node.getBoundingClientRect();
+      return {
+        tag: node.tagName,
+        id: node.id,
+        className: typeof node.className === "string" ? node.className : "",
+        text: (node.textContent || "").trim().slice(0, 100),
+        rect: { x: box.x, y: box.y, width: box.width, height: box.height },
+        position: style.position,
+        zIndex: style.zIndex,
+        pointerEvents: style.pointerEvents,
+        overflow: style.overflow,
+      };
+    };
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      intended: describe(element),
+      hit: describe(target),
+      ancestors: Array.from((target || element).parentElement ? (target || element).parentElement!.closest("main")?.querySelectorAll(".lesson-wrap, .next-step, .lesson-next-step, .completion-note, button") || [] : []).slice(0, 20).map(describe),
+    };
+  });
+  console.log("CODEQUEST_MOBILE_HIT_TEST", JSON.stringify(hitTest));
+  // Playwright esegue il tap reale: se un altro elemento intercetta il punto,
+  // il test deve fallire e lasciare nei log la diagnosi geometrica.
   await locator.click({ timeout: 10_000 });
 }
 
