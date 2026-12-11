@@ -230,8 +230,8 @@ export default function App() {
           {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +50 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
         </section>
         
-        {completed && <div className="next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
       </section>
+      {completed && <div className="next-step lesson-next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
     </main>
   );
 
