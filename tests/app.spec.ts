@@ -32,14 +32,57 @@ async function clickCentered(locator: Locator) {
     };
   });
 
+  // Record live geometry while Playwright performs its real click. The
+  // previous post-failure sample was too late to explain transient hit-test
+  // changes, so capture scroll, target and overlapping lesson regions in time.
+  await locator.evaluate((element) => {
+    type Sample = {
+      t: number; scrollY: number; target: { x: number; y: number; width: number; height: number };
+      centerHit: string; quiz: { x: number; y: number; width: number; height: number } | null;
+      next: { x: number; y: number; width: number; height: number } | null;
+      note: { x: number; y: number; width: number; height: number } | null;
+    };
+    const w = window as Window & { __cqHitSamples?: Sample[]; __cqHitTimer?: number };
+    w.__cqHitSamples = [];
+    const box = (node: Element | null) => {
+      if (!node) return null;
+      const r = node.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
+    const sample = () => {
+      const r = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      w.__cqHitSamples?.push({
+        t: performance.now(), scrollY: window.scrollY, target: box(element)!,
+        centerHit: hit ? `${hit.tagName}.${typeof hit.className === "string" ? hit.className : ""}` : "null",
+        quiz: box(document.querySelector(".quiz-card")),
+        next: box(document.querySelector(".lesson-next-step")),
+        note: box(document.querySelector(".completion-note")),
+      });
+      if ((w.__cqHitSamples?.length || 0) > 250) w.__cqHitSamples?.shift();
+    };
+    sample();
+    w.__cqHitTimer = window.setInterval(sample, 40);
+  });
+
   // Let Playwright perform the only scroll-to-element operation. A separate
   // pre-scroll can make the diagnostic stale if layout/scroll anchoring shifts.
   try {
     await locator.click({ timeout: 10_000 });
   } catch (error) {
+    const live = await locator.evaluate(() => {
+      const w = window as Window & { __cqHitSamples?: unknown[]; __cqHitTimer?: number };
+      window.clearInterval(w.__cqHitTimer);
+      return w.__cqHitSamples || [];
+    });
+    console.error("CODEQUEST_MOBILE_HIT_TEST_LIVE", JSON.stringify(live));
     console.error("CODEQUEST_MOBILE_HIT_TEST_AFTER_FAILED_CLICK", JSON.stringify(await diagnoseHitTest()));
     throw error;
   }
+  await locator.evaluate(() => {
+    const w = window as Window & { __cqHitTimer?: number };
+    window.clearInterval(w.__cqHitTimer);
+  });
 }
 
 test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
