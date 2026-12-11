@@ -199,7 +199,7 @@ export default function App() {
   );
 
   if (screen === "lesson") return (
-    <main className="app-shell">
+    <main className="app-shell lesson-screen">
       <header className="topbar">
         <button className="back-button" onClick={() => setScreen("home")} type="button">← Academy</button>
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
