@@ -13,7 +13,7 @@ export default function LessonLayout({ backLabel, missionLabel, onBack, children
     <main className="app-shell lesson-screen">
       <header className="topbar">
         <button className="back-button" onClick={onBack} type="button">{backLabel}</button>
-        <a className="brand" href="/" onClick={(event) => event.preventDefault()}>
+        <a className="brand" href="/" aria-label="CODE-QUEST Academy">
           <span className="brand-mark">CQ</span>
           <span>CODE<span className="brand-accent">QUEST</span></span>
         </a>

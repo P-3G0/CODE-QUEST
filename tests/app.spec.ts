@@ -1,25 +1,12 @@
 import { test, expect, type Locator } from "@playwright/test";
 
 async function clickCentered(locator: Locator) {
-  await locator.evaluate((element) => element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
-  const box = await locator.boundingBox();
-  if (!box) throw new Error("Pulsante non visibile dopo lo scroll.");
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  const hit = await locator.evaluate((element, point) => {
-    const top = document.elementFromPoint(point.x, point.y);
-    return {
-      target: element.tagName + "." + (element as HTMLElement).className,
-      top: top ? top.tagName + "." + (top as HTMLElement).className : "none",
-      sameTarget: top === element || Boolean(top && element.contains(top)),
-      point,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
-    };
-  }, { x, y });
-  expect(hit.sameTarget, `Hit test fallito: ${JSON.stringify(hit)}`).toBe(true);
-  // Usa le coordinate appena misurate: locator.click() eseguiva un secondo auto-scroll
-  // che cambiava il punto di hit-test tra la diagnosi e l'invio dell'input.
-  await locator.page().mouse.click(x, y);
+  await expect(locator).toBeVisible();
+  await locator.scrollIntoViewIfNeeded();
+  // Lascia a Playwright lo scroll finale, l'hit-test e l'invio dell'input.
+  // Le coordinate calcolate manualmente in mobile divergevano dal viewport
+  // effettivo dopo lo scroll e producevano falsi negativi.
+  await locator.click({ timeout: 10_000 });
 }
 
 test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
