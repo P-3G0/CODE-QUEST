@@ -2,6 +2,24 @@ import { test, expect, type Locator } from "@playwright/test";
 
 async function clickCentered(locator: Locator) {
   await locator.evaluate((element) => element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
+  const hitTest = await locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    return {
+      target: { tag: element.tagName, className: (element as HTMLElement).className, rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } },
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      hitStack: document.elementsFromPoint(x, y).slice(0, 8).map((node) => ({
+        tag: node.tagName,
+        className: (node as HTMLElement).className,
+        id: (node as HTMLElement).id,
+        pointerEvents: getComputedStyle(node).pointerEvents,
+        position: getComputedStyle(node).position,
+        zIndex: getComputedStyle(node).zIndex,
+      })),
+    };
+  });
+  console.log(`[CLICK-HIT-TEST] ${JSON.stringify(hitTest)}`);
   await locator.click();
 }
 
