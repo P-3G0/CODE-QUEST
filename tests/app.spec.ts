@@ -15,7 +15,7 @@ async function clickCentered(locator: Locator) {
       point,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     };
-  }, { x: box.width / 2, y: box.height / 2 });
+  }, { x, y });
   expect(hit.sameTarget, `Hit test fallito: ${JSON.stringify(hit)}`).toBe(true);
   // Usa le coordinate appena misurate: locator.click() eseguiva un secondo auto-scroll
   // che cambiava il punto di hit-test tra la diagnosi e l'invio dell'input.
