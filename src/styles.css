@@ -552,5 +552,5 @@ body { background-color: #101A35; color: #F0F2FF; }
 
 
 /* Le azioni di completamento sono esterne al contenuto della lezione. */
-.lesson-wrap { padding-bottom: 24px; }
-.lesson-next-step { width: min(760px, 100%); margin: 12px auto 70px; }
+.lesson-wrap { padding-bottom: 24px; overflow-anchor: none; }
+.lesson-next-step { width: min(760px, 100%); margin: 12px auto 70px; overflow-anchor: none; }

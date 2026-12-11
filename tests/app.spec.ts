@@ -24,7 +24,9 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
 
-  await page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i }).click();
+  const openLab = page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i });
+  await openLab.scrollIntoViewIfNeeded();
+  await openLab.click();
 
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   const editor = page.locator("#python-code");
@@ -37,7 +39,9 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.locator(".runtime-state")).toContainText("Python pronto");
 
   await page.locator("button.back-button").click();
-  await page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }).click();
+  const continueVariables = page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i });
+  await continueVariables.scrollIntoViewIfNeeded();
+  await continueVariables.click();
   await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
   await expect(page.getByText(/LA TUA CONSEGNA/).first()).toBeVisible();
   await expect(page.locator("#variables-practice")).toHaveValue("");
