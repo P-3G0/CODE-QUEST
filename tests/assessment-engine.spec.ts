@@ -42,6 +42,7 @@ test.describe("assessment domain rules", () => {
       { levelId: "avanzato", label: "Avanzato", correct: 3, attempted: 3 },
     ], 2, "2026-12-12T20:00:00.000Z");
     const partial = buildAssessmentResult(pythonAssessment, [
+      { levelId: "fondamenta", label: "Fondamenta", correct: 3, attempted: 3 },
       { levelId: "intermedio", label: "Intermedio", correct: 2, attempted: 3 },
     ], 1, "2026-12-12T20:00:00.000Z");
     const weak = buildAssessmentResult(pythonAssessment, [
