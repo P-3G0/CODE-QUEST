@@ -9,6 +9,8 @@ import LessonLayout from "./LessonLayout";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
+import { completeMission as addCompletedMission, getLevelState, type LearningProgress } from "./features/progress/model";
+import { readProgress, writeProgress } from "./features/progress/storage";
 
 type Screen = "welcome" | "home" | "assessment" | "lesson" | "variables" | "operations" | "conditions" | "loops" | "editor";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
@@ -19,23 +21,6 @@ const worlds = [
   { logo: "/data-analytics-logo.svg", title: "Data Analytics", detail: "Dai dati alle decisioni", status: "PROSSIMAMENTE", active: false },
 ];
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
-type LearningProgress = { xp: number; completedMissions: number[] };
-const PROGRESS_KEY = "codequest.learning-progress.v1";
-const LEVELS = [
-  { name: "Apprendista", minXp: 0, icon: "🌱" },
-  { name: "Esploratore", minXp: 100, icon: "🧭" },
-  { name: "Costruttore", minXp: 250, icon: "🛠️" },
-  { name: "Programmatore", minXp: 500, icon: "💻" },
-  { name: "Code Master", minXp: 850, icon: "🏆" },
-];
-function readProgress(): LearningProgress {
-  try {
-    const saved = localStorage.getItem(PROGRESS_KEY);
-    if (!saved) return { xp: 0, completedMissions: [] };
-    const parsed = JSON.parse(saved) as LearningProgress;
-    return { xp: Math.max(0, Number(parsed.xp) || 0), completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions.filter((id) => [1, 2, 3, 4, 5].includes(id)) : [] };
-  } catch { return { xp: 0, completedMissions: [] }; }
-}
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("welcome");
@@ -61,20 +46,15 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [screen]);
   useEffect(() => {
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Storage may be unavailable: the session still works. */ }
+    writeProgress(progress);
   }, [progress]);
 
-  const currentLevelIndex = LEVELS.reduce((index, level, i) => progress.xp >= level.minXp ? i : index, 0);
-  const currentLevel = LEVELS[currentLevelIndex];
-  const nextLevel = LEVELS[currentLevelIndex + 1];
-  const levelProgress = nextLevel ? Math.min(100, ((progress.xp - currentLevel.minXp) / (nextLevel.minXp - currentLevel.minXp)) * 100) : 100;
+  const { levelIndex: currentLevelIndex, currentLevel, nextLevel, progressPercent: levelProgress } = getLevelState(progress.xp);
 
   function completeMission(missionId: number) {
     if (progress.completedMissions.includes(missionId)) return;
     setLastUnlocked(missionId);
-    setProgress((current) => current.completedMissions.includes(missionId)
-      ? current
-      : { xp: current.xp + 50, completedMissions: [...current.completedMissions, missionId] });
+    setProgress((current) => addCompletedMission(current, missionId));
   }
 
   function openVariables() { setScreen("variables"); }
