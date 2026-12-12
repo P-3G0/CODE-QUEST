@@ -1,12 +1,128 @@
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 
-async function clickCentered(locator: Locator) {
+async function clickCentered(page: Page, locator: Locator) {
   await expect(locator).toBeVisible();
+
+  // Scroll once explicitly, then compare Playwright's box with the browser's
+  // own DOM geometry before the real click. This isolates viewport/scale drift.
   await locator.scrollIntoViewIfNeeded();
-  // Lascia a Playwright lo scroll finale, l'hit-test e l'invio dell'input.
-  // Le coordinate calcolate manualmente in mobile divergevano dal viewport
-  // effettivo dopo lo scroll e producevano falsi negativi.
-  await locator.click({ timeout: 10_000 });
+  const playwrightBox = await locator.boundingBox();
+  const beforeClick = await locator.evaluate((element, box) => {
+    const rect = element.getBoundingClientRect();
+    const describe = (node: Element | null) => {
+      if (!node) return null;
+      const r = node.getBoundingClientRect();
+      return {
+        tag: node.tagName,
+        className: typeof node.className === "string" ? node.className : "",
+        text: (node.textContent || "").trim().slice(0, 80),
+        rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+      };
+    };
+    const domCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    const pwCenter = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+    const vv = window.visualViewport;
+    return {
+      domRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      playwrightBox: box,
+      domCenterHit: describe(document.elementFromPoint(domCenter.x, domCenter.y)),
+      playwrightCenter: pwCenter,
+      playwrightCenterHit: pwCenter ? describe(document.elementFromPoint(pwCenter.x, pwCenter.y)) : null,
+      viewport: {
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        clientWidth: document.documentElement.clientWidth,
+        clientHeight: document.documentElement.clientHeight,
+        devicePixelRatio: window.devicePixelRatio,
+        visualViewport: vv ? {
+          width: vv.width, height: vv.height, scale: vv.scale,
+          offsetLeft: vv.offsetLeft, offsetTop: vv.offsetTop,
+          pageLeft: vv.pageLeft, pageTop: vv.pageTop,
+        } : null,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+      },
+    };
+  }, playwrightBox);
+  console.error("CODEQUEST_MOBILE_PRECLICK_GEOMETRY", JSON.stringify(beforeClick));
+
+  const diagnoseHitTest = async () => locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const target = document.elementFromPoint(x, y);
+    const describe = (node: Element | null) => {
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const box = node.getBoundingClientRect();
+      return {
+        tag: node.tagName,
+        id: node.id,
+        className: typeof node.className === "string" ? node.className : "",
+        text: (node.textContent || "").trim().slice(0, 100),
+        rect: { x: box.x, y: box.y, width: box.width, height: box.height },
+        position: style.position,
+        zIndex: style.zIndex,
+        pointerEvents: style.pointerEvents,
+        overflow: style.overflow,
+      };
+    };
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      intended: describe(element),
+      hit: describe(target),
+      scroll: { x: scrollX, y: scrollY },
+    };
+  });
+
+  // Capture real browser pointer coordinates and the element under that
+  // exact point. No polling and no layout changes.
+  await page.evaluate(() => {
+    type PointerSample = {
+      type: string; x: number; y: number; pointerType: string; hit: string;
+      target: { x: number; y: number; width: number; height: number } | null;
+    };
+    const w = window as Window & { __cqPointerSamples?: PointerSample[]; __cqPointerHandler?: (event: PointerEvent) => void };
+    w.__cqPointerSamples = [];
+    w.__cqPointerHandler = (event: PointerEvent) => {
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      const r = hit?.getBoundingClientRect();
+      w.__cqPointerSamples?.push({
+        type: event.type, x: event.clientX, y: event.clientY, pointerType: event.pointerType,
+        hit: hit ? `${hit.tagName}.${typeof hit.className === "string" ? hit.className : ""}` : "null",
+        target: r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null,
+      });
+    };
+    for (const type of ["pointermove", "pointerdown", "pointerup", "click"]) {
+      document.addEventListener(type, w.__cqPointerHandler, true);
+    }
+  });
+  // Let Playwright perform the only scroll-to-element operation. A separate
+  // pre-scroll can make the diagnostic stale if layout/scroll anchoring shifts.
+  try {
+    await locator.click({ timeout: 10_000 });
+  } catch (error) {
+    const pointer = await page.evaluate(() => {
+      const w = window as Window & { __cqPointerSamples?: unknown[]; __cqPointerHandler?: (event: PointerEvent) => void };
+      if (w.__cqPointerHandler) {
+        for (const type of ["pointermove", "pointerdown", "pointerup", "click"]) {
+          document.removeEventListener(type, w.__cqPointerHandler, true);
+        }
+      }
+      return w.__cqPointerSamples || [];
+    });
+    console.error("CODEQUEST_MOBILE_POINTER_HIT_TEST", JSON.stringify(pointer));
+    console.error("CODEQUEST_MOBILE_HIT_TEST_AFTER_FAILED_CLICK", JSON.stringify(await diagnoseHitTest()));
+    throw error;
+  }
+  await page.evaluate(() => {
+    const w = window as Window & { __cqPointerHandler?: (event: PointerEvent) => void };
+    if (w.__cqPointerHandler) {
+      for (const type of ["pointermove", "pointerdown", "pointerup", "click"]) {
+        document.removeEventListener(type, w.__cqPointerHandler, true);
+      }
+    }
+  });
 }
 
 test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) => {
@@ -34,7 +150,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
 
   const openLab = page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i });
-  await clickCentered(openLab);
+  await clickCentered(page, openLab);
 
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   const editor = page.locator("#python-code");
@@ -48,12 +164,12 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
 
   await page.locator("button.back-button").click();
   const continueVariables = page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i });
-  await clickCentered(continueVariables);
+  await clickCentered(page, continueVariables);
   await expect(page.getByRole("heading", { name: /Dai un nome/i })).toBeVisible();
   await expect(page.getByText(/LA TUA CONSEGNA/).first()).toBeVisible();
   await expect(page.locator("#variables-practice")).toHaveValue("");
   await expect(page.getByRole("button", { name: /TESTA IL TUO CODICE/i }).first()).toBeDisabled();
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }));
   await expect(page.getByRole("heading", { name: /Fai calcolare/i })).toBeVisible();
   await expect(page.locator(".calculator-panel")).toBeVisible();
   await expect(page.locator("#operations-practice")).toHaveValue("");
@@ -195,13 +311,13 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
 
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
 
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }));
 
   await page.getByRole("button", { name: /La variabile contiene 15/i }).click();
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }));
 
   await page.getByRole("button", { name: /50 - 4/i }).click();
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE CONDIZIONI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE CONDIZIONI/i }));
   await expect(page.getByRole("heading", { name: /Fai prendere decisioni/i })).toBeVisible();
 
   await page.getByRole("button", { name: /MAGGIORE DI/i }).click();
@@ -214,7 +330,7 @@ test("Python mission 4 teaches if/else and opens the real Python lab", async ({ 
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(200);
 
   await page.locator("#conditions-practice").fill('scarto = 8\nsoglia = 5\nif scarto > soglia:\n    print("Controllo necessario")\nelse:\n    print("Nella norma")');
-  await clickCentered(page.getByRole("button", { name: /TESTA IL TUO CODICE/i }));
+  await clickCentered(page, page.getByRole("button", { name: /TESTA IL TUO CODICE/i }));
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   await expect(page.locator("#python-code")).toHaveValue('scarto = 8\nsoglia = 5\nif scarto > soglia:\n    print("Controllo necessario")\nelse:\n    print("Nella norma")');
 });
@@ -227,20 +343,20 @@ test("Python mission 5 teaches for and while, completes XP and opens the lab", a
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
 
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE VARIABILI/i }));
   await page.getByRole("button", { name: /La variabile contiene 15/i }).click();
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE OPERAZIONI/i }));
   await page.getByRole("button", { name: /50 - 4/i }).click();
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA LE CONDIZIONI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA LE CONDIZIONI/i }));
   await page.getByRole("button", { name: /Viene eseguito il ramo else/i }).click();
-  await clickCentered(page.getByRole("button", { name: /PROSEGUI · IMPARA I CICLI/i }));
+  await clickCentered(page, page.getByRole("button", { name: /PROSEGUI · IMPARA I CICLI/i }));
   await expect(page.getByRole("heading", { name: /Ripeti le istruzioni/i })).toBeVisible();
   await page.getByRole("button", { name: /CICLO WHILE/i }).click();
   await expect(page.locator(".loop-steps .loop-step")).toHaveCount(4);
   await page.getByRole("button", { name: /for, perché attraversa gli elementi della lista/i }).click();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem("codequest.learning-progress.v1") || "{}").xp)).toBe(250);
   await page.locator("#loops-practice").fill('for x in range(3):\n    print(x)');
-  await clickCentered(page.getByRole("button", { name: /TESTA IL TUO CODICE/i }));
+  await clickCentered(page, page.getByRole("button", { name: /TESTA IL TUO CODICE/i }));
   await expect(page.getByRole("heading", { name: /Ora tocca a te/i })).toBeVisible();
   await expect(page.locator("#python-code")).toHaveValue('for x in range(3):\n    print(x)');
 });

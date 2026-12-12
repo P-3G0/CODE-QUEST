@@ -591,3 +591,43 @@ body { background-color: #101A35; color: #F0F2FF; }
   .lesson-screen .lesson-wrap { padding-top: 24px; padding-bottom: 28px; }
   .lesson-next-step { padding: 14px; border-radius: 8px; }
 }
+
+
+/* Mobile lesson header: two compact rows prevent the theme control from
+   widening the layout viewport and corrupting touch hit-testing. */
+@media (max-width: 600px) {
+  .lesson-screen .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back theme"
+      "brand mission";
+    gap: 12px 8px;
+    height: auto;
+    min-height: 82px;
+    padding: 12px 0;
+  }
+  .lesson-screen .topbar > .back-button {
+    grid-area: back;
+    justify-self: start;
+    white-space: nowrap;
+  }
+  .lesson-screen .topbar > .brand {
+    grid-area: brand;
+    min-width: 0;
+    gap: 8px;
+    font-size: clamp(12px, 3.2vw, 15px);
+  }
+  .lesson-screen .topbar > .beta-label {
+    grid-area: mission;
+    justify-self: end;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+  .lesson-screen .topbar > .theme-toggle {
+    grid-area: theme;
+    justify-self: end;
+    margin-left: 0;
+    white-space: nowrap;
+  }
+}
