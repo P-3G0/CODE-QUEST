@@ -3,6 +3,49 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 async function clickCentered(page: Page, locator: Locator) {
   await expect(locator).toBeVisible();
 
+  // Scroll once explicitly, then compare Playwright's box with the browser's
+  // own DOM geometry before the real click. This isolates viewport/scale drift.
+  await locator.scrollIntoViewIfNeeded();
+  const playwrightBox = await locator.boundingBox();
+  const beforeClick = await locator.evaluate((element, box) => {
+    const rect = element.getBoundingClientRect();
+    const describe = (node: Element | null) => {
+      if (!node) return null;
+      const r = node.getBoundingClientRect();
+      return {
+        tag: node.tagName,
+        className: typeof node.className === "string" ? node.className : "",
+        text: (node.textContent || "").trim().slice(0, 80),
+        rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+      };
+    };
+    const domCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    const pwCenter = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+    const vv = window.visualViewport;
+    return {
+      domRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      playwrightBox: box,
+      domCenterHit: describe(document.elementFromPoint(domCenter.x, domCenter.y)),
+      playwrightCenter: pwCenter,
+      playwrightCenterHit: pwCenter ? describe(document.elementFromPoint(pwCenter.x, pwCenter.y)) : null,
+      viewport: {
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        clientWidth: document.documentElement.clientWidth,
+        clientHeight: document.documentElement.clientHeight,
+        devicePixelRatio: window.devicePixelRatio,
+        visualViewport: vv ? {
+          width: vv.width, height: vv.height, scale: vv.scale,
+          offsetLeft: vv.offsetLeft, offsetTop: vv.offsetTop,
+          pageLeft: vv.pageLeft, pageTop: vv.pageTop,
+        } : null,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+      },
+    };
+  }, playwrightBox);
+  console.error("CODEQUEST_MOBILE_PRECLICK_GEOMETRY", JSON.stringify(beforeClick));
+
   const diagnoseHitTest = async () => locator.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
