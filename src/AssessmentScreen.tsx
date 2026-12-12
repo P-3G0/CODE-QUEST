@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { selectQuestions, isCorrect } from "./assessment/engine";
+import { selectQuestions, isCorrect, recordAnswer, buildAssessmentResult } from "./assessment/engine";
 import { getRecent, saveRecent } from "./assessment/storage";
 import type { CourseConfig, LevelScore, Question, Result } from "./assessment/types";
 type Props={config:CourseConfig;onComplete:(r:Result)=>void;onSkip:()=>void;onContinue:()=>void;onBack:()=>void};
@@ -11,18 +11,17 @@ export default function AssessmentScreen({config,onComplete,onSkip,onContinue,on
  const sets=useMemo(()=>selectQuestions(config,getRecent(config.courseId)),[config]);
  const level=config.levels[levelIndex],question:Question|undefined=sets[levelIndex]?.[questionIndex];
  function start(){saveRecent(config.courseId,sets.flat().map(q=>q.id));setPhase("questions");}
- function finish(updated:LevelScore[],note:string){
-  const correct=updated.reduce((n,s)=>n+s.correct,0),attempted=updated.reduce((n,s)=>n+s.attempted,0),recommended=config.levels[levelIndex];
-  const r:Result={courseId:config.courseId,title:config.title,correct,attempted,percentage:Math.round(correct/attempted*100),recommendedLevelId:recommended.id,recommendedLevel:recommended.label,note,scores:updated,completedAt:new Date().toISOString(),version:1};
+ function finish(updated:LevelScore[]){
+  const r=buildAssessmentResult(config,updated,levelIndex);
   setResult(r);setPhase("result");onComplete(r);
  }
  function advance(){
   if(!question||feedback===null)return;
-  const updated=[...scores],current={...(updated[levelIndex]??{levelId:level.id,label:level.label,correct:0,attempted:0})};
-  current.attempted++;if(feedback)current.correct++;updated[levelIndex]=current;setScores(updated);setSelected(null);setFeedback(null);
+  const updated=recordAnswer(scores,level,levelIndex,feedback);
+  setScores(updated);setSelected(null);setFeedback(null);
   if(questionIndex<2){setQuestionIndex(questionIndex+1);return;}
-  if(current.correct===3&&levelIndex<config.levels.length-1){setLevelIndex(levelIndex+1);setQuestionIndex(0);return;}
-  finish(updated,current.correct===3?"Hai completato tutti i livelli. Parti dal livello avanzato e continua con gli argomenti successivi quando disponibili.":current.correct===2?"Hai buone basi: parti da questo livello e consolida gli argomenti in cui hai avuto qualche incertezza.":"Ti consigliamo di partire da questo livello e costruire con calma le competenze fondamentali.");
+  if(updated[levelIndex].correct===3&&levelIndex<config.levels.length-1){setLevelIndex(levelIndex+1);setQuestionIndex(0);return;}
+  finish(updated);
  }
  const progress=scores.reduce((n,s)=>n+s.attempted,0)+(phase==="questions"?questionIndex+1:0);
  return <main className="app-shell">
