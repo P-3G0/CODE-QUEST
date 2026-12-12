@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("diagnostic: identify lesson DOM elements causing horizontal overflow", async ({ page }, testInfo) => {
+test("mobile lesson header stays within the viewport without horizontal overflow", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-chromium", "Mobile-only overflow diagnosis");
 
   await page.goto("/");
@@ -43,4 +43,16 @@ test("diagnostic: identify lesson DOM elements causing horizontal overflow", asy
     };
   });
   console.error("CODEQUEST_LESSON_OVERFLOW_REPORT", JSON.stringify(report));
+  expect(report.documentScrollWidth, "lesson must not widen the mobile layout viewport").toBeLessThanOrEqual(report.clientWidth);
+  const header = await page.locator(".lesson-screen .topbar").evaluate((el) => {
+    const viewportWidth = document.documentElement.clientWidth;
+    return [...el.children].map((child) => {
+      const rect = child.getBoundingClientRect();
+      return { text: (child.textContent || "").trim(), left: rect.left, right: rect.right, viewportWidth };
+    });
+  });
+  for (const item of header) {
+    expect(item.left, `header item starts inside viewport: ${item.text}`).toBeGreaterThanOrEqual(0);
+    expect(item.right, `header item ends inside viewport: ${item.text}`).toBeLessThanOrEqual(item.viewportWidth);
+  }
 });
