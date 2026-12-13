@@ -9,8 +9,8 @@ import LessonLayout from "./LessonLayout";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
-import { completeMission as addCompletedMission, getLevelState, type LearningProgress } from "./features/progress/model";
-import { readProgress, writeProgress } from "./features/progress/storage";
+import { getLevelState } from "./features/progress/model";
+import { useLearningProgress } from "./features/progress/useLearningProgress";
 
 import { getAssessmentEntryScreen, getEditorNextLesson, type EditorNextLesson, type EditorReturnScreen, type Screen } from "./features/learning/navigation";
 import { WORLD_CATALOG } from "./features/catalog/worlds";
@@ -27,9 +27,8 @@ export default function App() {
   const [code, setCode] = useState("");
   const [editorExample, setEditorExample] = useState(starterCode);
   const { output, runtimeStatus, running, runPython, resetPythonRuntime } = usePythonRuntime();
-  const [progress, setProgress] = useState<LearningProgress>(readProgress);
+  const { progress, completeMission, lastUnlocked } = useLearningProgress();
   const [assessmentResult, setAssessmentResult] = useState<Result | null>(() => getResult("python"));
-  const [lastUnlocked, setLastUnlocked] = useState<number | null>(null);
   const isCorrect = answer === "output";
 
   useEffect(() => {
@@ -37,17 +36,7 @@ export default function App() {
     const timeout = window.setTimeout(() => setScreen("home"), 5000);
     return () => window.clearTimeout(timeout);
   }, [screen]);
-  useEffect(() => {
-    writeProgress(progress);
-  }, [progress]);
-
   const { levelIndex: currentLevelIndex, currentLevel, nextLevel, progressPercent: levelProgress } = getLevelState(progress.xp);
-
-  function completeMission(missionId: number) {
-    if (progress.completedMissions.includes(missionId)) return;
-    setLastUnlocked(missionId);
-    setProgress((current) => addCompletedMission(current, missionId));
-  }
 
   function openVariables() { setScreen("variables"); }
 
