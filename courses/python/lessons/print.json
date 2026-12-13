@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "python-001",
+  "courseId": "python",
+  "sequence": 1,
+  "title": "Dai un'istruzione",
+  "titleAccent": "al computer.",
+  "durationMinutes": 5,
+  "eyebrow": "MONDO 1 · LE BASI DI PYTHON",
+  "missionLabel": "PRIMA MISSIONE",
+  "intro": "Un programma è una sequenza di istruzioni. In Python, print() serve a mostrare un risultato.",
+  "blocks": [
+    {
+      "type": "code-example",
+      "filename": "esempio.py",
+      "code": "print(\"Ciao, mondo!\")",
+      "outputLabel": "OUTPUT",
+      "output": "Ciao, mondo!"
+    },
+    {
+      "type": "callout",
+      "title": "💡 Ricorda",
+      "text": "print() non salva il testo in una variabile: lo visualizza nell'output, cioè nell'area dei risultati."
+    },
+    {
+      "type": "quiz",
+      "id": "python-001-checkpoint",
+      "eyebrow": "CHECKPOINT · 1 DOMANDA",
+      "prompt": "Cosa succede quando esegui print(\"Analisi\")?",
+      "options": [
+        {
+          "id": "output",
+          "label": "La parola Analisi viene mostrata nell'output."
+        },
+        {
+          "id": "variable",
+          "label": "Viene creata automaticamente una variabile."
+        },
+        {
+          "id": "delete",
+          "label": "Il programma cancella la parola Analisi."
+        }
+      ],
+      "correctOptionId": "output",
+      "correctTitle": "✓ Esatto! +50 XP",
+      "correctFeedback": "print() mostra il contenuto tra parentesi nell'area di output.",
+      "incorrectTitle": "Non ancora: riprova.",
+      "incorrectFeedback": "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."
+    },
+    {
+      "type": "mini-lab",
+      "eyebrow": "LABORATORIO · TOCCA A TE",
+      "title": "Prima missione completata.",
+      "description": "Ora prova a scrivere il tuo primo programma. Puoi partire dall'esempio e modificarlo liberamente.",
+      "starterCode": "nome = \"Analisi\"\\nprint(\"Ciao,\", nome)\\nprint(\"Benvenuto in Python!\")",
+      "openLabLabel": "APRI IL LABORATORIO PYTHON →",
+      "nextLessonLabel": "PROSEGUI · IMPARA LE VARIABILI →"
+    }
+  ]
+}
