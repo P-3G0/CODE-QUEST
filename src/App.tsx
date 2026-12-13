@@ -5,7 +5,6 @@ import ConditionsLesson from "./ConditionsLesson";
 import LoopsLesson from "./LoopsLesson";
 import AssessmentScreen from "./AssessmentScreen";
 import ThemeToggle from "./ThemeToggle";
-import LessonLayout from "./LessonLayout";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
