@@ -131,6 +131,7 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.locator(".welcome-logo")).toHaveAttribute("src", "/codequest-logo.png");
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole("heading", { name: /La tua Academy/i })).toBeVisible();
+  await expect(page.locator(".offline-indicator")).toContainText("ONLINE FIRST");
   await expect(page.getByRole("heading", { name: /Il tuo livello/i })).toBeVisible();
   await expect(page.locator(".level-xp")).toContainText("0 XP");
 
