@@ -40,6 +40,23 @@ function validateBlock(value: unknown, index: number): LessonBlock {
         throw new Error(`Blocco ${index}: mini-lab incompleto.`);
       }
       return value as unknown as LessonBlock;
+    case "variable-playground": {
+      if (!isText(value.variableName) || !isText(value.initialValue) || !isText(value.description) ||
+          !Array.isArray(value.choices) || value.choices.length < 2) throw new Error(`Blocco ${index}: simulatore variabile incompleto.`);
+      const ids = value.choices.map((choice: unknown) => isRecord(choice) && isText(choice.id) && isText(choice.label) && isText(choice.value) ? choice.id : null);
+      if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) throw new Error(`Blocco ${index}: scelte del simulatore non valide.`);
+      return value as unknown as LessonBlock;
+    }
+    case "type-explorer": {
+      if (!Array.isArray(value.examples) || value.examples.length < 2 || !isText(value.reminderTitle) || !isText(value.reminderText)) throw new Error(`Blocco ${index}: esploratore dei tipi incompleto.`);
+      const ids = value.examples.map((item: unknown) => isRecord(item) && isText(item.id) && isText(item.label) && isText(item.code) && isText(item.value) && isText(item.description) ? item.id : null);
+      if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) throw new Error(`Blocco ${index}: esempi dei tipi non validi.`);
+      return value as unknown as LessonBlock;
+    }
+    case "code-challenge":
+      if (![value.eyebrow, value.title, value.taskTitle, value.task, value.editorLabel, value.placeholder, value.openLabLabel, value.nextLessonLabel].every(isText) ||
+          typeof value.exampleCode !== "string") throw new Error(`Blocco ${index}: consegna pratica incompleta.`);
+      return value as unknown as LessonBlock;
     default:
       throw new Error(`Blocco ${index}: tipo "${value.type}" non supportato dallo schema versione 1.`);
   }

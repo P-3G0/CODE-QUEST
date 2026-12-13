@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import VariablesLesson from "./VariablesLesson";
 import OperationsLesson from "./OperationsLesson";
 import ConditionsLesson from "./ConditionsLesson";
 import LoopsLesson from "./LoopsLesson";
@@ -81,7 +80,7 @@ export default function App() {
 
   if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onContinue={openLesson} onBack={() => setScreen("home")} />;
 
-  if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
+  if (screen === "variables") return <ContentLesson lessonId="python-002" onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
 
   if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} onComplete={() => completeMission(3)} onNext={openConditions} />;
 
@@ -126,7 +125,7 @@ export default function App() {
     </main>
   );
 
-  if (screen === "lesson") return <ContentLesson onBack={() => setScreen("home")} onOpenLab={(code) => openEditor(code, "lesson")} onNext={openVariables} onComplete={() => completeMission(1)} />;
+  if (screen === "lesson") return <ContentLesson lessonId="python-001" onBack={() => setScreen("home")} onOpenLab={(code) => openEditor(code, "lesson")} onNext={openVariables} onComplete={() => completeMission(1)} />;
 
   return (
     <main className="app-shell">

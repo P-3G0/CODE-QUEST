@@ -1,74 +1,102 @@
 import { useState } from "react";
 import LessonLayout from "../../LessonLayout";
+import type { CodeChallengeBlock, LessonBlock, LessonContent, TypeExplorerBlock, VariablePlaygroundBlock } from "./model";
 import { parseLessonContent } from "./validateLesson";
-import lessonData from "../../../courses/python/lessons/print.json";
+import printLessonData from "../../../courses/python/lessons/print.json";
+import variablesLessonData from "../../../courses/python/lessons/variables.json";
 
-type Props = { onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
-const lesson = parseLessonContent(lessonData);
-const answerStorageKey = `codequest.lesson.${lesson.id}.answer.v1`;
+const lessons: Record<string, LessonContent> = {
+  "python-001": parseLessonContent(printLessonData),
+  "python-002": parseLessonContent(variablesLessonData),
+};
+type Props = { lessonId: "python-001" | "python-002"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
 
-function readSavedAnswer(): string | null {
-  try {
-    const saved = window.localStorage.getItem(answerStorageKey);
-    const quiz = lesson.blocks.find((block) => block.type === "quiz");
-    return quiz?.type === "quiz" && quiz.options.some((option) => option.id === saved) ? saved : null;
-  } catch {
-    return null;
-  }
+function VariablePlayground({ block }: { block: VariablePlaygroundBlock }) {
+  const [value, setValue] = useState(block.initialValue);
+  const [previousValue, setPreviousValue] = useState<string | null>(null);
+  return (
+    <section className="variable-visual" aria-live="polite">
+      <div className="variable-visual-heading"><span>MEMORIA DEL PROGRAMMA</span><span className="memory-live">● VALORE ATTUALE</span></div>
+      {previousValue && <div className="previous-value"><span>VALORE PRECEDENTE</span><del>{previousValue}</del><span className="change-arrow">↓ sostituito da</span></div>}
+      <div className="variable-box"><span className="variable-label">{block.variableName}</span><span className="variable-equals">=</span><span className="variable-value">{value}</span></div>
+      <p>La variabile <code>{block.variableName}</code> contiene il testo <strong>{value}</strong>. {block.description}</p>
+      <div className="variable-controls">{block.choices.map(choice => <button key={choice.id} type="button" onClick={() => { setPreviousValue(value); setValue(choice.value); }}>{choice.label}</button>)}</div>
+    </section>
+  );
 }
 
-export default function ContentLesson({ onBack, onOpenLab, onNext, onComplete }: Props) {
-  const [answer, setAnswer] = useState<string | null>(readSavedAnswer);
+function TypeExplorer({ block }: { block: TypeExplorerBlock }) {
+  const [selectedId, setSelectedId] = useState(block.examples[0].id);
+  const selected = block.examples.find(item => item.id === selectedId) ?? block.examples[0];
+  return (
+    <section className="types-section">
+      <p className="eyebrow">TRE TIPI DI VALORE DA CONOSCERE</p><h2>Non tutti i dati sono uguali.</h2>
+      <p className="section-copy">Seleziona un esempio per vedere come Python rappresenta testo e numeri.</p>
+      <div className="type-tabs">{block.examples.map(item => <button key={item.id} className={selectedId === item.id ? "type-tab type-tab-active" : "type-tab"} onClick={() => setSelectedId(item.id)} type="button">{item.label}</button>)}</div>
+      <div className="type-example" aria-live="polite"><div className="type-example-code"><span className="variable-label">valore</span> = <strong>{selected.code}</strong></div><div className="type-example-value"><span>VALORE CONTENUTO</span><strong>{selected.value}</strong></div><p>{selected.description}</p></div>
+      <div className="type-reminder"><strong>{block.reminderTitle}</strong><p>{block.reminderText}</p></div>
+    </section>
+  );
+}
+
+function CodeChallenge({ block, onOpenLab, onNext }: { block: CodeChallengeBlock; onOpenLab: (code: string) => void; onNext: () => void }) {
+  const [code, setCode] = useState("");
+  return (
+    <section className="practice-card">
+      <p className="eyebrow">{block.eyebrow}</p><h2>{block.title}</h2>
+      <div className="mini-lab-task"><strong>{block.taskTitle}</strong><p>{block.task}</p></div>
+      <p className="section-copy">Scrivi il programma nell’area qui sotto. Quando hai finito, premi il pulsante per eseguirlo davvero con Python.</p>
+      <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{block.exampleCode}</pre></div>
+      <label className="practice-label" htmlFor="variables-practice">{block.editorLabel}</label>
+      <textarea id="variables-practice" className="practice-editor" value={code} placeholder={block.placeholder} onChange={event => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+      <button className="primary-button" disabled={!code.trim()} onClick={() => onOpenLab(code)} type="button">{block.openLabLabel}</button>
+      <button className="secondary-button" onClick={onNext} type="button">{block.nextLessonLabel}</button>
+    </section>
+  );
+}
+
+export default function ContentLesson({ lessonId, onBack, onOpenLab, onNext, onComplete }: Props) {
+  const lesson = lessons[lessonId];
+  const answerStorageKey = `codequest.lesson.${lesson.id}.answer.v1`;
   const quiz = lesson.blocks.find((block) => block.type === "quiz");
+  function readSavedAnswer(): string | null {
+    try {
+      const saved = window.localStorage.getItem(answerStorageKey);
+      return quiz?.type === "quiz" && quiz.options.some(option => option.id === saved) ? saved : null;
+    } catch { return null; }
+  }
+  const [answer, setAnswer] = useState<string | null>(readSavedAnswer);
   const completed = quiz?.type === "quiz" && answer === quiz.correctOptionId;
 
   function chooseAnswer(optionId: string) {
     setAnswer(optionId);
-    try {
-      window.localStorage.setItem(answerStorageKey, optionId);
-    } catch {
-      // The lesson remains usable when browser storage is unavailable.
-    }
+    try { window.localStorage.setItem(answerStorageKey, optionId); } catch { /* Storage is optional. */ }
     if (quiz?.type === "quiz" && optionId === quiz.correctOptionId) onComplete();
   }
 
   return (
-    <LessonLayout backLabel="← Academy" missionLabel={`MISSIONE 0${lesson.sequence}`} onBack={onBack}>
-      <div className="lesson-progress"><span /></div>
+    <LessonLayout backLabel={lesson.sequence === 1 ? "← Academy" : "← Missione 01"} missionLabel={`MISSIONE 0${lesson.sequence}`} onBack={onBack}>
+      <div className="lesson-progress"><span className={lesson.sequence === 2 ? "progress-variables" : ""} /></div>
       <p className="eyebrow">{lesson.eyebrow}</p>
       <div className="lesson-kicker">🐍 <span>{lesson.missionLabel} · {lesson.durationMinutes} MIN</span></div>
       <h1 className="lesson-title">{lesson.title}<br /><span>{lesson.titleAccent}</span></h1>
       <p className="lesson-intro">{lesson.intro}</p>
-      {lesson.blocks.map((block) => {
-        if (block.type === "code-example") return (
-          <div className="code-demo" key={block.filename} aria-label="Esempio di codice Python">
-            <div className="code-demo-bar"><span /><span /><span /><small>{block.filename}</small></div>
-            <pre>{block.code}</pre>
-            {block.output !== undefined && <div className="code-output"><span>{block.outputLabel ?? "OUTPUT"}</span><strong>{block.output}</strong></div>}
-          </div>
-        );
+      {lesson.blocks.map((block: LessonBlock, index) => {
+        if (block.type === "variable-playground") return <VariablePlayground block={block} key={index} />;
+        if (block.type === "type-explorer") return <TypeExplorer block={block} key={index} />;
+        if (block.type === "code-challenge") return <CodeChallenge block={block} onOpenLab={onOpenLab} onNext={onNext} key={index} />;
+        if (block.type === "code-example") return <div className="code-demo" key={block.filename} aria-label="Esempio di codice Python"><div className="code-demo-bar"><span /><span /><span /><small>{block.filename}</small></div><pre>{block.code}</pre>{block.output !== undefined && <div className="code-output"><span>{block.outputLabel ?? "OUTPUT"}</span><strong>{block.output}</strong></div>}</div>;
         if (block.type === "callout") return <div className="concept-note" key={block.title}><strong>{block.title}</strong><p>{block.text}</p></div>;
         if (block.type === "explanation") return <p className="section-copy" key={block.text}>{block.text}</p>;
         if (block.type === "quiz") return (
           <section className="quiz-card" key={block.id}>
-            <p className="eyebrow">{block.eyebrow}</p><h2>{block.prompt}</h2>
-            <div className="answer-list">{block.options.map((option) => (
-              <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => chooseAnswer(option.id)} type="button">
-                <span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}
-              </button>
-            ))}</div>
-            {answer && <div className={completed ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status">
-              <strong>{completed ? block.correctTitle : block.incorrectTitle}</strong><p>{completed ? block.correctFeedback : block.incorrectFeedback}</p>
-            </div>}
+            <p className="eyebrow">{block.eyebrow}</p><h2>{block.prompt.split("\n").map((line, i) => <span key={i}>{line}{i < block.prompt.split("\n").length - 1 && <br />}</span>)}</h2>
+            {block.prompt.includes("\n") && <pre className="question-code">{block.prompt.split("\n").slice(1).join("\n")}</pre>}
+            <div className="answer-list">{block.options.map(option => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => chooseAnswer(option.id)} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}</div>
+            {answer && <div className={completed ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{completed ? block.correctTitle : block.incorrectTitle}</strong><p>{completed ? block.correctFeedback : block.incorrectFeedback}</p></div>}
           </section>
         );
-        if (block.type === "mini-lab") return completed ? (
-          <section className="next-step lesson-next-step" key={block.title}>
-            <p className="completion-note">{block.title} {block.description}</p>
-            <button className="primary-button" onClick={() => onOpenLab(block.starterCode)} type="button">{block.openLabLabel}</button>
-            <button className="secondary-button" onClick={onNext} type="button">{block.nextLessonLabel}</button>
-          </section>
-        ) : null;
+        if (block.type === "mini-lab") return completed ? <section className="next-step lesson-next-step" key={index}><p className="completion-note">{block.title} {block.description}</p><button className="primary-button" onClick={() => onOpenLab(block.starterCode)} type="button">{block.openLabLabel}</button><button className="secondary-button" onClick={onNext} type="button">{block.nextLessonLabel}</button></section> : null;
         return null;
       })}
     </LessonLayout>

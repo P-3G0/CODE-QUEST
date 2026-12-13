@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "python-002",
+  "courseId": "python",
+  "sequence": 2,
+  "title": "Dai un nome",
+  "titleAccent": "a un valore.",
+  "durationMinutes": 10,
+  "eyebrow": "MONDO 1 · LE BASI DI PYTHON",
+  "missionLabel": "SECONDA MISSIONE",
+  "intro": "Una variabile è un nome a cui associ un valore, così il programma può riutilizzarlo. Immaginala come una scatola con un'etichetta.",
+  "blocks": [
+    {
+      "type": "variable-playground",
+      "variableName": "nome",
+      "initialValue": "Analisi",
+      "description": "Quando assegni un nuovo valore, quello precedente viene sostituito.",
+      "choices": [
+        { "id": "analysis", "label": "ANALISI", "value": "Analisi" },
+        { "id": "quality", "label": "RIASSEGNA → QUALITÀ", "value": "Qualità" },
+        { "id": "production", "label": "PRODUZIONE", "value": "Produzione" }
+      ]
+    },
+    {
+      "type": "code-example",
+      "filename": "variabili.py",
+      "code": "nome = \"Analisi\"\nprint(nome)",
+      "outputLabel": "OUTPUT",
+      "output": "Analisi"
+    },
+    {
+      "type": "type-explorer",
+      "examples": [
+        { "id": "str", "label": "TESTO · str", "code": "\"Campione A-104\"", "value": "Campione A-104", "description": "Testo racchiuso tra virgolette. Utile per nomi, codici e descrizioni." },
+        { "id": "int", "label": "INTERO · int", "code": "24", "value": "24", "description": "Numero intero, senza parte decimale. Per esempio: numero di campioni." },
+        { "id": "float", "label": "DECIMALE · float", "code": "98.6", "value": "98.6", "description": "Numero con la parte decimale, scritta con il punto. Per esempio: una misura." }
+      ],
+      "reminderTitle": "Attenzione ai decimali",
+      "reminderText": "In Python si usa il punto: 98.6, non la virgola 98,6."
+    },
+    {
+      "type": "callout",
+      "title": "💡 Ricorda",
+      "text": "Il simbolo = assegna un valore: non è un confronto. A sinistra scrivi il nome della variabile, a destra il valore da conservare. Per verificare il tipo puoi usare type(risultato)."
+    },
+    {
+      "type": "quiz",
+      "id": "python-002-checkpoint",
+      "eyebrow": "CHECKPOINT · METTI ALLA PROVA LE TUE CONOSCENZE",
+      "prompt": "Che cosa succede con queste istruzioni?\nmisura = 12\nmisura = 15",
+      "options": [
+        { "id": "old", "label": "La variabile conserva entrambi i numeri." },
+        { "id": "new", "label": "La variabile contiene 15: il nuovo valore sostituisce 12." },
+        { "id": "sum", "label": "Python somma automaticamente 12 e 15." }
+      ],
+      "correctOptionId": "new",
+      "correctTitle": "✓ Esatto! Hai capito la riassegnazione.",
+      "correctFeedback": "Dopo la seconda riga, misura contiene 15. Il valore 12 non è più quello associato alla variabile.",
+      "incorrectTitle": "Non ancora: osserva la seconda assegnazione.",
+      "incorrectFeedback": "La seconda riga assegna un nuovo valore alla stessa variabile: non somma e non conserva una cronologia."
+    },
+    {
+      "type": "code-challenge",
+      "eyebrow": "MINI LAB · TOCCA A TE",
+      "title": "Crea due variabili.",
+      "taskTitle": "LA TUA CONSEGNA",
+      "task": "Crea una variabile campione con il valore \"A-104\" e una variabile temperatura con il valore 23.5. Stampa entrambe le variabili, una per riga.",
+      "exampleCode": "campione = \"A-104\"\nrisultato = 98.6\nprint(campione)\nprint(\"Risultato:\", risultato)",
+      "editorLabel": "IL TUO CODICE PYTHON",
+      "placeholder": "Scrivi qui il tuo codice…",
+      "openLabLabel": "TESTA IL TUO CODICE →",
+      "nextLessonLabel": "PROSEGUI · IMPARA LE OPERAZIONI →"
+    }
+  ]
+}
