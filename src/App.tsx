@@ -12,7 +12,7 @@ import type { Result } from "./assessment/types";
 import { completeMission as addCompletedMission, getLevelState, type LearningProgress } from "./features/progress/model";
 import { readProgress, writeProgress } from "./features/progress/storage";
 
-type Screen = "welcome" | "home" | "assessment" | "lesson" | "variables" | "operations" | "conditions" | "loops" | "editor";
+import { getAssessmentEntryScreen, getEditorNextLesson, type EditorNextLesson, type EditorReturnScreen, type Screen } from "./features/learning/navigation";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
@@ -24,8 +24,8 @@ const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("welcome");
-  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations" | "conditions" | "loops">("lesson");
-  const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | "conditions" | "loops" | null>(null);
+  const [editorReturnScreen, setEditorReturnScreen] = useState<EditorReturnScreen>("lesson");
+  const [editorNextLesson, setEditorNextLesson] = useState<EditorNextLesson>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState("");
@@ -63,13 +63,13 @@ export default function App() {
 
   function openConditions() { setScreen("conditions"); }
 
-  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops") {
+  function openEditor(nextCode: string, from: EditorReturnScreen) {
     setEditorExample(starterCode);
     setCode(from === "lesson" ? "" : nextCode);
     setOutput("Codice pronto. Premi ESEGUI CODICE per verificarne il risultato.");
     setRuntimeStatus("Runtime Python non ancora avviato");
     setEditorReturnScreen(from);
-    setEditorNextLesson(from === "lesson" ? "variables" : from === "variables" ? "operations" : from === "operations" ? "conditions" : from === "conditions" ? "loops" : null);
+    setEditorNextLesson(getEditorNextLesson(from));
     setScreen("editor");
   }
 
@@ -79,9 +79,7 @@ export default function App() {
     if (!assessmentResult) { setScreen("assessment"); return; }
     // La valutazione determina il punto di ingresso, non gli XP.
     // Intermedio = condizioni (missione 4); avanzato = argomento più avanzato attualmente disponibile.
-    if (assessmentResult.recommendedLevelId === "intermedio") setScreen("conditions");
-    else if (assessmentResult.recommendedLevelId === "avanzato") setScreen("loops");
-    else setScreen("lesson");
+    setScreen(getAssessmentEntryScreen(assessmentResult.recommendedLevelId));
   }
 
   function completeAssessment(result: Result) {
