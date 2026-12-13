@@ -5,15 +5,33 @@ import lessonData from "../../../courses/python/lessons/print.json";
 
 type Props = { onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
 const lesson = parseLessonContent(lessonData);
+const answerStorageKey = `codequest.lesson.${lesson.id}.answer.v1`;
+
+function readSavedAnswer(): string | null {
+  try {
+    const saved = window.localStorage.getItem(answerStorageKey);
+    const quiz = lesson.blocks.find((block) => block.type === "quiz");
+    return quiz?.type === "quiz" && quiz.options.some((option) => option.id === saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function ContentLesson({ onBack, onOpenLab, onNext, onComplete }: Props) {
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<string | null>(readSavedAnswer);
   const quiz = lesson.blocks.find((block) => block.type === "quiz");
   const completed = quiz?.type === "quiz" && answer === quiz.correctOptionId;
+
   function chooseAnswer(optionId: string) {
     setAnswer(optionId);
+    try {
+      window.localStorage.setItem(answerStorageKey, optionId);
+    } catch {
+      // The lesson remains usable when browser storage is unavailable.
+    }
     if (quiz?.type === "quiz" && optionId === quiz.correctOptionId) onComplete();
   }
+
   return (
     <LessonLayout backLabel="← Academy" missionLabel={`MISSIONE 0${lesson.sequence}`} onBack={onBack}>
       <div className="lesson-progress"><span /></div>
