@@ -26,7 +26,7 @@ export default function App() {
   const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState("");
   const [editorExample, setEditorExample] = useState(starterCode);
-  const { output, runtimeStatus, running, runPython } = usePythonRuntime();
+  const { output, runtimeStatus, running, runPython, resetPythonRuntime } = usePythonRuntime();
   const [progress, setProgress] = useState<LearningProgress>(readProgress);
   const [assessmentResult, setAssessmentResult] = useState<Result | null>(() => getResult("python"));
   const [lastUnlocked, setLastUnlocked] = useState<number | null>(null);
@@ -58,8 +58,7 @@ export default function App() {
   function openEditor(nextCode: string, from: EditorReturnScreen) {
     setEditorExample(starterCode);
     setCode(from === "lesson" ? "" : nextCode);
-    setOutput("Codice pronto. Premi ESEGUI CODICE per verificarne il risultato.");
-    setRuntimeStatus("Runtime Python non ancora avviato");
+    resetPythonRuntime("Codice pronto. Premi ESEGUI CODICE per verificarne il risultato.");
     setEditorReturnScreen(from);
     setEditorNextLesson(getEditorNextLesson(from));
     setScreen("editor");

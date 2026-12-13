@@ -24,6 +24,12 @@ export function usePythonRuntime() {
     workerRef.current = null;
   }, []);
 
+  function resetPythonRuntime(message = INITIAL_OUTPUT) {
+    setRunning(false);
+    setOutput(message);
+    setRuntimeStatus(INITIAL_STATUS);
+  }
+
   function runPython(code: string) {
     setRunning(true);
     setOutput("Avvio di Python… al primo utilizzo può richiedere qualche secondo.");
@@ -56,5 +62,5 @@ export function usePythonRuntime() {
     workerRef.current.postMessage(request);
   }
 
-  return { output, runtimeStatus, running, runPython };
+  return { output, runtimeStatus, running, runPython, resetPythonRuntime };
 }
