@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { parseLessonContent } from "../src/features/content/validateLesson";
-import lessonData from "../courses/python/lessons/print.json";
+const lessonData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/print.json", import.meta.url), "utf8"));
 
 test("Python first lesson content matches the versioned schema", async () => {
   const lesson = parseLessonContent(lessonData);
