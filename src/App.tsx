@@ -126,7 +126,7 @@ export default function App() {
           <textarea id="python-code" className="python-editor" value={code} placeholder="Scrivi qui il tuo codice Python…" onChange={(event) => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-describedby="editor-help" />
           <div className="editor-actions">
             <span id="editor-help">Suggerimento: Python distingue maiuscole e minuscole.</span>
-            <button className="run-button" onClick={runPython} disabled={running || !code.trim()} type="button">{running ? "ESECUZIONE…" : "▶ ESEGUI CODICE"}</button>
+            <button className="run-button" onClick={() => runPython(code)} disabled={running || !code.trim()} type="button">{running ? "ESECUZIONE…" : "▶ ESEGUI CODICE"}</button>
           </div>
         </section>
         <section className="output-card" aria-live="polite">
