@@ -13,13 +13,9 @@ import { completeMission as addCompletedMission, getLevelState, type LearningPro
 import { readProgress, writeProgress } from "./features/progress/storage";
 
 import { getAssessmentEntryScreen, getEditorNextLesson, type EditorNextLesson, type EditorReturnScreen, type Screen } from "./features/learning/navigation";
+import { WORLD_CATALOG } from "./features/catalog/worlds";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
-const worlds = [
-  { logo: "/python-logo.svg", title: "Python", detail: "Il tuo primo percorso", status: "PRIMO CORSO", active: true },
-  { logo: "/sql-logo.svg", title: "SQL", detail: "Interroga i dati", status: "PROSSIMAMENTE", active: false },
-  { logo: "/data-analytics-logo.svg", title: "Data Analytics", detail: "Dai dati alle decisioni", status: "PROSSIMAMENTE", active: false },
-];
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 
 export default function App() {
@@ -226,7 +222,7 @@ export default function App() {
       <section className="course-skill-status" aria-label="Valutazione competenze Python"><div><p className="eyebrow">COMPETENZE PYTHON · INDIPENDENTI DAGLI XP</p><strong>{assessmentResult ? `Livello rilevato: ${assessmentResult.recommendedLevel}` : "Non hai ancora valutato il tuo livello"}</strong><p>{assessmentResult ? `${assessmentResult.percentage}% · ${assessmentResult.correct}/${assessmentResult.attempted} risposte corrette` : "Fai una breve valutazione per trovare il punto di partenza più adatto."}</p></div><button className="secondary-button" onClick={openAssessment} type="button">{assessmentResult ? "RIPETI VALUTAZIONE" : "VALUTA IL MIO LIVELLO"}</button></section>
       <section className="worlds-section" aria-labelledby="worlds-title">
         <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
-        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true"><img src={world.logo} alt={`Logo ${world.title}`} /></span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
+        <div className="world-grid">{WORLD_CATALOG.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true"><img src={world.logo} alt={`Logo ${world.title}`} /></span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
       </section>
       <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><span className="offline-indicator"><i /> OFFLINE FIRST</span></footer>
     </main>
