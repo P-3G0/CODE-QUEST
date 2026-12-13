@@ -15,6 +15,7 @@ import { useLearningProgress } from "./features/progress/useLearningProgress";
 import { getAssessmentEntryScreen, getEditorNextLesson, type EditorNextLesson, type EditorReturnScreen, type Screen } from "./features/learning/navigation";
 import { WORLD_CATALOG } from "./features/catalog/worlds";
 import { usePythonRuntime } from "./features/runtime/usePythonRuntime";
+import ContentLesson from "./features/content/ContentLesson";
 
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 
@@ -22,14 +23,11 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("welcome");
   const [editorReturnScreen, setEditorReturnScreen] = useState<EditorReturnScreen>("lesson");
   const [editorNextLesson, setEditorNextLesson] = useState<EditorNextLesson>(null);
-  const [answer, setAnswer] = useState<string | null>(null);
-  const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState("");
   const [editorExample, setEditorExample] = useState(starterCode);
   const { output, runtimeStatus, running, runPython, resetPythonRuntime } = usePythonRuntime();
   const { progress, completeMission, lastUnlocked } = useLearningProgress();
   const [assessmentResult, setAssessmentResult] = useState<Result | null>(() => getResult("python"));
-  const isCorrect = answer === "output";
 
   useEffect(() => {
     if (screen !== "welcome") return;
@@ -54,8 +52,6 @@ export default function App() {
   }
 
   function openLesson() {
-    setAnswer(null);
-    setCompleted(false);
     if (!assessmentResult) { setScreen("assessment"); return; }
     // La valutazione determina il punto di ingresso, non gli XP.
     // Intermedio = condizioni (missione 4); avanzato = argomento più avanzato attualmente disponibile.
@@ -67,7 +63,7 @@ export default function App() {
     setAssessmentResult(result);
   }
 
-  function enterPythonLesson() { setAnswer(null); setCompleted(false); setScreen("lesson"); }
+  function enterPythonLesson() { setScreen("lesson"); }
   function openAssessment() { setScreen("assessment"); }
 
   if (screen === "welcome") return (
@@ -131,36 +127,7 @@ export default function App() {
     </main>
   );
 
-  if (screen === "lesson") return (
-    <LessonLayout backLabel="← Academy" missionLabel="MISSIONE 01" onBack={() => setScreen("home")}> 
-
-        <div className="lesson-progress"><span /></div>
-        <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
-        <div className="lesson-kicker">🐍 <span>PRIMA MISSIONE</span></div>
-        <h1 className="lesson-title">Dai un'istruzione<br /><span>al computer.</span></h1>
-        <p className="lesson-intro">Un programma è una sequenza di istruzioni. In Python, <code>print()</code> serve a mostrare un risultato.</p>
-        <div className="code-demo" aria-label="Esempio di codice Python">
-          <div className="code-demo-bar"><span /><span /><span /> <small>esempio.py</small></div>
-          <pre><span className="code-function">print</span>(<span className="code-string">"Ciao, mondo!"</span>)</pre>
-          <div className="code-output"><span>OUTPUT</span><strong>Ciao, mondo!</strong></div>
-        </div>
-        <div className="concept-note"><strong>💡 Ricorda</strong><p><code>print()</code> non salva il testo in una variabile: lo visualizza nell'output, cioè nell'area dei risultati.</p></div>
-        <section className="quiz-card">
-          <p className="eyebrow">CHECKPOINT · 1 DOMANDA</p>
-          <h2>Cosa succede quando esegui <code>print("Analisi")</code>?</h2>
-          <div className="answer-list">
-            {[
-              { id: "output", label: "La parola Analisi viene mostrata nell'output." },
-              { id: "variable", label: "Viene creata automaticamente una variabile." },
-              { id: "delete", label: "Il programma cancella la parola Analisi." },
-            ].map((option) => <button className={answer === option.id ? "answer-option answer-selected" : "answer-option"} key={option.id} onClick={() => { setAnswer(option.id); const correct = option.id === "output"; setCompleted(correct); if (correct) completeMission(1); }} type="button"><span className="answer-radio">{answer === option.id ? "●" : "○"}</span>{option.label}</button>)}
-          </div>
-          {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +50 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
-        </section>
-        
-      {completed && <div className="next-step lesson-next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
-    </LessonLayout>
-  );
+  if (screen === "lesson") return <ContentLesson onBack={() => setScreen("home")} onOpenLab={(code) => openEditor(code, "lesson")} onNext={openVariables} onComplete={() => completeMission(1)} />;
 
   return (
     <main className="app-shell">
