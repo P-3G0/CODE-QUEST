@@ -9,7 +9,6 @@ const lesson = parseLessonContent(lessonData);
 export default function ContentLesson({ onBack, onOpenLab, onNext, onComplete }: Props) {
   const [answer, setAnswer] = useState<string | null>(null);
   const quiz = lesson.blocks.find((block) => block.type === "quiz");
-  const miniLab = lesson.blocks.find((block) => block.type === "mini-lab");
   const completed = quiz?.type === "quiz" && answer === quiz.correctOptionId;
   function chooseAnswer(optionId: string) {
     setAnswer(optionId);
