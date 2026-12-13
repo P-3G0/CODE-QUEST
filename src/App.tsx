@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import VariablesLesson from "./VariablesLesson";
 import OperationsLesson from "./OperationsLesson";
 import ConditionsLesson from "./ConditionsLesson";
@@ -14,7 +14,7 @@ import { readProgress, writeProgress } from "./features/progress/storage";
 
 import { getAssessmentEntryScreen, getEditorNextLesson, type EditorNextLesson, type EditorReturnScreen, type Screen } from "./features/learning/navigation";
 import { WORLD_CATALOG } from "./features/catalog/worlds";
-type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
+import { usePythonRuntime } from "./features/runtime/usePythonRuntime";
 
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 
@@ -26,16 +26,12 @@ export default function App() {
   const [completed, setCompleted] = useState(false);
   const [code, setCode] = useState("");
   const [editorExample, setEditorExample] = useState(starterCode);
-  const [output, setOutput] = useState("Il risultato del tuo programma apparirà qui.");
-  const [runtimeStatus, setRuntimeStatus] = useState("Runtime Python non ancora avviato");
-  const [running, setRunning] = useState(false);
+  const { output, runtimeStatus, running, runPython } = usePythonRuntime();
   const [progress, setProgress] = useState<LearningProgress>(readProgress);
   const [assessmentResult, setAssessmentResult] = useState<Result | null>(() => getResult("python"));
   const [lastUnlocked, setLastUnlocked] = useState<number | null>(null);
-  const workerRef = useRef<Worker | null>(null);
   const isCorrect = answer === "output";
 
-  useEffect(() => () => workerRef.current?.terminate(), []);
   useEffect(() => {
     if (screen !== "welcome") return;
     const timeout = window.setTimeout(() => setScreen("home"), 5000);
@@ -85,32 +81,6 @@ export default function App() {
 
   function enterPythonLesson() { setAnswer(null); setCompleted(false); setScreen("lesson"); }
   function openAssessment() { setScreen("assessment"); }
-
-  function runPython() {
-    setRunning(true);
-    setOutput("Avvio di Python… al primo utilizzo può richiedere qualche secondo.");
-    setRuntimeStatus("Caricamento del runtime Python…");
-    if (!workerRef.current) {
-      const worker = new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" });
-      worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
-        const message = event.data;
-        if (message.type === "loading") {
-          setRuntimeStatus("Python in avvio…");
-          return;
-        }
-        setRunning(false);
-        setOutput(message.output);
-        setRuntimeStatus(message.type === "result" ? "Python pronto" : "Esecuzione con errore");
-      };
-      worker.onerror = (event) => {
-        setRunning(false);
-        setRuntimeStatus("Errore del motore Python");
-        setOutput(event.message || "Impossibile avviare il runtime Python.");
-      };
-      workerRef.current = worker;
-    }
-    workerRef.current.postMessage({ code });
-  }
 
   if (screen === "welcome") return (
     <main className="app-shell welcome-screen">
