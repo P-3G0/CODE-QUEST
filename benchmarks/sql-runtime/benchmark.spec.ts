@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { BenchmarkReport } from "./src/types";
+
 test("compares PGlite and SQLite WASM in isolated browser workers", async ({ page }, testInfo) => {
+  // WASM engines are intentionally measured one at a time; cold initialization can exceed the default 30s.
+  test.setTimeout(180_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Run comparison" }).click();
-  await expect(page.locator("#status")).toHaveAttribute("data-status", "complete", { timeout: 120_000 });
+  await expect(page.locator("#status")).toHaveAttribute("data-status", "complete", { timeout: 150_000 });
   const reports = JSON.parse(await page.locator("#results").textContent() || "[]") as BenchmarkReport[];
   expect(reports.map(r => r.candidate)).toEqual(["pglite", "sqlite-wasm"]);
   for (const report of reports) {
