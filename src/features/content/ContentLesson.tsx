@@ -1,15 +1,17 @@
 import { useState } from "react";
 import LessonLayout from "../../LessonLayout";
-import type { CodeChallengeBlock, LessonBlock, LessonContent, TypeExplorerBlock, VariablePlaygroundBlock } from "./model";
+import type { CodeChallengeBlock, LessonBlock, LessonContent, OperatorExplorerBlock, TypeExplorerBlock, VariablePlaygroundBlock } from "./model";
 import { parseLessonContent } from "./validateLesson";
 import printLessonData from "../../../courses/python/lessons/print.json";
 import variablesLessonData from "../../../courses/python/lessons/variables.json";
+import operationsLessonData from "../../../courses/python/lessons/operations.json";
 
 const lessons: Record<string, LessonContent> = {
   "python-001": parseLessonContent(printLessonData),
   "python-002": parseLessonContent(variablesLessonData),
+  "python-003": parseLessonContent(operationsLessonData),
 };
-type Props = { lessonId: "python-001" | "python-002"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
+type Props = { lessonId: "python-001" | "python-002" | "python-003"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
 
 function VariablePlayground({ block }: { block: VariablePlaygroundBlock }) {
   const [value, setValue] = useState(block.initialValue);
@@ -39,6 +41,41 @@ function TypeExplorer({ block }: { block: TypeExplorerBlock }) {
   );
 }
 
+function OperatorExplorer({ block }: { block: OperatorExplorerBlock }) {
+  const [selectedId, setSelectedId] = useState(block.operators[0].id);
+  const [left, setLeft] = useState(block.initialLeft);
+  const [right, setRight] = useState(block.initialRight);
+  const active = block.operators.find(operator => operator.id === selectedId) ?? block.operators[0];
+  const result = active.id === "add" ? left + right
+    : active.id === "subtract" ? left - right
+    : active.id === "multiply" ? left * right
+    : right === 0 ? null : left / right;
+  const formattedResult = result === null ? "Non puoi dividere per zero"
+    : Number.isInteger(result) ? String(result) : String(Number(result.toFixed(4)));
+  return (
+    <section className="operator-explorer">
+      <div className="operator-heading"><div><p className="eyebrow">ESPLORA GLI OPERATORI</p><h2>{block.title}</h2></div><span className="operator-live">● INTERATTIVO</span></div>
+      <p className="section-copy">{block.subtitle}</p>
+      <div className="operator-tabs">{block.operators.map(operator => (
+        <button key={operator.id} className={selectedId === operator.id ? "operator-tab operator-tab-active" : "operator-tab"} onClick={() => setSelectedId(operator.id)} type="button">
+          <strong>{operator.symbol}</strong><span>{operator.label}</span>
+        </button>
+      ))}</div>
+      <div className="calculator-panel" aria-live="polite">
+        <div className="calculator-title">PROVA A CAMBIARE I NUMERI</div>
+        <div className="calculator-inputs">
+          <label>PRIMO VALORE<input aria-label="Primo valore" type="number" value={left} onChange={event => setLeft(Number(event.target.value))} /></label>
+          <span className="calculator-operator">{active.symbol}</span>
+          <label>SECONDO VALORE<input aria-label="Secondo valore" type="number" value={right} onChange={event => setRight(Number(event.target.value))} /></label>
+        </div>
+        <div className="calculator-result"><span>RISULTATO</span><strong>{formattedResult}</strong></div>
+        <p className="calculator-explanation">{active.meaning}</p>
+      </div>
+      <div className="operator-example"><span>ESEMPIO NEL MONDO REALE</span><code>{active.example}</code></div>
+    </section>
+  );
+}
+
 function CodeChallenge({ block, onOpenLab, onNext }: { block: CodeChallengeBlock; onOpenLab: (code: string) => void; onNext: () => void }) {
   const [code, setCode] = useState("");
   return (
@@ -47,8 +84,8 @@ function CodeChallenge({ block, onOpenLab, onNext }: { block: CodeChallengeBlock
       <div className="mini-lab-task"><strong>{block.taskTitle}</strong><p>{block.task}</p></div>
       <p className="section-copy">Scrivi il programma nell’area qui sotto. Quando hai finito, premi il pulsante per eseguirlo davvero con Python.</p>
       <div className="code-demo editor-example"><div className="code-demo-bar"><span/><span/><span/><small>esempio · solo da consultare</small></div><pre>{block.exampleCode}</pre></div>
-      <label className="practice-label" htmlFor="variables-practice">{block.editorLabel}</label>
-      <textarea id="variables-practice" className="practice-editor" value={code} placeholder={block.placeholder} onChange={event => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
+      <label className="practice-label" htmlFor={block.editorId ?? "variables-practice"}>{block.editorLabel}</label>
+      <textarea id={block.editorId ?? "variables-practice"} className="practice-editor" value={code} placeholder={block.placeholder} onChange={event => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
       <button className="primary-button" disabled={!code.trim()} onClick={() => onOpenLab(code)} type="button">{block.openLabLabel}</button>
       <button className="secondary-button" onClick={onNext} type="button">{block.nextLessonLabel}</button>
     </section>
@@ -84,6 +121,7 @@ export default function ContentLesson({ lessonId, onBack, onOpenLab, onNext, onC
       {lesson.blocks.map((block: LessonBlock, index) => {
         if (block.type === "variable-playground") return <VariablePlayground block={block} key={index} />;
         if (block.type === "type-explorer") return <TypeExplorer block={block} key={index} />;
+        if (block.type === "operator-explorer") return <OperatorExplorer block={block} key={index} />;
         if (block.type === "code-challenge") return <CodeChallenge block={block} onOpenLab={onOpenLab} onNext={onNext} key={index} />;
         if (block.type === "code-example") return <div className="code-demo" key={block.filename} aria-label="Esempio di codice Python"><div className="code-demo-bar"><span /><span /><span /><small>{block.filename}</small></div><pre>{block.code}</pre>{block.output !== undefined && <div className="code-output"><span>{block.outputLabel ?? "OUTPUT"}</span><strong>{block.output}</strong></div>}</div>;
         if (block.type === "callout") return <div className="concept-note" key={block.title}><strong>{block.title}</strong><p>{block.text}</p></div>;

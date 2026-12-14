@@ -53,9 +53,24 @@ function validateBlock(value: unknown, index: number): LessonBlock {
       if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) throw new Error(`Blocco ${index}: esempi dei tipi non validi.`);
       return value as unknown as LessonBlock;
     }
+    case "operator-explorer": {
+      if (!isText(value.title) || !isText(value.subtitle) ||
+          typeof value.initialLeft !== "number" || !Number.isFinite(value.initialLeft) ||
+          typeof value.initialRight !== "number" || !Number.isFinite(value.initialRight) ||
+          !Array.isArray(value.operators) || value.operators.length < 2) {
+        throw new Error(`Blocco ${index}: esploratore degli operatori incompleto.`);
+      }
+      const ids = value.operators.map((operator: unknown) =>
+        isRecord(operator) && isText(operator.id) && isText(operator.symbol) &&
+        isText(operator.label) && isText(operator.meaning) && isText(operator.example) ? operator.id : null);
+      if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) {
+        throw new Error(`Blocco ${index}: operatori non validi o con ID duplicati.`);
+      }
+      return value as unknown as LessonBlock;
+    }
     case "code-challenge":
       if (![value.eyebrow, value.title, value.taskTitle, value.task, value.editorLabel, value.placeholder, value.openLabLabel, value.nextLessonLabel].every(isText) ||
-          typeof value.exampleCode !== "string") throw new Error(`Blocco ${index}: consegna pratica incompleta.`);
+          typeof value.exampleCode !== "string" || (value.editorId !== undefined && !isText(value.editorId))) throw new Error(`Blocco ${index}: consegna pratica incompleta.`)
       return value as unknown as LessonBlock;
     default:
       throw new Error(`Blocco ${index}: tipo "${value.type}" non supportato dallo schema versione 1.`);

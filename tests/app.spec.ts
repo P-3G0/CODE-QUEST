@@ -177,6 +177,14 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await expect(page.getByRole("button", { name: /TESTA IL TUO CODICE/i })).toBeDisabled();
   await page.getByRole("button", { name: /DIVISIONE/i }).click();
   await expect(page.locator(".calculator-operator")).toHaveText("/");
+  await page.getByRole("spinbutton", { name: "Secondo valore" }).fill("0");
+  await expect(page.locator(".calculator-result strong")).toHaveText("Non puoi dividere per zero");
+  await page.getByRole("spinbutton", { name: "Secondo valore" }).fill("2");
+  await expect(page.locator(".calculator-result strong")).toHaveText("6");
+  await page.getByRole("button", { name: /50 - 4/i }).click();
+  await expect(page.getByText(/46 campioni validi/i)).toBeVisible();
+  await page.locator("#operations-practice").fill('print("test operazioni")');
+  await expect(page.getByRole("button", { name: /TESTA IL TUO CODICE/i })).toBeEnabled();
 });
 
 test("mobile layout has no horizontal page overflow", async ({ page }) => {

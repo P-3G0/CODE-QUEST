@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "python-003",
+  "courseId": "python",
+  "sequence": 3,
+  "title": "Fai calcolare",
+  "titleAccent": "Python.",
+  "durationMinutes": 10,
+  "eyebrow": "MONDO 1 · LE BASI DI PYTHON",
+  "missionLabel": "TERZA MISSIONE",
+  "intro": "Python può fare calcoli proprio come una calcolatrice. Gli operatori matematici trasformano i dati in risultati utili: quantità, differenze, medie e percentuali.",
+  "blocks": [
+    {
+      "type": "operator-explorer",
+      "title": "Scegli un'operazione.",
+      "subtitle": "Modifica i numeri e osserva come cambia il risultato. Prova anche a selezionare un operatore diverso.",
+      "initialLeft": 12,
+      "initialRight": 5,
+      "operators": [
+        {
+          "id": "add",
+          "symbol": "+",
+          "label": "ADDIZIONE",
+          "meaning": "Somma due valori.",
+          "example": "campioni_buoni + campioni_totali"
+        },
+        {
+          "id": "subtract",
+          "symbol": "-",
+          "label": "SOTTRAZIONE",
+          "meaning": "Calcola la differenza tra due valori.",
+          "example": "campioni_totali - campioni_scartati"
+        },
+        {
+          "id": "multiply",
+          "symbol": "*",
+          "label": "MOLTIPLICAZIONE",
+          "meaning": "Moltiplica due valori.",
+          "example": "pezzi_per_confezione * confezioni"
+        },
+        {
+          "id": "divide",
+          "symbol": "/",
+          "label": "DIVISIONE",
+          "meaning": "Divide il primo valore per il secondo. In Python il risultato è un numero decimale, quando necessario.",
+          "example": "massa_totale / numero_campioni"
+        }
+      ]
+    },
+    {
+      "type": "code-example",
+      "filename": "divisione.py",
+      "code": "risultato = 17 / 2\nprint(risultato)",
+      "outputLabel": "OUTPUT",
+      "output": "8.5"
+    },
+    {
+      "type": "callout",
+      "title": "💡 Due regole da ricordare",
+      "text": "* significa moltiplicazione e / divisione. Le parentesi () rendono esplicito l'ordine dei calcoli. Moltiplicazioni e divisioni vengono eseguite prima di addizioni e sottrazioni. L'operatore / restituisce un numero decimale (float), anche quando dividi due interi."
+    },
+    {
+      "type": "quiz",
+      "id": "python-003-checkpoint",
+      "eyebrow": "CHECKPOINT · METTI ALLA PROVA LE TUE CONOSCENZE",
+      "prompt": "Un laboratorio analizza 50 campioni e ne scarta 4. Quale espressione calcola i campioni validi?",
+      "options": [
+        {
+          "id": "add",
+          "label": "50 + 4"
+        },
+        {
+          "id": "subtract",
+          "label": "50 - 4"
+        },
+        {
+          "id": "multiply",
+          "label": "50 * 4"
+        }
+      ],
+      "correctOptionId": "subtract",
+      "correctTitle": "✓ Corretto! 46 campioni validi.",
+      "correctFeedback": "Sottrai i campioni scartati dal totale: 50 - 4 = 46.",
+      "incorrectTitle": "Non ancora: pensa a cosa significa scartare.",
+      "incorrectFeedback": "I campioni scartati vanno tolti dal totale, non aggiunti né moltiplicati."
+    },
+    {
+      "type": "code-challenge",
+      "eyebrow": "MINI LAB · TOCCA A TE",
+      "title": "Calcola la percentuale di scarto.",
+      "taskTitle": "LA TUA CONSEGNA",
+      "task": "Hai analizzato 200 campioni e ne hai scartati 14. Crea le variabili, calcola quanti campioni sono validi e la percentuale di scarto. Stampa entrambi i risultati.",
+      "exampleCode": "campioni_totali = 120\ncampioni_scartati = 8\ncampioni_buoni = campioni_totali - campioni_scartati\npercentuale_scarto = campioni_scartati / campioni_totali * 100\n\nprint(\"Campioni buoni:\", campioni_buoni)\nprint(\"Scarto %:\", percentuale_scarto)",
+      "editorLabel": "IL TUO CODICE PYTHON",
+      "editorId": "operations-practice",
+      "placeholder": "Scrivi il tuo codice…",
+      "openLabLabel": "TESTA IL TUO CODICE →",
+      "nextLessonLabel": "PROSEGUI · IMPARA LE CONDIZIONI →"
+    }
+  ]
+}

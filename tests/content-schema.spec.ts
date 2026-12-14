@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { parseLessonContent } from "../src/features/content/validateLesson";
 const printData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/print.json", import.meta.url), "utf8"));
 const variablesData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/variables.json", import.meta.url), "utf8"));
+const operationsData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/operations.json", import.meta.url), "utf8"));
 
 test("Python first lesson content matches the versioned schema", async () => {
   const lesson = parseLessonContent(printData);
@@ -21,4 +22,18 @@ test("lesson schema rejects a quiz whose correct answer is missing", async () =>
 });
 test("lesson schema rejects unsupported schema versions", async () => {
   expect(() => parseLessonContent({...printData as object,schemaVersion:99})).toThrow(/Versione dello schema/);
+});
+
+test("Python third lesson preserves calculator and practice blocks", async () => {
+  const lesson = parseLessonContent(operationsData);
+  expect(lesson.id).toBe("python-003");
+  expect(lesson.blocks.map(block => block.type)).toEqual(["operator-explorer", "code-example", "callout", "quiz", "code-challenge"]);
+  const explorer = lesson.blocks.find(block => block.type === "operator-explorer");
+  expect(explorer?.type === "operator-explorer" ? explorer.operators.map(operator => operator.id) : []).toEqual(["add", "subtract", "multiply", "divide"]);
+});
+test("operator explorer rejects duplicate operator IDs", async () => {
+  const invalid = structuredClone(operationsData) as any;
+  const explorer = invalid.blocks.find((block: any) => block.type === "operator-explorer");
+  explorer.operators[1].id = explorer.operators[0].id;
+  expect(() => parseLessonContent(invalid)).toThrow(/operatori non validi o con ID duplicati/);
 });

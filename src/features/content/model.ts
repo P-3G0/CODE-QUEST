@@ -18,12 +18,16 @@ export type TypeExplorerBlock = {
   type: "type-explorer"; examples: Array<{ id: string; label: string; code: string; value: string; description: string }>;
   reminderTitle: string; reminderText: string;
 };
+export type OperatorExplorerBlock = {
+  type: "operator-explorer"; title: string; subtitle: string; initialLeft: number; initialRight: number;
+  operators: Array<{ id: string; symbol: string; label: string; meaning: string; example: string }>;
+};
 export type CodeChallengeBlock = {
   type: "code-challenge"; eyebrow: string; title: string; taskTitle: string; task: string;
-  exampleCode: string; editorLabel: string; placeholder: string; openLabLabel: string; nextLessonLabel: string;
+  exampleCode: string; editorLabel: string; editorId?: string; placeholder: string; openLabLabel: string; nextLessonLabel: string;
 };
 export type LessonBlock = ExplanationBlock | CodeExampleBlock | CalloutBlock | QuizBlock | MiniLabBlock |
-  VariablePlaygroundBlock | TypeExplorerBlock | CodeChallengeBlock;
+  VariablePlaygroundBlock | TypeExplorerBlock | OperatorExplorerBlock | CodeChallengeBlock;
 export type LessonContent = {
   schemaVersion: 1; id: string; courseId: string; sequence: number;
   title: string; titleAccent: string; durationMinutes: number;
