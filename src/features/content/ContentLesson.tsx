@@ -6,14 +6,16 @@ import printLessonData from "../../../courses/python/lessons/print.json";
 import variablesLessonData from "../../../courses/python/lessons/variables.json";
 import operationsLessonData from "../../../courses/python/lessons/operations.json";
 import conditionsLessonData from "../../../courses/python/lessons/conditions.json";
+import loopsLessonData from "../../../courses/python/lessons/loops.json";
 
 const lessons: Record<string, LessonContent> = {
   "python-001": parseLessonContent(printLessonData),
   "python-002": parseLessonContent(variablesLessonData),
   "python-003": parseLessonContent(operationsLessonData),
   "python-004": parseLessonContent(conditionsLessonData),
+  "python-005": parseLessonContent(loopsLessonData),
 };
-type Props = { lessonId: "python-001" | "python-002" | "python-003" | "python-004"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
+type Props = { lessonId: "python-001" | "python-002" | "python-003" | "python-004" | "python-005"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
 
 function VariablePlayground({ block }: { block: VariablePlaygroundBlock }) {
   const [value, setValue] = useState(block.initialValue);
@@ -107,6 +109,27 @@ function ConditionExplorer({ block }: { block: ConditionExplorerBlock }) {
   );
 }
 
+
+function LoopExplorer({ block }: { block: import("./model").LoopExplorerBlock }) {
+  const [count, setCount] = useState(block.initialCount);
+  const [kind, setKind] = useState<"for" | "while">("for");
+  const code = (kind === "for" ? block.forTemplate : block.whileTemplate).replaceAll("{{count}}", String(count));
+  return (
+    <section className="loop-explorer">
+      <p className="eyebrow">ESPLORA UN CICLO</p><h2>{block.title}</h2>
+      <p className="section-copy">{block.subtitle}</p>
+      <div className="loop-controls"><label htmlFor="loop-count">NUMERO DI CAMPIONI<input id="loop-count" type="range" min={block.minCount} max={block.maxCount} value={count} onChange={event => setCount(Number(event.target.value))} /></label><output className="loop-count" htmlFor="loop-count">{count}</output></div>
+      <div className="loop-tabs"><button className={kind === "for" ? "loop-tab loop-tab-active" : "loop-tab"} onClick={() => setKind("for")} type="button">CICLO FOR</button><button className={kind === "while" ? "loop-tab loop-tab-active" : "loop-tab"} onClick={() => setKind("while")} type="button">CICLO WHILE</button></div>
+      <div className="code-demo"><div className="code-demo-bar"><span/><span/><span/><small>{kind === "for" ? "ciclo_for.py" : "ciclo_while.py"}</small></div><pre>{code}</pre></div>
+      <div className="loop-steps" aria-label={`${count} iterazioni`}>{Array.from({length:count},(_,i)=><span className="loop-step" key={i}>{i+1}</span>)}</div>
+      <p className="loop-summary">{(kind === "for" ? block.forSummary : block.whileSummary).replaceAll("{{count}}", String(count))}</p>
+    </section>
+  );
+}
+function LoopConcepts({ block }: { block: import("./model").LoopConceptsBlock }) {
+  return <section className="loop-visual"><p className="eyebrow">FOR O WHILE?</p><h2>Due strumenti, due modi di ripetere.</h2><div className="loop-visual-grid">{block.items.map(item => <div key={item.id}><strong>{item.title}</strong><p>{item.text}</p></div>)}</div></section>;
+}
+
 function CodeChallenge({ block, onOpenLab, onNext, completed }: { block: CodeChallengeBlock; onOpenLab: (code: string) => void; onNext: () => void; completed: boolean }) {
   const [code, setCode] = useState("");
   return (
@@ -154,6 +177,8 @@ export default function ContentLesson({ lessonId, onBack, onOpenLab, onNext, onC
         if (block.type === "type-explorer") return <TypeExplorer block={block} key={index} />;
         if (block.type === "operator-explorer") return <OperatorExplorer block={block} key={index} />;
         if (block.type === "condition-explorer") return <ConditionExplorer block={block} key={index} />;
+        if (block.type === "loop-explorer") return <LoopExplorer block={block} key={index} />;
+        if (block.type === "loop-concepts") return <LoopConcepts block={block} key={index} />;
         if (block.type === "code-challenge") return <CodeChallenge block={block} onOpenLab={onOpenLab} onNext={onNext} completed={Boolean(completed)} key={index} />;
         if (block.type === "code-example") return <div className="code-demo" key={block.filename} aria-label="Esempio di codice Python"><div className="code-demo-bar"><span /><span /><span /><small>{block.filename}</small></div><pre>{block.code}</pre>{block.output !== undefined && <div className="code-output"><span>{block.outputLabel ?? "OUTPUT"}</span><strong>{block.output}</strong></div>}</div>;
         if (block.type === "callout") return <div className="concept-note" key={block.title}><strong>{block.title}</strong><p>{block.text}</p></div>;

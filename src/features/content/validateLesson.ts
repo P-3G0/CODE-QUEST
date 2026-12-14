@@ -82,6 +82,21 @@ function validateBlock(value: unknown, index: number): LessonBlock {
       }
       return value as unknown as LessonBlock;
     }
+    case "loop-explorer": {
+      if (!isText(value.title) || !isText(value.subtitle) || !isText(value.forTemplate) || !isText(value.whileTemplate) || !isText(value.forSummary) || !isText(value.whileSummary) ||
+          !Number.isInteger(value.minCount) || !Number.isInteger(value.maxCount) || !Number.isInteger(value.initialCount) ||
+          (value.minCount as number) < 1 || (value.maxCount as number) < (value.minCount as number) ||
+          (value.initialCount as number) < (value.minCount as number) || (value.initialCount as number) > (value.maxCount as number)) {
+        throw new Error(`Blocco ${index}: esploratore dei cicli incompleto o con intervallo non valido.`);
+      }
+      return value as unknown as LessonBlock;
+    }
+    case "loop-concepts": {
+      if (!Array.isArray(value.items) || value.items.length < 2) throw new Error(`Blocco ${index}: concetti dei cicli incompleti.`);
+      const ids = value.items.map((item: unknown) => isRecord(item) && isText(item.id) && isText(item.title) && isText(item.text) ? item.id : null);
+      if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) throw new Error(`Blocco ${index}: concetti dei cicli non validi o con ID duplicati.`);
+      return value as unknown as LessonBlock;
+    }
     case "code-challenge":
       if (![value.eyebrow, value.title, value.taskTitle, value.task, value.editorLabel, value.placeholder, value.openLabLabel, value.nextLessonLabel].every(isText) ||
           typeof value.exampleCode !== "string" || (value.editorId !== undefined && !isText(value.editorId)) || (value.nextLessonAfterQuiz !== undefined && typeof value.nextLessonAfterQuiz !== "boolean")) throw new Error(`Blocco ${index}: consegna pratica incompleta.`)

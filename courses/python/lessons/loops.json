@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "python-005",
+  "courseId": "python",
+  "sequence": 5,
+  "title": "Ripeti le istruzioni",
+  "titleAccent": "senza riscriverle.",
+  "durationMinutes": 12,
+  "eyebrow": "MONDO 1 · LE BASI DI PYTHON",
+  "missionLabel": "QUINTA MISSIONE",
+  "intro": "I cicli permettono di eseguire più volte le stesse istruzioni. Sono utili quando devi analizzare molti campioni, leggere una lista o ripetere un controllo.",
+  "blocks": [
+    {
+      "type": "loop-explorer",
+      "title": "Quante volte ripetiamo il controllo?",
+      "subtitle": "Sposta il cursore e osserva quante iterazioni esegue il programma. Prova entrambi i cicli con lo stesso numero di campioni.",
+      "minCount": 1,
+      "maxCount": 8,
+      "initialCount": 4,
+      "forTemplate": "for numero in range(1, {{count}} + 1):\\n    print(\"Campione\", numero)",
+      "whileTemplate": "contatore = 1\\nwhile contatore <= {{count}}:\\n    print(\"Campione\", contatore)\\n    contatore += 1",
+      "forSummary": "for esegue il blocco una volta per ogni elemento: in questo esempio {{count}} iterazioni.",
+      "whileSummary": "while ripete il blocco finché la condizione contatore <= {{count}} rimane vera. Dopo ogni passaggio il contatore aumenta di 1."
+    },
+    {
+      "type": "loop-concepts",
+      "items": [
+        {
+          "id": "for",
+          "title": "FOR · per ogni elemento",
+          "text": "Usalo quando sai su quali elementi vuoi lavorare: per esempio ogni campione presente in una lista o un numero definito di ripetizioni con range()."
+        },
+        {
+          "id": "while",
+          "title": "WHILE · finché è vero",
+          "text": "Usalo quando la ripetizione dipende da una condizione. Ricorda di aggiornare qualcosa nel ciclo, altrimenti rischi un ciclo infinito."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "💡 Ricorda tre cose",
+      "text": "range(1, 5) genera i numeri da 1 a 4: il limite finale è escluso. L'indentazione identifica le istruzioni da ripetere. In un while devi fare in modo che la condizione possa diventare falsa."
+    },
+    {
+      "type": "quiz",
+      "id": "python-005-checkpoint",
+      "eyebrow": "CHECKPOINT · 1 DOMANDA",
+      "prompt": "Devi eseguire un controllo su ogni elemento di una lista di campioni. Quale ciclo è la scelta più diretta?",
+      "options": [
+        {
+          "id": "for",
+          "label": "for, perché attraversa gli elementi della lista."
+        },
+        {
+          "id": "while",
+          "label": "while, anche se non serve una condizione da controllare."
+        },
+        {
+          "id": "if",
+          "label": "if, perché ripete automaticamente le istruzioni."
+        }
+      ],
+      "correctOptionId": "for",
+      "correctTitle": "✓ Esatto!",
+      "correctFeedback": "for permette di visitare ogni elemento della lista, uno alla volta.",
+      "incorrectTitle": "Non ancora: ripensa alla lista.",
+      "incorrectFeedback": "Quando devi passare su tutti gli elementi di una sequenza, for è normalmente la scelta più semplice."
+    },
+    {
+      "type": "code-example",
+      "filename": "esempio_campioni.py",
+      "code": "campioni = [12, 15, 9, 18]\\n\\nfor campione in campioni:\\n    print(\"Analizzo:\", campione)\\n\\nprint(\"Totale campioni:\", len(campioni))",
+      "outputLabel": "OUTPUT",
+      "output": "Analizzo: 12\\nAnalizzo: 15\\nAnalizzo: 9\\nAnalizzo: 18\\nTotale campioni: 4"
+    },
+    {
+      "type": "code-challenge",
+      "eyebrow": "MINI LAB · TOCCA A TE",
+      "title": "Analizza una serie di campioni.",
+      "taskTitle": "LA TUA CONSEGNA",
+      "task": "Parti dalla lista campioni = [12, 15, 9, 18]. Scrivi un ciclo for che stampi ogni valore con la scritta \"Analizzo:\". Alla fine stampa anche quanti campioni sono presenti nella lista.",
+      "exampleCode": "campioni = [12, 15, 9, 18]\\n\\nfor campione in campioni:\\n    print(\"Analizzo:\", campione)\\n\\nprint(\"Totale campioni:\", len(campioni))",
+      "editorLabel": "IL TUO CODICE PYTHON",
+      "editorId": "loops-practice",
+      "placeholder": "Scrivi qui il tuo codice Python…",
+      "openLabLabel": "TESTA IL TUO CODICE →",
+      "nextLessonLabel": "TORNA ALL’ACADEMY →"
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import LoopsLesson from "./LoopsLesson";
 import AssessmentScreen from "./AssessmentScreen";
 import ThemeToggle from "./ThemeToggle";
 import { pythonAssessment } from "./assessment/python";
@@ -84,7 +83,7 @@ export default function App() {
 
   if (screen === "conditions") return <ContentLesson lessonId="python-004" onBack={() => setScreen("operations")} onOpenLab={(nextCode) => openEditor(nextCode, "conditions")} onComplete={() => completeMission(4)} onNext={() => setScreen("loops")} />;
 
-  if (screen === "loops") return <LoopsLesson onBack={() => setScreen("conditions")} onOpenLab={(nextCode) => openEditor(nextCode, "loops")} onComplete={() => completeMission(5)} />;
+  if (screen === "loops") return <ContentLesson lessonId="python-005" onBack={() => setScreen("conditions")} onOpenLab={(nextCode) => openEditor(nextCode, "loops")} onComplete={() => completeMission(5)} onNext={() => setScreen("home")} />;
 
   if (screen === "editor") return (
     <main className="app-shell">
