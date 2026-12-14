@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "python-004",
+  "courseId": "python",
+  "sequence": 4,
+  "title": "Fai prendere decisioni",
+  "titleAccent": "al codice.",
+  "durationMinutes": 10,
+  "eyebrow": "MONDO 1 · LE BASI DI PYTHON",
+  "missionLabel": "QUARTA MISSIONE",
+  "intro": "Un programma non deve limitarsi a eseguire sempre le stesse istruzioni. Con if ed else può scegliere cosa fare in base ai dati che riceve.",
+  "blocks": [
+    {
+      "type": "condition-explorer",
+      "title": "Quando una condizione è vera?",
+      "subtitle": "Modifica i valori e scegli un confronto: Python restituisce True oppure False.",
+      "initialLeft": 8,
+      "initialRight": 5,
+      "comparisons": [
+        {
+          "id": ">",
+          "label": "MAGGIORE DI",
+          "meaning": "Vero solo se il primo valore è strettamente maggiore del secondo."
+        },
+        {
+          "id": ">=",
+          "label": "MAGGIORE O UGUALE",
+          "meaning": "Vero se il primo valore è maggiore oppure uguale al secondo."
+        },
+        {
+          "id": "==",
+          "label": "UGUALE",
+          "meaning": "Confronta due valori. Attenzione: == confronta, = assegna."
+        },
+        {
+          "id": "!=",
+          "label": "DIVERSO",
+          "meaning": "Vero quando i due valori non sono uguali."
+        },
+        {
+          "id": "<",
+          "label": "MINORE DI",
+          "meaning": "Vero solo se il primo valore è strettamente minore del secondo."
+        },
+        {
+          "id": "<=",
+          "label": "MINORE O UGUALE",
+          "meaning": "Vero se il primo valore è minore oppure uguale al secondo."
+        }
+      ]
+    },
+    {
+      "type": "code-example",
+      "filename": "controllo_qualita.py",
+      "code": "scarto = 8\nsoglia = 5\n\nif scarto > soglia:\n    print(\"Controllo necessario\")\nelse:\n    print(\"Nella norma\")",
+      "outputLabel": "OUTPUT · SCARTO 8, SOGLIA 5",
+      "output": "Controllo necessario"
+    },
+    {
+      "type": "callout",
+      "title": "💡 Tre dettagli fondamentali",
+      "text": "if apre il controllo; else gestisce il caso contrario. I due punti : terminano la riga della condizione e l'indentazione (gli spazi iniziali) indica quali istruzioni appartengono al blocco. Per confrontare si usa ==, non =."
+    },
+    {
+      "type": "quiz",
+      "id": "python-004-checkpoint",
+      "eyebrow": "CHECKPOINT · METTI ALLA PROVA LE TUE CONOSCENZE",
+      "prompt": "La temperatura è 22 °C. Il programma controlla if temperatura > 25:. Quale blocco viene eseguito?",
+      "options": [
+        {
+          "id": "if",
+          "label": "Il ramo if, perché 22 è minore di 25."
+        },
+        {
+          "id": "else",
+          "label": "Viene eseguito il ramo else, perché la condizione è falsa."
+        },
+        {
+          "id": "both",
+          "label": "Entrambi i rami vengono eseguiti."
+        }
+      ],
+      "correctOptionId": "else",
+      "correctTitle": "✓ Esatto! La condizione è falsa.",
+      "correctFeedback": "22 > 25 è falso. Python salta il blocco if ed esegue il blocco else.",
+      "incorrectTitle": "Non ancora: confronta 22 con 25.",
+      "incorrectFeedback": "Il simbolo > significa strettamente maggiore. 22 non è maggiore di 25, quindi la condizione risulta False."
+    },
+    {
+      "type": "code-challenge",
+      "eyebrow": "MINI LAB · TOCCA A TE",
+      "title": "Automatizza un controllo qualità.",
+      "taskTitle": "LA TUA CONSEGNA",
+      "task": "Imposta scarto = 8 e soglia = 5. Usa if ed else: se lo scarto supera la soglia stampa \"Controllo necessario\", altrimenti stampa \"Nella norma\".",
+      "exampleCode": "scarto = 8\nsoglia = 5\n\nif scarto > soglia:\n    print(\"Controllo necessario\")\nelse:\n    print(\"Nella norma\")",
+      "editorLabel": "IL TUO CODICE PYTHON",
+      "editorId": "conditions-practice",
+      "placeholder": "Scrivi qui il tuo codice Python…",
+      "openLabLabel": "TESTA IL TUO CODICE →",
+      "nextLessonLabel": "PROSEGUI · IMPARA I CICLI →",
+      "nextLessonAfterQuiz": true
+    }
+  ]
+}

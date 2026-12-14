@@ -22,12 +22,16 @@ export type OperatorExplorerBlock = {
   type: "operator-explorer"; title: string; subtitle: string; initialLeft: number; initialRight: number;
   operators: Array<{ id: string; symbol: string; label: string; meaning: string; example: string }>;
 };
+export type ConditionExplorerBlock = {
+  type: "condition-explorer"; title: string; subtitle: string; initialLeft: number; initialRight: number;
+  comparisons: Array<{ id: string; label: string; meaning: string }>;
+};
 export type CodeChallengeBlock = {
   type: "code-challenge"; eyebrow: string; title: string; taskTitle: string; task: string;
-  exampleCode: string; editorLabel: string; editorId?: string; placeholder: string; openLabLabel: string; nextLessonLabel: string;
+  exampleCode: string; editorLabel: string; editorId?: string; placeholder: string; openLabLabel: string; nextLessonLabel: string; nextLessonAfterQuiz?: boolean;
 };
 export type LessonBlock = ExplanationBlock | CodeExampleBlock | CalloutBlock | QuizBlock | MiniLabBlock |
-  VariablePlaygroundBlock | TypeExplorerBlock | OperatorExplorerBlock | CodeChallengeBlock;
+  VariablePlaygroundBlock | TypeExplorerBlock | OperatorExplorerBlock | ConditionExplorerBlock | CodeChallengeBlock;
 export type LessonContent = {
   schemaVersion: 1; id: string; courseId: string; sequence: number;
   title: string; titleAccent: string; durationMinutes: number;

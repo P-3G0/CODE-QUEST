@@ -53,6 +53,20 @@ function validateBlock(value: unknown, index: number): LessonBlock {
       if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) throw new Error(`Blocco ${index}: esempi dei tipi non validi.`);
       return value as unknown as LessonBlock;
     }
+    case "condition-explorer": {
+      if (!isText(value.title) || !isText(value.subtitle) ||
+          typeof value.initialLeft !== "number" || !Number.isFinite(value.initialLeft) ||
+          typeof value.initialRight !== "number" || !Number.isFinite(value.initialRight) ||
+          !Array.isArray(value.comparisons) || value.comparisons.length < 2) {
+        throw new Error(`Blocco ${index}: esploratore delle condizioni incompleto.`);
+      }
+      const ids = value.comparisons.map((item: unknown) =>
+        isRecord(item) && isText(item.id) && isText(item.label) && isText(item.meaning) ? item.id : null);
+      if (ids.some((id: string | null) => id === null) || new Set(ids).size !== ids.length) {
+        throw new Error(`Blocco ${index}: confronti non validi o con ID duplicati.`);
+      }
+      return value as unknown as LessonBlock;
+    }
     case "operator-explorer": {
       if (!isText(value.title) || !isText(value.subtitle) ||
           typeof value.initialLeft !== "number" || !Number.isFinite(value.initialLeft) ||
@@ -70,7 +84,7 @@ function validateBlock(value: unknown, index: number): LessonBlock {
     }
     case "code-challenge":
       if (![value.eyebrow, value.title, value.taskTitle, value.task, value.editorLabel, value.placeholder, value.openLabLabel, value.nextLessonLabel].every(isText) ||
-          typeof value.exampleCode !== "string" || (value.editorId !== undefined && !isText(value.editorId))) throw new Error(`Blocco ${index}: consegna pratica incompleta.`)
+          typeof value.exampleCode !== "string" || (value.editorId !== undefined && !isText(value.editorId)) || (value.nextLessonAfterQuiz !== undefined && typeof value.nextLessonAfterQuiz !== "boolean")) throw new Error(`Blocco ${index}: consegna pratica incompleta.`)
       return value as unknown as LessonBlock;
     default:
       throw new Error(`Blocco ${index}: tipo "${value.type}" non supportato dallo schema versione 1.`);

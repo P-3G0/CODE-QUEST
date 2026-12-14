@@ -4,6 +4,7 @@ import { parseLessonContent } from "../src/features/content/validateLesson";
 const printData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/print.json", import.meta.url), "utf8"));
 const variablesData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/variables.json", import.meta.url), "utf8"));
 const operationsData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/operations.json", import.meta.url), "utf8"));
+const conditionsData: unknown = JSON.parse(readFileSync(new URL("../courses/python/lessons/conditions.json", import.meta.url), "utf8"));
 
 test("Python first lesson content matches the versioned schema", async () => {
   const lesson = parseLessonContent(printData);
@@ -36,4 +37,20 @@ test("operator explorer rejects duplicate operator IDs", async () => {
   const explorer = invalid.blocks.find((block: any) => block.type === "operator-explorer");
   explorer.operators[1].id = explorer.operators[0].id;
   expect(() => parseLessonContent(invalid)).toThrow(/operatori non validi o con ID duplicati/);
+});
+
+test("Python fourth lesson preserves comparison, quiz and code challenge blocks", async () => {
+  const lesson = parseLessonContent(conditionsData);
+  expect(lesson.id).toBe("python-004");
+  expect(lesson.blocks.map(block => block.type)).toEqual(["condition-explorer", "code-example", "callout", "quiz", "code-challenge"]);
+  const explorer = lesson.blocks.find(block => block.type === "condition-explorer");
+  expect(explorer?.type === "condition-explorer" ? explorer.comparisons.map(item => item.id) : []).toEqual([">", ">=", "==", "!=", "<", "<="]);
+  const challenge = lesson.blocks.find(block => block.type === "code-challenge");
+  expect(challenge?.type === "code-challenge" ? challenge.nextLessonAfterQuiz : false).toBe(true);
+});
+test("condition explorer rejects duplicate comparison IDs", async () => {
+  const invalid = structuredClone(conditionsData) as any;
+  const explorer = invalid.blocks.find((block: any) => block.type === "condition-explorer");
+  explorer.comparisons[1].id = explorer.comparisons[0].id;
+  expect(() => parseLessonContent(invalid)).toThrow(/confronti non validi o con ID duplicati/);
 });

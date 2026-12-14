@@ -1,17 +1,19 @@
 import { useState } from "react";
 import LessonLayout from "../../LessonLayout";
-import type { CodeChallengeBlock, LessonBlock, LessonContent, OperatorExplorerBlock, TypeExplorerBlock, VariablePlaygroundBlock } from "./model";
+import type { CodeChallengeBlock, ConditionExplorerBlock, LessonBlock, LessonContent, OperatorExplorerBlock, TypeExplorerBlock, VariablePlaygroundBlock } from "./model";
 import { parseLessonContent } from "./validateLesson";
 import printLessonData from "../../../courses/python/lessons/print.json";
 import variablesLessonData from "../../../courses/python/lessons/variables.json";
 import operationsLessonData from "../../../courses/python/lessons/operations.json";
+import conditionsLessonData from "../../../courses/python/lessons/conditions.json";
 
 const lessons: Record<string, LessonContent> = {
   "python-001": parseLessonContent(printLessonData),
   "python-002": parseLessonContent(variablesLessonData),
   "python-003": parseLessonContent(operationsLessonData),
+  "python-004": parseLessonContent(conditionsLessonData),
 };
-type Props = { lessonId: "python-001" | "python-002" | "python-003"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
+type Props = { lessonId: "python-001" | "python-002" | "python-003" | "python-004"; onBack: () => void; onOpenLab: (code: string) => void; onNext: () => void; onComplete: () => void };
 
 function VariablePlayground({ block }: { block: VariablePlaygroundBlock }) {
   const [value, setValue] = useState(block.initialValue);
@@ -76,7 +78,36 @@ function OperatorExplorer({ block }: { block: OperatorExplorerBlock }) {
   );
 }
 
-function CodeChallenge({ block, onOpenLab, onNext }: { block: CodeChallengeBlock; onOpenLab: (code: string) => void; onNext: () => void }) {
+
+function ConditionExplorer({ block }: { block: ConditionExplorerBlock }) {
+  const [left, setLeft] = useState(block.initialLeft);
+  const [right, setRight] = useState(block.initialRight);
+  const [operator, setOperator] = useState(block.comparisons[0].id);
+  const active = block.comparisons.find(item => item.id === operator) ?? block.comparisons[0];
+  const result = operator === ">" ? left > right : operator === ">=" ? left >= right
+    : operator === "==" ? left === right : operator === "!=" ? left !== right
+    : operator === "<" ? left < right : left <= right;
+  return (
+    <section className="condition-explorer">
+      <p className="eyebrow">ESPLORA I CONFRONTI</p>
+      <h2>{block.title}</h2>
+      <p className="section-copy">{block.subtitle}</p>
+      <div className="condition-controls">
+        <label>VALORE DA CONTROLLARE<input aria-label="Valore da controllare" type="number" value={left} onChange={event => setLeft(Number(event.target.value))} /></label>
+        <label>SOGLIA<input aria-label="Soglia" type="number" value={right} onChange={event => setRight(Number(event.target.value))} /></label>
+      </div>
+      <div className="condition-tabs">{block.comparisons.map(item => (
+        <button key={item.id} className={operator === item.id ? "condition-tab condition-tab-active" : "condition-tab"} onClick={() => setOperator(item.id)} type="button">
+          <strong>{item.id}</strong><br />{item.label}
+        </button>
+      ))}</div>
+      <div className="condition-result" aria-live="polite"><span>{left} {operator} {right}</span><strong>{result ? "VERO · True" : "FALSO · False"}</strong></div>
+      <p className="section-copy">{active.meaning}</p>
+    </section>
+  );
+}
+
+function CodeChallenge({ block, onOpenLab, onNext, completed }: { block: CodeChallengeBlock; onOpenLab: (code: string) => void; onNext: () => void; completed: boolean }) {
   const [code, setCode] = useState("");
   return (
     <section className="practice-card">
@@ -87,7 +118,7 @@ function CodeChallenge({ block, onOpenLab, onNext }: { block: CodeChallengeBlock
       <label className="practice-label" htmlFor={block.editorId ?? "variables-practice"}>{block.editorLabel}</label>
       <textarea id={block.editorId ?? "variables-practice"} className="practice-editor" value={code} placeholder={block.placeholder} onChange={event => setCode(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" />
       <button className="primary-button" disabled={!code.trim()} onClick={() => onOpenLab(code)} type="button">{block.openLabLabel}</button>
-      <button className="secondary-button" onClick={onNext} type="button">{block.nextLessonLabel}</button>
+      {(!block.nextLessonAfterQuiz || completed) && <button className="secondary-button" onClick={onNext} type="button">{block.nextLessonLabel}</button>}
     </section>
   );
 }
@@ -112,7 +143,7 @@ export default function ContentLesson({ lessonId, onBack, onOpenLab, onNext, onC
   }
 
   return (
-    <LessonLayout backLabel={lesson.sequence === 1 ? "← Academy" : "← Missione 01"} missionLabel={`MISSIONE 0${lesson.sequence}`} onBack={onBack}>
+    <LessonLayout backLabel={lesson.sequence === 1 ? "← Academy" : `← Missione ${String(lesson.sequence - 1).padStart(2, "0")}`} missionLabel={`MISSIONE 0${lesson.sequence}`} onBack={onBack}>
       <div className="lesson-progress"><span className={lesson.sequence === 2 ? "progress-variables" : ""} /></div>
       <p className="eyebrow">{lesson.eyebrow}</p>
       <div className="lesson-kicker">🐍 <span>{lesson.missionLabel} · {lesson.durationMinutes} MIN</span></div>
@@ -122,7 +153,8 @@ export default function ContentLesson({ lessonId, onBack, onOpenLab, onNext, onC
         if (block.type === "variable-playground") return <VariablePlayground block={block} key={index} />;
         if (block.type === "type-explorer") return <TypeExplorer block={block} key={index} />;
         if (block.type === "operator-explorer") return <OperatorExplorer block={block} key={index} />;
-        if (block.type === "code-challenge") return <CodeChallenge block={block} onOpenLab={onOpenLab} onNext={onNext} key={index} />;
+        if (block.type === "condition-explorer") return <ConditionExplorer block={block} key={index} />;
+        if (block.type === "code-challenge") return <CodeChallenge block={block} onOpenLab={onOpenLab} onNext={onNext} completed={Boolean(completed)} key={index} />;
         if (block.type === "code-example") return <div className="code-demo" key={block.filename} aria-label="Esempio di codice Python"><div className="code-demo-bar"><span /><span /><span /><small>{block.filename}</small></div><pre>{block.code}</pre>{block.output !== undefined && <div className="code-output"><span>{block.outputLabel ?? "OUTPUT"}</span><strong>{block.output}</strong></div>}</div>;
         if (block.type === "callout") return <div className="concept-note" key={block.title}><strong>{block.title}</strong><p>{block.text}</p></div>;
         if (block.type === "explanation") return <p className="section-copy" key={block.text}>{block.text}</p>;
