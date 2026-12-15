@@ -37,7 +37,7 @@ function createSql(data: ReturnType<typeof createDataset>) {
     insert("interventions", "id,machine_id,duration,kind", data.interventions, r => `(${r.id},${r.machineId},${r.duration},${quote(r.kind)})`),
     insert("quality_checks", "id,production_id,passed,note", data.qualityChecks, r => `(${r.id},${r.productionId},${r.passed},${r.note === null ? "NULL" : quote(r.note)})`),
   ].filter(Boolean);
-  return [...schema, ...statements].join(";\n") + ";";
+  return [...schema, ...statements];
 }
 
 const queryCases = [
@@ -56,7 +56,14 @@ async function runPGlite(candidate: CandidateName) {
   const db = new PGlite();
   return {
     version: "0.6.3",
-    seed: async (data: ReturnType<typeof createDataset>) => db.exec(createSql(data)),
+    seed: async (data: ReturnType<typeof createDataset>, size: "small" | "medium") => {
+      const statements = createSql(data);
+      for (let index = 0; index < statements.length; index++) {
+        const statement = statements[index];
+        reportStage(candidate, `${size}: SQL statement ${index + 1}/${statements.length} — ${statement.slice(0, 52)}`);
+        await db.exec(statement);
+      }
+    },
     query: async (sql: string, params?: unknown[]) => (await db.query(sql, params)).rows as Record<string, unknown>[],
     parameterSql: "SELECT id FROM production WHERE id = $1",
     parameterValues: [1],
@@ -73,7 +80,14 @@ async function runSqlite(candidate: CandidateName) {
   const db = new sqlite3.oo1.DB(":memory:");
   return {
     version: sqlite3.version.libVersion,
-    seed: async (data: ReturnType<typeof createDataset>) => { db.exec(createSql(data)); },
+    seed: async (data: ReturnType<typeof createDataset>, size: "small" | "medium") => {
+      const statements = createSql(data);
+      for (let index = 0; index < statements.length; index++) {
+        const statement = statements[index];
+        reportStage(candidate, `${size}: SQL statement ${index + 1}/${statements.length} — ${statement.slice(0, 52)}`);
+        db.exec(statement);
+      }
+    },
     query: async (sql: string, params?: unknown[]) => {
       const resultRows: Record<string, unknown>[] = [];
       db.exec({ sql, bind: params, rowMode: "object", resultRows });
@@ -96,7 +110,7 @@ async function benchmark(candidate: CandidateName): Promise<BenchmarkReport> {
     const data = createDataset(size);
     reportStage(candidate, `seeding ${size} dataset (${data.production.length} production rows)`);
     const seedStarted = now();
-    await engine.seed(data);
+    await engine.seed(data, size);
     const seedMs = now() - seedStarted;
     const checks: Record<string, boolean> = {};
     let firstQueryMs = 0;
@@ -123,7 +137,7 @@ async function benchmark(candidate: CandidateName): Promise<BenchmarkReport> {
 
     reportStage(candidate, `${size}: deterministic reset`);
     const resetStarted = now();
-    await engine.seed(data);
+    await engine.seed(data, size);
     const resetMs = now() - resetStarted;
     const verify = await engine.query("SELECT COUNT(*) AS total FROM production");
     checks["deterministic-reset"] = Number(verify[0]?.total) === data.production.length;
