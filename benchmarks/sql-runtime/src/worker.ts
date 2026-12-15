@@ -54,6 +54,9 @@ async function runPGlite(candidate: CandidateName) {
   const { PGlite } = await import("@electric-sql/pglite");
   reportStage(candidate, "constructing PGlite database");
   const db = new PGlite();
+  reportStage(candidate, "waiting for PGlite WASM/database initialization");
+  await db.waitReady;
+  reportStage(candidate, "PGlite database ready");
   return {
     version: "0.6.3",
     seed: async (data: ReturnType<typeof createDataset>, size: "small" | "medium") => {

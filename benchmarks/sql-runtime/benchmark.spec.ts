@@ -5,6 +5,9 @@ import type { BenchmarkReport } from "./src/types";
 test("compares PGlite and SQLite WASM in isolated browser workers", async ({ page }, testInfo) => {
   // WASM engines are intentionally measured one at a time; cold initialization can exceed the default 30s.
   test.setTimeout(180_000);
+  page.on("console", message => console.log("SQL_BENCHMARK_BROWSER_CONSOLE", message.type(), message.text()));
+  page.on("requestfailed", request => console.log("SQL_BENCHMARK_REQUEST_FAILED", request.url(), request.failure()?.errorText));
+  page.on("pageerror", error => console.log("SQL_BENCHMARK_PAGE_ERROR", error.stack ?? error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Run comparison" }).click();
   await expect(page.locator("#status")).toHaveAttribute("data-status", "complete", { timeout: 150_000 });
