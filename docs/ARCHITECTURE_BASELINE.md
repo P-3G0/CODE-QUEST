@@ -36,6 +36,24 @@ The full catalog structure must be supported from the beginning, while content i
 - Essential profile only: username, email and settings.
 - No social network, public profiles, chat, leaderboards or push notifications.
 
+### Game worlds and real-world environments (updated 2026-12-16)
+
+The adventure must use **recognizable real-life settings**, not fantasy kingdoms, castles, floating islands or generic magical landscapes. The visual treatment remains **8-bit / pixel art throughout the game environments**. The setting is a playful simulation of real contexts, not a fantasy world.
+
+Initial environment/world candidates:
+- Supermarket: shelves, checkout, inventory, prices, promotions and stock control.
+- Warehouse/logistics: racks, parcels, barcode scanning, orders, picking and dispatch.
+- Office: spreadsheets, documents, email workflows, reporting and task automation.
+- Analytical laboratory: samples, instruments, measurements, quality controls and results.
+- Production/workshop: machines, process steps, sensors, defects and production data.
+- Optional later settings: shop, hospital administration, transport, restaurant and customer service.
+
+Each environment must provide its own visual identity, characters/NPCs, objects, tasks and progression, while reusing the same learning objectives and engine. Exercises should be contextual: Python variables can represent product stock or sample IDs; conditions can validate quality thresholds; loops can process orders or measurements; SQL missions can query inventory, production or laboratory datasets.
+
+Progression is adventure-like but grounded in work and everyday situations: area → task/mission → short explanation with examples → several comprehension checks → practical code challenge → applied final task → unlock next area. Difficulty increases by concept and demonstrated mastery, not merely by elapsed time or XP. The entry assessment must sample multiple skills and determine an appropriate starting point; learners must not be forced back to the beginner path after a higher level is demonstrated.
+
+Environment artwork stays pixel-art/8-bit even when the learner selects the Modern UI theme; the Modern/8-bit preference may change interface chrome and controls, but must not turn real-world game environments into fantasy art or erase their recognizable real-world setting.
+
 ### AI tutor
 The tutor explains concepts, reviews code, diagnoses recurring mistakes, proposes tailored exercises and recommends next steps. Personalities selectable at any time:
 - Professor
