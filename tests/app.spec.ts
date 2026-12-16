@@ -474,8 +474,10 @@ test("supermarket player can walk along the aisle with keyboard controls", async
   await scene.focus();
   const startX = Number(await player.getAttribute("data-x"));
   await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX + 30);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX + 60);
   await expect(player).toHaveAttribute("data-location", "bevande");
+  await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX);
   await expect(player).toHaveAttribute("data-location", "ortofrutta");

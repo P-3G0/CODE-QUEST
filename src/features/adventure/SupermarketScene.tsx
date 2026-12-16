@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 export const inventoryChallenges = [
   { id: "ortofrutta", label: "ORTOFRUTTA", products: [{ name: "Mele", quantity: 12 }, { name: "Pere", quantity: 8 }, { name: "Arance", quantity: 15 }], question: "Quanti frutti ci sono in totale?", answer: 35, hint: "Somma le quantità di mele, pere e arance." },
@@ -33,7 +33,7 @@ export default function SupermarketScene({ onStartPythonMission, completedChalle
       setChecked(false);
     }
   }
-  function handleSceneKeyDown(event: React.KeyboardEvent<SVGSVGElement>) {
+  function handleSceneKeyDown(event: KeyboardEvent<SVGSVGElement>) {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       movePlayer(event.key === "ArrowLeft" ? -1 : 1);
