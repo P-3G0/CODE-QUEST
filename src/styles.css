@@ -575,25 +575,25 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 .lesson-screen > .lesson-actions-region {
   grid-row: 3;
-  width: min(760px, calc(100% - 32px));
-  min-width: 0;
-  margin: 0 auto 48px;
-  position: static;
-}
-.lesson-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  width: 100%;
+  width: min(760px, calc(100% - 32px));
+  min-width: 0;
+  margin: 0 auto 48px;
   padding: 18px;
   border: 1px solid var(--cq-violet);
   border-radius: 12px;
   background: linear-gradient(145deg, #142B50, #101A35);
+  position: static;
+}
+/* Flatten the wrapper: its box was winning mobile hit-tests over its own buttons. */
+.lesson-actions {
+  display: contents;
 }
 .lesson-actions .completion-note {
   margin: 0;
   min-width: 0;
-  pointer-events: none;
 }
 .lesson-actions button {
   position: relative;
@@ -608,7 +608,7 @@ body { background-color: #101A35; color: #F0F2FF; }
     padding-top: 24px;
     padding-bottom: 28px;
   }
-  .lesson-actions {
+  .lesson-screen > .lesson-actions-region {
     padding: 14px;
     border-radius: 8px;
   }
