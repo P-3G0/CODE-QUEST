@@ -419,6 +419,8 @@ test("supermarket adventure lets the player inspect departments and solve invent
   await expect(page.getByRole("group", { name: /Scegli il reparto/i })).toBeVisible();
 
   await page.getByRole("button", { name: "BEVANDE" }).click();
+  await expect(page.locator(".supermarket-player")).toHaveAttribute("data-location", "bevande");
+  await expect(page.getByText("SEI NEL REPARTO")).toContainText("BEVANDE");
   await expect(page.getByText("Quante confezioni ci sono in totale?")).toBeVisible();
   await expect(page.getByText("Acqua")).toBeVisible();
 
@@ -452,4 +454,11 @@ test("supermarket inventory puzzle advances to an executable Python mission", as
   await page.getByRole("button", { name: /ESEGUI E VERIFICA/i }).click();
   await expect(page.locator(".output-content")).toContainText("35", { timeout: 120_000 });
   await expect(page.getByRole("status")).toContainText("MISSIONE COMPLETATA", { timeout: 120_000 });
+  await page.getByRole("button", { name: /COMPLETA E TORNA AL SUPERMERCATO/i }).click();
+  await expect(page.locator(".adventure-exploration-status")).toContainText("1/3 MISSIONI PYTHON");
+  await page.reload();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await expect(page.locator(".adventure-exploration-status")).toContainText("1/3 MISSIONI PYTHON");
+  await page.getByRole("button", { name: "ORTOFRUTTA" }).click();
+  await expect(page.getByRole("status")).toContainText("MISSIONE PYTHON COMPLETATA · ORTOFRUTTA");
 });

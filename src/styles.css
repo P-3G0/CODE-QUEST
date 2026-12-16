@@ -774,3 +774,13 @@ body { background-color: #101A35; color: #F0F2FF; }
 :root[data-theme="8bit"] .adventure-python-task,:root[data-theme="8bit"] .adventure-python-instructions,:root[data-theme="8bit"] .adventure-python-hint{border:2px solid #087bfa;border-radius:0;box-shadow:4px 4px 0 #5427e8}
 :root[data-theme="8bit"] .adventure-python-success{border-radius:0;box-shadow:5px 5px 0 #39c879}
 @media(max-width:600px){.adventure-python-wrap{padding:24px 0 44px}.adventure-python-task,.adventure-python-instructions{padding:14px}.adventure-python-target{align-items:flex-start;flex-direction:column}}
+
+
+/* Player movement and persistent supermarket adventure progress. */
+.supermarket-player{transition:transform .32s steps(6,end);transform-box:fill-box}
+.adventure-exploration-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #354d91;background:#080d20;color:#b9c8f5;font:10px "DM Mono",monospace;letter-spacing:.04em}
+.adventure-exploration-status strong{color:#00e5f5}
+.adventure-exploration-status>span:last-child{margin-left:auto;color:#39c879}
+.adventure-player-token{font-size:20px;line-height:1}
+:root[data-theme="8bit"] .adventure-exploration-status{border:2px solid #087bfa;box-shadow:3px 3px 0 #5427e8}
+@media(max-width:600px){.adventure-exploration-status{align-items:flex-start;font-size:9px}.adventure-exploration-status>span:last-child{margin-left:0;width:100%}}

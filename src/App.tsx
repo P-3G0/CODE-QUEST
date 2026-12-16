@@ -13,6 +13,7 @@ import { usePythonRuntime } from "./features/runtime/usePythonRuntime";
 import ContentLesson from "./features/content/ContentLesson";
 import SupermarketScene, { type InventoryChallenge } from "./features/adventure/SupermarketScene";
 import SupermarketPythonMission from "./features/adventure/SupermarketPythonMission";
+import { readAdventureProgress, writeAdventureProgress } from "./features/adventure/progress";
 
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 
@@ -26,6 +27,7 @@ export default function App() {
   const { progress, completeMission, lastUnlocked } = useLearningProgress();
   const [assessmentResult, setAssessmentResult] = useState<Result | null>(() => getResult("python"));
   const [adventureChallenge, setAdventureChallenge] = useState<InventoryChallenge | null>(null);
+  const [completedAdventureChallenges, setCompletedAdventureChallenges] = useState<string[]>(readAdventureProgress);
 
   useEffect(() => {
     if (screen !== "welcome") return;
@@ -33,6 +35,8 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [screen]);
   const { levelIndex: currentLevelIndex, currentLevel, nextLevel, progressPercent: levelProgress } = getLevelState(progress.xp);
+
+  useEffect(() => { writeAdventureProgress(completedAdventureChallenges); }, [completedAdventureChallenges]);
 
   function openVariables() { setScreen("variables"); }
 
@@ -68,6 +72,10 @@ export default function App() {
     resetPythonRuntime("Scrivi il programma e premi ESEGUI E VERIFICA.");
     setScreen("adventure-python");
   }
+  function completeAdventureChallenge(challengeId: string) {
+    setCompletedAdventureChallenges((current) => current.includes(challengeId) ? current : [...current, challengeId]);
+  }
+
   function openAssessment() { setScreen("assessment"); }
 
   if (screen === "welcome") return (
@@ -84,7 +92,7 @@ export default function App() {
     </main>
   );
 
-  if (screen === "adventure-python" && adventureChallenge) return <SupermarketPythonMission challenge={adventureChallenge} output={output} runtimeStatus={runtimeStatus} running={running} onRun={runPython} onBack={() => setScreen("home")} />;
+  if (screen === "adventure-python" && adventureChallenge) return <SupermarketPythonMission challenge={adventureChallenge} output={output} runtimeStatus={runtimeStatus} running={running} onRun={runPython} onBack={() => setScreen("home")} onComplete={() => completeAdventureChallenge(adventureChallenge.id)} />;
 
   if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onContinue={openLesson} onBack={() => setScreen("home")} />;
 
@@ -144,7 +152,7 @@ export default function App() {
         <p className="hero-copy">Entra in ambienti reali. Impara programmando e supera missioni sempre più difficili.</p>
         <div className="hero-meta"><span>⚡ SESSIONI DA 10–15 MIN</span><span>◈ PERCORSI INTERATTIVI</span></div>
       </section>
-      <SupermarketScene onStartPythonMission={startAdventurePythonMission} />
+      <SupermarketScene onStartPythonMission={startAdventurePythonMission} completedChallenges={completedAdventureChallenges} />
       <section className="learning-level" aria-label="Il tuo livello di apprendimento">
         <div className="level-topline"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Il tuo livello</h2></div><span className="level-xp">⚡ {progress.xp} XP</span></div>
         <div className="level-main"><span className="level-emblem">{currentLevel.icon}</span><div className="level-details"><div className="level-name-row"><strong>{currentLevel.name}</strong><span>LVL {currentLevelIndex + 1}</span></div><div className="level-track" role="progressbar" aria-label="Avanzamento verso il prossimo livello" aria-valuenow={Math.round(levelProgress)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${levelProgress}%` }} /></div><p>{nextLevel ? `${Math.max(0, nextLevel.minXp - progress.xp)} XP al livello ${currentLevelIndex + 2} · ${nextLevel.name}` : "Hai raggiunto il livello massimo attuale!"}</p></div></div>

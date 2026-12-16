@@ -8,14 +8,15 @@ export const inventoryChallenges = [
 
 export type InventoryChallenge = (typeof inventoryChallenges)[number];
 
-type SupermarketSceneProps = { onStartPythonMission: (challenge: InventoryChallenge) => void };
+type SupermarketSceneProps = { onStartPythonMission: (challenge: InventoryChallenge) => void; completedChallenges: string[] };
 
-export default function SupermarketScene({ onStartPythonMission }: SupermarketSceneProps) {
+export default function SupermarketScene({ onStartPythonMission, completedChallenges }: SupermarketSceneProps) {
   const [selectedAisle, setSelectedAisle] = useState(inventoryChallenges[0].id);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
   const challenge = inventoryChallenges.find((item) => item.id === selectedAisle) ?? inventoryChallenges[0];
   const isCorrect = Number(answer) === challenge.answer;
+  const playerOffset = selectedAisle === "ortofrutta" ? -210 : selectedAisle === "bevande" ? 0 : 400;
   function chooseAisle(id: string) {
     setSelectedAisle(id);
     setAnswer("");
@@ -55,7 +56,7 @@ export default function SupermarketScene({ onStartPythonMission }: SupermarketSc
           <rect x="748" y="254" width="18" height="16" fill="#F6C945"/><rect x="770" y="254" width="18" height="16" fill="#F6C945"/>
           <rect x="830" y="254" width="18" height="16" fill="#F6C945"/><rect x="852" y="254" width="18" height="16" fill="#F6C945"/>
         </g>
-        <g>
+        <g className="supermarket-player" data-location={selectedAisle} aria-label={`Personaggio nel reparto ${challenge.label.toLowerCase()}`} style={{ transform: `translateX(${playerOffset}px)` }}>
           <rect x="300" y="206" width="42" height="58" fill="#087BFA"/><rect x="308" y="178" width="26" height="28" fill="#F2B98B"/><rect x="304" y="174" width="34" height="12" fill="#172033"/>
           <rect x="292" y="264" width="22" height="10" fill="#D000E8"/><rect x="326" y="264" width="22" height="10" fill="#D000E8"/>
           <rect x="282" y="218" width="18" height="32" fill="#F2B98B"/><rect x="342" y="218" width="18" height="32" fill="#F2B98B"/>
@@ -75,6 +76,7 @@ export default function SupermarketScene({ onStartPythonMission }: SupermarketSc
           <span className="adventure-task-kicker">MISSIONE 01 · RICOGNIZIONE</span>
           <strong>Scegli un reparto e controlla le scorte</strong>
         </div>
+        <div className="adventure-exploration-status" aria-live="polite"><span className="adventure-player-token" aria-hidden="true">🧑‍🔧</span><span>SEI NEL REPARTO <strong>{challenge.label}</strong></span><span>{completedChallenges.length}/3 MISSIONI PYTHON</span></div>
         <div className="adventure-aisles" role="group" aria-label="Scegli il reparto">
           {inventoryChallenges.map((aisle) => (
             <button key={aisle.id} type="button" className={selectedAisle === aisle.id ? "adventure-aisle adventure-aisle-active" : "adventure-aisle"} aria-pressed={selectedAisle === aisle.id} onClick={() => chooseAisle(aisle.id)}>{aisle.label}</button>
@@ -86,6 +88,7 @@ export default function SupermarketScene({ onStartPythonMission }: SupermarketSc
           </div>
           <div className="adventure-inventory-question">
             <span className="adventure-task-kicker">OBIETTIVO</span>
+            {completedChallenges.includes(challenge.id) && <p className="adventure-feedback adventure-feedback-correct" role="status">MISSIONE PYTHON COMPLETATA · {challenge.label}</p>}
             <strong>{challenge.question}</strong>
             <label htmlFor="adventure-inventory-answer">La tua risposta</label>
             <div className="adventure-answer-row">
@@ -100,7 +103,7 @@ export default function SupermarketScene({ onStartPythonMission }: SupermarketSc
       </div>
       <div className="adventure-scene-footer">
         <span>OBIETTIVO: CONTA I PRODOTTI A SCAFFALE</span>
-        <span className="adventure-xp">+50 XP DISPONIBILI</span>
+        <span className="adventure-xp">{completedChallenges.length ? `${completedChallenges.length}/3 MISSIONI PYTHON COMPLETATE` : "+50 XP DISPONIBILI"}</span>
       </div>
     </section>
   );

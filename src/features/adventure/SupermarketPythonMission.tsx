@@ -8,9 +8,10 @@ type Props = {
   running: boolean;
   onRun: (code: string) => void;
   onBack: () => void;
+  onComplete: () => void;
 };
 
-export default function SupermarketPythonMission({ challenge, output, runtimeStatus, running, onRun, onBack }: Props) {
+export default function SupermarketPythonMission({ challenge, output, runtimeStatus, running, onRun, onBack, onComplete }: Props) {
   const [code, setCode] = useState("");
   const passed = runtimeStatus === "Python pronto" && output.trim() === String(challenge.answer);
   const example = challenge.products.map((product, index) => `quantita_${index + 1} = ${product.quantity}`).join("\n")
@@ -47,7 +48,7 @@ export default function SupermarketPythonMission({ challenge, output, runtimeSta
         </section>
         <section className="output-card" aria-live="polite"><div className="output-heading"><span>TERMINALE · OUTPUT</span><span>{running ? "IN ESECUZIONE" : "PRONTO"}</span></div><pre className="output-content">{output}</pre></section>
         <details className="adventure-python-hint"><summary>Serve un indizio?</summary><p>Puoi usare variabili separate per ogni prodotto, sommarle e stampare il risultato. Ecco un esempio completo da cui imparare:</p><pre>{example}</pre></details>
-        {passed && <section className="adventure-python-success" role="status"><strong>MISSIONE COMPLETATA!</strong><p>Hai usato variabili, addizione e output per risolvere un problema reale di inventario.</p><button className="primary-button" type="button" onClick={onBack}>TORNA AL SUPERMERCATO</button></section>}
+        {passed && <section className="adventure-python-success" role="status"><strong>MISSIONE COMPLETATA!</strong><p>Hai usato variabili, addizione e output per risolvere un problema reale di inventario.</p><button className="primary-button" type="button" onClick={() => { onComplete(); onBack(); }}>COMPLETA E TORNA AL SUPERMERCATO</button></section>}
       </section>
     </main>
   );
