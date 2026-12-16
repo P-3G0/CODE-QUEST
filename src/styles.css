@@ -832,3 +832,8 @@ body { background-color: #101A35; color: #F0F2FF; }
 .character-blue .character-mark{border-color:#087bfa}
 .character-violet .character-mark{border-color:#5427e8}
 @media(max-width:680px){.character-select-intro{padding:30px 0 18px}.character-grid{grid-template-columns:1fr}.character-card p{min-height:0}.character-switch{font-size:9px;padding:6px}.character-select-screen .topbar{gap:8px}.character-select-screen .beta-label{font-size:8px;text-align:right}}
+
+@media(max-width:760px){
+  .app-shell:not(.character-select-screen)>.topbar{height:auto;min-height:72px;flex-wrap:wrap;gap:8px;padding:10px 0}
+  .app-shell:not(.character-select-screen)>.topbar .character-switch{order:3;flex:1 1 100%}
+}

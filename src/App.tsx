@@ -33,7 +33,7 @@ export default function App() {
 
   useEffect(() => {
     if (screen !== "welcome") return;
-    const timeout = window.setTimeout(() => setScreen(getSavedCharacter() ? "home" : "character-select"), 5000);
+    const timeout = window.setTimeout(() => setScreen("home"), 5000);
     return () => window.clearTimeout(timeout);
   }, [screen]);
   const { levelIndex: currentLevelIndex, currentLevel, nextLevel, progressPercent: levelProgress } = getLevelState(progress.xp);

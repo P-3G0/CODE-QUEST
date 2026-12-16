@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 export type CharacterId = "nerd" | "brillante" | "impiegato" | "ribelle";
 
 type Character = {
@@ -41,10 +39,10 @@ type Props = {
 };
 
 export default function CharacterSelect({ selectedCharacter, xp, onSelect, onBack }: Props) {
-  const level = Math.max(1, Math.floor(xp / 100) + 1);
+  const level = xp >= 1450 ? 30 : xp >= 950 ? 20 : xp >= 450 ? 10 : xp >= 200 ? 5 : 1;
   const stageIndex = level >= 30 ? 4 : level >= 20 ? 3 : level >= 10 ? 2 : level >= 5 ? 1 : 0;
   const stage = stages[stageIndex];
-  const roster = useMemo(() => characters, []);
+  const roster = characters;
   return (
     <main className="app-shell character-select-screen">
       <header className="topbar">

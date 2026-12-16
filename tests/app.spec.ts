@@ -499,3 +499,21 @@ test("supermarket player can move with touch controls on mobile", async ({ page 
   await page.getByRole("button", { name: "Muovi a sinistra" }).click();
   await expect(player).toHaveAttribute("data-x", "330");
 });
+
+test("protagonist selection persists and can be changed", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await page.getByRole("button", { name: /SCEGLI PROTAGONISTA/i }).click();
+  await expect(page.getByRole("heading", { name: /Chi guiderà la missione/i })).toBeVisible();
+  await expect(page.locator(".character-card")).toHaveCount(4);
+  await page.getByRole("button", { name: /SCEGLI QUESTO PERSONAGGIO/i }).first().click();
+  await expect(page.locator(".hero")).toBeVisible();
+  await expect(page.locator(".character-switch")).toContainText("CAMBIA PROTAGONISTA");
+  await expect.poll(async () => page.evaluate(() => localStorage.getItem("cq-selected-character"))).toBe("nerd");
+  await page.reload();
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await expect(page.locator(".character-switch")).toContainText("CAMBIA PROTAGONISTA");
+  await page.getByRole("button", { name: /CAMBIA PROTAGONISTA/i }).click();
+  await page.getByRole("button", { name: /SCEGLI QUESTO PERSONAGGIO/i }).nth(3).click();
+  await expect.poll(async () => page.evaluate(() => localStorage.getItem("cq-selected-character"))).toBe("ribelle");
+});
