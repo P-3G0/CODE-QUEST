@@ -6,9 +6,10 @@ type LessonLayoutProps = {
   missionLabel: string;
   onBack: () => void;
   children: ReactNode;
+  actions?: ReactNode;
 };
 
-export default function LessonLayout({ backLabel, missionLabel, onBack, children }: LessonLayoutProps) {
+export default function LessonLayout({ backLabel, missionLabel, onBack, children, actions }: LessonLayoutProps) {
   return (
     <main className="app-shell lesson-screen">
       <header className="topbar">
@@ -21,6 +22,7 @@ export default function LessonLayout({ backLabel, missionLabel, onBack, children
         <ThemeToggle />
       </header>
       <section className="lesson-wrap">{children}</section>
+      {actions ? <aside className="lesson-actions-region" aria-label="Azioni della lezione">{actions}</aside> : null}
     </main>
   );
 }
