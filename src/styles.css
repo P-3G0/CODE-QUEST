@@ -551,8 +551,6 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 
 
-/* Azioni di completamento: stessa larghezza del contenuto della lezione. */
-.lesson-next-step { width: min(760px, 100%); margin: 12px auto 70px; }
 
 
 /* Layout didattico unificato: contenuto e azioni condividono lo stesso flusso. */
@@ -593,14 +591,21 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 
 
-/* Keep the completion panel above the lesson content in the mobile hit-test order. */
-.lesson-screen .lesson-next-step {
+/* Completion actions are a sibling of lesson content, never nested in its scroll flow. */
+.lesson-actions-region {
+  width: min(760px, calc(100% - 32px));
+  margin: 0 auto 48px;
   position: relative;
-  z-index: 2;
-  pointer-events: auto;
+  isolation: isolate;
 }
-.lesson-screen .lesson-next-step > button {
-  position: relative;
-  z-index: 3;
-  pointer-events: auto;
+.lesson-actions {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--cq-violet);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #142B50, #101A35);
 }
+.lesson-actions .completion-note { margin: 0 0 4px; }
+.lesson-actions button { min-height: 48px; touch-action: manipulation; }
+@media (max-width: 600px) { .lesson-actions { padding: 14px; border-radius: 8px; } }
