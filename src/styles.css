@@ -593,17 +593,14 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 
 
-/* Mobile lesson completion actions: the wrapper is decorative; only its controls receive input. */
-.lesson-next-step {
+/* Keep the completion panel above the lesson content in the mobile hit-test order. */
+.lesson-screen .lesson-next-step {
   position: relative;
-  isolation: isolate;
-  pointer-events: none;
+  z-index: 2;
+  pointer-events: auto;
 }
-.lesson-next-step .completion-note {
-  pointer-events: none;
-}
-.lesson-next-step > button {
+.lesson-screen .lesson-next-step > button {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   pointer-events: auto;
 }
