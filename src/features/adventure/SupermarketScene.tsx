@@ -1,4 +1,22 @@
+import { useState } from "react";
+
+const inventoryChallenges = [
+  { id: "ortofrutta", label: "ORTOFRUTTA", products: [{ name: "Mele", quantity: 12 }, { name: "Pere", quantity: 8 }, { name: "Arance", quantity: 15 }], question: "Quanti frutti ci sono in totale?", answer: 35, hint: "Somma le quantità di mele, pere e arance." },
+  { id: "bevande", label: "BEVANDE", products: [{ name: "Acqua", quantity: 24 }, { name: "Succo", quantity: 9 }, { name: "Latte", quantity: 7 }], question: "Quante confezioni ci sono in totale?", answer: 40, hint: "Somma tutte le confezioni presenti." },
+  { id: "snack", label: "SNACK", products: [{ name: "Biscotti", quantity: 11 }, { name: "Cracker", quantity: 6 }, { name: "Patatine", quantity: 13 }], question: "Quanti pacchi ci sono in totale?", answer: 30, hint: "Somma biscotti, cracker e patatine." },
+];
+
 export default function SupermarketScene() {
+  const [selectedAisle, setSelectedAisle] = useState(inventoryChallenges[0].id);
+  const [answer, setAnswer] = useState("");
+  const [checked, setChecked] = useState(false);
+  const challenge = inventoryChallenges.find((item) => item.id === selectedAisle) ?? inventoryChallenges[0];
+  const isCorrect = Number(answer) === challenge.answer;
+  function chooseAisle(id: string) {
+    setSelectedAisle(id);
+    setAnswer("");
+    setChecked(false);
+  }
   return (
     <section className="adventure-scene" aria-label="Mondo 1: supermercato, missione inventario">
       <div className="adventure-scene-heading">
@@ -48,6 +66,33 @@ export default function SupermarketScene() {
         <g fill="#F6C945"><rect x="24" y="42" width="18" height="18"/><rect x="918" y="42" width="18" height="18"/></g>
         <rect x="24" y="326" width="912" height="4" fill="#00E5F5"/>
       </svg>
+      <div className="adventure-interaction" aria-label="Missione interattiva inventario">
+        <div className="adventure-task-heading">
+          <span className="adventure-task-kicker">MISSIONE 01 · RICOGNIZIONE</span>
+          <strong>Scegli un reparto e controlla le scorte</strong>
+        </div>
+        <div className="adventure-aisles" role="group" aria-label="Scegli il reparto">
+          {inventoryChallenges.map((aisle) => (
+            <button key={aisle.id} type="button" className={selectedAisle === aisle.id ? "adventure-aisle adventure-aisle-active" : "adventure-aisle"} aria-pressed={selectedAisle === aisle.id} onClick={() => chooseAisle(aisle.id)}>{aisle.label}</button>
+          ))}
+        </div>
+        <div className="adventure-inventory-card">
+          <div className="adventure-inventory-list">
+            {challenge.products.map((product) => <div className="adventure-inventory-row" key={product.name}><span>{product.name}</span><strong>{product.quantity} pz</strong></div>)}
+          </div>
+          <div className="adventure-inventory-question">
+            <span className="adventure-task-kicker">OBIETTIVO</span>
+            <strong>{challenge.question}</strong>
+            <label htmlFor="adventure-inventory-answer">La tua risposta</label>
+            <div className="adventure-answer-row">
+              <input id="adventure-inventory-answer" type="number" min="0" inputMode="numeric" value={answer} onChange={(event) => { setAnswer(event.target.value); setChecked(false); }} placeholder="Totale pezzi" />
+              <button type="button" className="adventure-check-button" onClick={() => setChecked(true)} disabled={answer.trim() === ""}>VERIFICA</button>
+            </div>
+            {checked && <p className={isCorrect ? "adventure-feedback adventure-feedback-correct" : "adventure-feedback"} role="status">{isCorrect ? "GIUSTO! Hai controllato correttamente le scorte." : `Non ancora. ${challenge.hint}`}</p>}
+          </div>
+        </div>
+        <p className="adventure-task-note">Prima prova: osserva i dati, calcola il totale e verifica la risposta. Il prossimo passo sarà risolvere la stessa missione scrivendo codice Python.</p>
+      </div>
       <div className="adventure-scene-footer">
         <span>OBIETTIVO: CONTA I PRODOTTI A SCAFFALE</span>
         <span className="adventure-xp">+50 XP DISPONIBILI</span>
