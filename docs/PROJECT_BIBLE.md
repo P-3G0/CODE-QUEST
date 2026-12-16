@@ -1,0 +1,531 @@
+# CODE QUEST 2.0 — Bibbia del progetto
+**Documento fondativo, funzionale e vincolante**
+
+- **Progetto:** CODE QUEST 2.0
+- **Repository:** [P-3G0/CODE-QUEST](https://github.com/P-3G0/CODE-QUEST)
+- **Stato:** specifiche fondative consolidate dopo l'intervista progettuale
+- **Ruolo del documento:** fonte di verità del progetto (*Project Bible*)
+- **Lingue del prodotto:** italiano e inglese
+- **Prima vertical slice:** Python — Nerd — supermercato pixel art 16-bit
+
+> Questo documento raccoglie le decisioni espresse e confermate dal committente durante l'intervista di riprogettazione. Ogni futura scelta di prodotto, didattica, grafica, architettura e implementazione deve rispettarlo. Se una proposta o una soluzione tecnica entra in conflitto con queste specifiche, prevale questo documento. Le modifiche alla Bibbia richiedono una decisione esplicita del committente.
+
+---
+
+## 1. Visione e scopo
+
+CODE QUEST è un videogioco didattico RPG nel quale si imparano programmazione, analisi dei dati e competenze digitali affrontando missioni, problemi pratici e avventure in ambientazioni surreali.
+
+Non deve essere una piattaforma di corsi con una grafica da gioco aggiunta in seguito: **deve essere da subito un videogioco didattico**, nel quale apprendimento, codice, mondo di gioco, personaggi, progressione e narrazione costituiscono un'unica esperienza.
+
+Il giocatore deve comprendere e saper applicare ciò che studia. Non è sufficiente memorizzare risposte o superare quiz casuali.
+
+### Obiettivo del primo rilascio funzionante
+
+La prima versione deve già dimostrare il ciclo completo di gioco e apprendimento, anche se limitata a:
+- un protagonista: il Nerd;
+- un'ambientazione: il supermercato pixel art rétro 16-bit;
+- una materia: Python;
+- un primo livello completo, con tappe didattiche, esercizi, mini-test, mini-Boss, Boss finale, ricompense, salvataggio e avanzamento.
+
+Questa prima esperienza è il banco di prova dell'intero sistema. Solo dopo averla validata si estenderà il progetto a nuovi personaggi, ambientazioni e materie.
+
+## 2. Principi non negoziabili
+
+1. **Apprendimento reale:** ogni avanzamento deve corrispondere a competenze dimostrate.
+2. **Gioco integrato:** lezioni, esercizi e verifiche avvengono dentro il mondo e la logica del videogioco.
+3. **Progressione meritata:** non si sbloccano argomenti o livelli senza aver dimostrato di aver acquisito i prerequisiti.
+4. **Nessuna punizione per l'errore:** si può sbagliare e riprovare senza perdere XP, oggetti o progressi.
+5. **IA sotto controllo:** l'IA assiste, ma non è l'unico giudice e non assegna autonomamente competenze o promozioni.
+6. **Accessibilità multipiattaforma:** PC, tablet e smartphone fin dalla prima versione.
+7. **Bilinguismo reale:** italiano e inglese fin dall'inizio, con equivalenza didattica.
+8. **Modularità:** il progetto deve poter crescere senza dover essere ricostruito.
+9. **Sostenibilità:** solo componenti e servizi gratuiti e open source; nessuna API a pagamento obbligatoria.
+10. **Qualità verificata:** un solo test obbligatorio fallito blocca la pubblicazione.
+11. **Trasparenza:** non dichiarare completato ciò che non è stato effettivamente verificato.
+12. **Conservazione degli asset:** sprite e loghi approvati sono patrimonio del progetto e non vanno persi durante la ripartenza.
+
+## 3. Identità visiva e direzione artistica
+
+- Grafica **pixel art rétro 16-bit** per tutto il gioco.
+- Visuale **2D dall'alto**, con impostazione RPG alla Pokémon.
+- Ambientazioni, personaggi, oggetti, interfacce e animazioni devono appartenere allo stesso universo visivo.
+- Palette di riferimento:
+  - ciano `#00E5F5`
+  - blu `#087BFA`
+  - viola `#5427E8`
+  - magenta `#D000E8`
+- Le ambientazioni sono assurde, surreali e comiche, ma coerenti con il livello didattico e con gli argomenti affrontati.
+- Le immagini di riferimento non vanno confuse con asset di produzione: sprite sheet, animazioni, trasparenze, ritagli e dimensioni devono essere verificati prima dell'integrazione.
+
+### Asset da preservare nella ripartenza
+
+La riprogettazione parte da zero sul piano del software e dell'architettura, ma conserva:
+- sprite e loghi;
+- riferimenti grafici approvati;
+- ordine di progettazione;
+- obiettivi e decisioni raccolti in questa Bibbia.
+
+Gli asset esistenti devono essere inventariati e messi al sicuro prima di qualsiasi pulizia. Un concept o un'immagine di riferimento non va considerato automaticamente uno sprite pronto per il gioco.
+
+## 4. Personaggi
+
+### Primo protagonista: il Nerd
+
+Il primo vertical slice utilizza il Nerd. La sua identità originale deve rimanere riconoscibile durante tutta l'evoluzione.
+
+A ogni livello superato il personaggio evolve visivamente e nel comportamento:
+- aspetto e abbigliamento cambiano progressivamente;
+- postura e animazioni comunicano maggiore sicurezza;
+- la crescita rappresenta le competenze conquistate;
+- non deve diventare un personaggio completamente diverso.
+
+### Roster futuro
+
+I protagonisti selezionabili previsti sono quattro:
+1. **Il Nerd**
+2. **La Secchiona**
+3. **L'Impiegato** — camicia bianca a maniche corte, cravatta e occhiali spessi.
+4. **La Ragazza Ribelle**
+
+Il roster completo non è necessario nel primo prototipo. Ogni profilo di gioco sceglie un solo protagonista; non è possibile cambiare personaggio a metà avventura. Per giocare con un altro protagonista si crea un nuovo profilo.
+
+## 5. Ambientazioni e universo narrativo
+
+Le ambientazioni devono essere surreali, comiche e memorabili. La loro scelta non è casuale: deve essere coerente con la difficoltà e con gli argomenti del percorso didattico.
+
+Ambientazioni già approvate come idee per i livelli futuri:
+1. Fabbrica di occhi di vetro.
+2. Museo delle cere senza aria condizionata a Ferragosto.
+3. Magazzino di manichini difettati.
+4. Ufficio oggetti smarriti di un aeroporto internazionale.
+5. Showroom di vasche idromassaggio accese.
+6. Fabbrica di omini gonfiabili per concessionarie.
+7. Deposito giudiziario.
+
+Il primo ambiente è il **supermercato pixel art 16-bit**.
+
+La storia è un'avventura RPG con personaggi ricorrenti, dialoghi, imprevisti, missioni secondarie e Boss narrativi. L'esplorazione è guidata e limitata: il giocatore segue missioni e tappe sequenziali, senza perdersi in un mondo aperto dispersivo. Restano fondamentali movimento, interazioni e atmosfera RPG.
+
+Le missioni secondarie sono facoltative: danno XP e ricompense, ma non sono necessarie per superare gli esami o sbloccare i livelli.
+
+## 6. Struttura didattica e ciclo di gioco
+
+Ogni materia ha un percorso composto da livelli. Ogni livello contiene più argomenti, organizzati in tappe.
+
+### Ciclo obbligatorio di una tappa
+
+1. Esplorazione guidata fino al punto d'interesse.
+2. Incontro con un personaggio che introduce l'argomento.
+3. Lezione interattiva: breve introduzione, spiegazione, esempio pratico.
+4. Domande progressive per verificare la comprensione.
+5. Esercizio pratico, con codice da scrivere ed eseguire quando pertinente.
+6. Feedback sugli errori e suggerimenti graduali.
+7. Mini-test conclusivo.
+8. Solo dopo il superamento del mini-test, acquisizione dell'oggetto che rappresenta la conoscenza.
+9. Accesso al mini-Boss relativo all'argomento.
+10. Superamento della sfida e avanzamento alla tappa successiva.
+
+Gli oggetti raccolti non sono semplici bonus: rappresentano l'acquisizione di un argomento o di una competenza.
+
+### Errori, recupero e ripetizione
+
+- Una risposta errata deve essere accompagnata da una spiegazione comprensibile.
+- Se un esercizio non riesce, il tutor offre prima un indizio, poi un aiuto più preciso e infine, se necessario, una spiegazione completa.
+- Dopo aver ricevuto la spiegazione, il giocatore deve poter rieseguire il codice e dimostrare di aver capito.
+- Se il mini-test non viene superato, il gioco propone un ripasso mirato sulle lacune individuate e un nuovo tentativo con domande differenti sullo stesso argomento.
+- Il fallimento di un mini-Boss consente di riprovare senza perdere l'argomento già acquisito.
+- Nessun errore comporta perdita di XP, oggetti o livelli.
+
+### Mini-test
+
+Ogni argomento termina con un mini-test di **10 domande**. La soglia minima di superamento è **90%**, quindi almeno **9 risposte corrette su 10**.
+
+Le domande devono verificare comprensione e capacità di applicazione, non soltanto memoria. Le varianti devono essere differenti nei tentativi successivi.
+
+### Boss di argomento e Boss di livello
+
+- Ogni argomento ha un proprio mini-Boss.
+- Il mini-Boss è accessibile **soltanto dopo aver superato il mini-test** dell'argomento.
+- Ogni livello termina con un Boss finale che verifica l'insieme degli argomenti affrontati.
+- I Boss devono essere inerenti sia all'argomento didattico sia all'ambiente narrativo: niente nemici generici scollegati dal contesto.
+- La grafica e le meccaniche di ciascun Boss vanno progettate appositamente in base al contenuto da verificare.
+- La sfida deve includere comprensione e applicazione pratica: risoluzione di un problema, ragionamento, domande e/o codice da scrivere, con valutazione oggettiva del risultato.
+- Dopo la vittoria si ottengono ricompensa, XP, evoluzione del personaggio e sblocco del livello successivo.
+
+Esempi concettuali nel supermercato:
+- variabili: una cassa impazzita che gestisce valori;
+- condizioni: un direttore che blocca i passaggi in base a regole;
+- cicli: un nastro trasportatore che ripete operazioni;
+- funzioni: una macchina confezionatrice da riparare.
+
+### Ciclo completo del primo prototipo
+
+Il primo livello deve includere realmente:
+- esplorazione e movimento;
+- incontri e dialoghi;
+- lezione interattiva;
+- domande e spiegazioni;
+- editor ed esecuzione del codice;
+- esercizio pratico con effetto nel mondo;
+- mini-test;
+- acquisizione dell'oggetto-conoscenza;
+- mini-Boss;
+- Boss finale di livello;
+- ricompensa ed evoluzione;
+- salvataggio automatico;
+- ripresa della partita e avanzamento.
+
+Una demo con schermate scollegate o quiz senza mondo di gioco non soddisfa l'obiettivo.
+
+## 7. Difficoltà e valutazione iniziale
+
+Le difficoltà hanno nomi ludici, approvati per il progetto:
+
+| Difficoltà tradizionale | Nome CODE QUEST |
+|---|---|
+| Facile | **Spegni e riavvia** |
+| Medio | **Modalità provvisoria** |
+| Difficile | **Overclock** |
+| Esperto | **Matrix** |
+
+All'inizio il giocatore svolge un test di ingresso. Se dimostra già competenze di livello medio, può iniziare direttamente da **Modalità provvisoria**, con l'evoluzione del personaggio coerente con il livello raggiunto. Le competenze precedenti possono comunque essere verificate.
+
+Se durante il percorso emerge che un argomento precedente non è più padroneggiato:
+- il giocatore resta al livello attuale;
+- affronta una missione di recupero prima di proseguire;
+- non perde XP, oggetti o livelli già conquistati.
+
+Il percorso è comune, ma adattivo: chi dimostra maggiore padronanza riceve sfide più impegnative; chi incontra difficoltà riceve spiegazioni e rinforzi. Gli standard di apprendimento e le soglie di superamento restano invariati.
+
+## 8. Tutor didattico
+
+Il tutor narrativo è il **Mentore Nerd**:
+- simpatico, ironico e appassionato di tecnologia;
+- spiega in modo semplice senza banalizzare;
+- usa battute e riferimenti alla cultura geek;
+- incoraggia senza regalare le risposte;
+- propone indizi progressivi e aiuta a ragionare.
+
+La spiegazione segue un approccio misto: breve introduzione, spiegazione, esempio pratico, domanda, esercizio e approfondimento quando serve.
+
+Il tutor deve adattare il supporto alle capacità del giocatore senza sostituirsi al suo ragionamento.
+
+## 9. Programmazione pratica e collegamento con il mondo
+
+Il codice pratico deve essere presente fin dalle prime missioni.
+
+Per il primo prototipo:
+- linguaggio: Python;
+- editor di codice integrato;
+- console di esecuzione;
+- mondo di gioco collegato ai risultati del codice.
+
+Il codice deve produrre effetti visibili nel supermercato. Esempio: modificare una variabile prezzo e rieseguire il programma aggiorna il prezzo visualizzato sullo scaffale.
+
+Gli esercizi passano progressivamente da guidati a semi-guidati e autonomi. Gli esercizi guidati restano disponibili anche nei livelli avanzati.
+
+Il debugging è progressivo: primo indizio, aiuto più preciso, spiegazione completa se necessaria. Dopo il supporto, il giocatore deve poter correggere e rieseguire il proprio codice.
+
+## 10. Materie e modalità
+
+### Materie previste
+
+Ogni materia avrà il proprio percorso, livelli, ambientazioni coerenti, personaggi, missioni, mini-Boss e Boss finali, collegati alla storia generale:
+- Python;
+- SQL;
+- Excel;
+- Data Analytics;
+- Statistica;
+- Power BI;
+- Intelligenza Artificiale.
+
+I percorsi sono separati ma interconnessi. I prerequisiti sono intelligenti: il tutor valuta le competenze, suggerisce percorsi alternativi, evita lezioni già padroneggiate e propone recuperi quando rileva lacune. Non deve imporre sempre una sequenza rigida.
+
+### Modalità Avventura
+
+È il percorso RPG principale, con storia, missioni, progressione, verifiche, Boss e ricompense.
+
+### Modalità Laboratorio libero
+
+È accessibile anche al di fuori delle missioni e comprende:
+- editor Python libero;
+- console per eseguire codice;
+- sperimentazione senza penalità;
+- esercizi facoltativi.
+
+Non applica pressione su XP o progressione e non sostituisce le verifiche della modalità Avventura.
+
+## 11. Progressione, profili e salvataggi
+
+### Progressione e ricompense
+
+Le ricompense comprendono:
+- XP;
+- oggetti collezionabili;
+- abiti e personalizzazione estetica;
+- evoluzione visiva del personaggio;
+- sblocco di nuovi livelli e ambientazioni.
+
+Non è previsto inizialmente un sistema complesso di equipaggiamento o abilità speciali.
+
+Non esistono punti salute o vite. Il giocatore può sbagliare e riprovare senza penalità.
+
+### Statistiche
+
+Mostrare soltanto le statistiche essenziali:
+- XP;
+- livello del personaggio;
+- progresso nell'avventura.
+
+Non realizzare dashboard dettagliate o grafici statistici.
+
+### Profili
+
+Un account può contenere più profili indipendenti. Ogni profilo mantiene:
+- protagonista scelto;
+- difficoltà e percorso;
+- progressi e oggetti;
+- lingua;
+- salvataggi.
+
+Si inizia come ospite. In seguito il profilo ospite può essere convertito in account mantenendo tutti i progressi.
+
+### Salvataggi
+
+Salvataggio automatico continuo. Il giocatore deve poter riprendere esattamente da dove si era interrotto, anche dopo aver chiuso o ricaricato l'applicazione.
+
+Il prodotto è **solo online**: non è richiesta una modalità offline.
+
+## 12. Lingue
+
+Italiano e inglese devono essere supportati fin dalla prima versione.
+
+La localizzazione riguarda:
+- interfaccia;
+- dialoghi e storia;
+- lezioni;
+- esempi e spiegazioni;
+- domande e risposte;
+- esercizi;
+- tutor e feedback.
+
+Le due lingue devono mantenere equivalenza didattica. Il codice Python e la sintassi dei linguaggi di programmazione non vengono tradotti.
+
+## 13. Audio
+
+- Musiche differenti per le ambientazioni.
+- Effetti sonori dedicati a movimento, interazioni, raccolta oggetti, risposte, errori e Boss.
+- Controlli separati per volume musica ed effetti sonori.
+- Musiche originali oppure utilizzate con licenze compatibili con il progetto.
+
+## 14. Attestati
+
+CODE QUEST può rilasciare attestati interni per ogni materia e percorso di difficoltà completato.
+
+Ogni attestato riporta:
+- nome del giocatore;
+- personaggio utilizzato;
+- data;
+- competenze acquisite.
+
+Gli attestati sono riconoscimenti interni al gioco e **non sono certificazioni ufficiali**.
+
+## 15. Intelligenza artificiale
+
+L'IA è integrata come supporto per:
+- tutor didattico;
+- generazione controllata di varianti di domande ed esercizi;
+- valutazione assistita di risposte aperte;
+- adattamento del percorso e dei suggerimenti;
+- assistenza al codice e al debugging.
+
+Vincoli:
+- l'IA non è l'unico giudice;
+- l'IA non può assegnare competenze o promuovere autonomamente senza verifiche oggettive;
+- domande, esercizi e problemi devono provenire da un archivio ampio e verificato, con varianti generate e controllate;
+- il codice deve essere sottoposto a test automatici e controlli deterministici dove possibile;
+- l'architettura IA deve poter cambiare modello o fornitore senza riscrivere il prodotto.
+
+## 16. Tecnologie, costi e architettura
+
+La scelta tecnologica dettagliata sarà definita nella progettazione tecnica successiva, senza dare per scontato che lo stack precedente debba essere mantenuto.
+
+Requisiti vincolanti:
+- componenti gratuiti e open source;
+- nessuna API a pagamento obbligatoria;
+- considerare i limiti reali dei servizi gratuiti: gratuito non significa illimitato;
+- componenti modulari, sostituibili e documentati;
+- nessuna dipendenza vincolante da un singolo fornitore;
+- possibilità di gestione autonoma e migrazione futura;
+- un'unica base di progetto per le piattaforme previste.
+
+La soluzione deve essere progettata per essere espandibile: nuove materie, linguaggi, ambientazioni, personaggi e funzionalità devono poter essere aggiunti senza ricostruire il sistema.
+
+## 17. Piattaforme e distribuzione
+
+Dalla prima versione:
+- PC;
+- tablet;
+- smartphone;
+- interfaccia responsive;
+- controlli da tastiera e mouse;
+- controlli touch.
+
+Distribuzione prevista:
+1. Web app;
+2. PWA installabile;
+3. preparazione successiva dell'APK Android e della pubblicazione su Google Play.
+
+Si mantiene un'unica base di progetto, evitando applicazioni separate per ogni piattaforma.
+
+Gli aggiornamenti devono prevedere:
+- controlli di sicurezza;
+- distribuzione progressiva;
+- blocco di versioni difettose;
+- possibilità di ripristinare l'ultima versione stabile.
+
+## 18. Account, sicurezza e privacy
+
+Requisiti:
+- protezione di account e sessioni;
+- autenticazione a due fattori (2FA);
+- ruoli e permessi;
+- isolamento dei dati tra account e profili;
+- API protette;
+- controlli antiabuso;
+- raccolta minima dei dati;
+- possibilità di esportare e cancellare i dati;
+- politiche configurabili di conservazione e anonimizzazione.
+
+Il profilo ospite deve poter essere convertito in account senza perdita dei progressi.
+
+## 19. Ambienti di sviluppo e qualità
+
+Devono esistere tre ambienti distinti:
+1. sviluppo;
+2. test;
+3. produzione.
+
+I passaggi tra ambienti devono essere controllati.
+
+### Test obbligatori
+
+La pipeline deve coprire:
+- test funzionali;
+- test del ciclo didattico e di gioco;
+- test grafici e responsive;
+- desktop, smartphone e tablet;
+- controlli touch, tastiera e mouse;
+- salvataggio, ricaricamento e ripresa della partita;
+- test di regressione;
+- sicurezza;
+- prestazioni;
+- accessibilità;
+- compatibilità.
+
+**Anche un solo test obbligatorio fallito blocca la pubblicazione.** Non si dichiara una versione pronta e non si rilascia una build se i controlli obbligatori non sono superati.
+
+Le verifiche devono essere ripetibili e documentate. Evitare patch casuali e ripetizione di tentativi già falliti senza una diagnosi della causa.
+
+## 20. Ordine di progettazione e realizzazione
+
+L'ordine di lavoro è vincolante per evitare di costruire contenuti prima di aver validato le fondamenta.
+
+### Fase 1 — Fondamenta
+- consolidare questa Bibbia;
+- inventariare e proteggere sprite, loghi e riferimenti;
+- definire architettura e tecnologie coerenti con i vincoli;
+- definire struttura dati, profili, progressione e salvataggi;
+- definire standard di qualità e pipeline.
+
+### Fase 2 — Progettazione didattica del primo livello
+- definire il syllabus Python del livello iniziale;
+- stabilire prerequisiti e obiettivi misurabili;
+- progettare lezioni, esempi, esercizi e varianti delle domande;
+- progettare mini-test da 10 domande con soglia 9/10;
+- progettare mini-Boss tematici;
+- progettare il Boss finale del livello.
+
+### Fase 3 — Vertical slice completo
+Realizzare il primo livello giocabile con Nerd, supermercato e Python, comprendendo l'intero ciclo dal primo movimento alla vittoria sul Boss, ricompensa, evoluzione, salvataggio e ripresa.
+
+### Fase 4 — Validazione
+Testare il ciclo completo su PC, tablet e smartphone. Correggere le cause dei difetti alla radice. Non estendere i contenuti finché il vertical slice non è stabile e verificato.
+
+### Fase 5 — Espansione
+Solo dopo la validazione:
+- altri livelli Python;
+- nuove ambientazioni;
+- altri protagonisti e relativi profili;
+- SQL, Excel, Data Analytics, Statistica, Power BI e IA;
+- ulteriori sistemi narrativi e contenuti.
+
+## 21. Regole di gestione del repository
+
+La ripartenza richiesta è una riprogettazione da zero: non si deve conservare automaticamente il vecchio codice, le vecchie architetture, i tentativi o le soluzioni che hanno prodotto instabilità.
+
+Sono da conservare:
+- sprite e loghi;
+- riferimenti grafici approvati;
+- ordine di progettazione;
+- obiettivi e specifiche di questa Bibbia.
+
+Prima di qualsiasi eliminazione:
+1. inventariare il contenuto del repository;
+2. identificare gli asset da preservare;
+3. verificarne integrità e copie;
+4. presentare il piano di pulizia;
+5. attendere l'approvazione del committente;
+6. eseguire le modifiche in modo controllato e verificabile.
+
+Non cancellare branch, file o cronologia senza che il piano sia stato definito e approvato. La creazione di questo documento non autorizza automaticamente altre operazioni distruttive.
+
+### Procedura di trasferimento degli asset
+
+- PNG e altri file piccoli: trasferimento diretto tramite Git Blob API.
+- Pacchetti con molti asset: compressione e trasferimento organizzato.
+- File grandi: Git locale e push tramite GitHub, oppure Git LFS quando necessario.
+- Dopo ogni caricamento: verificare i file, registrare il commit e svolgere i test pertinenti.
+
+## 22. Criteri di accettazione del primo prototipo
+
+Il primo prototipo è accettabile soltanto se un giocatore può:
+
+1. avviare una partita come ospite;
+2. scegliere o ricevere il Nerd come protagonista iniziale;
+3. muoversi nel supermercato con controlli desktop e touch;
+4. seguire una missione guidata e interagire con personaggi e oggetti;
+5. ricevere una spiegazione didattica;
+6. rispondere a domande e ricevere feedback utile;
+7. scrivere ed eseguire codice Python;
+8. osservare nel mondo di gioco gli effetti del codice;
+9. completare esercizi progressivi;
+10. superare un mini-test da 10 domande con almeno 9 risposte corrette;
+11. acquisire l'oggetto-conoscenza e affrontare il mini-Boss solo dopo il test;
+12. affrontare e superare il Boss finale del livello;
+13. ottenere XP, ricompensa ed evoluzione del personaggio;
+14. sbloccare il contenuto successivo;
+15. chiudere e riaprire il gioco ritrovando esattamente i propri progressi;
+16. completare il percorso in italiano e in inglese;
+17. svolgere i test obbligatori senza fallimenti su PC, tablet e smartphone.
+
+Un prototipo che non copre questo ciclo non è la prima versione funzionante richiesta.
+
+---
+
+## 23. Regola finale: questa è la Bibbia
+
+Questo documento è il riferimento centrale di CODE QUEST 2.0.
+
+Ogni futura attività deve:
+- partire da queste specifiche;
+- rispettare le decisioni confermate;
+- segnalare apertamente eventuali conflitti o requisiti non ancora definiti;
+- non inventare decisioni attribuendole al committente;
+- non ridurre gli obiettivi per comodità tecnica senza approvazione;
+- verificare il lavoro prima di dichiararlo completato.
+
+Le decisioni possono evolvere, ma solo attraverso una revisione esplicita e tracciabile di questa Bibbia.
+
+**Obiettivo ultimo:** costruire un vero videogioco didattico, divertente e coerente, nel quale il giocatore impara competenze concrete perché le usa per superare missioni e problemi, non perché ha semplicemente letto una lezione o indovinato una risposta.
