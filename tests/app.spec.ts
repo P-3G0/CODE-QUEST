@@ -410,3 +410,27 @@ test("8-bit theme can be enabled and persists after reload", async ({ page }) =>
   await page.getByRole("button", { name: /Attiva grafica moderna/i }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "modern");
 });
+
+
+test("supermarket adventure lets the player inspect departments and solve inventory checks", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByRole("region", { name: /Mondo 1: supermercato/i })).toBeVisible();
+  await expect(page.getByRole("group", { name: /Scegli il reparto/i })).toBeVisible();
+
+  await page.getByRole("button", { name: "BEVANDE" }).click();
+  await expect(page.getByText("Quante confezioni ci sono in totale?")).toBeVisible();
+  await expect(page.getByText("Acqua")).toBeVisible();
+
+  const answer = page.getByRole("spinbutton", { name: /La tua risposta/i });
+  await answer.fill("39");
+  await page.getByRole("button", { name: "VERIFICA" }).click();
+  await expect(page.getByRole("status")).toContainText("Non ancora");
+
+  await answer.fill("40");
+  await page.getByRole("button", { name: "VERIFICA" }).click();
+  await expect(page.getByRole("status")).toContainText("GIUSTO");
+  await page.getByRole("button", { name: "SNACK" }).click();
+  await expect(page.getByText("Quanti pacchi ci sono in totale?")).toBeVisible();
+  await expect(answer).toHaveValue("");
+});
