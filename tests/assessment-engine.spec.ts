@@ -37,13 +37,13 @@ test.describe("assessment domain rules", () => {
 
   test("uses the established guidance for strong, partial and weak results", () => {
     const strong = buildAssessmentResult(pythonAssessment, [
-      { levelId: "fondamenta", label: "Fondamenta", correct: 3, attempted: 3 },
-      { levelId: "intermedio", label: "Intermedio", correct: 3, attempted: 3 },
-      { levelId: "avanzato", label: "Avanzato", correct: 3, attempted: 3 },
+      { levelId: "fondamenta", label: "Fondamenta", correct: 5, attempted: 5 },
+      { levelId: "intermedio", label: "Intermedio", correct: 5, attempted: 5 },
+      { levelId: "avanzato", label: "Avanzato", correct: 5, attempted: 5 },
     ], 2, "2026-12-12T20:00:00.000Z");
     const partial = buildAssessmentResult(pythonAssessment, [
-      { levelId: "fondamenta", label: "Fondamenta", correct: 3, attempted: 3 },
-      { levelId: "intermedio", label: "Intermedio", correct: 2, attempted: 3 },
+      { levelId: "fondamenta", label: "Fondamenta", correct: 5, attempted: 5 },
+      { levelId: "intermedio", label: "Intermedio", correct: 3, attempted: 5 },
     ], 1, "2026-12-12T20:00:00.000Z");
     const weak = buildAssessmentResult(pythonAssessment, [
       { levelId: "fondamenta", label: "Fondamenta", correct: 1, attempted: 5 },
