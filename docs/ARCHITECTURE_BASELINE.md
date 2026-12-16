@@ -31,14 +31,14 @@ The full catalog structure must be supported from the beginning, while content i
 
 ### Experience and visual identity
 - **Academy** and **Game** modes share the same learning content, exercises and progress; only presentation changes.
-- **Modern** and **retro 16-bit game** presentations. The game world uses the supplied 16-bit reference; the interface theme may alter UI chrome, not replace the real-world setting.
+- **Modern** and **8-bit** themes.
 - Current palette: cyan `#00E5F5`, blue `#087BFA`, violet `#5427E8`, magenta `#D000E8`.
 - Essential profile only: username, email and settings.
 - No social network, public profiles, chat, leaderboards or push notifications.
 
 ### Game worlds and real-world environments (updated 2026-12-16)
 
-The adventure must use **recognizable real-life settings**, not fantasy kingdoms, castles, floating islands or generic magical landscapes. The visual treatment is **16-bit pixel art throughout the game environments**, following the supplied Kodree reference for visual density, character scale, color, HUD panels and integrated coding challenge. The reference's fantasy scenery is not adopted: CODE QUEST uses recognizable real-world settings. The setting is a playful simulation of real contexts, not a fantasy world.
+The adventure must use **recognizable real-life settings**, not fantasy kingdoms, castles, floating islands or generic magical landscapes. The visual treatment remains **8-bit / pixel art throughout the game environments**. The setting is a playful simulation of real contexts, not a fantasy world.
 
 Initial environment/world candidates:
 - Supermarket: shelves, checkout, inventory, prices, promotions and stock control.
@@ -52,7 +52,7 @@ Each environment must provide its own visual identity, characters/NPCs, objects,
 
 Progression is adventure-like but grounded in work and everyday situations: area → task/mission → short explanation with examples → several comprehension checks → practical code challenge → applied final task → unlock next area. Difficulty increases by concept and demonstrated mastery, not merely by elapsed time or XP. The entry assessment must sample multiple skills and determine an appropriate starting point; learners must not be forced back to the beginner path after a higher level is demonstrated.
 
-Environment artwork stays pixel-art/16-bit even when the learner selects the Modern UI theme; the Modern/8-bit preference may change interface chrome and controls, but must not turn real-world game environments into fantasy art or erase their recognizable real-world setting.
+Environment artwork stays pixel-art/8-bit even when the learner selects the Modern UI theme; the Modern/8-bit preference may change interface chrome and controls, but must not turn real-world game environments into fantasy art or erase their recognizable real-world setting.
 
 ### AI tutor
 The tutor explains concepts, reviews code, diagnoses recurring mistakes, proposes tailored exercises and recommends next steps. Personalities selectable at any time:
