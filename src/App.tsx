@@ -200,7 +200,7 @@ export default function App() {
   );
 
   if (screen === "lesson") return (
-    <LessonLayout backLabel="← Academy" missionLabel="MISSIONE 01" onBack={() => setScreen("home")}> 
+    <LessonLayout backLabel="← Academy" missionLabel="MISSIONE 01" onBack={() => setScreen("home")} actions={completed ? <div className="lesson-actions"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div> : null}> 
 
         <div className="lesson-progress"><span /></div>
         <p className="eyebrow">MONDO 1 · LE BASI DI PYTHON</p>
@@ -225,8 +225,6 @@ export default function App() {
           </div>
           {answer && <div className={isCorrect ? "feedback feedback-correct" : "feedback feedback-wrong"} role="status"><strong>{isCorrect ? "✓ Esatto! +50 XP" : "Non ancora: riprova."}</strong><p>{isCorrect ? "print() mostra il contenuto tra parentesi nell'area di output." : "Pensa alla funzione vista nell'esempio: serve a visualizzare un risultato."}</p></div>}
         </section>
-        
-      {completed && <div className="next-step lesson-next-step"><p className="completion-note">Prima missione completata. Ora prova a scrivere il tuo primo programma.</p><button className="primary-button" onClick={() => openEditor(starterCode, "lesson")} type="button">APRI IL LABORATORIO PYTHON →</button><button className="secondary-button" onClick={openVariables} type="button">PROSEGUI · IMPARA LE VARIABILI →</button></div>}
     </LessonLayout>
   );
 
