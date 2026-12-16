@@ -1,12 +1,16 @@
 import { useState } from "react";
 
-const inventoryChallenges = [
+export const inventoryChallenges = [
   { id: "ortofrutta", label: "ORTOFRUTTA", products: [{ name: "Mele", quantity: 12 }, { name: "Pere", quantity: 8 }, { name: "Arance", quantity: 15 }], question: "Quanti frutti ci sono in totale?", answer: 35, hint: "Somma le quantità di mele, pere e arance." },
   { id: "bevande", label: "BEVANDE", products: [{ name: "Acqua", quantity: 24 }, { name: "Succo", quantity: 9 }, { name: "Latte", quantity: 7 }], question: "Quante confezioni ci sono in totale?", answer: 40, hint: "Somma tutte le confezioni presenti." },
   { id: "snack", label: "SNACK", products: [{ name: "Biscotti", quantity: 11 }, { name: "Cracker", quantity: 6 }, { name: "Patatine", quantity: 13 }], question: "Quanti pacchi ci sono in totale?", answer: 30, hint: "Somma biscotti, cracker e patatine." },
 ];
 
-export default function SupermarketScene() {
+export type InventoryChallenge = (typeof inventoryChallenges)[number];
+
+type SupermarketSceneProps = { onStartPythonMission: (challenge: InventoryChallenge) => void };
+
+export default function SupermarketScene({ onStartPythonMission }: SupermarketSceneProps) {
   const [selectedAisle, setSelectedAisle] = useState(inventoryChallenges[0].id);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
@@ -89,6 +93,7 @@ export default function SupermarketScene() {
               <button type="button" className="adventure-check-button" onClick={() => setChecked(true)} disabled={answer.trim() === ""}>VERIFICA</button>
             </div>
             {checked && <p className={isCorrect ? "adventure-feedback adventure-feedback-correct" : "adventure-feedback"} role="status">{isCorrect ? "GIUSTO! Hai controllato correttamente le scorte." : `Non ancora. ${challenge.hint}`}</p>}
+            {checked && isCorrect && <button type="button" className="adventure-python-start" onClick={() => onStartPythonMission(challenge)}>ORA RISOLVI CON PYTHON <span>→</span></button>}
           </div>
         </div>
         <p className="adventure-task-note">Prima prova: osserva i dati, calcola il totale e verifica la risposta. Il prossimo passo sarà risolvere la stessa missione scrivendo codice Python.</p>
