@@ -462,3 +462,23 @@ test("supermarket inventory puzzle advances to an executable Python mission", as
   await page.getByRole("button", { name: "ORTOFRUTTA" }).click();
   await expect(page.getByRole("status")).toContainText("MISSIONE PYTHON COMPLETATA · ORTOFRUTTA");
 });
+
+
+test("supermarket player can walk along the aisle with keyboard controls", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  const scene = page.locator(".supermarket-pixel-art");
+  const player = page.locator(".supermarket-player");
+  await expect(scene).toHaveAttribute("aria-describedby", "supermarket-controls-hint");
+  await expect(page.getByText(/usa le frecce sinistra e destra/i)).toBeVisible();
+  await scene.focus();
+  const startX = Number(await player.getAttribute("data-x"));
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX + 30);
+  await expect(player).toHaveAttribute("data-location", "bevande");
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX);
+  await expect(player).toHaveAttribute("data-location", "ortofrutta");
+  for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowLeft");
+  await expect(player).toHaveAttribute("data-x", "180");
+});

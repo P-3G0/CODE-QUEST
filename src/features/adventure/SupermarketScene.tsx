@@ -12,15 +12,32 @@ type SupermarketSceneProps = { onStartPythonMission: (challenge: InventoryChalle
 
 export default function SupermarketScene({ onStartPythonMission, completedChallenges }: SupermarketSceneProps) {
   const [selectedAisle, setSelectedAisle] = useState(inventoryChallenges[0].id);
+  const [playerX, setPlayerX] = useState(300);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
   const challenge = inventoryChallenges.find((item) => item.id === selectedAisle) ?? inventoryChallenges[0];
   const isCorrect = Number(answer) === challenge.answer;
-  const playerOffset = selectedAisle === "ortofrutta" ? -210 : selectedAisle === "bevande" ? 0 : 400;
   function chooseAisle(id: string) {
+    setPlayerX(id === "ortofrutta" ? 220 : id === "bevande" ? 490 : 770);
     setSelectedAisle(id);
     setAnswer("");
     setChecked(false);
+  }
+  function movePlayer(direction: -1 | 1) {
+    const nextX = Math.max(180, Math.min(800, playerX + direction * 30));
+    const nextAisle = nextX < 340 ? "ortofrutta" : nextX < 650 ? "bevande" : "snack";
+    setPlayerX(nextX);
+    if (nextAisle !== selectedAisle) {
+      setSelectedAisle(nextAisle);
+      setAnswer("");
+      setChecked(false);
+    }
+  }
+  function handleSceneKeyDown(event: React.KeyboardEvent<SVGSVGElement>) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      movePlayer(event.key === "ArrowLeft" ? -1 : 1);
+    }
   }
   return (
     <section className="adventure-scene" aria-label="Mondo 1: supermercato, missione inventario">
@@ -29,7 +46,7 @@ export default function SupermarketScene({ onStartPythonMission, completedChalle
         <span className="adventure-scene-title">SUPERMERCATO PIXEL</span>
         <span className="adventure-mission">MISSIONE ATTIVA · INVENTARIO</span>
       </div>
-      <svg className="supermarket-pixel-art" viewBox="0 0 960 360" role="img" aria-label="Supermercato in stile 8 bit con scaffali, prodotti e cassa" shapeRendering="crispEdges">
+      <svg className="supermarket-pixel-art" viewBox="0 0 960 360" role="group" aria-label="Supermercato in stile 8 bit. Usa le frecce sinistra e destra per muovere il personaggio lungo il corridoio." aria-describedby="supermarket-controls-hint" tabIndex={0} onKeyDown={handleSceneKeyDown} shapeRendering="crispEdges">
         <rect width="960" height="360" fill="#10234a"/>
         <rect y="0" width="960" height="34" fill="#087BFA"/>
         <rect x="28" y="12" width="140" height="12" fill="#00E5F5"/>
@@ -56,7 +73,7 @@ export default function SupermarketScene({ onStartPythonMission, completedChalle
           <rect x="748" y="254" width="18" height="16" fill="#F6C945"/><rect x="770" y="254" width="18" height="16" fill="#F6C945"/>
           <rect x="830" y="254" width="18" height="16" fill="#F6C945"/><rect x="852" y="254" width="18" height="16" fill="#F6C945"/>
         </g>
-        <g className="supermarket-player" data-location={selectedAisle} aria-label={`Personaggio nel reparto ${challenge.label.toLowerCase()}`} style={{ transform: `translateX(${playerOffset}px)` }}>
+        <g className="supermarket-player" data-location={selectedAisle} data-x={playerX} aria-label={`Personaggio nel reparto ${challenge.label.toLowerCase()}`} style={{ transform: `translateX(${playerX - 300}px)` }}>
           <rect x="300" y="206" width="42" height="58" fill="#087BFA"/><rect x="308" y="178" width="26" height="28" fill="#F2B98B"/><rect x="304" y="174" width="34" height="12" fill="#172033"/>
           <rect x="292" y="264" width="22" height="10" fill="#D000E8"/><rect x="326" y="264" width="22" height="10" fill="#D000E8"/>
           <rect x="282" y="218" width="18" height="32" fill="#F2B98B"/><rect x="342" y="218" width="18" height="32" fill="#F2B98B"/>
@@ -76,6 +93,7 @@ export default function SupermarketScene({ onStartPythonMission, completedChalle
           <span className="adventure-task-kicker">MISSIONE 01 · RICOGNIZIONE</span>
           <strong>Scegli un reparto e controlla le scorte</strong>
         </div>
+        <p id="supermarket-controls-hint" className="adventure-controls-hint">ESPLORA: clicca sulla scena e usa ← → per camminare nel corridoio. Puoi anche selezionare un reparto.</p>
         <div className="adventure-exploration-status" aria-live="polite"><span className="adventure-player-token" aria-hidden="true">🧑‍🔧</span><span>SEI NEL REPARTO <strong>{challenge.label}</strong></span><span>{completedChallenges.length}/3 MISSIONI PYTHON</span></div>
         <div className="adventure-aisles" role="group" aria-label="Scegli il reparto">
           {inventoryChallenges.map((aisle) => (

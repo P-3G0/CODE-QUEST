@@ -784,3 +784,9 @@ body { background-color: #101A35; color: #F0F2FF; }
 .adventure-player-token{font-size:20px;line-height:1}
 :root[data-theme="8bit"] .adventure-exploration-status{border:2px solid #087bfa;box-shadow:3px 3px 0 #5427e8}
 @media(max-width:600px){.adventure-exploration-status{align-items:flex-start;font-size:9px}.adventure-exploration-status>span:last-child{margin-left:0;width:100%}}
+
+/* Keyboard exploration: visible focus and concise movement instructions. */
+.supermarket-pixel-art{outline:none;cursor:ew-resize}
+.supermarket-pixel-art:focus-visible{outline:3px solid #00e5f5;outline-offset:-5px}
+.adventure-controls-hint{margin:0 0 10px;color:#b9c8f5;font:10px "DM Mono",monospace;line-height:1.5}
+:root[data-theme="8bit"] .adventure-controls-hint{color:#00e5f5}
