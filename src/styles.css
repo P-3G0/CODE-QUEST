@@ -701,10 +701,11 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 
 
-/* Mobile hit-test fix: decorative completion copy must never cover the actions. */
+/* Mobile hit-test fix: the completion wrapper is layout-only; actions remain interactive. */
 .lesson-completion {
   position: relative;
   isolation: isolate;
+  pointer-events: none;
 }
 .lesson-completion .completion-note {
   pointer-events: none;
@@ -712,5 +713,6 @@ body { background-color: #101A35; color: #F0F2FF; }
 .lesson-completion > button {
   position: relative;
   z-index: 1;
+  pointer-events: auto;
   touch-action: manipulation;
 }
