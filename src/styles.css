@@ -681,3 +681,21 @@ body { background-color: #101A35; color: #F0F2FF; }
 .adventure-entry-button { width: 100%; min-height: 44px; margin-top: 10px; border-color: var(--cq-magenta); }
 @media(max-width:760px){.hero-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-interaction{align-items:stretch;flex-direction:column}.market-world-heading{align-items:flex-start;flex-direction:column}.hq-scene{grid-template-columns:1fr}.hq-terminal{min-height:110px}.adventure-topbar .beta-label{display:none}}
 @media(max-width:480px){.adventure-shell{width:calc(100% - 28px)}.hero-select-card{min-height:165px;padding:12px}.hero-select-portrait{width:48px;height:48px}.adventure-copy{font-size:15px}.adventure-footer-actions{align-items:stretch;flex-direction:column}.adventure-footer-actions button{width:100%}.market-art img{min-height:230px;object-fit:cover}.market-overlay-label{font-size:8px}.mission-brief-card{padding:16px}}
+
+
+/* First lesson completion: independent block in normal document flow. */
+.lesson-completion {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 20px 0 70px;
+  padding: 18px;
+  border: 1px solid var(--cq-violet);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #142B50, #101A35);
+}
+.lesson-completion .completion-note { margin: 0 0 4px; }
+.lesson-completion button { display: block; width: 100%; min-height: 48px; }
+@media (max-width: 600px) {
+  .lesson-completion { padding: 14px; border-radius: 8px; }
+}
