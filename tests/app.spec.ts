@@ -434,3 +434,22 @@ test("supermarket adventure lets the player inspect departments and solve invent
   await expect(page.getByText("Quanti pacchi ci sono in totale?")).toBeVisible();
   await expect(answer).toHaveValue("");
 });
+
+
+test("supermarket inventory puzzle advances to an executable Python mission", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  await page.getByRole("button", { name: "ORTOFRUTTA" }).click();
+  await page.getByRole("spinbutton", { name: /La tua risposta/i }).fill("35");
+  await page.getByRole("button", { name: "VERIFICA" }).click();
+  await expect(page.getByRole("status")).toContainText("GIUSTO");
+  await page.getByRole("button", { name: /ORA RISOLVI CON PYTHON/i }).click();
+
+  await expect(page.getByRole("heading", { name: /Le scorte non si contano/i })).toBeVisible();
+  await expect(page.getByText("Mele")).toBeVisible();
+  const editor = page.locator("#adventure-python-code");
+  await editor.fill('mele = 12\npere = 8\narance = 15\ntotale = mele + pere + arance\nprint(totale)');
+  await page.getByRole("button", { name: /ESEGUI E VERIFICA/i }).click();
+  await expect(page.locator(".output-content")).toContainText("35", { timeout: 120_000 });
+  await expect(page.getByRole("status")).toContainText("MISSIONE COMPLETATA", { timeout: 120_000 });
+});
