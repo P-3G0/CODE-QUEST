@@ -300,7 +300,7 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
     expect(target).toBeGreaterThanOrEqual(0);
     await options.nth(target).click();
     await page.getByRole("button", { name: /CONFERMA RISPOSTA/i }).click();
-    await page.getByRole("button", { name: i === 2 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
+    await page.getByRole("button", { name: i === 4 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
   }
 
   await expect(page.locator(".assessment-score")).toContainText("60%");
