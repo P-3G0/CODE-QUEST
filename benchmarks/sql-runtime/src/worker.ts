@@ -41,7 +41,8 @@ function createSql(data: ReturnType<typeof createDataset>) {
 }
 
 const queryCases = [
-  { id: "select-where-order", sql: "SELECT id, product, quantity FROM production WHERE quantity >= 100 ORDER BY quantity DESC LIMIT 10" },
+  // The small dataset contains quantities from 20 to 69; >= 50 ensures this check returns rows at both scales.
+  { id: "select-where-order", sql: "SELECT id, product, quantity FROM production WHERE quantity >= 50 ORDER BY quantity DESC LIMIT 10" },
   { id: "group-by-having", sql: "SELECT product, COUNT(*) AS total FROM production GROUP BY product HAVING COUNT(*) > 2 ORDER BY product" },
   { id: "inner-join", sql: "SELECT p.id FROM production p INNER JOIN machines m ON m.id = p.machine_id LIMIT 10" },
   { id: "left-join", sql: "SELECT m.area, COUNT(p.id) AS produced, COUNT(i.id) AS repairs FROM machines m LEFT JOIN production p ON p.machine_id = m.id LEFT JOIN interventions i ON i.machine_id = m.id GROUP BY m.area ORDER BY m.area" },
