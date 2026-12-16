@@ -699,3 +699,18 @@ body { background-color: #101A35; color: #F0F2FF; }
 @media (max-width: 600px) {
   .lesson-completion { padding: 14px; border-radius: 8px; }
 }
+
+
+/* Mobile hit-test fix: decorative completion copy must never cover the actions. */
+.lesson-completion {
+  position: relative;
+  isolation: isolate;
+}
+.lesson-completion .completion-note {
+  pointer-events: none;
+}
+.lesson-completion > button {
+  position: relative;
+  z-index: 1;
+  touch-action: manipulation;
+}
