@@ -412,92 +412,59 @@ test("8-bit theme can be enabled and persists after reload", async ({ page }) =>
 });
 
 
-test("supermarket adventure lets the player inspect departments and solve inventory checks", async ({ page }) => {
+test("supermarket mission exposes departments and launches the Python task", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
-  await expect(page.getByRole("region", { name: /Mondo 1: supermercato/i })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Prologo: supermercato/i })).toBeVisible();
   await expect(page.getByRole("group", { name: /Scegli il reparto/i })).toBeVisible();
-
-  await page.getByRole("button", { name: "BEVANDE" }).click();
-  await expect(page.locator(".supermarket-player")).toHaveAttribute("data-location", "bevande");
-  await expect(page.getByText("SEI NEL REPARTO")).toContainText("BEVANDE");
-  await expect(page.getByText("Quante confezioni ci sono in totale?")).toBeVisible();
+  await expect(page.getByText("Controlla le scorte e trova la prima anomalia.")).toBeVisible();
+  await page.getByRole("button", { name: /BEVANDE/i }).click();
+  await expect(page.getByText("RAPPORTO INVENTARIO · BEVANDE")).toBeVisible();
   await expect(page.getByText("Acqua")).toBeVisible();
-
-  const answer = page.getByRole("spinbutton", { name: /La tua risposta/i });
-  await answer.fill("39");
-  await page.getByRole("button", { name: "VERIFICA" }).click();
-  await expect(page.getByRole("status")).toContainText("Non ancora");
-
-  await answer.fill("40");
-  await page.getByRole("button", { name: "VERIFICA" }).click();
-  await expect(page.getByRole("status")).toContainText("GIUSTO");
-  await page.getByRole("button", { name: "SNACK" }).click();
-  await expect(page.getByText("Quanti pacchi ci sono in totale?")).toBeVisible();
-  await expect(answer).toHaveValue("");
+  await page.getByRole("button", { name: /ANALIZZA CON PYTHON/i }).click();
+  await expect(page.getByRole("heading", { name: /Le scorte non si contano/i })).toBeVisible();
+  await expect(page.getByText("40 pezzi")).toBeVisible();
 });
 
-
-test("supermarket inventory puzzle advances to an executable Python mission", async ({ page }) => {
+test("supermarket inventory puzzle runs Python and saves completed mission", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
-  await page.getByRole("button", { name: "ORTOFRUTTA" }).click();
-  await page.getByRole("spinbutton", { name: /La tua risposta/i }).fill("35");
-  await page.getByRole("button", { name: "VERIFICA" }).click();
-  await expect(page.getByRole("status")).toContainText("GIUSTO");
-  await page.getByRole("button", { name: /ORA RISOLVI CON PYTHON/i }).click();
-
-  await expect(page.getByRole("heading", { name: /Le scorte non si contano/i })).toBeVisible();
-  await expect(page.getByText("Mele")).toBeVisible();
+  await page.getByRole("button", { name: /ORTOFRUTTA/i }).click();
+  await page.getByRole("button", { name: /ANALIZZA CON PYTHON/i }).click();
   const editor = page.locator("#adventure-python-code");
   await editor.fill('mele = 12\npere = 8\narance = 15\ntotale = mele + pere + arance\nprint(totale)');
   await page.getByRole("button", { name: /ESEGUI E VERIFICA/i }).click();
   await expect(page.locator(".output-content")).toContainText("35", { timeout: 120_000 });
   await expect(page.getByRole("status")).toContainText("MISSIONE COMPLETATA", { timeout: 120_000 });
   await page.getByRole("button", { name: /COMPLETA E TORNA AL SUPERMERCATO/i }).click();
-  await expect(page.locator(".adventure-exploration-status")).toContainText("1/3 MISSIONI PYTHON");
+  await expect(page.locator(".cq-mission-progress")).toContainText("1/3");
   await page.reload();
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
-  await expect(page.locator(".adventure-exploration-status")).toContainText("1/3 MISSIONI PYTHON");
-  await page.getByRole("button", { name: "ORTOFRUTTA" }).click();
-  await expect(page.getByRole("status")).toContainText("MISSIONE PYTHON COMPLETATA · ORTOFRUTTA");
+  await expect(page.locator(".cq-mission-progress")).toContainText("1/3");
 });
 
-
-test("supermarket player can walk along the aisle with keyboard controls", async ({ page }) => {
+test("supermarket departments can be selected with mouse or keyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
-  const scene = page.locator(".supermarket-pixel-art");
-  const player = page.locator(".supermarket-player");
-  await expect(scene).toHaveAttribute("aria-describedby", "supermarket-controls-hint");
-  await expect(page.getByText(/usa le frecce sinistra e destra/i)).toBeVisible();
-  await scene.focus();
-  const startX = Number(await player.getAttribute("data-x"));
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX + 60);
-  await expect(player).toHaveAttribute("data-location", "bevande");
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
-  await expect.poll(async () => Number(await player.getAttribute("data-x"))).toBe(startX);
-  await expect(player).toHaveAttribute("data-location", "ortofrutta");
-  for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowLeft");
-  await expect(player).toHaveAttribute("data-x", "180");
+  const beverages = page.getByRole("button", { name: /BEVANDE/i });
+  await expect(beverages).toBeVisible();
+  await beverages.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("RAPPORTO INVENTARIO · BEVANDE")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("RAPPORTO INVENTARIO · SNACK")).toBeVisible();
 });
 
-
-test("supermarket player can move with touch controls on mobile", async ({ page }) => {
+test("supermarket scene remains usable on a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
-  const player = page.locator(".supermarket-player");
-  await expect(player).toHaveAttribute("data-x", "300");
-  await page.getByRole("button", { name: "Muovi a destra" }).click();
-  await expect(player).toHaveAttribute("data-x", "330");
-  await page.getByRole("button", { name: "Muovi a destra" }).click();
-  await expect(player).toHaveAttribute("data-location", "bevande");
-  await page.getByRole("button", { name: "Muovi a sinistra" }).click();
-  await expect(player).toHaveAttribute("data-x", "330");
+  await expect(page.getByRole("group", { name: /Scegli il reparto/i })).toBeVisible();
+  await page.getByRole("button", { name: /SNACK/i }).click();
+  await expect(page.getByText("RAPPORTO INVENTARIO · SNACK")).toBeVisible();
+  await page.getByRole("button", { name: /ANALIZZA CON PYTHON/i }).click();
+  await expect(page.locator("#adventure-python-code")).toBeVisible();
 });
 
 test("protagonist selection persists and can be changed", async ({ page }) => {
@@ -514,6 +481,6 @@ test("protagonist selection persists and can be changed", async ({ page }) => {
   await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
   await expect(page.locator(".character-switch")).toContainText("CAMBIA PROTAGONISTA");
   await page.getByRole("button", { name: /CAMBIA PROTAGONISTA/i }).click();
-  await page.getByRole("button", { name: /SCEGLI QUESTO PERSONAGGIO/i }).nth(3).click();
+  await page.locator(".character-card").nth(3).getByRole("button").click();
   await expect.poll(async () => page.evaluate(() => localStorage.getItem("cq-selected-character"))).toBe("ribelle");
 });
