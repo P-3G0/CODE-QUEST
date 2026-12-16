@@ -749,3 +749,28 @@ body { background-color: #101A35; color: #F0F2FF; }
 :root[data-theme="8bit"] .adventure-inventory-card,:root[data-theme="8bit"] .adventure-answer-row input{border:2px solid #087bfa;border-radius:0;box-shadow:4px 4px 0 #5427e8}
 :root[data-theme="8bit"] .adventure-aisle,:root[data-theme="8bit"] .adventure-check-button{border-radius:0;box-shadow:3px 3px 0 #5427e8}
 @media(max-width:600px){.adventure-interaction{padding:13px}.adventure-inventory-card{grid-template-columns:1fr;gap:12px}.adventure-answer-row{flex-direction:column}.adventure-check-button{width:100%}}
+
+/* Supermarket Python mission: from the inventory puzzle to executable code. */
+.adventure-python-wrap{width:min(760px,100%);margin:0 auto;padding:clamp(26px,5vw,48px) 0 64px}
+.adventure-python-wrap h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:10px 0 14px}
+.adventure-python-wrap h1 span{color:var(--cq-cyan)}
+.adventure-python-task,.adventure-python-instructions{margin:18px 0;padding:18px;border:1px solid var(--cq-violet);background:linear-gradient(145deg,#17264b,#101a35)}
+.adventure-python-product{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #354d91}
+.adventure-python-product strong{color:#00e5f5;font-family:"DM Mono",monospace}
+.adventure-python-target{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;color:#b9c8f5;font:700 11px "DM Mono",monospace}
+.adventure-python-target strong{color:#39c879;font-size:16px}
+.adventure-python-instructions>strong{color:#00e5f5;font:700 11px "DM Mono",monospace}
+.adventure-python-instructions ol{display:grid;gap:9px;padding-left:22px;color:#d4d9ff;font-size:13px;line-height:1.55}
+.adventure-python-instructions code{color:#00e5f5}
+.adventure-python-screen .editor-card{margin-top:16px}
+.adventure-python-screen .python-editor{min-height:210px}
+.adventure-python-hint{margin:16px 0;padding:14px;border:1px solid #354d91;background:#101a35;color:#d4d9ff;font-size:12px;line-height:1.55}
+.adventure-python-hint summary{color:#00e5f5;font-weight:700;cursor:pointer}
+.adventure-python-hint pre{overflow:auto;padding:12px;background:#080d20;color:#b9c8f5;font:12px "DM Mono",monospace}
+.adventure-python-success{margin-top:18px;padding:18px;border:2px solid #39c879;background:#102b32}
+.adventure-python-success strong{color:#39c879;font:700 14px "DM Mono",monospace}
+.adventure-python-success p{color:#d4d9ff;font-size:13px;line-height:1.5}
+.adventure-python-start{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;padding:11px 12px;border:1px solid #00e5f5;background:linear-gradient(100deg,#087bfa,#5427e8);color:white;font:700 10px "DM Mono",monospace;letter-spacing:.04em;cursor:pointer}
+:root[data-theme="8bit"] .adventure-python-task,:root[data-theme="8bit"] .adventure-python-instructions,:root[data-theme="8bit"] .adventure-python-hint{border:2px solid #087bfa;border-radius:0;box-shadow:4px 4px 0 #5427e8}
+:root[data-theme="8bit"] .adventure-python-success{border-radius:0;box-shadow:5px 5px 0 #39c879}
+@media(max-width:600px){.adventure-python-wrap{padding:24px 0 44px}.adventure-python-task,.adventure-python-instructions{padding:14px}.adventure-python-target{align-items:flex-start;flex-direction:column}}
