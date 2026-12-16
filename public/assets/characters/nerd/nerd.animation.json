@@ -1,0 +1,40 @@
+{
+  "id": "nerd",
+  "name": "Il Nerd",
+  "version": 1,
+  "format": "sprite-atlas",
+  "image": "nerd_sprite_atlas.png",
+  "imageWidth": 148,
+  "imageHeight": 158,
+  "grid": {
+    "columns": 4,
+    "rows": 4
+  },
+  "notes": "Atlas compatto di preview derivato dal concept. Prima dell'uso in produzione verificare ritaglio dei frame, alpha e animazioni individuali.",
+  "animations": {
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "run": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "jump_land_crouch": [
+      12,
+      13,
+      14,
+      15
+    ]
+  }
+}
