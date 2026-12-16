@@ -84,7 +84,9 @@ export default function App() {
     </main>
   );
 
-  if (screen === "adventure-python" && adventureChallenge) return <SupermarketPythonMission challenge={adventureChallenge} output={output} runtimeStatus={runtimeStatus} running={running} onRun={runPython} onBack={() => setScreen("home")} />;\n\n  if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onContinue={openLesson} onBack={() => setScreen("home")} />;
+  if (screen === "adventure-python" && adventureChallenge) return <SupermarketPythonMission challenge={adventureChallenge} output={output} runtimeStatus={runtimeStatus} running={running} onRun={runPython} onBack={() => setScreen("home")} />;
+
+  if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onContinue={openLesson} onBack={() => setScreen("home")} />;
 
   if (screen === "variables") return <ContentLesson lessonId="python-002" onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
 
