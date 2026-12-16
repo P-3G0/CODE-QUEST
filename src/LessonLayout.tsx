@@ -21,8 +21,10 @@ export default function LessonLayout({ backLabel, missionLabel, onBack, children
         <span className="beta-label">{missionLabel}</span>
         <ThemeToggle />
       </header>
-      <section className="lesson-wrap">{children}</section>
-      {actions ? <aside className="lesson-actions-region" aria-label="Azioni della lezione">{actions}</aside> : null}
+      <section className="lesson-wrap">
+        {children}
+        {actions ? <div className="lesson-actions-region" aria-label="Azioni della lezione">{actions}</div> : null}
+      </section>
     </main>
   );
 }
