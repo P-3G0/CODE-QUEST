@@ -9,9 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b",
     "test:smoke": "node scripts/smoke-test.mjs",
-    "test:e2e": "playwright test",
-    "dev:sql-benchmark": "vite benchmarks/sql-runtime --config benchmarks/sql-runtime/vite.config.ts --host 127.0.0.1 --port 4174 --strictPort",
-    "test:sql-benchmark": "playwright test --config benchmarks/sql-runtime/playwright.config.ts"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "pyodide": "^0.27.7",
@@ -28,8 +26,6 @@
     "vite": "^7.0.0",
     "@types/node": "^22.15.30",
     "@capacitor/android": "9.1.1",
-    "@capacitor/cli": "9.1.1",
-    "@electric-sql/pglite": "0.6.3",
-    "@sqlite.org/sqlite-wasm": "3.55.0-build1"
+    "@capacitor/cli": "9.1.1"
   }
 }

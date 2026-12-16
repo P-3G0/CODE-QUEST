@@ -58,6 +58,7 @@ export default function CharacterSelect({ selectedCharacter, xp, onSelect, onBac
           <small>Prossime trasformazioni ai livelli 5 · 10 · 20 · 30</small>
         </div>
       </section>
+      <figure className="character-artwork-reference"><img src="/assets/reference/avatar-style.png" alt="Tavola pixel art ufficiale con i quattro protagonisti e le loro evoluzioni." /><figcaption>Illustrazioni ufficiali dei quattro protagonisti · riferimento artistico 16-bit</figcaption></figure>
       <section className="character-grid" aria-label="Personaggi selezionabili">
         {roster.map((character) => (
           <article className={selectedCharacter === character.id ? `character-card character-card-selected character-${character.color}` : `character-card character-${character.color}`} key={character.id}>
@@ -70,7 +71,7 @@ export default function CharacterSelect({ selectedCharacter, xp, onSelect, onBac
           </article>
         ))}
       </section>
-      <p className="character-select-footnote">La selezione viene salvata su questo dispositivo. Le illustrazioni definitive in pixel art saranno integrate con gli asset approvati.</p>
+      <p className="character-select-footnote">La selezione viene salvata su questo dispositivo. La tavola ufficiale dei quattro protagonisti è integrata come riferimento visivo; gli sprite individuali potranno essere separati in una fase grafica dedicata.</p>
     </main>
   );
 }

@@ -19,7 +19,7 @@ export default function SupermarketScene({ onStartPythonMission, completedChalle
         <span className="adventure-mission">INCARICO IN CORSO</span>
       </div>
       <div className="cq-game-stage" role="group" aria-label="Scena 16 bit del supermercato">
-        <img className="cq-game-art" src="/codequest-supermarket-16bit.webp" alt="Supermercato pixel art 16 bit: il protagonista incontra il direttore tra gli scaffali." />
+        <img className="cq-game-art" src="/assets/worlds/supermarket-16bit.png" alt="Supermercato pixel art 16 bit: il protagonista incontra il direttore tra gli scaffali." />
         <div className="cq-game-hud">
           <span className="cq-hud-hearts">♥ ♥ ♥</span>
           <span className="cq-hud-level">★ LV. 1 · NUOVO OPERATORE</span>

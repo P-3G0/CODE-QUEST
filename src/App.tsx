@@ -174,7 +174,7 @@ export default function App() {
         <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
         <div className="world-grid">{WORLD_CATALOG.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true"><img src={world.logo} alt={`Logo ${world.title}`} /></span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
       </section>
-      <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><span className="offline-indicator"><i /> ONLINE FIRST</span></footer>
+      <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><img className="lucideas-footer-brand" src="/assets/brand/lucideas.png" alt="LUCIDEAS Solutions" /><span className="offline-indicator"><i /> ONLINE FIRST</span></footer>
     </main>
   );
 }

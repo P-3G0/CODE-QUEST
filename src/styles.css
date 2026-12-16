@@ -837,3 +837,6 @@ body { background-color: #101A35; color: #F0F2FF; }
   .app-shell:not(.character-select-screen)>.topbar{height:auto;min-height:72px;flex-wrap:wrap;gap:8px;padding:10px 0}
   .app-shell:not(.character-select-screen)>.topbar .character-switch{order:3;flex:1 1 100%}
 }
+
+
+.character-artwork-reference{margin:0 auto 24px;max-width:980px;padding:12px;border:1px solid #354d91;background:#080d20;box-shadow:5px 5px 0 #5427e866}.character-artwork-reference img{display:block;width:100%;height:auto}.character-artwork-reference figcaption{padding:9px 4px 2px;color:#aab8e0;text-align:center;font:10px 'DM Mono',monospace;letter-spacing:.04em}.lucideas-footer-brand{display:block;width:112px;max-height:42px;object-fit:contain;opacity:.9}@media(max-width:680px){.character-artwork-reference{padding:6px;margin-bottom:16px}.lucideas-footer-brand{width:84px}}

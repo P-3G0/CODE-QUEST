@@ -39,16 +39,6 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test navigation, responsive layout and Python runtime
         run: npm run test:e2e
-      - name: Compare SQL engines in browser workers
-        run: npm run test:sql-benchmark
-      - name: Upload SQL benchmark measurements
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: code-quest-sql-runtime-benchmark
-          path: test-results/sql-runtime-*.json
-          if-no-files-found: ignore
-          retention-days: 14
       - name: Upload production build
         if: always()
         uses: actions/upload-artifact@v4
