@@ -722,3 +722,30 @@ body { background-color: #101A35; color: #F0F2FF; }
 :root[data-theme="8bit"] .adventure-scene{border:3px solid #00e5f5;box-shadow:8px 8px 0 #d000e8,0 0 28px #087bfa30}
 :root[data-theme="8bit"] .adventure-scene-heading,:root[data-theme="8bit"] .adventure-scene-footer{font-family:"DM Mono","Courier New",monospace;text-transform:uppercase}
 @media(max-width:600px){.adventure-scene-heading,.adventure-scene-footer{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 12px}.adventure-scene-title{font-size:12px}.adventure-mission{font-size:9px}}
+
+/* Interactive supermarket inventory mission. */
+.adventure-interaction{padding:18px;background:linear-gradient(145deg,#142247,#0b1530);border-top:2px solid #087bfa;color:#f0f2ff}
+.adventure-task-heading{display:grid;gap:6px;margin-bottom:14px}
+.adventure-task-heading>strong{font-size:clamp(16px,2.4vw,21px)}
+.adventure-task-kicker{color:#00e5f5;font:700 10px "DM Mono",monospace;letter-spacing:.1em}
+.adventure-aisles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.adventure-aisle,.adventure-check-button{min-height:42px;padding:9px 13px;border:1px solid #5427e8;background:#17264b;color:#f0f2ff;font:700 11px "DM Mono",monospace;letter-spacing:.04em;cursor:pointer}
+.adventure-aisle-active,.adventure-aisle:hover{border-color:#00e5f5;background:#263b70;box-shadow:3px 3px 0 #d000e8}
+.adventure-inventory-card{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);gap:18px;padding:16px;border:1px solid #354d91;background:#101a35}
+.adventure-inventory-list{display:grid;align-content:start;gap:0}
+.adventure-inventory-row{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px dashed #354d91;font-size:13px}
+.adventure-inventory-row strong{color:#00e5f5;font-family:"DM Mono",monospace}
+.adventure-inventory-question{display:grid;align-content:start;gap:9px}
+.adventure-inventory-question>strong{font-size:15px;line-height:1.45}
+.adventure-inventory-question label{margin-top:5px;color:#b9c8f5;font-size:12px}
+.adventure-answer-row{display:flex;gap:8px}
+.adventure-answer-row input{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #5427e8;background:#080d20;color:#fff;font:14px "DM Mono",monospace}
+.adventure-check-button{background:linear-gradient(100deg,#087bfa,#5427e8);border-color:#00e5f5;white-space:nowrap}
+.adventure-check-button:disabled{opacity:.45;cursor:not-allowed}
+.adventure-feedback{margin:2px 0 0;color:#f6c945;font-size:12px;line-height:1.4}
+.adventure-feedback-correct{color:#39c879}
+.adventure-task-note{margin:13px 0 0;color:#b9c8f5;font-size:11px;line-height:1.5}
+:root[data-theme="8bit"] .adventure-interaction{border-top:3px solid #d000e8;background:repeating-linear-gradient(0deg,#101a35,#101a35 22px,#142247 22px,#142247 44px)}
+:root[data-theme="8bit"] .adventure-inventory-card,:root[data-theme="8bit"] .adventure-answer-row input{border:2px solid #087bfa;border-radius:0;box-shadow:4px 4px 0 #5427e8}
+:root[data-theme="8bit"] .adventure-aisle,:root[data-theme="8bit"] .adventure-check-button{border-radius:0;box-shadow:3px 3px 0 #5427e8}
+@media(max-width:600px){.adventure-interaction{padding:13px}.adventure-inventory-card{grid-template-columns:1fr;gap:12px}.adventure-answer-row{flex-direction:column}.adventure-check-button{width:100%}}
