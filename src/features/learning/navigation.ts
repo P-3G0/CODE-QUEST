@@ -7,7 +7,8 @@ export type Screen =
   | "operations"
   | "conditions"
   | "loops"
-  | "editor";
+  | "editor"
+  | "adventure-python";
 
 export type EditorReturnScreen = "lesson" | "variables" | "operations" | "conditions" | "loops";
 export type EditorNextLesson = "variables" | "operations" | "conditions" | "loops" | null;
