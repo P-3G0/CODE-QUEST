@@ -2,7 +2,7 @@ name: CODE-QUEST CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'rebuild/**']
   pull_request:
     branches: [main]
 
