@@ -553,59 +553,63 @@ body { background-color: #101A35; color: #F0F2FF; }
 
 
 
-/* Layout didattico unificato: contenuto e azioni condividono lo stesso flusso. */
+/* Lesson screen: explicit grid flow prevents mobile action/content overlap. */
 .lesson-screen {
-  display: flex;
-  min-height: 100vh;
-  flex-direction: column;
-}
-.lesson-screen .topbar { flex: 0 0 auto; }
-.lesson-screen .lesson-wrap {
-  display: flex;
-  width: min(760px, 100%);
-  flex: 1 0 auto;
-  flex-direction: column;
-  align-self: center;
-  padding: clamp(28px, 5vw, 42px) 0 36px;
-}
-.lesson-next-step {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  min-height: 100vh;
+}
+.lesson-screen > .topbar {
+  grid-row: 1;
   width: 100%;
-  margin: 20px 0 0;
-  padding: 18px;
-  border: 1px solid var(--cq-violet);
-  border-radius: 12px;
-  background: linear-gradient(145deg, #142B50, #101A35);
 }
-.lesson-next-step .completion-note { margin: 0 0 4px; }
-.lesson-next-step button,
-.lesson-screen .answer-option,
-.lesson-screen .practice-card > button {
-  min-height: 48px;
-  touch-action: manipulation;
+.lesson-screen > .lesson-wrap {
+  grid-row: 2;
+  display: block;
+  width: min(760px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 42px) 0 36px;
 }
-@media (max-width: 600px) {
-  .lesson-screen .lesson-wrap { padding-top: 24px; padding-bottom: 28px; }
-  .lesson-next-step { padding: 14px; border-radius: 8px; }
-}
-
-
-/* Completion actions are a sibling of lesson content, never nested in its scroll flow. */
-.lesson-actions-region {
+.lesson-screen > .lesson-actions-region {
+  grid-row: 3;
   width: min(760px, calc(100% - 32px));
+  min-width: 0;
   margin: 0 auto 48px;
-  position: relative;
-  isolation: isolate;
+  position: static;
 }
 .lesson-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  width: 100%;
   padding: 18px;
   border: 1px solid var(--cq-violet);
   border-radius: 12px;
   background: linear-gradient(145deg, #142B50, #101A35);
 }
-.lesson-actions .completion-note { margin: 0 0 4px; }
-.lesson-actions button { min-height: 48px; touch-action: manipulation; }
-@media (max-width: 600px) { .lesson-actions { padding: 14px; border-radius: 8px; } }
+.lesson-actions .completion-note {
+  margin: 0;
+  min-width: 0;
+  pointer-events: none;
+}
+.lesson-actions button {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 48px;
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+@media (max-width: 600px) {
+  .lesson-screen > .lesson-wrap {
+    padding-top: 24px;
+    padding-bottom: 28px;
+  }
+  .lesson-actions {
+    padding: 14px;
+    border-radius: 8px;
+  }
+}
