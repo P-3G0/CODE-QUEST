@@ -16,22 +16,22 @@ test.describe("assessment domain rules", () => {
 
   test("builds a result with aggregate score and the current recommended level", () => {
     const scores: LevelScore[] = [
-      { levelId: "fondamenta", label: "Fondamenta", correct: 3, attempted: 3 },
-      { levelId: "intermedio", label: "Intermedio", correct: 2, attempted: 3 },
+      { levelId: "fondamenta", label: "Fondamenta", correct: 5, attempted: 5 },
+      { levelId: "intermedio", label: "Intermedio", correct: 3, attempted: 5 },
     ];
     const result = buildAssessmentResult(pythonAssessment, scores, 1, "2026-12-12T20:00:00.000Z");
 
     expect(result).toMatchObject({
       courseId: "python",
-      correct: 5,
-      attempted: 6,
-      percentage: 83,
+      correct: 8,
+      attempted: 10,
+      percentage: 80,
       recommendedLevelId: "intermedio",
       recommendedLevel: "Intermedio",
       completedAt: "2026-12-12T20:00:00.000Z",
       version: 1,
     });
-    expect(result.note).toContain("Hai buone basi");
+    expect(result.note).toContain("alcune basi solide");
     expect(result.scores).not.toBe(scores);
   });
 
@@ -46,11 +46,11 @@ test.describe("assessment domain rules", () => {
       { levelId: "intermedio", label: "Intermedio", correct: 2, attempted: 3 },
     ], 1, "2026-12-12T20:00:00.000Z");
     const weak = buildAssessmentResult(pythonAssessment, [
-      { levelId: "fondamenta", label: "Fondamenta", correct: 1, attempted: 3 },
+      { levelId: "fondamenta", label: "Fondamenta", correct: 1, attempted: 5 },
     ], 0, "2026-12-12T20:00:00.000Z");
 
-    expect(strong.note).toContain("Hai completato tutti i livelli");
-    expect(partial.note).toContain("Hai buone basi");
+    expect(strong.note).toContain("Hai completato la valutazione avanzata");
+    expect(partial.note).toContain("alcune basi solide");
     expect(weak.note).toContain("costruire con calma");
   });
 });

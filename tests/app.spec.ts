@@ -232,7 +232,7 @@ test("Python assessment scores answers and persists the recommended starting lev
     "Qual è il risultato di 7 + 3 * 2?": "13",
   };
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     const prompt = (await page.locator(".assessment-question").innerText()).trim();
     const correctLabel = correctByPrompt[prompt];
     expect(correctLabel, `Domanda non mappata: ${prompt}`).toBeTruthy();
@@ -249,18 +249,18 @@ test("Python assessment scores answers and persists the recommended starting lev
     await options.nth(wrongOption).click();
     await page.getByRole("button", { name: /CONFERMA RISPOSTA/i }).click();
     await expect(page.getByText(/Risposta non corretta/i)).toBeVisible();
-    await page.getByRole("button", { name: i === 2 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
+    await page.getByRole("button", { name: i === 4 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
   }
 
   await expect(page.locator(".assessment-score")).toContainText("0%");
-  await expect(page.locator(".assessment-score")).toContainText("0 risposte corrette su 3");
+  await expect(page.locator(".assessment-score")).toContainText("0 risposte corrette su 5");
   await expect(page.locator(".assessment-level-result")).toContainText("Fondamenta");
 
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.assessments.v1") || "{}"));
   expect(saved.python).toMatchObject({
     courseId: "python",
     correct: 0,
-    attempted: 3,
+    attempted: 5,
     percentage: 0,
     recommendedLevelId: "fondamenta",
     recommendedLevel: "Fondamenta",
@@ -283,7 +283,7 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
     "Qual è il risultato di 7 + 3 * 2?": "13",
   };
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     const prompt = (await page.locator(".assessment-question").innerText()).trim();
     const correctLabel = correctByPrompt[prompt];
     expect(correctLabel, `Domanda non mappata: ${prompt}`).toBeTruthy();
@@ -292,7 +292,7 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
     let target = -1;
     for (let n = 0; n < count; n++) {
       const label = await options.nth(n).innerText();
-      if (i < 2 ? label.trim().endsWith(correctLabel) : !label.trim().endsWith(correctLabel)) {
+      if (i < 3 ? label.trim().endsWith(correctLabel) : !label.trim().endsWith(correctLabel)) {
         target = n;
         break;
       }
@@ -303,12 +303,12 @@ test("Python assessment stops at a level with two correct answers", async ({ pag
     await page.getByRole("button", { name: i === 2 ? /CONCLUDI IL LIVELLO/i : /PROSSIMA DOMANDA/i }).click();
   }
 
-  await expect(page.locator(".assessment-score")).toContainText("67%");
-  await expect(page.locator(".assessment-score")).toContainText("2 risposte corrette su 3");
+  await expect(page.locator(".assessment-score")).toContainText("60%");
+  await expect(page.locator(".assessment-score")).toContainText("3 risposte corrette su 5");
   await expect(page.locator(".assessment-level-result")).toContainText("Fondamenta");
   await expect(page.locator(".assessment-level-result")).toContainText(/consolida/i);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("codequest.assessments.v1") || "{}"));
-  expect(saved.python).toMatchObject({ correct: 2, attempted: 3, percentage: 67, recommendedLevelId: "fondamenta" });
+  expect(saved.python).toMatchObject({ correct: 3, attempted: 5, percentage: 60, recommendedLevelId: "fondamenta" });
 });
 
 
