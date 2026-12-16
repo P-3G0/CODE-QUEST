@@ -14,11 +14,13 @@ import ContentLesson from "./features/content/ContentLesson";
 import SupermarketScene, { type InventoryChallenge } from "./features/adventure/SupermarketScene";
 import SupermarketPythonMission from "./features/adventure/SupermarketPythonMission";
 import { readAdventureProgress, writeAdventureProgress } from "./features/adventure/progress";
+import CharacterSelect, { getSavedCharacter, type CharacterId } from "./features/adventure/CharacterSelect";
 
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("welcome");
+  const [screen, setScreen] = useState<Screen | "character-select">("welcome");
+  const [selectedCharacter, setSelectedCharacter] = useState<CharacterId | null>(getSavedCharacter);
   const [editorReturnScreen, setEditorReturnScreen] = useState<EditorReturnScreen>("lesson");
   const [editorNextLesson, setEditorNextLesson] = useState<EditorNextLesson>(null);
   const [code, setCode] = useState("");
@@ -31,7 +33,7 @@ export default function App() {
 
   useEffect(() => {
     if (screen !== "welcome") return;
-    const timeout = window.setTimeout(() => setScreen("home"), 5000);
+    const timeout = window.setTimeout(() => setScreen(getSavedCharacter() ? "home" : "character-select"), 5000);
     return () => window.clearTimeout(timeout);
   }, [screen]);
   const { levelIndex: currentLevelIndex, currentLevel, nextLevel, progressPercent: levelProgress } = getLevelState(progress.xp);
@@ -78,6 +80,12 @@ export default function App() {
 
   function openAssessment() { setScreen("assessment"); }
 
+  function chooseCharacter(characterId: CharacterId) {
+    window.localStorage.setItem("cq-selected-character", characterId);
+    setSelectedCharacter(characterId);
+    setScreen("home");
+  }
+
   if (screen === "welcome") return (
     <main className="app-shell welcome-screen">
       <section className="welcome-panel" aria-label="Presentazione CODE-QUEST">
@@ -91,6 +99,8 @@ export default function App() {
       </section>
     </main>
   );
+
+  if (screen === "character-select") return <CharacterSelect selectedCharacter={selectedCharacter} xp={progress.xp} onSelect={chooseCharacter} onBack={() => setScreen("home")} />;
 
   if (screen === "adventure-python" && adventureChallenge) return <SupermarketPythonMission challenge={adventureChallenge} output={output} runtimeStatus={runtimeStatus} running={running} onRun={runPython} onBack={() => setScreen("home")} onComplete={() => completeAdventureChallenge(adventureChallenge.id)} />;
 
@@ -145,7 +155,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <header className="topbar"><a className="brand" href="/" aria-label="CODE-QUEST home"><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">ALPHA · 0.2</span><ThemeToggle /></header>
+      <header className="topbar"><a className="brand" href="/" aria-label="CODE-QUEST home"><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">ALPHA · 0.2</span><button className="character-switch" type="button" onClick={() => setScreen("character-select")}>{selectedCharacter ? "CAMBIA PROTAGONISTA" : "SCEGLI PROTAGONISTA"}</button><ThemeToggle /></header>
       <section className="hero">
         <p className="eyebrow">LA TUA PROSSIMA SKILL INIZIA QUI</p>
         <h1>Impara. Prova.<br /><span>Fai level up.</span></h1>

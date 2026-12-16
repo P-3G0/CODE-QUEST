@@ -798,3 +798,37 @@ body { background-color: #101A35; color: #F0F2FF; }
 .adventure-touch-controls button{width:48px;min-height:44px;border:1px solid #00e5f5;background:linear-gradient(135deg,#087bfa,#5427e8);color:#fff;font:700 22px "DM Mono",monospace;cursor:pointer;touch-action:manipulation}
 .adventure-touch-controls button:active{transform:translateY(2px);box-shadow:0 0 0 2px #d000e8}
 :root[data-theme="8bit"] .adventure-touch-controls button{border:2px solid #00e5f5;border-radius:0;box-shadow:3px 3px 0 #d000e8}
+
+
+/* CODE QUEST — selectable protagonists and XP-based evolution preview. */
+.character-select-screen{padding-bottom:54px}
+.character-select-intro{max-width:760px;padding:48px 0 24px}
+.character-select-intro h1{font-size:clamp(36px,6vw,64px);line-height:1.04}
+.character-select-intro h1 span{color:var(--cq-cyan)}
+.character-select-intro>p:not(.eyebrow){max-width:620px;color:#b9c8f5;line-height:1.65}
+.character-evolution-preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;padding:14px 16px;border:1px solid var(--cq-violet);background:#142247}
+.character-evolution-preview>span{color:var(--cq-cyan);font:700 10px "DM Mono",monospace;letter-spacing:.08em}
+.character-evolution-preview strong{color:#fff;font:700 12px "DM Mono",monospace}
+.character-evolution-preview small{color:#aab8e0}
+.character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.character-card{display:flex;min-width:0;flex-direction:column;padding:20px;border:1px solid #354d91;background:linear-gradient(145deg,#17264b,#101a35);box-shadow:5px 5px 0 #5427e866}
+.character-card-selected{border:2px solid var(--cq-cyan);box-shadow:5px 5px 0 #d000e8}
+.character-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.character-mark{display:grid;width:58px;height:58px;place-items:center;border:2px solid var(--cq-cyan);background:#080d20;font-size:30px}
+.character-role{color:#b9c8f5;font:10px "DM Mono",monospace;text-align:right}
+.character-card h2{margin:18px 0 8px;font-size:22px}
+.character-card p{min-height:66px;margin:0;color:#b9c8f5;font-size:13px;line-height:1.55}
+.character-stage{display:grid;gap:5px;margin:16px 0 12px;padding:12px;background:#080d20}
+.character-stage span{color:var(--cq-cyan);font:10px "DM Mono",monospace}
+.character-stage strong{color:#fff;font-size:14px}
+.character-stage-list{display:flex;gap:7px;margin-bottom:16px}
+.character-stage-list span{display:grid;width:31px;height:25px;place-items:center;border:1px solid #354d91;color:#718098;font:10px "DM Mono",monospace}
+.character-stage-list .stage-unlocked{border-color:var(--cq-cyan);background:#087bfa33;color:#fff}
+.character-select-button,.character-switch{min-height:44px;padding:10px 13px;border:1px solid var(--cq-cyan);background:linear-gradient(100deg,#087bfa,#5427e8);color:#fff;font:700 10px "DM Mono",monospace;letter-spacing:.04em;cursor:pointer}
+.character-switch{min-height:36px;padding:7px 10px}
+.character-select-footnote{margin:22px 0 0;color:#8596c2;font-size:11px;line-height:1.5}
+.character-cyan .character-mark{border-color:#00e5f5}
+.character-magenta .character-mark{border-color:#d000e8}
+.character-blue .character-mark{border-color:#087bfa}
+.character-violet .character-mark{border-color:#5427e8}
+@media(max-width:680px){.character-select-intro{padding:30px 0 18px}.character-grid{grid-template-columns:1fr}.character-card p{min-height:0}.character-switch{font-size:9px;padding:6px}.character-select-screen .topbar{gap:8px}.character-select-screen .beta-label{font-size:8px;text-align:right}}
