@@ -790,3 +790,11 @@ body { background-color: #101A35; color: #F0F2FF; }
 .supermarket-pixel-art:focus-visible{outline:3px solid #00e5f5;outline-offset:-5px}
 .adventure-controls-hint{margin:0 0 10px;color:#b9c8f5;font:10px "DM Mono",monospace;line-height:1.5}
 :root[data-theme="8bit"] .adventure-controls-hint{color:#00e5f5}
+
+
+/* Touch controls for Android and other pointer-only devices. */
+.adventure-touch-controls{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#b9c8f5;font:700 10px "DM Mono",monospace;letter-spacing:.06em}
+.adventure-touch-controls span{margin-right:auto}
+.adventure-touch-controls button{width:48px;min-height:44px;border:1px solid #00e5f5;background:linear-gradient(135deg,#087bfa,#5427e8);color:#fff;font:700 22px "DM Mono",monospace;cursor:pointer;touch-action:manipulation}
+.adventure-touch-controls button:active{transform:translateY(2px);box-shadow:0 0 0 2px #d000e8}
+:root[data-theme="8bit"] .adventure-touch-controls button{border:2px solid #00e5f5;border-radius:0;box-shadow:3px 3px 0 #d000e8}

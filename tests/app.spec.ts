@@ -484,3 +484,18 @@ test("supermarket player can walk along the aisle with keyboard controls", async
   for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowLeft");
   await expect(player).toHaveAttribute("data-x", "180");
 });
+
+
+test("supermarket player can move with touch controls on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".hero")).toBeVisible({ timeout: 8000 });
+  const player = page.locator(".supermarket-player");
+  await expect(player).toHaveAttribute("data-x", "300");
+  await page.getByRole("button", { name: "Muovi a destra" }).click();
+  await expect(player).toHaveAttribute("data-x", "330");
+  await page.getByRole("button", { name: "Muovi a destra" }).click();
+  await expect(player).toHaveAttribute("data-location", "bevande");
+  await page.getByRole("button", { name: "Muovi a sinistra" }).click();
+  await expect(player).toHaveAttribute("data-x", "330");
+});

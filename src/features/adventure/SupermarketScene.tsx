@@ -94,6 +94,11 @@ export default function SupermarketScene({ onStartPythonMission, completedChalle
           <strong>Scegli un reparto e controlla le scorte</strong>
         </div>
         <p id="supermarket-controls-hint" className="adventure-controls-hint">ESPLORA: usa le frecce sinistra e destra per camminare nel corridoio. Clicca sulla scena per attivare i comandi; puoi anche selezionare un reparto.</p>
+        <div className="adventure-touch-controls" role="group" aria-label="Comandi movimento">
+          <span>MUOVITI NEL CORRIDOIO</span>
+          <button type="button" aria-label="Muovi a sinistra" onClick={() => movePlayer(-1)}>←</button>
+          <button type="button" aria-label="Muovi a destra" onClick={() => movePlayer(1)}>→</button>
+        </div>
         <div className="adventure-exploration-status" aria-live="polite"><span className="adventure-player-token" aria-hidden="true">🧑‍🔧</span><span>SEI NEL REPARTO <strong>{challenge.label}</strong></span><span>{completedChallenges.length}/3 MISSIONI PYTHON</span></div>
         <div className="adventure-aisles" role="group" aria-label="Scegli il reparto">
           {inventoryChallenges.map((aisle) => (
