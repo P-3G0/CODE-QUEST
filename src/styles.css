@@ -563,10 +563,9 @@ body { background-color: #101A35; color: #F0F2FF; }
 }
 .lesson-screen .topbar { flex: 0 0 auto; }
 .lesson-screen .lesson-wrap {
-  display: flex;
+  display: block;
   width: min(760px, 100%);
-  flex: 1 0 auto;
-  flex-direction: column;
+  flex: 0 0 auto;
   align-self: center;
   padding: clamp(28px, 5vw, 42px) 0 36px;
 }
@@ -601,19 +600,10 @@ body { background-color: #101A35; color: #F0F2FF; }
 .lesson-next-step .completion-note {
   pointer-events: none;
 }
-.lesson-next-step {
-  pointer-events: none;
-}
-.lesson-next-step > * {
-  pointer-events: auto;
-}
 .lesson-next-step > button {
-  position: relative;
-  z-index: 2;
   display: block;
   width: 100%;
   min-height: 48px;
-  pointer-events: auto;
 }
 
 
