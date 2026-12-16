@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { ADVENTURE_WORLD_CATALOG, getAdventureWorld } from "../src/features/adventure/worldCatalog";
 
 test.describe("8-bit real-world adventure catalogue", () => {
-  test("contains the 40 agreed settings with stable unique ids", () => {
-    expect(ADVENTURE_WORLD_CATALOG).toHaveLength(40);
+  test("contains the 40 unusual settings plus the starting supermarket", () => {
+    expect(ADVENTURE_WORLD_CATALOG).toHaveLength(41);
     const ids = ADVENTURE_WORLD_CATALOG.map((item) => item.id);
-    expect(new Set(ids).size).toBe(40);
+    expect(new Set(ids).size).toBe(41);
   });
 
   test("every setting has a practical objective, skills and pixel-art identity", () => {
@@ -26,7 +26,7 @@ test.describe("8-bit real-world adventure catalogue", () => {
     expect(getAdventureWorld("missing-world")).toBeUndefined();
   });
 
-  test("includes the 25 user-proposed unusual settings", () => {
+  test("includes all 25 user-proposed unusual settings", () => {
     const ids = ADVENTURE_WORLD_CATALOG.map((item) => item.id);
     expect(ids).toEqual(expect.arrayContaining([
       "fabbrica-occhi-vetro", "museo-cere-ferragosto", "magazzino-manichini",
