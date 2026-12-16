@@ -95,7 +95,7 @@ export default function App() {
       <section className="editor-wrap">
         <p className="eyebrow">LABORATORIO · PYTHON REALE</p>
         <h1 className="editor-title">Ora tocca <span>a te.</span></h1>
-        <p className="lesson-intro">La consegna e il codice che hai scritto nel MiniLab ti aspettano qui. Puoi modificarlo e premere ESEGUI CODICE per verificare il risultato.</p>
+        <p className="lesson-intro">Completa la sfida, esegui il codice e sblocca la missione successiva.</p>
         <section className="code-demo editor-example"><div className="code-demo-bar"><span /><span /><span /> <small>esempio da studiare · non eseguibile</small></div><pre>{editorExample}</pre></section>
         <section className="editor-card">
           <div className="editor-toolbar">
@@ -130,7 +130,7 @@ export default function App() {
       <section className="hero">
         <p className="eyebrow">LA TUA PROSSIMA SKILL INIZIA QUI</p>
         <h1>Impara. Prova.<br /><span>Fai level up.</span></h1>
-        <p className="hero-copy">Piccole missioni, concetti visuali e pratica concreta. Costruisci le tue competenze un livello alla volta.</p>
+        <p className="hero-copy">Esplora mondi, supera sfide di codice e sblocca nuove abilità.</p>
         <div className="hero-meta"><span>⚡ SESSIONI DA 10–15 MIN</span><span>◈ PERCORSI INTERATTIVI</span></div>
       </section>
       <section className="learning-level" aria-label="Il tuo livello di apprendimento">

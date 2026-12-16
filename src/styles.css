@@ -631,3 +631,80 @@ body { background-color: #101A35; color: #F0F2FF; }
     white-space: nowrap;
   }
 }
+
+
+/* 8-BIT GAME MODE — redesign strutturale, non solo cambio font. */
+:root[data-theme="8bit"] body {
+  background-color: #080d20;
+  background-image: radial-gradient(ellipse at 50% -10%, #5427e844, transparent 55%), linear-gradient(#087bfa20 1px, transparent 1px), linear-gradient(90deg, #087bfa20 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+:root[data-theme="8bit"] .topbar { border-bottom: 2px solid #5427e8; }
+:root[data-theme="8bit"] .world-card,
+:root[data-theme="8bit"] .learning-level,
+:root[data-theme="8bit"] .course-skill-status,
+:root[data-theme="8bit"] .quiz-card,
+:root[data-theme="8bit"] .practice-card,
+:root[data-theme="8bit"] .assessment-question-panel,
+:root[data-theme="8bit"] .editor-card,
+:root[data-theme="8bit"] .output-card,
+:root[data-theme="8bit"] .variable-visual,
+:root[data-theme="8bit"] .operator-explorer,
+:root[data-theme="8bit"] .condition-explorer,
+:root[data-theme="8bit"] .loop-explorer {
+  border: 2px solid #087bfa;
+  border-radius: 3px !important;
+  box-shadow: 6px 6px 0 #5427e8, 0 0 22px #087bfa20;
+  background: linear-gradient(145deg, #17264b, #0d1733);
+}
+:root[data-theme="8bit"] .hero { padding: 58px 0 52px; }
+:root[data-theme="8bit"] .hero h1 {
+  text-transform: uppercase;
+  text-shadow: 4px 4px 0 #5427e8, 7px 7px 0 #087bfa55;
+}
+:root[data-theme="8bit"] .world-grid { gap: 22px; }
+:root[data-theme="8bit"] .world-card { min-height: 250px; position: relative; overflow: hidden; }
+:root[data-theme="8bit"] .world-card::after {
+  content: "◆ ◆ ◆"; position: absolute; right: 14px; bottom: 12px;
+  color: #00e5f5; opacity: .45; letter-spacing: 5px;
+}
+:root[data-theme="8bit"] .world-card-active {
+  border-color: #d000e8;
+  background: linear-gradient(145deg, #243d75, #17264b 65%, #30185e);
+  box-shadow: 6px 6px 0 #d000e8, 0 0 28px #d000e833;
+}
+:root[data-theme="8bit"] .world-icon {
+  width: 66px; height: 66px; border: 2px solid #00e5f5;
+  border-radius: 3px; background: #0b1530; padding: 8px;
+}
+:root[data-theme="8bit"] .world-card h3,
+:root[data-theme="8bit"] .section-heading h2 { text-transform: uppercase; text-shadow: 2px 2px 0 #5427e8; }
+:root[data-theme="8bit"] .start-button,
+:root[data-theme="8bit"] .primary-button,
+:root[data-theme="8bit"] .run-button {
+  min-height: 48px; border: 2px solid #00e5f5;
+  background: linear-gradient(90deg, #087bfa, #5427e8 65%, #d000e8);
+  color: white; box-shadow: 4px 4px 0 #00e5f5;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+:root[data-theme="8bit"] .start-button:hover,
+:root[data-theme="8bit"] .primary-button:hover,
+:root[data-theme="8bit"] .run-button:hover { transform: translate(-2px,-2px); filter: brightness(1.16); }
+:root[data-theme="8bit"] .level-track,
+:root[data-theme="8bit"] .lesson-progress,
+:root[data-theme="8bit"] .assessment-track { height: 12px; border: 2px solid #087bfa; border-radius: 0; }
+:root[data-theme="8bit"] .answer-option {
+  min-height: 54px; border: 2px solid #354d91; border-radius: 2px;
+  background: #0d1733; box-shadow: 3px 3px 0 #263b70;
+}
+:root[data-theme="8bit"] .answer-selected,
+:root[data-theme="8bit"] .answer-option:hover {
+  border-color: #00e5f5; background: #172d5b; box-shadow: 3px 3px 0 #d000e8;
+}
+:root[data-theme="8bit"] .assessment-question-panel { border-left: 6px solid #d000e8; }
+:root[data-theme="8bit"] .theme-toggle { border: 2px solid #00e5f5; box-shadow: 3px 3px 0 #5427e8; }
+:root[data-theme="8bit"] .welcome-panel { border: 3px solid #00e5f5; box-shadow: 8px 8px 0 #5427e8; }
+@media (max-width: 760px) {
+  :root[data-theme="8bit"] .hero { padding: 38px 0 34px; }
+  :root[data-theme="8bit"] .world-card { min-height: 210px; }
+}
