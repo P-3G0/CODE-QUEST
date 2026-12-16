@@ -32,6 +32,8 @@ test("academy navigation reaches Python missions 1, 2 and 3", async ({ page }) =
   await page.getByRole("button", { name: /RIPRENDI IL PERCORSO/i }).click();
   await page.getByRole("button", { name: /SALTA PER ORA/i }).click();
   await page.getByRole("button", { name: /La parola Analisi viene mostrata nell'output/i }).click();
+  await expect(page.locator(".lesson-completion")).toBeVisible();
+  await expect(page.locator(".quiz-card .lesson-completion")).toHaveCount(0);
 
   const openLab = page.getByRole("button", { name: /APRI IL LABORATORIO PYTHON/i });
   await clickCentered(openLab);
