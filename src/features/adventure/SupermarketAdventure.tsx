@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 
+const lucideasLogo = new URL("../../../LUCIDEAS.png", import.meta.url).href;
+const supermarketBackground = new URL("../../../Supermercato pixel art rétro 16-bit.png", import.meta.url).href;
+
 type Stage = "character" | "intro" | "hq" | "briefing" | "market" | "lesson" | "quiz" | "challenge" | "complete";
 type HeroId = "nerd" | "genius" | "office" | "rebel";
 
@@ -84,7 +87,7 @@ export default function SupermarketAdventure({ onBack, onOpenLab, onComplete, ou
 
       {stage === "intro" && (
         <section className="adventure-intro adventure-logo-intro">
-          <img className="lucideas-logo" src="https://raw.githubusercontent.com/P-3G0/CODE-QUEST/main/LUCIDEAS.png" alt="LUCIDEAS, creatore di CODE QUEST" />
+          <img className="lucideas-logo" src={lucideasLogo} alt="LUCIDEAS, creatore di CODE QUEST" />
           <p className="eyebrow">UNA PRODUZIONE LUCIDEAS</p>
           <h1 className="adventure-title">CODE QUEST<br /><span>TURNO ZERO</span></h1>
           <p className="adventure-copy">Non sei qui per guardare un tutorial. Sei qui per risolvere problemi veri, un bug alla volta.</p>
@@ -118,7 +121,7 @@ export default function SupermarketAdventure({ onBack, onOpenLab, onComplete, ou
         <section className="market-world">
           <div className="market-world-heading"><div><p className="eyebrow">MONDO 01 · IL TURNO IMPOSSIBILE</p><h1>Supermercato <span>Pixel</span></h1></div><span className="market-status">● TERMINALE OFFLINE</span></div>
           <div className="market-art" role="img" aria-label="Ambientazione pixel art del supermercato">
-            <img src="https://raw.githubusercontent.com/P-3G0/CODE-QUEST/main/Supermercato%20pixel%20art%20r%C3%A9tro%2016-bit.png" alt="Supermercato in stile pixel art 16-bit" />
+            <img src={supermarketBackground} alt="Supermercato in stile pixel art 16-bit" />
             <div className="market-overlay-label">08:23 · APERTURA TRA 7 MINUTI</div>
           </div>
           <div className="market-interaction"><div className="market-npc"><span className="market-npc-avatar">🧑‍💼</span><div><strong>RESPONSABILE DEL NEGOZIO</strong><p>«Meno male che siete arrivati! Il terminale è bloccato. Se non riparte, oggi vendiamo a memoria!»</p></div></div><button className="primary-button" type="button" onClick={() => advance("lesson")}>AVVICINATI AL TERMINALE →</button></div>
