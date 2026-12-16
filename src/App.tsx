@@ -11,6 +11,7 @@ import { getAssessmentEntryScreen, getEditorNextLesson, type EditorNextLesson, t
 import { WORLD_CATALOG } from "./features/catalog/worlds";
 import { usePythonRuntime } from "./features/runtime/usePythonRuntime";
 import ContentLesson from "./features/content/ContentLesson";
+import SupermarketScene from "./features/adventure/SupermarketScene";
 
 const starterCode = 'nome = "Analisi"\nprint("Ciao,", nome)\nprint("Benvenuto in Python!")';
 
@@ -130,9 +131,10 @@ export default function App() {
       <section className="hero">
         <p className="eyebrow">LA TUA PROSSIMA SKILL INIZIA QUI</p>
         <h1>Impara. Prova.<br /><span>Fai level up.</span></h1>
-        <p className="hero-copy">Esplora mondi, supera sfide di codice e sblocca nuove abilità.</p>
+        <p className="hero-copy">Entra in ambienti reali. Impara programmando e supera missioni sempre più difficili.</p>
         <div className="hero-meta"><span>⚡ SESSIONI DA 10–15 MIN</span><span>◈ PERCORSI INTERATTIVI</span></div>
       </section>
+      <SupermarketScene />
       <section className="learning-level" aria-label="Il tuo livello di apprendimento">
         <div className="level-topline"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Il tuo livello</h2></div><span className="level-xp">⚡ {progress.xp} XP</span></div>
         <div className="level-main"><span className="level-emblem">{currentLevel.icon}</span><div className="level-details"><div className="level-name-row"><strong>{currentLevel.name}</strong><span>LVL {currentLevelIndex + 1}</span></div><div className="level-track" role="progressbar" aria-label="Avanzamento verso il prossimo livello" aria-valuenow={Math.round(levelProgress)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${levelProgress}%` }} /></div><p>{nextLevel ? `${Math.max(0, nextLevel.minXp - progress.xp)} XP al livello ${currentLevelIndex + 2} · ${nextLevel.name}` : "Hai raggiunto il livello massimo attuale!"}</p></div></div>

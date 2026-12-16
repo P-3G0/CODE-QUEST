@@ -708,3 +708,17 @@ body { background-color: #101A35; color: #F0F2FF; }
   :root[data-theme="8bit"] .hero { padding: 38px 0 34px; }
   :root[data-theme="8bit"] .world-card { min-height: 210px; }
 }
+
+/* Real-world 8-bit adventure hub: supermarket mission environment. */
+.adventure-scene{margin:0 0 34px;border:2px solid var(--cq-violet);background:#0b1530;box-shadow:7px 7px 0 #5427e866;overflow:hidden}
+.adventure-scene-heading,.adventure-scene-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font:10px "DM Mono",monospace;letter-spacing:.08em}
+.adventure-scene-heading{background:#17264b;border-bottom:2px solid #087bfa}
+.adventure-chip{padding:5px 8px;background:#5427e8;color:#fff}
+.adventure-scene-title{color:#00e5f5;font-weight:700}
+.adventure-mission{color:#d000e8}
+.supermarket-pixel-art{display:block;width:100%;height:auto;image-rendering:pixelated;background:#10234a}
+.adventure-scene-footer{background:#101a35;border-top:2px solid #087bfa;color:#b9c8f5}
+.adventure-xp{color:#00e5f5;font-weight:700}
+:root[data-theme="8bit"] .adventure-scene{border:3px solid #00e5f5;box-shadow:8px 8px 0 #d000e8,0 0 28px #087bfa30}
+:root[data-theme="8bit"] .adventure-scene-heading,:root[data-theme="8bit"] .adventure-scene-footer{font-family:"DM Mono","Courier New",monospace;text-transform:uppercase}
+@media(max-width:600px){.adventure-scene-heading,.adventure-scene-footer{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 12px}.adventure-scene-title{font-size:12px}.adventure-mission{font-size:9px}}
