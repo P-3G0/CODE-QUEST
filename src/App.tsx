@@ -82,11 +82,11 @@ export default function App() {
     <main className="app-shell welcome-screen">
       <section className="welcome-panel" aria-label="Presentazione CODE-QUEST">
         <div className="welcome-glow" />
-        <ThemeToggle /><img className="welcome-logo" src="/lucideas-solutions-logo.webp" alt="Logo CODE-QUEST" />
-        <p className="eyebrow">UNA NUOVA SQUADRA · UN CASO IMPOSSIBILE</p>
+        <ThemeToggle /><img className="welcome-logo" src="/codequest-logo.png" alt="Logo CODE-QUEST" />
+        <p className="eyebrow">LEARN · BUILD · LEVEL UP</p>
         <h1>CODE<span>QUEST</span></h1>
-        <p className="welcome-copy">TURNO ZERO — Il primo giorno di lavoro. Il primo mistero da risolvere.</p>
-        <p className="welcome-auto-entry">LA SQUADRA TI STA ASPETTANDO · 5 SECONDI</p>
+        <p className="welcome-copy">La tua prossima skill inizia qui.</p>
+        <p className="welcome-auto-entry">ACCESSO AUTOMATICO ALL’ACADEMY · 5 SECONDI</p>
         <span className="welcome-version">ALPHA · BUILDING YOUR NEXT LEVEL</span>
       </section>
     </main>
@@ -147,10 +147,10 @@ export default function App() {
     <main className="app-shell">
       <header className="topbar"><a className="brand" href="/" aria-label="CODE-QUEST home"><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a><span className="beta-label">ALPHA · 0.2</span><ThemeToggle /></header>
       <section className="hero">
-        <p className="eyebrow">AGENZIA INTERVENTI SPECIALI · FASCICOLO 001</p>
-        <h1>Il turno è<br /><span>appena iniziato.</span></h1>
-        <p className="hero-copy">Ada ti aspetta al quartier generale. Il supermercato ha venduto 400 prodotti che non esistono. Il direttore dice che è tutto regolare. Scopri cosa sta succedendo.</p>
-        <div className="hero-meta"><span>▶ PROLOGO · IL SUPERMERCATO IMPAZZITO</span><span>✦ PYTHON · INVENTARIO</span></div>
+        <p className="eyebrow">LA TUA PROSSIMA SKILL INIZIA QUI</p>
+        <h1>Impara. Prova.<br /><span>Fai level up.</span></h1>
+        <p className="hero-copy">Entra in ambienti reali. Impara programmando e supera missioni sempre più difficili.</p>
+        <div className="hero-meta"><span>⚡ SESSIONI DA 10–15 MIN</span><span>◈ PERCORSI INTERATTIVI</span></div>
       </section>
       <SupermarketScene onStartPythonMission={startAdventurePythonMission} completedChallenges={completedAdventureChallenges} />
       <section className="learning-level" aria-label="Il tuo livello di apprendimento">

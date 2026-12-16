@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 
 export const inventoryChallenges = [
   { id: "ortofrutta", label: "ORTOFRUTTA", products: [{ name: "Mele", quantity: 12 }, { name: "Pere", quantity: 8 }, { name: "Arance", quantity: 15 }], question: "Quanti frutti ci sono in totale?", answer: 35, hint: "Somma le quantità di mele, pere e arance." },
@@ -11,9 +11,6 @@ type Props = { onStartPythonMission: (challenge: InventoryChallenge) => void; co
 export default function SupermarketScene({ onStartPythonMission, completedChallenges }: Props) {
   const [selectedAisle, setSelectedAisle] = useState(inventoryChallenges[0].id);
   const challenge = inventoryChallenges.find((item) => item.id === selectedAisle) ?? inventoryChallenges[0];
-  function handleSceneKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Enter" && event.target === event.currentTarget) onStartPythonMission(challenge);
-  }
   return (
     <section className="adventure-scene cq-game-scene" aria-label="Prologo: supermercato, turno zero">
       <div className="adventure-scene-heading">
