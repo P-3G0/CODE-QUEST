@@ -6,11 +6,12 @@ import LoopsLesson from "./LoopsLesson";
 import AssessmentScreen from "./AssessmentScreen";
 import ThemeToggle from "./ThemeToggle";
 import LessonLayout from "./LessonLayout";
+import SupermarketAdventure from "./features/adventure/SupermarketAdventure";
 import { pythonAssessment } from "./assessment/python";
 import { getResult, saveResult } from "./assessment/storage";
 import type { Result } from "./assessment/types";
 
-type Screen = "welcome" | "home" | "assessment" | "lesson" | "variables" | "operations" | "conditions" | "loops" | "editor";
+type Screen = "welcome" | "home" | "adventure" | "assessment" | "lesson" | "variables" | "operations" | "conditions" | "loops" | "editor";
 type WorkerMessage = { type: "loading" } | { type: "result" | "error"; output: string };
 
 const worlds = [
@@ -39,7 +40,7 @@ function readProgress(): LearningProgress {
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("welcome");
-  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations" | "conditions" | "loops">("lesson");
+  const [editorReturnScreen, setEditorReturnScreen] = useState<"lesson" | "variables" | "operations" | "conditions" | "loops" | "adventure">("lesson");
   const [editorNextLesson, setEditorNextLesson] = useState<"variables" | "operations" | "conditions" | "loops" | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
@@ -83,7 +84,7 @@ export default function App() {
 
   function openConditions() { setScreen("conditions"); }
 
-  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops") {
+  function openEditor(nextCode: string, from: "lesson" | "variables" | "operations" | "conditions" | "loops" | "adventure") {
     setEditorExample(starterCode);
     setCode(from === "lesson" ? "" : nextCode);
     setOutput("Codice pronto. Premi ESEGUI CODICE per verificarne il risultato.");
@@ -111,6 +112,7 @@ export default function App() {
 
   function enterPythonLesson() { setAnswer(null); setCompleted(false); setScreen("lesson"); }
   function openAssessment() { setScreen("assessment"); }
+  function openAdventure() { setScreen("adventure"); }
 
   function runPython() {
     setRunning(true);
@@ -154,6 +156,8 @@ export default function App() {
 
   if (screen === "assessment") return <AssessmentScreen config={pythonAssessment} onComplete={completeAssessment} onSkip={enterPythonLesson} onContinue={openLesson} onBack={() => setScreen("home")} />;
 
+  if (screen === "adventure") return <SupermarketAdventure onBack={() => setScreen("home")} onOpenLab={(nextCode) => openEditor(nextCode, "adventure")} onComplete={() => completeMission(1)} output={output} />;
+
   if (screen === "variables") return <VariablesLesson onBack={() => setScreen("lesson")} onOpenLab={(nextCode) => openEditor(nextCode, "variables")} onNext={openOperations} onComplete={() => completeMission(2)} />;
 
   if (screen === "operations") return <OperationsLesson onBack={() => setScreen("variables")} onOpenLab={(nextCode) => openEditor(nextCode, "operations")} onComplete={() => completeMission(3)} onNext={openConditions} />;
@@ -165,7 +169,7 @@ export default function App() {
   if (screen === "editor") return (
     <main className="app-shell">
       <header className="topbar">
-        <button className="back-button" onClick={() => setScreen(editorReturnScreen)} type="button">← Lezione</button>
+        <button className="back-button" onClick={() => setScreen(editorReturnScreen)} type="button">{editorReturnScreen === "adventure" ? "← Missione" : "← Lezione"}</button>
         <a className="brand" href="/" onClick={(event) => { event.preventDefault(); setScreen("home"); }}><span className="brand-mark">CQ</span><span>CODE<span className="brand-accent">QUEST</span></span></a>
         <span className="beta-label">PYTHON LAB</span><ThemeToggle />
       </header>
@@ -248,7 +252,7 @@ export default function App() {
       <section className="course-skill-status" aria-label="Valutazione competenze Python"><div><p className="eyebrow">COMPETENZE PYTHON · INDIPENDENTI DAGLI XP</p><strong>{assessmentResult ? `Livello rilevato: ${assessmentResult.recommendedLevel}` : "Non hai ancora valutato il tuo livello"}</strong><p>{assessmentResult ? `${assessmentResult.percentage}% · ${assessmentResult.correct}/${assessmentResult.attempted} risposte corrette` : "Fai una breve valutazione per trovare il punto di partenza più adatto."}</p></div><button className="secondary-button" onClick={openAssessment} type="button">{assessmentResult ? "RIPETI VALUTAZIONE" : "VALUTA IL MIO LIVELLO"}</button></section>
       <section className="worlds-section" aria-labelledby="worlds-title">
         <div className="section-heading"><div><p className="eyebrow">SCEGLI IL TUO MONDO</p><h2 id="worlds-title">La tua Academy</h2></div><span className="world-count">01 / 06</span></div>
-        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true"><img src={world.logo} alt={`Logo ${world.title}`} /></span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
+        <div className="world-grid">{worlds.map((world) => <article className={world.active ? "world-card world-card-active" : "world-card"} key={world.title}><div className="world-card-top"><span className="world-icon" aria-hidden="true"><img src={world.logo} alt={`Logo ${world.title}`} /></span><span className={world.active ? "status status-active" : "status"}>{world.status}</span></div><h3>{world.title}</h3><p>{world.detail}</p>{world.active ? <><button className="start-button" onClick={openLesson} type="button">{progress.completedMissions.includes(1) ? "RIPRENDI IL PERCORSO" : assessmentResult ? `INIZIA DAL LIVELLO ${assessmentResult.recommendedLevel.toUpperCase()}` : "INIZIA LA PRIMA MISSIONE"} <span>↗</span></button><button className="secondary-button adventure-entry-button" onClick={openAdventure} type="button">ENTRA NEL TURNO ZERO →</button></> : <div className="locked-note">🔒 In arrivo</div>}</article>)}</div>
       </section>
       <footer className="footer"><span>CODE-QUEST <span className="footer-muted">· BUILDING YOUR NEXT LEVEL</span></span><span className="offline-indicator"><i /> OFFLINE FIRST</span></footer>
     </main>
