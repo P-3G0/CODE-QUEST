@@ -18,7 +18,7 @@ const world = (
 ): AdventureWorld => ({ id, title, premise, objective, skills, difficulty, pixelArt: true });
 
 /**
- * Real-world 8-bit adventure settings. The situations can be absurd,
+ * Real-world 16-bit adventure settings. The situations can be absurd,
  * but each mission must teach a concrete, transferable skill.
  * This is a content catalogue, not a claim that every world is playable yet.
  */
