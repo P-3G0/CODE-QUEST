@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
-const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_panorama.svg`;
+const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 
 type RouteStop = {
@@ -83,7 +83,7 @@ export class SupermarketScene extends Phaser.Scene {
   create(): void {
     const background = this.add.image(0, 0, "supermarket").setOrigin(0);
     const source = this.textures.get("supermarket").getSourceImage() as HTMLImageElement;
-    // The dedicated SVG panorama is 2880x540: preserve its native 16:9 viewport height and scroll across the full world.
+    // The approved gameplay artwork is 320x180 and is scaled uniformly to the 960x540 game viewport.
     const scale = 540 / source.height;
     background.setScale(scale);
     const width = background.displayWidth;
