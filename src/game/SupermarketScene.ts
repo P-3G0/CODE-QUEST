@@ -55,7 +55,8 @@ export function getNextRouteIndex(current: number, direction: -1 | 1): number {
 
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.Physics.Arcade.Sprite;
-  private routeIndex = 0;\n  private maxUnlockedRoute = 0;
+  private routeIndex = 0;
+  private maxUnlockedRoute = 0;
   private routeMarkers: Phaser.GameObjects.Container[] = [];
   private routeLine?: Phaser.GameObjects.Graphics;
   private routeHint?: Phaser.GameObjects.Text;
@@ -226,8 +227,7 @@ export class SupermarketScene extends Phaser.Scene {
   private moveToStop(targetIndex: number): void {
     if (!this.player || this.isMoving || this.dialogOpen || targetIndex === this.routeIndex) return;
     if (targetIndex < 0 || targetIndex >= SUPERMARKET_ROUTE.length) return;
-    const maxUnlocked = Number(this.game.registry.get("maxRouteIndex") ?? 0);
-    if (targetIndex > maxUnlocked) return;
+    if (targetIndex > this.maxUnlockedRoute) return;
     // Forward travel is sequential; revisiting any previously reached stop is allowed.
     if (targetIndex > this.routeIndex && targetIndex !== this.routeIndex + 1) return;
 
