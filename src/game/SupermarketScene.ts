@@ -104,8 +104,8 @@ export class SupermarketScene extends Phaser.Scene {
 
     // Start near the entrance, matching the small Nerd depicted in the reference scene.
     this.player = this.physics.add.sprite(
-      offsetX + worldWidth * 0.19,
-      offsetY + worldHeight * 0.69,
+      offsetX + worldWidth * 0.145,
+      offsetY + worldHeight * 0.735,
       "nerd",
       0
     );
