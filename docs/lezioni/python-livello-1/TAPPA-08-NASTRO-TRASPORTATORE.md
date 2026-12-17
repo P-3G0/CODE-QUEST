@@ -405,14 +405,19 @@ Il nastro deve contare cinque confezioni, ma il ciclo si ferma troppo presto. Il
 ### Codice difettoso
 
 ```python
-# Primo nastro: deve contare da 1 a 5 inclusi
-for numero in range(1, 5):
+# Primo nastro: deve contare da inizio_for a limite_for inclusi
+inizio_for = 1
+limite_for = 5
+for numero in range(inizio_for, limite_for + 1):
     print(numero)
 
-# Secondo nastro: deve contare da 1 a 3
-contatore = 1
-while contatore <= 3:
+# Secondo nastro: deve contare da inizio_while a limite_while
+inizio_while = 1
+limite_while = 3
+contatore = inizio_while
+while contatore <= limite_while:
     print(contatore)
+    contatore = contatore + 1
 ```
 
 ### Consegna
@@ -437,11 +442,12 @@ Correggi entrambi i cicli:
 
 ### Casi di prova
 
-Il runner deve ripetere il test con limiti diversi forniti dal gioco:
+Il runner deve sostituire i valori iniziali delle variabili e ripetere il test:
 - for: inizio 1, limite finale incluso 4; output 1, 2, 3, 4;
 - for: inizio 2, limite finale incluso 6; output 2, 3, 4, 5, 6;
 - while: contatore iniziale 1, limite 3; output 1, 2, 3;
 - while: contatore iniziale 2, limite 4; output 2, 3, 4.
+La soluzione deve usare le variabili iniziali, non numeri fissati direttamente nelle condizioni o in range().
 
 Il runner applica un timeout: un ciclo che non termina viene interrotto e segnalato come fallimento, senza bloccare la sessione.
 
