@@ -143,9 +143,11 @@ export class SupermarketScene extends Phaser.Scene {
       if (!this.isMoving) this.openCurrentStop();
     });
 
-    this.game.events.on("lesson-close-request", this.closeStop, this);\n    this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
+    this.game.events.on("lesson-close-request", this.closeStop, this);
+    this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off("lesson-close-request", this.closeStop, this);\n      this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
+      this.game.events.off("lesson-close-request", this.closeStop, this);
+      this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
     });
     this.refreshRouteMarkers();
     this.time.delayedCall(180, () => this.openCurrentStop());
