@@ -28,7 +28,7 @@ La prima versione deve già dimostrare il ciclo completo di gioco e apprendiment
 - una materia: Python;
 - un primo livello completo, con tappe didattiche, esercizi, mini-test, mini-Boss, Boss finale, ricompense, salvataggio e avanzamento.
 
-Questa prima esperienza è il banco di prova dell'intero sistema. Solo dopo averla validata si estenderà il progetto a nuovi personaggi, ambientazioni e materie.
+Questa prima esperienza è il banco di prova dell'intero sistema. La produzione preliminare di concept e asset per i protagonisti e le ambientazioni future può procedere in parallelo quando approvata, ma la loro integrazione come contenuti giocabili e l'estensione delle materie restano subordinate alla validazione della prima vertical slice.
 
 ## 2. Principi non negoziabili
 
@@ -171,7 +171,7 @@ Le domande devono verificare comprensione e capacità di applicazione, non solta
 ### Boss di argomento e Boss di livello
 
 - Ogni argomento ha un proprio mini-Boss.
-- Il mini-Boss è accessibile **soltanto dopo aver superato il mini-test** dell'argomento.
+- Il mini-Boss è accessibile **soltanto dopo aver superato la verifica di comprensione (Step 2) e la prova pratica autonoma (Step 3)** della missione. Deve proporre un problema nuovo e integrare tutte le competenze affrontate nella missione corrente.
 - Ogni livello termina con un Boss finale che verifica l'insieme degli argomenti affrontati.
 - I Boss devono essere inerenti sia all'argomento didattico sia all'ambiente narrativo: niente nemici generici scollegati dal contesto.
 - La grafica e le meccaniche di ciascun Boss vanno progettate appositamente in base al contenuto da verificare.
