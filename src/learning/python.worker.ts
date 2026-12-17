@@ -31,14 +31,14 @@ self.onmessage = async (event: MessageEvent<RunRequest>) => {
       "sys.stdout = __cq_output",
       event.data.code,
       "__cq_output.getvalue()"
-    ].join("\\n");
+    ].join("\n");
     const result = await pyodide.runPythonAsync(wrappedCode);
     const output = typeof result === "string"
       ? result
       : (result as { toString?: () => string } | null)?.toString?.() ?? "";
     self.postMessage({ ok: true, output } satisfies RunResponse);
   } catch (error) {
-    (self as DedicatedWorkerGlobalScope).postMessage({
+    self.postMessage({
       ok: false,
       error: error instanceof Error ? error.message : String(error)
     } satisfies RunResponse);
