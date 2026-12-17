@@ -97,7 +97,10 @@ export class SupermarketScene extends Phaser.Scene {
 
     this.createAnimations();
     this.drawGuidedRoute();
-    this.priceTag = this.add.text(offsetX + width * 0.585, offsetY + height * 0.625, "TOTALE: --", {\n      fontFamily: "monospace", fontSize: "11px", color: "#00e5f5",\n      backgroundColor: "#101a35", padding: { x: 7, y: 5 }\n    }).setDepth(900);
+    this.priceTag = this.add.text(offsetX + width * 0.585, offsetY + height * 0.625, "TOTALE: --", {
+      fontFamily: "monospace", fontSize: "11px", color: "#00e5f5",
+      backgroundColor: "#101a35", padding: { x: 7, y: 5 }
+    }).setDepth(900);
 
     const first = this.getStopPosition(0);
     this.player = this.physics.add.sprite(first.x, first.y, "nerd", 0);
