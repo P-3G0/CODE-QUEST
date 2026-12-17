@@ -211,7 +211,11 @@ export class SupermarketScene extends Phaser.Scene {
     });
   }
 
-  private updatePriceTag(value: string): void {\n    this.priceTag?.setText(value === "—" ? "TOTALE: --" : `TOTALE €${value}`);\n  }\n\n  private setMaxUnlockedRoute(index: number): void {
+  private updatePriceTag(value: string): void {
+    this.priceTag?.setText(value === "—" ? "TOTALE: --" : `TOTALE €${value}`);
+  }
+
+  private setMaxUnlockedRoute(index: number): void {
     this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, SUPERMARKET_ROUTE.length - 1);
     this.refreshRouteMarkers();
   }
