@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
-const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_background.png`;
+const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_panorama.svg`;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 
 type RouteStop = {
@@ -17,7 +17,7 @@ type RouteStop = {
 export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "entrance",
-    x: 0.06,
+    x: 0.12,
     y: 0.80,
     label: "INGRESSO",
     title: "Step 1 — Ingresso: lezione e laboratorio",
@@ -25,7 +25,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   },
   {
     id: "produce",
-    x: 0.27,
+    x: 0.33,
     y: 0.80,
     label: "ORTOFRUTTA",
     title: "Step 2 — Ortofrutta: verifica",
@@ -33,7 +33,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   },
   {
     id: "price-terminal",
-    x: 0.43,
+    x: 0.62,
     y: 0.80,
     label: "TERMINALE",
     title: "Step 3 — Terminale: scrittura autonoma",
@@ -41,7 +41,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   },
   {
     id: "manager",
-    x: 0.72,
+    x: 0.86,
     y: 0.80,
     label: "DIRETTORE",
     title: "Step 4 — Direttore: mini-Boss",
@@ -83,7 +83,7 @@ export class SupermarketScene extends Phaser.Scene {
   create(): void {
     const background = this.add.image(0, 0, "supermarket").setOrigin(0);
     const source = this.textures.get("supermarket").getSourceImage() as HTMLImageElement;
-    // Scale to viewport height and let the camera scroll horizontally across the panoramic world.
+    // The dedicated SVG panorama is 2880x540: preserve its native 16:9 viewport height and scroll across the full world.
     const scale = 540 / source.height;
     background.setScale(scale);
     const width = background.displayWidth;
