@@ -385,16 +385,62 @@ A. 30 - 18 · B. 30 + 18 · C. 30 * 18 · D. 30 // 18
 
 **Sblocco:** soltanto dopo il superamento del mini-test con almeno 9/10 e l'acquisizione dell'oggetto-conoscenza **Calcolatrice di Cassa**.
 
-**Sfida:** il giocatore deve correggere un programma del reparto che applica in modo errato il concetto della tappa. Deve usare dati di prova forniti dal gioco, eseguire il codice e ottenere il risultato previsto. Il Boss non è una domanda a scelta multipla: richiede una modifica concreta del programma.
+### Situazione
 
-**Criteri di vittoria:**
-- programma eseguito senza errori;
-- uso corretto del concetto della tappa;
-- risultato verificato su almeno tre casi, inclusi un caso limite didatticamente pertinente;
-- output o valori finali conformi ai risultati attesi;
-- nessuna dipendenza da valori fissi quando il test cambia i dati.
+La cassa somma il prezzo alla quantità invece di moltiplicarli. Inoltre il calcolo del resto del budget è stato scritto con l'operatore sbagliato. Il Direttore chiede al Nerd di riparare entrambe le formule.
 
-**Recupero:** indizio sul primo errore, suggerimento più preciso, spiegazione completa e nuova prova equivalente con dati diversi. Nessuna perdita di XP, oggetti o progressi.
+### Codice difettoso
+
+```python
+prezzo_unitario = 2.50
+quantita = 4
+budget = 20.00
+spesa = 13.50
+
+totale = prezzo_unitario + quantita
+resto_budget = budget % spesa
+
+print(totale)
+print(resto_budget)
+```
+
+### Consegna
+
+Correggi le due formule senza sostituire i calcoli con risultati già scritti. Il totale deve usare prezzo unitario e quantità; il denaro residuo deve essere calcolato sottraendo la spesa dal budget.
+
+### Risultato atteso per i dati iniziali
+
+```text
+10.0
+6.5
+```
+
+### Casi di prova
+
+| Caso | Prezzo | Quantità | Budget | Spesa | Totale atteso | Resto atteso |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 2.50 | 4 | 20.00 | 13.50 | 10.0 | 6.5 |
+| B | 1.20 | 3 | 10.00 | 4.00 | 3.6 | 6.0 |
+| C | 3.00 | 2 | 15.00 | 7.50 | 6.0 | 7.5 |
+
+### Valutazione deterministica
+
+La vittoria richiede tutti i criteri:
+- il programma termina senza errori;
+- il totale è calcolato con una moltiplicazione tra prezzo e quantità;
+- il resto del budget è calcolato con una sottrazione;
+- tutti e tre i casi producono valori numerici corretti;
+- il programma usa le variabili fornite e non risultati fissi.
+
+Per i numeri decimali il runner confronta valori numerici con una tolleranza definita, non stringhe formattate in modo rigido.
+
+### Recupero
+
+- Totale errato: indizio sulla differenza tra sommare e moltiplicare.
+- Resto errato: indizio sul significato di sottrazione e modulo.
+- Un solo caso fallito: mostrare i dati del caso e il primo risultato divergente.
+
+Dopo la spiegazione, proporre un nuovo set di valori. Nessuna perdita di XP, oggetti o progressi.
 
 **Ricompensa:** oggetto-conoscenza **Calcolatrice di Cassa**; XP da definire nel bilanciamento generale; sblocco della tappa successiva.
 
