@@ -398,16 +398,63 @@ A. Tutti · B. Due · C. Uno · D. Nessuno sempre
 
 **Sblocco:** soltanto dopo il superamento del mini-test con almeno 9/10 e l'acquisizione dell'oggetto-conoscenza **Chiave Condizionale**.
 
-**Sfida applicata:** il giocatore deve correggere un programma del reparto che utilizza in modo errato il concetto della tappa. La prova deve richiedere una modifica reale del codice e un'esecuzione con dati forniti dal gioco.
+### Situazione
 
-**Criteri di vittoria:**
-- programma eseguito senza errori;
-- uso corretto del concetto appena studiato;
-- risultato conforme ai valori attesi su almeno tre casi di prova;
-- almeno un caso limite coerente con la lezione;
-- nessuna dipendenza da valori fissi quando i dati del test cambiano.
+Le porte automatiche classificano male le scorte. Il ramo generico viene controllato prima di quello specifico: di conseguenza, le scorte basse vengono etichettate come regolari.
 
-**Recupero:** indizio sul primo errore, suggerimento più preciso, spiegazione completa e nuova prova equivalente con dati diversi. Nessuna perdita di XP, oggetti o progressi.
+### Codice difettoso
+
+```python
+quantita = 3
+
+if quantita == 0:
+    print("Esaurito")
+elif quantita > 0:
+    print("Scorta regolare")
+elif quantita < 5:
+    print("Scorta bassa")
+else:
+    print("Valore non previsto")
+```
+
+### Consegna
+
+Riordina e correggi le condizioni affinché:
+- quantità uguale a zero → Esaurito;
+- quantità da 1 a 4 → Scorta bassa;
+- quantità pari o superiore a 5 → Scorta regolare.
+
+Non eliminare la distinzione tra i tre casi.
+
+### Risultato atteso per i dati iniziali
+
+```text
+Scorta bassa
+```
+
+### Casi di prova
+
+| Caso | Quantità | Output atteso |
+|---|---:|---|
+| A — esaurito | 0 | Esaurito |
+| B — scorta bassa | 3 | Scorta bassa |
+| C — scorta regolare | 5 | Scorta regolare |
+
+### Valutazione deterministica
+
+La vittoria richiede tutti i criteri:
+- il programma termina senza errori;
+- i tre casi raggiungono il ramo corretto;
+- le condizioni sono ordinate in modo da non rendere irraggiungibile un ramo;
+- il programma usa i valori di prova e non messaggi fissi.
+
+### Recupero
+
+- Il caso 3 viene classificato come regolare: suggerimento sull'ordine dei rami.
+- Il caso 0 è errato: suggerimento sulla condizione di uguaglianza.
+- Un ramo non viene mai eseguito: mostrare quale condizione precedente lo intercetta.
+
+Dopo la spiegazione, proporre nuovi valori per ciascuna fascia. Nessuna perdita di XP, oggetti o progressi.
 
 **Ricompensa:** oggetto-conoscenza **Chiave Condizionale**; XP da definire nel bilanciamento generale; sblocco della tappa successiva.
 
