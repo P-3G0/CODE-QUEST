@@ -83,8 +83,8 @@ Una schermata è accettabile quando:
 
 ## 7. Applicazione alla versione corrente
 
-La prima vertical slice resta il supermercato e il tema Python — variabili. La scena attuale usa ancora direttamente l'immagine di esempio come texture di sfondo: è una soluzione provvisoria e non soddisfa il criterio finale di ambientazione costruita appositamente.
+La prima vertical slice resta il supermercato e il tema Python — variabili. Il fondale panoramico dedicato `public/assets/worlds/supermarket/supermarket_gameplay.jpg` (1536 × 614 px) è già integrato e caricato dalla scena Phaser nel branch `reboot/clean-foundation`; l'immagine di esempio originale resta preservata esclusivamente come riferimento artistico. Il protagonista, il percorso guidato e le interazioni didattiche sono elementi separati dal fondale.
 
-Il passaggio successivo è sostituire quel fondale provvisorio con un ambiente di gioco dedicato, mantenendo l'immagine originale come riferimento artistico. Non rimuovere il riferimento prima di avere verificato il nuovo asset nel gioco.
+L'integrazione del fondale è verificata dalla build e dai test automatici. Non equivale ancora al completamento dell'ambiente multilivello: restano da verificare la resa visiva reale su desktop e smartphone e da aggiungere progressivamente arredi in primo piano, collisioni e oggetti interattivi autonomi.
 
 Questa direzione non autorizza a modificare o cancellare gli altri asset approvati, né a fondere il branch di lavoro in `main` senza verifica e approvazione.
