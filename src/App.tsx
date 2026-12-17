@@ -9,6 +9,7 @@ export default function App() {
   const gameHost = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const [gameState, setGameState] = useState<"loading" | "ready" | "error">("loading");
+  const [showIntro, setShowIntro] = useState(true);
   const [activeStopId, setActiveStopId] = useState<StopId | null>(null);
   const [shelfTotal, setShelfTotal] = useState("—");
 
@@ -23,6 +24,11 @@ export default function App() {
 
   const closeMission = useCallback(() => {
     gameRef.current?.events.emit("lesson-close-request");
+  }, []);
+
+  useEffect(() => {
+    const introTimer = window.setTimeout(() => setShowIntro(false), 2600);
+    return () => window.clearTimeout(introTimer);
   }, []);
 
   useEffect(() => {
@@ -64,9 +70,13 @@ export default function App() {
   }, []);
 
   return (
+    <>
+    <div className={`intro-screen${showIntro ? " is-visible" : ""}`} aria-hidden={!showIntro}>
+      <img src={`${import.meta.env.BASE_URL}codequest-logo.png`} alt="CODE QUEST" />
+      <p>PREPARATI ALL’AVVENTURA</p>
+    </div>
     <main className="app-shell">
       <header className="topbar">
-        <img className="brand-logo" src={`${import.meta.env.BASE_URL}codequest-logo.png`} alt="CODE QUEST" />
         <div>
           <p className="eyebrow">AVVENTURA · PYTHON</p>
           <h1>CODE QUEST</h1>
@@ -107,5 +117,6 @@ export default function App() {
         <span>Ambiente: Supermercato 16-bit</span>
       </footer>
     </main>
+    </>
   );
 }
