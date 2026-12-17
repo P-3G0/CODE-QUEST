@@ -1,5 +1,5 @@
 type RunRequest = { code: string };
-type RunResponse = { ok: true; output: string } | { ok: false; error: string };
+type RunResponse = { ready: true } | { ok: true; output: string } | { ok: false; error: string };
 
 type PyodideRuntime = {
   runPythonAsync(code: string): Promise<unknown>;
