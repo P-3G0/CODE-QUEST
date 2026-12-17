@@ -84,14 +84,17 @@ prodotto = prodotti[scelta]
 prezzo = prezzi[scelta]
 disponibile = quantita_disponibili[scelta]
 
-if quantita_richiesta <= disponibile:
-    totale = calcola_totale(prezzo, quantita_richiesta)
-    print("ORDINE CONFERMATO")
-    print(prodotto)
-    print(quantita_richiesta)
-    print(totale)
+if quantita_richiesta > 0:
+    if quantita_richiesta <= disponibile:
+        totale = calcola_totale(prezzo, quantita_richiesta)
+        print("ORDINE CONFERMATO")
+        print(prodotto)
+        print(quantita_richiesta)
+        print(totale)
+    else:
+        print("QUANTITA NON DISPONIBILE")
 else:
-    print("QUANTITA NON DISPONIBILE")
+    print("QUANTITA NON VALIDA")
 ~~~
 
 Questa è una soluzione di riferimento, non l'unica soluzione accettabile. Il validatore deve controllare requisiti e comportamento, non imporre identici nomi o identica disposizione del codice, salvo i punti che il compito dichiara obbligatori.
@@ -139,6 +142,24 @@ Il runner deve simulare gli input. Non deve lasciare il programma in attesa di u
 - totale 6.0;
 - il confronto deve accettare la quantità uguale alla disponibilità.
 
+### Caso E — Quantità pari a zero
+
+**Input simulati:** `0`, poi `0`.
+
+**Risultato atteso:**
+- messaggio QUANTITA NON VALIDA;
+- nessun messaggio ORDINE CONFERMATO;
+- nessun totale d'ordine.
+
+### Caso F — Quantità negativa
+
+**Input simulati:** `2`, poi `-1`.
+
+**Risultato atteso:**
+- messaggio QUANTITA NON VALIDA;
+- nessun messaggio ORDINE CONFERMATO;
+- nessun totale d'ordine.
+
 ## 7. Valutazione deterministica
 
 La prova è superata soltanto se tutti i requisiti obbligatori sono verificati:
@@ -152,10 +173,10 @@ La prova è superata soltanto se tutti i requisiti obbligatori sono verificati:
 | Lista | Inventario con almeno tre prodotti |
 | Ciclo | Tutti i prodotti mostrati |
 | Confronto | Quantità richiesta confrontata con disponibilità |
-| Condizione | Ramo corretto per ordine disponibile/non disponibile |
+| Condizione | Ramo corretto per quantità valida, non disponibile o non valida |
 | Funzione | Funzione con parametri e return |
 | Calcolo | Totale corretto |
-| Casi di prova | A, B, C e D superati |
+| Casi di prova | A, B, C, D, E e F superati |
 
 Non è sufficiente che il programma contenga parole chiave come `for`, `if` o `def`: deve eseguire il comportamento previsto.
 
