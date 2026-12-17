@@ -50,7 +50,7 @@ export default function App() {
             <p className="eyebrow">MONDO 01</p>
             <h2>Il Supermercato</h2>
           </div>
-          <p className="controls">Tastiera: <kbd>W A S D</kbd> / frecce · Touch: tocca il punto da raggiungere</p>
+          <p className="controls">Tastiera: <kbd>←</kbd> <kbd>→</kbd> · <kbd>E</kbd> interagisci · Touch: tocca la tappa</p>
         </div>
         <div className="game-frame">
           <div ref={gameHost} className="game-host" />
