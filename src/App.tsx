@@ -13,7 +13,7 @@ export default function App() {
   const [shelfTotal, setShelfTotal] = useState("—");
 
   const unlockRoute = useCallback((index: number) => {
-    gameRef.current?.registry.set("maxRouteIndex", index);
+    gameRef.current?.events.emit("route-unlock", index);
   }, []);
 
   const updateShelfTotal = useCallback((value: string) => {
