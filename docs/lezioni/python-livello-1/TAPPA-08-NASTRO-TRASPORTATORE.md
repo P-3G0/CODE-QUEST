@@ -408,7 +408,7 @@ Il nastro deve contare cinque confezioni, ma il ciclo si ferma troppo presto. Il
 # Primo nastro: deve contare da inizio_for a limite_for inclusi
 inizio_for = 1
 limite_for = 5
-for numero in range(inizio_for, limite_for + 1):
+for numero in range(inizio_for, limite_for):
     print(numero)
 
 # Secondo nastro: deve contare da inizio_while a limite_while
@@ -417,7 +417,6 @@ limite_while = 3
 contatore = inizio_while
 while contatore <= limite_while:
     print(contatore)
-    contatore = contatore + 1
 ```
 
 ### Consegna
