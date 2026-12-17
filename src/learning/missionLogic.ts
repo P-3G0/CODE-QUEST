@@ -18,15 +18,38 @@ export const VARIABLES_QUIZ: QuizQuestion[] = [
   { question: "Quale istruzione mostra il totale calcolato?", options: ["show(totale)", "echo totale", "print(totale)", "display = totale"], correctIndex: 2, explanation: "La funzione print() mostra il valore nella console." }
 ];
 
-export function scoreQuiz(answers: number[]): number {
+export const VARIABLES_QUIZ_VARIANT_B: QuizQuestion[] = [
+  { question: "Se assegno nome = \"Pera\", quale valore contiene nome?", options: ["Pera", "nome", "Una variabile vuota", "Un numero"], correctIndex: 0, explanation: "Dopo l'assegnazione, nome contiene la stringa Pera." },
+  { question: "Quale simbolo si usa per assegnare un valore?", options: ["==", "=", "!=", ":"], correctIndex: 1, explanation: "Il singolo = assegna il valore alla variabile." },
+  { question: "Quale valore è di tipo int?", options: ['"8"', "8.0", "8", "True"], correctIndex: 2, explanation: "8 senza parte decimale è un numero intero." },
+  { question: "Quale valore è di tipo str?", options: ["3.4", "False", '"Latte"', "12"], correctIndex: 2, explanation: "Il testo tra virgolette è una stringa." },
+  { question: "Con prezzo = 4.5, che cosa mostra print(prezzo)?", options: ["prezzo", "4.5", "print(prezzo)", "Nessun valore"], correctIndex: 1, explanation: "print() mostra il contenuto della variabile." },
+  { question: "Quale nome di variabile è scritto correttamente?", options: ["nome-prodotto", "_nome_prodotto", "nome prodotto", "3nome"], correctIndex: 1, explanation: "Un nome può iniziare con una lettera o underscore e non contiene spazi o trattini." },
+  { question: "Se prezzo = 1.5 e quantita = 4, quanto vale prezzo * quantita?", options: ["5.5", "6.0", "1.5", "4.5"], correctIndex: 1, explanation: "1.5 moltiplicato per 4 dà 6.0." },
+  { question: "Che cosa accade con scorta = 10; scorta = scorta - 2?", options: ["Scorta diventa 12", "Scorta resta 10", "Scorta diventa 8", "La variabile scompare"], correctIndex: 2, explanation: "Il nuovo valore viene calcolato e assegnato alla stessa variabile." },
+  { question: "Quale istruzione assegna il numero 7 alla variabile quantita?", options: ["quantita == 7", "7 = quantita", "quantita = 7", "quantita: 7 ="], correctIndex: 2, explanation: "La forma corretta è nome_variabile = valore." },
+  { question: "Quale istruzione visualizza il contenuto della variabile totale?", options: ["print(totale)", "input(totale)", "totale()", "show = totale"], correctIndex: 0, explanation: "print(totale) visualizza il valore contenuto nella variabile." }
+];
+
+export function scoreQuiz(answers: number[], questions: QuizQuestion[] = VARIABLES_QUIZ): number {
   return answers.reduce((score, answer, index) =>
-    score + (answer === VARIABLES_QUIZ[index]?.correctIndex ? 1 : 0), 0);
+    score + (answer === questions[index]?.correctIndex ? 1 : 0), 0);
 }
 
-export function passedVariablesQuiz(answers: number[]): boolean {
-  return answers.length === VARIABLES_QUIZ.length && scoreQuiz(answers) >= 9;
+export function passedVariablesQuiz(answers: number[], questions: QuizQuestion[] = VARIABLES_QUIZ): boolean {
+  return answers.length === questions.length && scoreQuiz(answers, questions) >= 9;
 }
 
 export function isExpectedOutput(output: string, expected: string): boolean {
   return output.trim().replace(/\r/g, "") === expected;
+}
+
+export function hasRequiredCodeStructure(code: string, minimumAssignments: number, operators: string[]): boolean {
+  const withoutComments = code.split(/\r?\n/).map((line) => line.replace(/#.*$/, "")).join("\n");
+  const assignments = withoutComments.split("\n").filter((line) =>
+    /^\s*[A-Za-z_]\w*\s*=(?!=)/.test(line)
+  ).length;
+  return assignments >= minimumAssignments &&
+    /\bprint\s*\(/.test(withoutComments) &&
+    operators.every((operator) => withoutComments.includes(operator));
 }
