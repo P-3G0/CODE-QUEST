@@ -1,10 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
 import { SupermarketScene } from "./game/SupermarketScene";
+import VariablesMission from "./learning/VariablesMission";
+
+type StopId = "entrance" | "produce" | "price-terminal" | "manager";
 
 export default function App() {
   const gameHost = useRef<HTMLDivElement>(null);
+  const gameRef = useRef<Phaser.Game | null>(null);
   const [gameState, setGameState] = useState<"loading" | "ready" | "error">("loading");
+  const [activeStopId, setActiveStopId] = useState<StopId | null>(null);
+  const [shelfTotal, setShelfTotal] = useState("—");
+
+  const unlockRoute = useCallback((index: number) => {
+    gameRef.current?.registry.set("maxRouteIndex", index);
+  }, []);
+
+  const updateShelfTotal = useCallback((value: string) => {
+    setShelfTotal(value);
+  }, []);
+
+  const closeMission = useCallback(() => {
+    gameRef.current?.events.emit("lesson-close-request");
+  }, []);
 
   useEffect(() => {
     if (!gameHost.current) return;
@@ -26,11 +44,22 @@ export default function App() {
       },
       scene: [SupermarketScene]
     });
+    gameRef.current = game;
+    game.registry.set("maxRouteIndex", 0);
 
+    const handleLessonOpen = (payload: { stopId: StopId }) => setActiveStopId(payload.stopId);
+    const handleLessonClose = () => setActiveStopId(null);
+    game.events.on("lesson-open", handleLessonOpen);
+    game.events.on("lesson-close", handleLessonClose);
     game.events.once("ready", () => setGameState("ready"));
     game.events.on("asset-error", () => setGameState("error"));
 
-    return () => game.destroy(true);
+    return () => {
+      game.events.off("lesson-open", handleLessonOpen);
+      game.events.off("lesson-close", handleLessonClose);
+      gameRef.current = null;
+      game.destroy(true);
+    };
   }, []);
 
   return (
@@ -41,7 +70,7 @@ export default function App() {
           <p className="eyebrow">AVVENTURA · PYTHON</p>
           <h1>CODE QUEST</h1>
         </div>
-        <div className="status-pill"><span /> PROTOTIPO IN COSTRUZIONE</div>
+        <div className="status-pill"><span /> PRIMA MISSIONE</div>
       </header>
 
       <section className="game-panel" aria-label="Mondo di gioco">
@@ -56,11 +85,23 @@ export default function App() {
           <div ref={gameHost} className="game-host" />
           {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
           {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
+          <div className="shelf-total" aria-live="polite">
+            <span>Totale scaffale</span>
+            <strong>{shelfTotal === "—" ? "Da calcolare" : `€ ${shelfTotal}`}</strong>
+          </div>
+          {activeStopId && (
+            <VariablesMission
+              stopId={activeStopId}
+              onClose={closeMission}
+              onUnlockRoute={unlockRoute}
+              onPriceUpdated={updateShelfTotal}
+            />
+          )}
         </div>
       </section>
 
       <footer className="bottom-note">
-        <span>PRIMA VERTICAL SLICE</span>
+        <span>MISSIONE 01 · LE VARIABILI</span>
         <span>Personaggio: Il Nerd</span>
         <span>Ambiente: Supermercato 16-bit</span>
       </footer>
