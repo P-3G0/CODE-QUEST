@@ -380,16 +380,70 @@ A. len restituisce l'ultimo indice · B. gli indici partono da 1 · C. append ag
 
 **Sblocco:** soltanto dopo il superamento del mini-test con almeno 9/10 e l'acquisizione dell'oggetto-conoscenza **Inventario Tascabile**.
 
-**Sfida applicata:** il giocatore deve correggere un programma del reparto che utilizza in modo errato il concetto della tappa. La prova deve richiedere una modifica reale del codice e un'esecuzione con dati forniti dal gioco.
+### Situazione
 
-**Criteri di vittoria:**
-- programma eseguito senza errori;
-- uso corretto del concetto appena studiato;
-- risultato conforme ai valori attesi su almeno tre casi di prova;
-- almeno un caso limite coerente con la lezione;
-- nessuna dipendenza da valori fissi quando i dati del test cambiano.
+L'inventario ha due guasti: il secondo prodotto viene modificato nella posizione sbagliata e il nuovo prodotto viene scritto sul cartellino senza essere aggiunto alla lista.
 
-**Recupero:** indizio sul primo errore, suggerimento più preciso, spiegazione completa e nuova prova equivalente con dati diversi. Nessuna perdita di XP, oggetti o progressi.
+### Codice difettoso
+
+```python
+prodotti = ["Pane", "Latte", "Mele"]
+
+# Il Latte deve diventare Yogurt
+prodotti[2] = "Yogurt"
+
+# Aggiungi Pere in fondo alla lista
+prodotti.append = "Pere"
+
+print(prodotti)
+print(len(prodotti))
+for prodotto in prodotti:
+    print(prodotto)
+```
+
+### Consegna
+
+Correggi il programma in modo che:
+1. Latte venga sostituito da Yogurt;
+2. Pere venga aggiunto in fondo con append();
+3. la lista contenga quattro prodotti;
+4. il ciclo mostri tutti i prodotti nell'ordine corretto.
+
+### Output atteso
+
+```text
+['Pane', 'Yogurt', 'Mele', 'Pere']
+4
+Pane
+Yogurt
+Mele
+Pere
+```
+
+### Casi di prova
+
+| Caso | Lista iniziale | Modifica richiesta | Risultato |
+|---|---|---|---|
+| A | Pane, Latte, Mele | sostituisci indice 1 con Yogurt; aggiungi Pere | Pane, Yogurt, Mele, Pere |
+| B | Riso, Pasta, Uova | sostituisci indice 1 con Farro; aggiungi Latte | Riso, Farro, Uova, Latte |
+| C | Acqua, Succo | sostituisci indice 0 con Tè; aggiungi Caffè | Tè, Succo, Caffè |
+
+### Valutazione deterministica
+
+La vittoria richiede tutti i criteri:
+- la modifica usa l'indice corretto;
+- l'aggiunta usa una chiamata valida a append();
+- la lunghezza finale è corretta;
+- il ciclo visita tutti gli elementi nell'ordine atteso;
+- i risultati cambiano correttamente quando cambia la lista iniziale.
+
+### Recupero
+
+- Viene modificato il prodotto sbagliato: richiamare gli indici a partire da zero.
+- La lista non cresce: ricordare che append() è un metodo da chiamare con parentesi.
+- Il ciclo salta un elemento: verificare che iteri direttamente sulla lista.
+
+Dopo la spiegazione, proporre una nuova lista. Nessuna perdita di XP, oggetti o progressi.
 
 **Ricompensa:** oggetto-conoscenza **Inventario Tascabile**; XP da definire nel bilanciamento generale; sblocco della tappa successiva.
 
