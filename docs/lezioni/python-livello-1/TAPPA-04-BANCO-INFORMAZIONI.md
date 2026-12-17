@@ -706,7 +706,7 @@ La versione B è un set alternativo, da usare in un nuovo tentativo dopo il ripa
 
 ### Situazione
 
-Il Cliente Impaziente è arrivato al banco. Vuole registrare una richiesta, ma il terminale è stato configurato male: mostra le domande senza acquisire correttamente i dati e confonde testo e numeri.
+Il Cliente Impaziente è arrivato al banco. Vuole registrare una richiesta, ma il terminale riceve le risposte sempre come testo e non converte correttamente quantità e prezzo.
 
 **Dialogo:**
 
