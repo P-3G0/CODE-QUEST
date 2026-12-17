@@ -18,7 +18,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "entrance",
     x: 0.06,
-    y: 0.77,
+    y: 0.80,
     label: "INGRESSO",
     title: "Step 1 — Ingresso: lezione e laboratorio",
     message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato. Quando avrai completato l'attività, potrai avanzare verso Ortofrutta."
@@ -26,7 +26,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "produce",
     x: 0.27,
-    y: 0.77,
+    y: 0.80,
     label: "ORTOFRUTTA",
     title: "Step 2 — Ortofrutta: verifica",
     message: "Qui affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire. Se necessario, potrai riprovare con un set differente."
@@ -34,7 +34,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "price-terminal",
     x: 0.43,
-    y: 0.77,
+    y: 0.80,
     label: "TERMINALE",
     title: "Step 3 — Terminale: scrittura autonoma",
     message: "Imparerai a tradurre un problema in codice, poi selezionerai Ho capito e scriverai da zero un programma Python. L'editor non mostrerà una soluzione già pronta."
@@ -42,7 +42,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "manager",
     x: 0.72,
-    y: 0.77,
+    y: 0.80,
     label: "DIRETTORE",
     title: "Step 4 — Direttore: mini-Boss",
     message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione. Il Boss finale del livello resterà una verifica distinta."
