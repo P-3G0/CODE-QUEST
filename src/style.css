@@ -83,3 +83,42 @@ kbd { padding: 3px 6px; border: 1px solid #5545a8; border-radius: 5px; color: #f
   .shelf-total { top: 5px; right: 5px; font-size: 8px; }
   .shelf-total strong { font-size: 12px; }
 }
+
+
+/* The CODE QUEST mark belongs to the opening screen only. */
+.intro-screen {
+  position: fixed;
+  z-index: 5000;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: radial-gradient(ellipse at 50% 42%, #263b70 0%, #101a35 68%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .45s ease, visibility .45s ease;
+}
+.intro-screen.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+.intro-screen img {
+  display: block;
+  width: clamp(190px, 34vw, 360px);
+  max-height: 42vh;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 28px #0008);
+  image-rendering: auto;
+}
+.intro-screen p {
+  margin: 0;
+  color: #00e5f5;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-screen { transition: none; }
+}
