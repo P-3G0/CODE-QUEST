@@ -1,6 +1,6 @@
 # Python — Livello 1: Spegni e riavvia
 
-**Stato:** progettazione didattica v1 — da validare prima dell'implementazione  
+**Stato:** perimetro didattico v1 — APPROVATO dal committente il 17/12/2026  
 **Vertical slice:** Nerd · supermercato 16-bit · Python  
 **Riferimento vincolante:** `docs/PROJECT_BIBLE.md`
 
@@ -138,9 +138,11 @@ La valutazione combina test automatici sul codice, casi limite semplici e domand
 - Il percorso e i feedback sono equivalenti in italiano e inglese.
 - Nessun avanzamento viene assegnato dall'IA senza prove oggettive.
 
-## Decisioni ancora da validare
+## Decisioni successive alla validazione
 
-1. Confermare che questo perimetro (output, variabili/tipi, operazioni/confronti, condizioni, cicli) sia il contenuto del primo livello.
-2. Definire durata e quantità di esercizi per tappa dopo un prototipo didattico, non prima.
-3. Scrivere e revisionare il set iniziale delle 50 domande e le relative varianti.
-4. Definire il contratto tecnico tra editor Python, valutatore deterministico e oggetti/interazioni del supermercato.
+Il perimetro delle cinque tappe è approvato. Restano da definire dopo il prototipo didattico:
+1. durata e quantità di esercizi per tappa;
+2. set iniziale delle 50 domande e relative varianti;
+3. contratto tecnico definitivo tra editor Python, valutatore deterministico e oggetti/interazioni del supermercato.
+
+Queste attività non modificano il perimetro approvato; eventuali ampliamenti didattici richiedono una decisione esplicita.
