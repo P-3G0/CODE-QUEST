@@ -1,8 +1,9 @@
 import Phaser from "phaser";
-import { createSupermarketEnvironment, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
+import { SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
+const SUPERMARKET_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
 
 type RouteStop = {
   id: string;
@@ -18,7 +19,7 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "entrance",
     x: 0.12,
-    y: 0.78,
+    y: 0.76,
     label: "INGRESSO",
     title: "Step 1 — Ingresso: lezione e laboratorio",
     message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato. Quando avrai completato l'attività, potrai avanzare verso Ortofrutta."
@@ -26,23 +27,23 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "produce",
     x: 0.36,
-    y: 0.78,
+    y: 0.76,
     label: "ORTOFRUTTA",
     title: "Step 2 — Ortofrutta: verifica",
     message: "Qui affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire. Se necessario, potrai riprovare con un set differente."
   },
   {
     id: "price-terminal",
-    x: 0.62,
-    y: 0.78,
+    x: 0.46,
+    y: 0.76,
     label: "TERMINALE",
     title: "Step 3 — Terminale: scrittura autonoma",
     message: "Imparerai a tradurre un problema in codice, poi selezionerai Ho capito e scriverai da zero un programma Python. L'editor non mostrerà una soluzione già pronta."
   },
   {
     id: "manager",
-    x: 0.88,
-    y: 0.78,
+    x: 0.80,
+    y: 0.76,
     label: "DIRETTORE",
     title: "Step 4 — Direttore: mini-Boss",
     message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione. Il Boss finale del livello resterà una verifica distinta."
@@ -74,12 +75,17 @@ export class SupermarketScene extends Phaser.Scene {
 
   preload(): void {
     this.load.on("loaderror", () => this.game.events.emit("asset-error"));
+    this.load.image("supermarket-background", SUPERMARKET_BACKGROUND);
     this.load.spritesheet("nerd", NERD_ATLAS, { frameWidth: 37, frameHeight: 39 });
   }
 
   create(): void {
     const { width, height } = SUPERMARKET_WORLD;
-    createSupermarketEnvironment(this);
+    // The approved panoramic artwork is the actual game world background.
+    // The player, route markers and lesson interactions remain separate Phaser objects.
+    this.add.image(width / 2, height / 2, "supermarket-background")
+      .setDisplaySize(width, height)
+      .setDepth(-1000);
 
     this.physics.world.setBounds(0, 0, width, height);
     this.cameras.main.setBounds(0, 0, width, height);
