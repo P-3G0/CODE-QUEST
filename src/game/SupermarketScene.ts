@@ -20,32 +20,32 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
     x: 0.145,
     y: 0.735,
     label: "INGRESSO",
-    title: "Benvenuto al supermercato",
-    message: "Il direttore ha bisogno di aiuto: i prezzi dei prodotti sono impazziti. Segui il percorso tra gli scaffali per imparare Python e sistemare il negozio."
+    title: "Step 1 — Ingresso: lezione e laboratorio",
+    message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato. Quando avrai completato l'attività, potrai avanzare verso Ortofrutta."
   },
   {
     id: "produce",
     x: 0.425,
     y: 0.745,
     label: "ORTOFRUTTA",
-    title: "Tappa 1 — Le variabili",
-    message: "Una variabile è un contenitore con un nome al quale assegniamo un valore. Nel reparto ortofrutta userai variabili per memorizzare nome del prodotto, quantità e prezzo."
+    title: "Step 2 — Ortofrutta: verifica",
+    message: "Qui affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire. Se necessario, potrai riprovare con un set differente."
   },
   {
     id: "price-terminal",
     x: 0.565,
     y: 0.705,
     label: "TERMINALE",
-    title: "Tappa 2 — Prova pratica",
-    message: "Al terminale proverai a modificare il prezzo di un prodotto con una variabile Python. Nella versione didattica completa, il codice eseguito aggiornerà l'etichetta nel mondo di gioco."
+    title: "Step 3 — Terminale: scrittura autonoma",
+    message: "Imparerai a tradurre un problema in codice, poi selezionerai Ho capito e scriverai da zero un programma Python. L'editor non mostrerà una soluzione già pronta."
   },
   {
     id: "manager",
     x: 0.735,
     y: 0.565,
     label: "DIRETTORE",
-    title: "Tappa 3 — Verifica",
-    message: "Il direttore controllerà quello che hai imparato. Qui si svolgeranno il mini-test e, soltanto dopo averlo superato, la sfida dedicata all'argomento."
+    title: "Step 4 — Direttore: mini-Boss",
+    message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione. Il Boss finale del livello resterà una verifica distinta."
   }
 ];
 
