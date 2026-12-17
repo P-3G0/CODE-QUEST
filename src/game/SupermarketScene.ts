@@ -14,7 +14,7 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.on(Phaser.Loader.Events.LOAD_ERROR, () => {
+    this.load.on("loaderror", () => {
       this.game.events.emit("asset-error");
     });
     this.load.image("supermarket", WORLD_BACKGROUND);
