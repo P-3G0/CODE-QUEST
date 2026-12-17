@@ -1,7 +1,7 @@
 import Phaser from "phaser";
+import { createSupermarketEnvironment, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
-const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 
 type RouteStop = {
@@ -13,20 +13,20 @@ type RouteStop = {
   message: string;
 };
 
-// Fixed route through the supermarket. Coordinates are normalized to the artwork.
+// Fixed teaching route: the character moves between authored learning stations.
 export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "entrance",
     x: 0.12,
-    y: 0.80,
+    y: 0.78,
     label: "INGRESSO",
     title: "Step 1 — Ingresso: lezione e laboratorio",
     message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato. Quando avrai completato l'attività, potrai avanzare verso Ortofrutta."
   },
   {
     id: "produce",
-    x: 0.33,
-    y: 0.80,
+    x: 0.36,
+    y: 0.78,
     label: "ORTOFRUTTA",
     title: "Step 2 — Ortofrutta: verifica",
     message: "Qui affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire. Se necessario, potrai riprovare con un set differente."
@@ -34,15 +34,15 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "price-terminal",
     x: 0.62,
-    y: 0.80,
+    y: 0.78,
     label: "TERMINALE",
     title: "Step 3 — Terminale: scrittura autonoma",
     message: "Imparerai a tradurre un problema in codice, poi selezionerai Ho capito e scriverai da zero un programma Python. L'editor non mostrerà una soluzione già pronta."
   },
   {
     id: "manager",
-    x: 0.86,
-    y: 0.80,
+    x: 0.88,
+    y: 0.78,
     label: "DIRETTORE",
     title: "Step 4 — Direttore: mini-Boss",
     message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione. Il Boss finale del livello resterà una verifica distinta."
@@ -58,7 +58,6 @@ export class SupermarketScene extends Phaser.Scene {
   private routeIndex = 0;
   private maxUnlockedRoute = 0;
   private routeMarkers: Phaser.GameObjects.Container[] = [];
-  private routeLine?: Phaser.GameObjects.Graphics;
   private routeHint?: Phaser.GameObjects.Text;
   private priceTag?: Phaser.GameObjects.Text;
   private isMoving = false;
@@ -68,7 +67,6 @@ export class SupermarketScene extends Phaser.Scene {
     previous: Phaser.Input.Keyboard.Key;
     interact: Phaser.Input.Keyboard.Key;
   };
-  private routeOffset = { x: 0, y: 0, width: 960, height: 540 };
 
   constructor() {
     super("supermarket");
@@ -76,73 +74,62 @@ export class SupermarketScene extends Phaser.Scene {
 
   preload(): void {
     this.load.on("loaderror", () => this.game.events.emit("asset-error"));
-    this.load.image("supermarket", WORLD_BACKGROUND);
     this.load.spritesheet("nerd", NERD_ATLAS, { frameWidth: 37, frameHeight: 39 });
   }
 
   create(): void {
-    const background = this.add.image(0, 0, "supermarket").setOrigin(0);
-    const source = this.textures.get("supermarket").getSourceImage() as HTMLImageElement;
-    // The approved gameplay artwork is 320x180 and is scaled uniformly to the 960x540 game viewport.
-    const scale = 540 / source.height;
-    background.setScale(scale);
-    const width = background.displayWidth;
-    const height = background.displayHeight;
-    const offsetX = 0;
-    const offsetY = 0;
-    background.setPosition(offsetX, offsetY);
-    this.routeOffset = { x: offsetX, y: offsetY, width, height };
+    const { width, height } = SUPERMARKET_WORLD;
+    createSupermarketEnvironment(this);
 
-    this.physics.world.setBounds(offsetX, offsetY, width, height);
-    this.cameras.main.setBounds(offsetX, offsetY, width, height);
+    this.physics.world.setBounds(0, 0, width, height);
+    this.cameras.main.setBounds(0, 0, width, height);
 
     this.createAnimations();
-    this.drawGuidedRoute();
-    this.priceTag = this.add.text(offsetX + width * 0.43, offsetY + height * 0.59, "TOTALE: --", {
+
+    this.priceTag = this.add.text(480, 66, "TOTALE: --", {
       fontFamily: "monospace", fontSize: "11px", color: "#00e5f5",
       backgroundColor: "#101a35", padding: { x: 7, y: 5 }
-    }).setDepth(900);
+    }).setScrollFactor(0).setDepth(1000);
 
+    this.drawGuidedRoute();
     const first = this.getStopPosition(0);
     this.player = this.physics.add.sprite(first.x, first.y, "nerd", 0);
-    this.player.setScale(1.65).setDepth(first.y).setCollideWorldBounds(true);
-    this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+    this.player.setScale(1.65).setDepth(600).setCollideWorldBounds(true);
+    this.player.setOrigin(0.5, 0.5);
+    this.cameras.main.setDeadzone(300, 120);
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.08);
 
     if (this.input.keyboard) {
       this.keys = {
         next: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT),
         previous: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT),
-        interact: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER)
+        interact: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E)
       };
+      this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER)
+        .on("down", () => this.dialogOpen ? this.closeStop() : this.openCurrentStop());
       this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)
         .on("down", () => this.moveAlongRoute(1));
-      this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E)
-        .on("down", () => this.dialogOpen ? this.closeStop() : this.openCurrentStop());
     }
 
-    this.routeHint = this.add.text(480, 500, "TAPPA 1/4 · PREMI → PER AVANZARE · INVIO PER INTERAGIRE", {
+    this.routeHint = this.add.text(480, 500, "", {
       fontFamily: "monospace",
       fontSize: "12px",
       color: "#ffffff",
       backgroundColor: "#101a35",
       padding: { x: 10, y: 7 },
       align: "center"
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(1100);
 
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       if (this.dialogOpen) {
         this.closeStop();
         return;
       }
-      const marker = this.routeMarkers.find((item) => {
-        const bounds = item.getBounds();
-        return bounds.contains(pointer.worldX, pointer.worldY);
-      });
+      const marker = this.routeMarkers.find((item) => item.getBounds().contains(pointer.worldX, pointer.worldY));
       if (marker) {
         const target = Number(marker.getData("routeIndex"));
         if (target === this.routeIndex) this.openCurrentStop();
-        else if (target < this.routeIndex) this.moveToStop(target);
-        else if (target === this.routeIndex + 1) this.moveToStop(target);
+        else this.moveToStop(target);
         return;
       }
       if (!this.isMoving) this.openCurrentStop();
@@ -156,37 +143,38 @@ export class SupermarketScene extends Phaser.Scene {
       this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
       this.game.events.off("price-updated", this.updatePriceTag, this);
     });
+
     this.refreshRouteMarkers();
+    this.game.events.emit("ready");
     this.time.delayedCall(180, () => this.openCurrentStop());
   }
 
   private createAnimations(): void {
-    this.anims.create({
-      key: "nerd-walk",
-      frames: this.anims.generateFrameNumbers("nerd", { start: 4, end: 7 }),
-      frameRate: 9,
-      repeat: -1
-    });
+    if (!this.anims.exists("nerd-walk")) {
+      this.anims.create({
+        key: "nerd-walk",
+        frames: this.anims.generateFrameNumbers("nerd", { start: 4, end: 7 }),
+        frameRate: 9,
+        repeat: -1
+      });
+    }
   }
 
   private getStopPosition(index: number): { x: number; y: number } {
     const stop = SUPERMARKET_ROUTE[index];
-    return {
-      x: this.routeOffset.x + stop.x * this.routeOffset.width,
-      y: this.routeOffset.y + stop.y * this.routeOffset.height
-    };
+    return { x: stop.x * SUPERMARKET_WORLD.width, y: stop.y * SUPERMARKET_WORLD.height };
   }
 
   private drawGuidedRoute(): void {
-    this.routeLine = this.add.graphics().setDepth(800);
     const points = SUPERMARKET_ROUTE.map((_, index) => this.getStopPosition(index));
-    this.routeLine.lineStyle(4, 0x00e5f5, 0.8);
-    this.routeLine.beginPath();
+    const route = this.add.graphics().setDepth(800);
+    route.lineStyle(4, 0x00e5f5, 0.8);
+    route.beginPath();
     points.forEach((point, index) => {
-      if (index === 0) this.routeLine!.moveTo(point.x, point.y);
-      else this.routeLine!.lineTo(point.x, point.y);
+      if (index === 0) route.moveTo(point.x, point.y);
+      else route.lineTo(point.x, point.y);
     });
-    this.routeLine.strokePath();
+    route.strokePath();
 
     SUPERMARKET_ROUTE.forEach((stop, index) => {
       const point = this.getStopPosition(index);
@@ -200,7 +188,7 @@ export class SupermarketScene extends Phaser.Scene {
         backgroundColor: "#101a35", padding: { x: 4, y: 3 }
       }).setOrigin(0.5, 1);
       marker.add([circle, number, label]);
-      marker.setSize(90, 60).setData("routeIndex", index);
+      marker.setSize(100, 62).setData("routeIndex", index);
       this.routeMarkers.push(marker);
     });
   }
@@ -235,26 +223,23 @@ export class SupermarketScene extends Phaser.Scene {
     if (!this.player || this.isMoving || this.dialogOpen || targetIndex === this.routeIndex) return;
     if (targetIndex < 0 || targetIndex >= SUPERMARKET_ROUTE.length) return;
     if (targetIndex > this.maxUnlockedRoute) return;
-    // Forward travel is sequential; revisiting any previously reached stop is allowed.
     if (targetIndex > this.routeIndex && targetIndex !== this.routeIndex + 1) return;
 
     this.isMoving = true;
     const destination = this.getStopPosition(targetIndex);
-    const direction = destination.x - this.player.x;
-    this.player.setFlipX(direction < 0);
+    this.player.setFlipX(destination.x < this.player.x);
     this.player.play("nerd-walk", true);
     this.tweens.add({
       targets: this.player,
       x: destination.x,
       y: destination.y,
-      duration: 950,
+      duration: 1050,
       ease: "Sine.easeInOut",
       onComplete: () => {
         this.routeIndex = targetIndex;
         this.isMoving = false;
         this.player?.anims.stop();
         this.player?.setFrame(0);
-        this.player?.setDepth(this.player.y);
         this.refreshRouteMarkers();
         this.openCurrentStop();
       }
