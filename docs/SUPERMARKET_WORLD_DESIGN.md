@@ -1,72 +1,86 @@
 # Mondo 01 — Progettazione dell'ambientazione supermercato
 
-**Stato:** prima implementazione della mappa esplorabile  
+**Stato:** progettazione aggiornata; ricostruzione grafica dedicata da realizzare  
 **Branch:** `reboot/clean-foundation`  
-**Riferimento visivo vincolante:** `public/Supermercato pixel art rétro 16-bit.png`
+**Riferimento artistico da preservare:** `public/Supermercato pixel art rétro 16-bit.png`  
+**Direzione vincolante:** platform 2D laterale a schermate, percorso guidato
 
 ## 1. Ruolo dell'immagine originale
 
-L'immagine approvata è il riferimento artistico e compositivo del livello. Non è considerata una schermata di gioco già pronta né sostituisce la progettazione della mappa.
+L'immagine approvata è un riferimento artistico per palette, atmosfera, densità dei dettagli, materiali e identità del supermercato. Non è un fondale di produzione e non deve essere caricata come immagine completa dietro al livello definitivo.
 
-La scena deve essere costruita mantenendo:
-- prospettiva 2D dall'alto/tre-quarti coerente con il riferimento;
-- palette, illuminazione, materiali e pixel art rétro 16-bit;
-- disposizione riconoscibile di ingresso, ortofrutta, scaffali, terminale, direttore e casse;
-- proporzioni coerenti tra personaggio e ambiente.
+L'originale deve restare intatto nel repository. La nuova ambientazione va costruita appositamente, senza riutilizzare come sfondo la figura del Nerd o quella del direttore già incorporate nel concept.
 
-L'immagine attuale contiene già elementi narrativi disegnati (Nerd e direttore). Il Nerd controllabile viene collocato in un'area libera all'ingresso per evitare di sovrapporsi alla figura già dipinta. Il direttore è inizialmente rappresentato dalla figura presente nell'opera.
+## 2. Direzione della scena
 
-## 2. Mappa implementata in questa iterazione
+- Visuale 2D laterale, platform a schermate.
+- Pixel art rétro 16-bit, con personaggi grandi e leggibili.
+- Percorso didattico guidato: il giocatore avanza solo quando impartisce il comando e quando la progressione didattica sblocca la tappa.
+- Il movimento è funzionale al raggiungimento dei punti didattici; non deve diventare esplorazione libera dispersiva.
+- Le situazioni e gli elementi scenici devono rendere immediatamente comprensibile il problema didattico.
+- Palette CODE QUEST: ciano `#00E5F5`, blu `#087BFA`, viola `#5427E8`, magenta `#D000E8`, integrata con colori caldi e naturali del supermercato.
 
-La scena usa coordinate normalizzate rispetto all'immagine, così la geometria resta indipendente dalla risoluzione del dispositivo.
+## 3. Struttura ambientale prevista
 
-### Aree solide / collisioni
+Il supermercato è un insieme coerente di schermate/aree collegate, non un'unica immagine panoramica usata come sfondo statico.
 
-- banco ortofrutta;
-- scaffalature posteriori;
-- terminale self-service;
-- banco casse;
-- esposizione in primo piano;
-- fioriera laterale.
-
-Le collisioni sono corpi fisici invisibili sovrapposti agli oggetti dipinti. Non vengono aggiunte forme decorative che alterino l'immagine approvata.
-
-### Punti di interazione
-
-| Punto | Funzione narrativa/didattica |
+| Area | Funzione nella missione |
 |---|---|
-| Direttore | Introduce la missione e il problema dei prezzi |
-| Terminale prezzi | Anticipa il collegamento tra codice e mondo |
-| Ortofrutta | Introduce prodotti, quantità e variabili |
+| Ingresso | Briefing iniziale, fuori dagli step |
+| Ortofrutta | Step 2: verifica con 10 esercizi |
+| Terminale prezzi | Step 3: lezione sulla scrittura autonoma e prova di codice |
+| Ufficio / banco direttore | Step 4: mini-Boss integrato |
+| Casse e scaffali | Elementi narrativi e ambientali riutilizzabili nelle missioni successive |
 
-Controlli:
-- PC: frecce o WASD per muoversi; E per interagire; ESC per chiudere il dialogo.
-- Touch: tocco per raggiungere una posizione; tocco vicino a un punto di interazione per aprire il dialogo; tocco per chiuderlo.
+Lo Step 1 si svolge nell'area di ingresso e comprende lezione e laboratorio. L'ordine spaziale e didattico deve essere leggibile anche senza affidarsi soltanto a etichette testuali.
 
-## 3. Regole di costruzione successive
+## 4. Costruzione tecnica degli asset
 
-La mappa non va considerata conclusa. Le prossime iterazioni devono trasformare progressivamente l'immagine di riferimento in asset e livelli separati:
+La scena definitiva deve essere composta da elementi separati e riutilizzabili:
 
-1. inventario delle aree e degli oggetti visibili;
-2. definizione della griglia logica e delle zone calpestabili;
-3. estrazione o ricostruzione di pavimenti, scaffali, espositori, casse e decorazioni come asset separati;
-4. rimozione controllata degli elementi di personaggio eventualmente incorporati nello sfondo, evitando duplicazioni;
-5. livelli grafici distinti (pavimento, arredi, elementi davanti/dietro al personaggio);
-6. collisioni e punti di interazione verificati visivamente;
-7. animazioni ambientali e personaggi non giocanti;
-8. missioni, dialoghi e progressione didattica.
+1. fondale architettonico e pareti;
+2. pavimento e superfici calpestabili;
+3. scaffali, banchi, casse e terminali;
+4. prodotti, cartelli, insegne e decorazioni;
+5. elementi in primo piano che possono passare davanti al personaggio;
+6. collisioni e zone non calpestabili;
+7. punti di interazione e indicatori di percorso;
+8. personaggi non giocanti e animazioni ambientali.
 
-Non si devono inventare coordinate definitive basandosi su una schermata ridimensionata: le aree vanno verificate sulla risoluzione originale e nei formati desktop e mobile.
+Ogni schermata deve avere una composizione leggibile, con profondità laterale e spazio sufficiente per il personaggio. Non disegnare personaggi permanenti dentro i fondali: protagonisti e PNG devono essere sprite indipendenti.
 
-## 4. Criteri di accettazione della mappa
+## 5. Personaggio e movimento
 
-- L'intera immagine di riferimento è visibile senza tagli arbitrari.
-- Il personaggio parte in un'area libera e non si sovrappone al Nerd dipinto nel concept.
-- Il personaggio non attraversa gli arredi principali.
-- Le aree di interazione sono raggiungibili e attivabili da tastiera e touch.
-- La scena conserva la leggibilità del riferimento a risoluzioni diverse.
-- Nessun avanzamento didattico viene simulato da un semplice dialogo: il ciclo didattico completo è una fase successiva e resta obbligatorio per il rilascio del vertical slice.
+- Il personaggio resta fermo su un singolo frame idle quando non riceve un comando di movimento.
+- L'animazione walk viene attivata soltanto durante lo spostamento richiesto.
+- Al termine dello spostamento l'animazione walk si arresta e torna il frame idle statico.
+- Il movimento non parte automaticamente e non continua sul posto.
+- Tastiera e touch devono produrre lo stesso comportamento funzionale.
+- Le animazioni devono mantenere proporzioni e ancoraggio coerenti con l'ambiente.
 
-## 5. Asset
+## 6. Criteri di accettazione visiva e funzionale
 
-Gli asset approvati non vanno sovrascritti o cancellati. I nuovi asset devono essere aggiunti con nomi e percorsi versionabili. Per il trasferimento si applica la procedura della Project Bible: Git Blob API per file piccoli, pacchetti organizzati per molti asset, Git/Git LFS per file grandi, con verifica dopo il caricamento.
+- L'immagine originale non viene usata come fondale di produzione né duplicata sotto il nuovo livello.
+- Il nuovo ambiente è composto da asset autonomi e coerenti tra loro.
+- La visuale è laterale e non top-down.
+- Protagonista e PNG sono sprite indipendenti, non figure dipinte nel fondale.
+- Il personaggio resta fermo finché il giocatore non impartisce un comando.
+- Ogni area è riconoscibile e collegata alla funzione didattica prevista.
+- Il percorso non permette di saltare step o verifiche obbligatorie.
+- La scena è leggibile su desktop, tablet e smartphone.
+- Gli asset sono verificati per dimensioni, trasparenza, integrità e resa nel gioco prima di essere dichiarati completati.
+
+## 7. Stato e prossime attività
+
+La scena attuale usa ancora l'immagine originale come texture di sfondo: è una soluzione provvisoria e non soddisfa i criteri di accettazione. La ricostruzione grafica autonoma è quindi un'attività aperta.
+
+Ordine di lavoro:
+1. definire composizione e schermate del supermercato;
+2. produrre un concept ambientale originale coerente con il riferimento;
+3. suddividere il concept in livelli e asset riutilizzabili;
+4. verificare scala e leggibilità del Nerd;
+5. integrare collisioni, punti di interazione e percorso;
+6. verificare la scena a più risoluzioni;
+7. solo dopo, estendere il lavoro alle altre ambientazioni.
+
+Nessun asset approvato viene cancellato o sovrascritto. Per il trasferimento si applica `docs/ASSET_WORKFLOW.md`.
