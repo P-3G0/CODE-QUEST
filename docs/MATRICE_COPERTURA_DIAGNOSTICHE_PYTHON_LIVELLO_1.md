@@ -291,3 +291,25 @@ Questa matrice non risolve e non autorizza a saltare i seguenti controlli:
 **Non dichiarato completato:** validazione nel runner, sicurezza della sandbox, banca ampliata, localizzazione inglese, approvazione complessiva del livello e implementazione nel gioco.
 
 **Prossimo passaggio proposto:** applicare le quattro correzioni alla diagnostica, riesaminare i 100 quesiti e poi progettare le varianti. Nessuna modifica al codice di gioco in questa fase.
+
+
+## 8. Esito delle quattro correzioni
+
+Le quattro modifiche raccomandate sono state applicate al documento delle diagnostiche:
+
+| Tappa | ID | Modifica applicata | Verifica logica |
+|---|---|---|---|
+| 5 | P05-Q09 | Sostituito il quesito duplicato sul modulo con un calcolo di addizione (6 + 4). | Risultato 10; alternative errate distinte. |
+| 7 | P07-Q08 | Inserita la previsione del ramo selezionato in una catena if/elif/else a tre rami. | Con q=3 viene selezionato elif q < 5; snippet multilinea sintatticamente valido. |
+| 8 | P08-Q07 | Inserita la diagnosi di un ciclo while non terminante perché il contatore non viene aggiornato. | La condizione resta vera e il corpo non modifica il contatore. |
+| 9 | P09-Q10 | Inserita la distinzione tra assegnazione a indice inesistente e append() su una lista di due elementi. | append() aggiunge il terzo elemento; assegnazione a indice 2 non inizializzato genera IndexError. |
+
+La diagnostica mantiene 10 quesiti per ciascuna delle 10 tappe. La verifica è documentale e logica, non un test nel runner Python.
+
+## 9. Specifica della banca varianti
+
+È stata aggiunta `docs/lezioni/python-livello-1/SPECIFICA-BANCA-VARIANTI-DIAGNOSTICHE.md`. Definisce ID stabili, metadati, equivalenza, composizione dei tentativi, scoring, validazione, prove pratiche, versionamento e gate di accettazione.
+
+Il dimensionamento iniziale proposto è di 3 varianti per ciascuno dei 100 slot (300 item). I 300 item non sono ancora stati scritti e il selettore non è implementato.
+
+**Stato:** correzioni applicate e specifica banca definita; produzione/validazione della banca, runner, sandbox e approvazione del livello restano aperti.
