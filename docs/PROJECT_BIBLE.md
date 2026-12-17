@@ -48,7 +48,7 @@ Questa prima esperienza è il banco di prova dell'intero sistema. Solo dopo aver
 ## 3. Identità visiva e direzione artistica
 
 - Grafica **pixel art rétro 16-bit** per tutto il gioco.
-- Visuale **2D dall'alto**, con impostazione RPG alla Pokémon.
+- Visuale **2D laterale**, in formato platform a schermate, con percorsi guidati e progressione didattica controllata. La vecchia impostazione top-down è superata.
 - Ambientazioni, personaggi, oggetti, interfacce e animazioni devono appartenere allo stesso universo visivo.
 - Palette di riferimento:
   - ciano `#00E5F5`
@@ -86,7 +86,7 @@ I protagonisti selezionabili previsti sono quattro:
 1. **Il Nerd**
 2. **La Secchiona**
 3. **L'Impiegato** — camicia bianca a maniche corte, cravatta e occhiali spessi.
-4. **La Ragazza Ribelle**
+4. **La Hacker** — ex Ragazza Ribelle; protagonista anticonformista con identità e competenze legate alla cultura hacker.
 
 Il roster completo non è necessario nel primo prototipo. Ogni profilo di gioco sceglie un solo protagonista; non è possibile cambiare personaggio a metà avventura. Per giocare con un altro protagonista si crea un nuovo profilo.
 
@@ -113,22 +113,45 @@ Le missioni secondarie sono facoltative: danno XP e ricompense, ma non sono nece
 
 Ogni materia ha un percorso composto da livelli. Ogni livello contiene più argomenti, organizzati in tappe.
 
-### Ciclo obbligatorio di una tappa
+### Struttura obbligatoria di una missione
 
-1. Verifica dei prerequisiti della tappa.
-2. Diagnostica iniziale delle competenze già possedute, con domande e prova pratica quando pertinente.
-3. Se la diagnostica non dimostra la padronanza, esplorazione guidata fino al punto d'interesse, incontro con il personaggio, lezione interattiva, esempio pratico e laboratorio.
-4. Feedback sugli errori e suggerimenti graduali.
-5. Verifica conclusiva: mini-test di 10 domande (almeno 9/10) e prova pratica con criteri oggettivi quando pertinente.
-6. Solo dopo la dimostrazione della competenza, acquisizione dell'oggetto che rappresenta la conoscenza.
-7. Accesso al mini-Boss relativo all'argomento.
-8. Superamento della sfida e avanzamento alla tappa successiva.
+Ogni missione didattica ordinaria è organizzata in un briefing iniziale e quattro step sequenziali. Il briefing è esterno agli step e non viene conteggiato come attività didattica.
 
-La diagnostica può evitare la ripetizione della lezione e degli esercizi già padroneggiati, ma non può assegnare una competenza sulla base della sola autovalutazione o di una dichiarazione del giocatore. Deve produrre evidenze verificabili. Per mantenere uniformi gli standard, la diagnostica deve coprire gli stessi obiettivi e rispettare la stessa soglia del mini-test ordinario; le abilità pratiche essenziali devono essere dimostrate con una prova eseguibile o equivalente. Se la diagnostica è superata, la tappa è considerata appresa, l'oggetto-conoscenza viene assegnato e il mini-Boss resta da superare prima di avanzare.
+**Briefing — Step 0, fuori dagli step**
+- Presenta contesto narrativo, problema da risolvere, obiettivo e personaggi coinvolti.
+- Non assegna competenze e non sostituisce le attività didattiche.
 
-Il percorso guidato mantiene l'ordine predefinito delle tappe. Una tappa successiva può essere diagnosticata o sbloccata soltanto quando i suoi prerequisiti risultano già dimostrati. Il giocatore può tornare alle tappe già raggiunte senza perdere progressi.
+**Step 1 — Incontro, lezione e laboratorio**
+- Il giocatore raggiunge il primo punto d'interesse.
+- Il tutor introduce e spiega il concetto con esempi progressivi.
+- Il giocatore svolge un laboratorio guidato e comprende il collegamento tra codice e ambiente.
+- La lezione non deve anticipare la soluzione delle prove successive.
 
-Gli oggetti raccolti non sono semplici bonus: rappresentano l'acquisizione di un argomento o di una competenza.
+**Step 2 — Verifica di comprensione**
+- Il giocatore affronta 10 esercizi sul contenuto della lezione e del laboratorio.
+- La soglia è almeno 9 risposte corrette su 10.
+- Se non supera la soglia, riceve un ripasso mirato e un nuovo tentativo con esercizi differenti.
+- Nessun errore comporta perdita di XP, oggetti o progressi.
+
+**Step 3 — Terminale e scrittura autonoma**
+- Il tutor insegna esplicitamente come tradurre una richiesta in istruzioni di codice: comprendere il problema, individuare dati e operazioni, organizzare i passaggi, scrivere, eseguire e controllare il risultato.
+- Dopo la spiegazione, il giocatore seleziona **«Ho capito»** per avviare la prova.
+- L'editor parte vuoto: non mostra codice soluzione, codice già compilato o uno starter code che consenta di copiare la risposta.
+- Il problema è nuovo, concreto e coerente con l'ambientazione.
+- Il giocatore scrive ed esegue autonomamente il programma. La valutazione usa criteri oggettivi e casi di test, non la sola somiglianza testuale con una soluzione modello.
+- Il tutor può fornire indizi progressivi senza mostrare direttamente la soluzione.
+
+**Step 4 — Mini-Boss della missione**
+- È accessibile soltanto dopo il superamento dello Step 2 e della prova pratica autonoma dello Step 3.
+- Propone un problema nuovo e integrato che verifica tutte le competenze affrontate nella missione corrente, comprese quelle già verificate negli step precedenti.
+- Non deve riproporre semplicemente una domanda già vista né fornire codice da copiare.
+- Il superamento assegna l'oggetto-conoscenza e consente di avanzare alla missione successiva.
+
+Il percorso adattivo resta obbligatorio: prima della missione si verificano prerequisiti e competenze già possedute. Una diagnostica oggettiva può evitare la ripetizione della spiegazione ordinaria soltanto se copre gli stessi obiettivi, raggiunge almeno 9/10 e comprende le abilità pratiche essenziali. Non è sufficiente l'autovalutazione. Anche quando la lezione viene saltata, la competenza pratica e il mini-Boss devono essere dimostrati. I prerequisiti non dimostrati non possono essere saltati.
+
+### Ciclo del livello
+
+Ogni livello contiene più missioni. Al termine di tutte le missioni previste, il giocatore affronta un **Boss finale di livello**, distinto dai mini-Boss delle singole missioni. Il Boss finale integra l'insieme degli argomenti del livello, con un problema originale, criteri oggettivi e prove pratiche.
 
 ### Errori, recupero e ripetizione
 
