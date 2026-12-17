@@ -105,7 +105,6 @@ export class SupermarketScene extends Phaser.Scene {
     const first = this.getStopPosition(0);
     this.player = this.physics.add.sprite(first.x, first.y, "nerd", 0);
     this.player.setScale(1.65).setDepth(first.y).setCollideWorldBounds(true);
-    this.player.play("nerd-idle");
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
 
     if (this.input.keyboard) {
@@ -161,12 +160,6 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   private createAnimations(): void {
-    this.anims.create({
-      key: "nerd-idle",
-      frames: this.anims.generateFrameNumbers("nerd", { start: 0, end: 3 }),
-      frameRate: 5,
-      repeat: -1
-    });
     this.anims.create({
       key: "nerd-walk",
       frames: this.anims.generateFrameNumbers("nerd", { start: 4, end: 7 }),
@@ -258,7 +251,8 @@ export class SupermarketScene extends Phaser.Scene {
       onComplete: () => {
         this.routeIndex = targetIndex;
         this.isMoving = false;
-        this.player?.play("nerd-idle", true);
+        this.player?.anims.stop();
+        this.player?.setFrame(0);
         this.player?.setDepth(this.player.y);
         this.refreshRouteMarkers();
         this.openCurrentStop();
