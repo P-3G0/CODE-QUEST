@@ -247,21 +247,21 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 5. Che cosa contiene `risposta = input("Nome? ")`?  
    A. Il prompt · B. Il testo digitato dall'utente · C. Sempre un numero · D. Il valore True  
    **Corretta: B.**
-6. Perché `input()` non può essere trattato automaticamente come numero?  
-   A. Perché restituisce sempre una stringa · B. Perché restituisce una lista · C. Perché non restituisce nulla · D. Perché stampa soltanto  
+6. Che cosa fa il testo passato come argomento a `input("Nome? ")`?  
+   A. Viene mostrato come richiesta prima dell'inserimento · B. Viene restituito al posto del dato digitato · C. Viene convertito automaticamente in numero · D. Viene ignorato  
    **Corretta: A.**
-7. Quale espressione converte in numero intero il testo acquisito in `q`?  
-   A. `str(q)` · B. `int(q)` · C. `type(q)` · D. `print(q)`  
-   **Corretta: B.**
+7. Se l'utente digita `4`, quanto vale `int(input("Quantità? ")) + 1`?  
+   A. Il testo `41` · B. 4 · C. 5 · D. Errore, perché input restituisce testo  
+   **Corretta: C.**
 8. Se si prova a convertire il testo "Pane" con `int()`, che cosa accade?  
    A. Diventa 0 · B. Diventa 1 · C. Si verifica un errore di conversione · D. Diventa True  
    **Corretta: C.**
 9. Quale programma conserva e poi mostra il dato digitato?  
    A. `nome = input("Nome? "); print(nome)` · B. `print(nome); input()` · C. `nome = print()` · D. `input = nome`  
    **Corretta: A.**
-10. Se il giocatore inserisce "4" e il programma esegue `int(input(...))`, quale valore numerico ottiene?  
-    A. "4" testo · B. 4 intero · C. 4.0 float · D. False  
-    **Corretta: B.**
+10. Se l'utente digita `2.75`, che tipo di valore produce `float(input("Prezzo? "))`?  
+    A. `str` · B. `int` · C. `float` · D. `bool`  
+    **Corretta: C.**
 
 ### Prova pratica — Registra una richiesta
 
