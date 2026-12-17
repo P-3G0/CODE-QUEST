@@ -33,9 +33,10 @@ const workerScope = self as unknown as {\n  onmessage: ((event: MessageEvent<Run
       "__cq_output.getvalue()"
     ].join("\n");
     const result = await pyodide.runPythonAsync(wrappedCode);
-    const output = typeof result === "string"
-      ? result
-      : (result as { toString?: () => string } | null)?.toString?.() ?? "";
+    const proxy = result as PyProxyValue | null;
+    const converted = typeof result === "string" ? result : proxy?.toJs?.();
+    const output = typeof converted === "string" ? converted : String(converted ?? "");
+    if (typeof result !== "string") proxy?.destroy?.();
     workerScope.postMessage({ ok: true, output } satisfies RunResponse);
   } catch (error) {
     self.postMessage({
