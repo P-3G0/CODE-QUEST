@@ -45,7 +45,7 @@ export default function App() {
       scene: [SupermarketScene]
     });
     gameRef.current = game;
-    game.registry.set("maxRouteIndex", 0);
+
 
     const handleLessonOpen = (payload: { stopId: StopId }) => setActiveStopId(payload.stopId);
     const handleLessonClose = () => setActiveStopId(null);
