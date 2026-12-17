@@ -56,6 +56,7 @@ La progressione adattiva può evitare la ripetizione della lezione ordinaria sol
 
 ## 4. Personaggi e narrazione
 
+- Il roster dei protagonisti comprende il Nerd, la Secchiona, l'Impiegato e la Hacker (in precedenza Ragazza Ribelle).
 - I personaggi incontrati devono avere una funzione narrativa e didattica.
 - Il problema deve essere comprensibile prima di chiedere al giocatore di risolverlo.
 - Il boss non deve essere generico: rappresenta una sfida sull'argomento appena studiato e appartiene all'ambientazione.
