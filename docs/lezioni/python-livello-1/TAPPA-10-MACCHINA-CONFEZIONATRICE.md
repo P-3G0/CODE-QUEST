@@ -400,18 +400,66 @@ A. def totale(p,q): return p*q · B. def totale(p,q): print(p*q) · C. print(p*q
 
 **Sblocco:** soltanto dopo il superamento del mini-test con almeno 9/10 e l'acquisizione dell'oggetto-conoscenza **Modulo Riutilizzabile**.
 
-**Sfida applicata:** il giocatore deve correggere un programma del reparto che utilizza in modo errato il concetto della tappa. La prova deve richiedere una modifica reale del codice e un'esecuzione con dati forniti dal gioco.
+### Situazione
 
-**Criteri di vittoria:**
-- programma eseguito senza errori;
-- uso corretto del concetto appena studiato;
-- risultato conforme ai valori attesi su almeno tre casi di prova;
-- almeno un caso limite coerente con la lezione;
-- nessuna dipendenza da valori fissi quando i dati del test cambiano.
+La macchina confezionatrice calcola il totale ma lo stampa soltanto a video. Il reparto successivo deve poter riutilizzare quel valore, ma la funzione non lo restituisce.
 
-**Recupero:** indizio sul primo errore, suggerimento più preciso, spiegazione completa e nuova prova equivalente con dati diversi. Nessuna perdita di XP, oggetti o progressi.
+### Codice difettoso
 
-**Ricompensa:** oggetto-conoscenza **Modulo Riutilizzabile**; XP da definire nel bilanciamento generale; sblocco della tappa successiva.
+```python
+def calcola_totale(prezzo, quantita):
+    print(prezzo * quantita)
+
+totale_pane = calcola_totale(1.50, 3)
+totale_latte = calcola_totale(1.20, 5)
+
+print("Riepilogo")
+print(totale_pane)
+print(totale_latte)
+```
+
+### Consegna
+
+Correggi la funzione affinché restituisca il totale con return. Mantieni le due chiamate con dati differenti e mostra i risultati nel riepilogo. Non assegnare direttamente i totali alle variabili.
+
+### Output atteso
+
+```text
+Riepilogo
+4.5
+6.0
+```
+
+### Casi di prova
+
+| Caso | Prezzo | Quantità | Risultato atteso |
+|---|---:|---:|---:|
+| A | 1.50 | 3 | 4.5 |
+| B | 1.20 | 5 | 6.0 |
+| C | 2.25 | 4 | 9.0 |
+
+Il runner deve invocare la funzione con tutti e tre i casi e controllare il valore restituito. Il controllo non deve basarsi soltanto sulla presenza della parola return.
+
+### Valutazione deterministica
+
+La vittoria richiede tutti i criteri:
+- la funzione riceve prezzo e quantità tramite parametri;
+- restituisce il risultato al chiamante;
+- le chiamate con dati differenti producono i valori corretti;
+- il riepilogo mostra i risultati restituiti;
+- la soluzione non contiene totali codificati al posto del calcolo.
+
+Per i valori decimali il runner confronta numeri con una tolleranza definita.
+
+### Recupero
+
+- Le variabili ricevono None: indizio sulla differenza tra print() e return.
+- La funzione calcola un solo caso: suggerimento sul riutilizzo con argomenti differenti.
+- Il risultato è fisso: chiedere di seguire il flusso dal parametro al valore restituito.
+
+Dopo la spiegazione, proporre nuovi prezzi e quantità. Nessuna perdita di XP, oggetti o progressi.
+
+**Ricompensa:** oggetto-conoscenza **Modulo Riutilizzabile**; XP da definire nel bilanciamento generale; sblocco del Boss finale del Livello 1.
 
 ## 9. Verifiche per l'implementazione
 
