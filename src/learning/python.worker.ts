@@ -1,0 +1,48 @@
+type RunRequest = { code: string };
+type RunResponse = { ok: true; output: string } | { ok: false; error: string };
+
+type PyodideRuntime = {
+  runPythonAsync(code: string): Promise<unknown>;
+};
+
+let runtimePromise: Promise<PyodideRuntime> | undefined;
+
+async function getRuntime(): Promise<PyodideRuntime> {
+  if (!runtimePromise) {
+    runtimePromise = (async () => {
+      const moduleUrl = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs";
+      const pyodideModule = await import(/* @vite-ignore */ moduleUrl) as {
+        loadPyodide(options: { indexURL: string }): Promise<PyodideRuntime>;
+      };
+      return pyodideModule.loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
+      });
+    })();
+  }
+  return runtimePromise;
+}
+
+self.onmessage = async (event: MessageEvent<RunRequest>) => {
+  try {
+    const pyodide = await getRuntime();
+    const wrappedCode = [
+      "import io, sys",
+      "__cq_output = io.StringIO()",
+      "sys.stdout = __cq_output",
+      event.data.code,
+      "__cq_output.getvalue()"
+    ].join("\\n");
+    const result = await pyodide.runPythonAsync(wrappedCode);
+    const output = typeof result === "string"
+      ? result
+      : (result as { toString?: () => string } | null)?.toString?.() ?? "";
+    (self as DedicatedWorkerGlobalScope).postMessage({ ok: true, output } satisfies RunResponse);
+  } catch (error) {
+    (self as DedicatedWorkerGlobalScope).postMessage({
+      ok: false,
+      error: error instanceof Error ? error.message : String(error)
+    } satisfies RunResponse);
+  }
+};
+
+export {};
