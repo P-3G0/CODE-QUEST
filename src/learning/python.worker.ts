@@ -4,6 +4,7 @@ type RunResponse = { ok: true; output: string } | { ok: false; error: string };
 type PyodideRuntime = {
   runPythonAsync(code: string): Promise<unknown>;
 };
+type PyProxyValue = { toJs?: () => unknown; destroy?: () => void };
 
 let runtimePromise: Promise<PyodideRuntime> | undefined;
 
