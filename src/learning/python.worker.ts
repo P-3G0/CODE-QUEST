@@ -22,7 +22,12 @@ async function getRuntime(): Promise<PyodideRuntime> {
   return runtimePromise;
 }
 
-const workerScope = self as unknown as {\n  onmessage: ((event: MessageEvent<RunRequest>) => void) | null;\n  postMessage(message: RunResponse): void;\n};\n\nworkerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
+const workerScope = self as unknown as {
+  onmessage: ((event: MessageEvent<RunRequest>) => void) | null;
+  postMessage(message: RunResponse): void;
+};
+
+workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
   try {
     const pyodide = await getRuntime();
     const wrappedCode = [
@@ -39,7 +44,7 @@ const workerScope = self as unknown as {\n  onmessage: ((event: MessageEvent<Run
     if (typeof result !== "string") proxy?.destroy?.();
     workerScope.postMessage({ ok: true, output } satisfies RunResponse);
   } catch (error) {
-    self.postMessage({
+    workerScope.postMessage({
       ok: false,
       error: error instanceof Error ? error.message : String(error)
     } satisfies RunResponse);
