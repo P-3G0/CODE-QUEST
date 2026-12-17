@@ -1,7 +1,8 @@
 import Phaser from "phaser";
 
-const WORLD_BACKGROUND = "/Supermercato%20pixel%20art%20r%C3%A9tro%2016-bit.png";
-const NERD_ATLAS = "/assets/characters/nerd/nerd_sprite_atlas.png";
+const ASSET_BASE = import.meta.env.BASE_URL;
+const WORLD_BACKGROUND = `${ASSET_BASE}Supermercato%20pixel%20art%20r%C3%A9tro%2016-bit.png`;
+const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.Physics.Arcade.Sprite;
