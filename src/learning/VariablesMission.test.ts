@@ -21,7 +21,7 @@ describe("variables mission assessment", () => {
   });
 
   it("compares Python output without surrounding whitespace", () => {
-    expect(isExpectedOutput(" 5.0\\n", "5.0")).toBe(true);
+    expect(isExpectedOutput(" 5.0\n", "5.0")).toBe(true);
     expect(isExpectedOutput("5", "5.0")).toBe(false);
   });
 });
