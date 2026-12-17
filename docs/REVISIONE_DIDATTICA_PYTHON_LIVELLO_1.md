@@ -1,6 +1,6 @@
 # Revisione didattica — Python Livello 1
 
-**Stato:** revisione documentale completata con correzioni applicate; syllabus e lezioni restano da approvare.
+**Stato:** revisione documentale completata; regola di progressione adattiva approvata e consolidata nella Project Bible; syllabus e lezioni restano da validare.
 **Branch:** `reboot/clean-foundation`
 **Ambito:** syllabus, dieci tappe, mini-test, mini-Boss e Boss finale.
 **Esclusioni:** nessuna modifica a `main`, Project Bible, asset, codice di gioco o interprete.
@@ -9,7 +9,7 @@
 
 La struttura delle dieci tappe è coerente con una progressione introduttiva: output e testo, variabili, tipi, input, operatori, confronti, condizioni, cicli, liste e funzioni. I prerequisiti dichiarati sono progressivi e il Boss finale riutilizza le competenze introdotte.
 
-La documentazione non è però ancora pronta per essere trasformata automaticamente in contenuti giocabili: servono l'approvazione del syllabus, la risoluzione di un conflitto sulla progressione adattiva, la validazione didattica finale e test nel runner reale.
+La documentazione non è ancora pronta per essere trasformata automaticamente in contenuti giocabili: restano da validare il syllabus nel suo complesso, il carico didattico, i contenuti delle verifiche e i test nel runner reale.
 
 ## 2. Controlli eseguiti
 
@@ -48,12 +48,18 @@ Il controllo usa condizioni annidate, senza introdurre operatori booleani compos
 
 ## 4. Punti ancora aperti
 
-### A. Progressione obbligatoria contro tutor adattivo
+### A. Regola adattiva approvata
 
-Il syllabus definisce dieci tappe obbligatorie in ordine sequenziale. La Project Bible, nella sezione sulle materie e modalità, richiede invece prerequisiti intelligenti, valutazione delle competenze, percorsi alternativi ed evitamento delle lezioni già padroneggiate.
+È stata approvata e inserita nella Project Bible la regola seguente:
+- gli obiettivi e le competenze delle tappe restano obbligatori;
+- l'ordine didattico predefinito resta la guida del percorso;
+- prima di una tappa si verificano i prerequisiti;
+- una diagnostica oggettiva può evitare la ripetizione della lezione soltanto se rispetta la soglia del mini-test (almeno 9/10) e verifica anche le abilità pratiche essenziali;
+- dopo la diagnostica superata si acquisisce l'oggetto-conoscenza e si affronta comunque il mini-Boss;
+- se emergono lacune, il tutor propone lezione e recupero mirato;
+- non è possibile saltare prerequisiti non dimostrati.
 
-Queste due regole devono essere conciliate prima dell'implementazione. Una soluzione possibile da valutare è mantenere obbligatorio il superamento degli obiettivi del livello, consentendo però una verifica diagnostica che riconosca competenze già dimostrate e proponga recuperi mirati invece di imporre lezioni già padroneggiate. Non è stata applicata perché richiede una decisione del committente.
-
+La regola è una decisione approvata. La sua implementazione tecnica e il bilanciamento delle prove diagnostiche sono ancora da progettare e testare.
 ### B. Dimensione del livello
 
 Resta aperta la decisione se dieci tappe costituiscano un unico livello o debbano essere suddivise. Il carico complessivo non è stato validato con una sessione didattica reale.
@@ -81,10 +87,10 @@ I documenti sono in italiano. La localizzazione inglese e la verifica di equival
 
 ## 6. Decisione richiesta prima della produzione
 
-Prima di implementare il livello occorre approvare:
-1. il syllabus e la sequenza dei dieci argomenti;
-2. la regola di conciliazione tra tappe sequenziali e tutor adattivo;
-3. il carico didattico complessivo;
-4. il formato della prova finale e il trattamento degli input non validi.
+Prima di implementare il livello occorre ancora validare:
+1. il syllabus e la sequenza dei dieci argomenti nel loro complesso;
+2. il carico didattico complessivo;
+3. il formato della prova finale e il trattamento degli input non validi;
+4. la progettazione dettagliata e i criteri delle diagnostiche per ogni tappa.
 
 **Conclusione:** la qualità documentale dei mini-Boss 5–10 e della prova finale è stata migliorata. Il Livello 1 resta una proposta da validare, non una funzionalità pronta né una build testata.
