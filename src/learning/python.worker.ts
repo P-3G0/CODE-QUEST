@@ -36,7 +36,7 @@ self.onmessage = async (event: MessageEvent<RunRequest>) => {
     const output = typeof result === "string"
       ? result
       : (result as { toString?: () => string } | null)?.toString?.() ?? "";
-    (self as DedicatedWorkerGlobalScope).postMessage({ ok: true, output } satisfies RunResponse);
+    self.postMessage({ ok: true, output } satisfies RunResponse);
   } catch (error) {
     (self as DedicatedWorkerGlobalScope).postMessage({
       ok: false,
