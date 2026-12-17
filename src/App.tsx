@@ -28,7 +28,7 @@ export default function App() {
     });
 
     game.events.once("ready", () => setGameState("ready"));
-    game.events.on("loaderror", () => setGameState("error"));
+    game.events.on("asset-error", () => setGameState("error"));
 
     return () => game.destroy(true);
   }, []);
@@ -36,7 +36,7 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <div className="brand-mark">CQ<span>2.0</span></div>
+        <img className="brand-logo" src="/codequest-logo.png" alt="CODE QUEST" />
         <div>
           <p className="eyebrow">AVVENTURA · PYTHON</p>
           <h1>CODE QUEST</h1>
@@ -50,7 +50,7 @@ export default function App() {
             <p className="eyebrow">MONDO 01</p>
             <h2>Il Supermercato</h2>
           </div>
-          <p className="controls">Muovi il Nerd con <kbd>W A S D</kbd> o le frecce</p>
+          <p className="controls">Tastiera: <kbd>W A S D</kbd> / frecce · Touch: tocca il punto da raggiungere</p>
         </div>
         <div className="game-frame">
           <div ref={gameHost} className="game-host" />

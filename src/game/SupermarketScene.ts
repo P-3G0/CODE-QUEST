@@ -7,12 +7,16 @@ export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.Physics.Arcade.Sprite;
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd?: Record<"W" | "A" | "S" | "D", Phaser.Input.Keyboard.Key>;
+  private touchTarget?: Phaser.Math.Vector2;
 
   constructor() {
     super("supermarket");
   }
 
   preload(): void {
+    this.load.on(Phaser.Loader.Events.LOAD_ERROR, () => {
+      this.game.events.emit("asset-error");
+    });
     this.load.image("supermarket", WORLD_BACKGROUND);
     this.load.spritesheet("nerd", NERD_ATLAS, {
       frameWidth: 37,
@@ -61,21 +65,45 @@ export class SupermarketScene extends Phaser.Scene {
         Phaser.Input.Keyboard.Key
       >;
     }
+
+    // Tap/click to move: also makes the prototype playable on touch screens.
+    this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      this.touchTarget = new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
+    });
   }
 
   update(): void {
-    if (!this.player || !this.cursors || !this.wasd) return;
+    if (!this.player) return;
 
     const speed = 150;
-    const left = this.cursors.left?.isDown || this.wasd.A.isDown;
-    const right = this.cursors.right?.isDown || this.wasd.D.isDown;
-    const up = this.cursors.up?.isDown || this.wasd.W.isDown;
-    const down = this.cursors.down?.isDown || this.wasd.S.isDown;
+    const left = Boolean(this.cursors?.left?.isDown || this.wasd?.A.isDown);
+    const right = Boolean(this.cursors?.right?.isDown || this.wasd?.D.isDown);
+    const up = Boolean(this.cursors?.up?.isDown || this.wasd?.W.isDown);
+    const down = Boolean(this.cursors?.down?.isDown || this.wasd?.S.isDown);
 
-    const velocity = new Phaser.Math.Vector2(
-      Number(Boolean(right)) - Number(Boolean(left)),
-      Number(Boolean(down)) - Number(Boolean(up))
-    ).normalize().scale(speed);
+    let velocity = new Phaser.Math.Vector2(
+      Number(right) - Number(left),
+      Number(down) - Number(up)
+    );
+
+    if (velocity.length() > 0) {
+      this.touchTarget = undefined;
+      velocity.normalize().scale(speed);
+    } else if (this.touchTarget) {
+      const distance = Phaser.Math.Distance.Between(
+        this.player.x,
+        this.player.y,
+        this.touchTarget.x,
+        this.touchTarget.y
+      );
+      if (distance < 6) {
+        this.touchTarget = undefined;
+      } else {
+        velocity = this.touchTarget.clone().subtract(
+          new Phaser.Math.Vector2(this.player.x, this.player.y)
+        ).normalize().scale(speed);
+      }
+    }
 
     this.player.setVelocity(velocity.x, velocity.y);
     if (velocity.length() > 0) {
