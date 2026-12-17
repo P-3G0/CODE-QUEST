@@ -5,7 +5,7 @@
 **Prima vertical slice:** Nerd — supermercato — Python  
 **Scopo:** definire obiettivi didattici, prerequisiti, attività pratiche e verifiche del primo livello prima di estendere i contenuti o sviluppare nuove missioni.
 
-> Questo documento è una proposta operativa. Non modifica la Project Bible e non rende definitive le scelte didattiche finché il committente non le approva.
+> Questo documento è una proposta operativa ancora da validare. La regola di progressione adattiva descritta qui è stata approvata e consolidata nella Project Bible; ciò non equivale all'approvazione dell'intero syllabus o dei singoli contenuti.
 
 ---
 
@@ -30,20 +30,18 @@ Il completamento non si basa sulla sola memorizzazione della sintassi: il giocat
 
 ## 2. Struttura del percorso
 
-Il livello è articolato in dieci argomenti obbligatori, affrontati in ordine progressivo. Ogni argomento costituisce una tappa autonoma e segue il ciclo previsto dalla Project Bible:
+Il livello è articolato in dieci argomenti obbligatori, affrontati nell'ordine didattico progressivo. Sono obbligatori gli obiettivi e le competenze, non la ripetizione della lezione: prima di ogni tappa il gioco verifica i prerequisiti e propone una diagnostica oggettiva. Se il giocatore dimostra già la padronanza richiesta, può evitare la lezione ordinaria e passare alla verifica pratica/mini-Boss; se emergono lacune, segue la lezione e il laboratorio guidati. Ogni argomento costituisce una tappa autonoma e segue il ciclo previsto dalla Project Bible:
 
-1. incontro narrativo e problema concreto;
-2. breve esplorazione guidata verso il punto didattico;
-3. spiegazione del Mentore Nerd;
-4. esempio eseguibile e domanda di comprensione;
-5. laboratorio con codice scritto dal giocatore;
-6. feedback e aiuti progressivi;
-7. mini-test di 10 domande;
-8. acquisizione dell'oggetto-conoscenza solo con almeno 9 risposte corrette;
-9. mini-Boss tematico, accessibile soltanto dopo il test;
-10. ricompensa e sblocco della tappa successiva.
+1. verifica dei prerequisiti già dimostrati;
+2. diagnostica oggettiva della competenza, con 10 domande e prova pratica quando pertinente;
+3. se la diagnostica non è superata, incontro narrativo, esplorazione guidata, spiegazione del Mentore Nerd, esempio eseguibile e laboratorio;
+4. feedback e aiuti progressivi;
+5. verifica conclusiva: almeno 9/10 nel mini-test e superamento dei criteri pratici essenziali;
+6. acquisizione dell'oggetto-conoscenza;
+7. mini-Boss tematico, accessibile soltanto dopo la dimostrazione della competenza;
+8. ricompensa e sblocco della tappa successiva.
 
-Se il mini-test non viene superato, il giocatore svolge un ripasso mirato e riceve un nuovo test con domande differenti. Non perde XP, oggetti o progressi già acquisiti.
+La diagnostica può sostituire la lezione ordinaria soltanto se copre gli stessi obiettivi e rispetta la stessa soglia del mini-test (almeno 9/10), oltre ai criteri pratici essenziali. Il solo quiz non basta per dichiarare acquisita un'abilità operativa. Se la diagnostica non viene superata, il giocatore svolge un ripasso mirato e riceve una nuova verifica con domande/esercizi differenti. In ogni caso il mini-Boss resta obbligatorio per completare la tappa. Non perde XP, oggetti o progressi già acquisiti.
 
 ## 3. Syllabus degli argomenti
 
@@ -251,7 +249,9 @@ Il mini-Boss non deve ripetere il mini-test con una veste grafica: deve chiedere
 
 ## 8. Regole di progressione e recupero
 
-- Le tappe si sbloccano in sequenza nel primo percorso guidato.
+- L'ordine didattico delle tappe resta progressivo e guidato; non si possono ignorare prerequisiti non dimostrati.
+- Prima di ogni tappa si verifica la padronanza dei prerequisiti.
+- Una diagnostica superata può evitare la ripetizione della lezione, ma non elimina la prova pratica né il mini-Boss.
 - Il giocatore può tornare alle tappe già raggiunte.
 - Il mini-Boss resta bloccato finché il mini-test non è superato.
 - Il Boss finale resta bloccato finché tutte le tappe richieste non sono completate.
@@ -279,7 +279,7 @@ La progettazione didattica del livello è pronta per la produzione soltanto quan
 - ogni tappa ha un mini-test di 10 domande verificato e varianti per i tentativi successivi;
 - ogni mini-Boss è coerente con argomento e supermercato e ha condizioni di vittoria verificabili;
 - il Boss finale integra realmente le competenze del livello;
-- nessun contenuto obbligatorio viene saltato;
+- nessun obiettivo o prerequisito viene saltato senza evidenza oggettiva;
 - il carico complessivo è stato valutato con una prova didattica;
 - la sequenza è stata approvata dal committente.
 
