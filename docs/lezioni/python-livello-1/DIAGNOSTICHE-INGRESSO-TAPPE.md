@@ -309,9 +309,9 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 8. Quanto vale `10 - 3 * 2`?  
    A. 14 · B. 4 · C. 7 · D. 20  
    **Corretta: B.**
-9. Quale operatore restituisce il resto di una divisione?  
-   A. `/` · B. `//` · C. `%` · D. `-`  
-   **Corretta: C.**
+9. Quanto vale `6 + 4`?  
+   A. 10 · B. 24 · C. 2 · D. 1.5  
+   **Corretta: A.**
 10. Con budget 20 e spesa 13, quale espressione calcola il denaro rimanente?  
     A. `20 * 13` · B. `20 / 13` · C. `20 - 13` · D. `20 % 13`  
     **Corretta: C.**
@@ -412,9 +412,9 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 7. Per classificare prima scorta nulla, poi scorta bassa, poi scorta normale, quale ordine è più sicuro?  
    A. Condizione generale prima, specifica dopo · B. Condizione più specifica prima, poi le altre · C. Ordine casuale · D. Solo else  
    **Corretta: B.**
-8. Se una condizione `if` è True, il relativo blocco viene eseguito?  
-   A. Sì · B. No · C. Solo dopo un ciclo · D. Solo se c'è else  
-   **Corretta: A.**
+8. Con `q = 3`, quale messaggio viene selezionato dal codice `if q == 0: print("esaurito") elif q < 5: print("basso") else: print("sufficiente")`?  
+   A. `esaurito` · B. `basso` · C. `sufficiente` · D. Nessun messaggio  
+   **Corretta: B.**
 9. Se `prezzo = 10`, quale condizione include esattamente 10 nella fascia promozionale?  
    A. `prezzo < 10` · B. `prezzo <= 10` · C. `prezzo > 10` · D. `prezzo != 10`  
    **Corretta: B.**
@@ -462,8 +462,8 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 6. Quando continua un ciclo `while`?  
    A. Finché la condizione è True · B. Finché è False · C. Una volta sola · D. Solo se contiene print  
    **Corretta: A.**
-7. Perché aggiornare il contatore in un while?  
-   A. Per permettere alla condizione di diventare False quando previsto · B. Per stampare il commento · C. Per convertire in float · D. Per creare una lista  
+7. Che cosa impedisce al ciclo `contatore = 0; while contatore < 3: print(contatore)` di terminare?  
+   A. La variabile non viene aggiornata nel corpo del ciclo · B. `print()` non può essere usato in un ciclo · C. Il valore iniziale è zero · D. La condizione usa `<`  
    **Corretta: A.**
 8. Che cosa può accadere se la condizione di un while resta sempre True?  
    A. Il ciclo può non terminare · B. Il ciclo si converte in for · C. Python lo salta · D. La variabile viene cancellata  
@@ -524,8 +524,8 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 9. Perché `prodotti[3] = "Pere"` fallisce se la lista contiene soltanto due elementi?  
    A. Perché l'indice 3 non esiste ancora · B. Perché append è obbligatorio per ogni modifica · C. Perché le liste non accettano testo · D. Perché len restituisce testo  
    **Corretta: A.**
-10. Se una lista ha 5 elementi, quanto vale `len(lista)`?  
-    A. 4 · B. 5 · C. 6 · D. 0  
+10. Con `prodotti = ["Pane", "Latte"]`, quale istruzione aggiunge `"Mele"` in fondo senza sostituire un elemento esistente?  
+    A. `prodotti[2] = "Mele"` · B. `prodotti.append("Mele")` · C. `prodotti[1] = "Mele"` · D. `len(prodotti) = "Mele"`  
     **Corretta: B.**
 
 ### Prova pratica — Riordina lo scaffale
