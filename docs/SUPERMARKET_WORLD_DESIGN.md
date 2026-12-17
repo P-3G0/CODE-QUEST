@@ -3,6 +3,7 @@
 **Stato:** progettazione aggiornata; ricostruzione grafica dedicata da realizzare  
 **Branch:** `reboot/clean-foundation`  
 **Riferimento artistico da preservare:** `public/Supermercato pixel art rétro 16-bit.png`  
+**Nuovo fondale ambientale di base:** `public/assets/worlds/supermarket/supermarket_background.png` (512 × 205 px, PNG indicizzato)  
 **Direzione vincolante:** platform 2D laterale a schermate, percorso guidato
 
 ## 1. Ruolo dell'immagine originale
@@ -72,14 +73,14 @@ Ogni schermata deve avere una composizione leggibile, con profondità laterale e
 
 ## 7. Stato e prossime attività
 
-La scena attuale usa ancora l'immagine originale come texture di sfondo: è una soluzione provvisoria e non soddisfa i criteri di accettazione. La ricostruzione grafica autonoma è quindi un'attività aperta.
+La prima ambientazione autonoma è stata generata e aggiunta come fondale di base panoramico, senza personaggi incorporati. L'immagine originale resta intatta come riferimento. Il fondale nuovo è una prima base visiva, non l'ambiente completo: restano da realizzare livelli separati, oggetti in primo piano, collisioni, dettagli interattivi e rifiniture.
 
 Ordine di lavoro:
-1. definire composizione e schermate del supermercato;
-2. produrre un concept ambientale originale coerente con il riferimento;
-3. suddividere il concept in livelli e asset riutilizzabili;
+1. integrare il nuovo fondale panoramico e verificare lo scorrimento orizzontale;
+2. suddividere progressivamente l'ambiente in livelli e asset riutilizzabili;
+3. aggiungere oggetti in primo piano, collisioni e punti di interazione;
 4. verificare scala e leggibilità del Nerd;
-5. integrare collisioni, punti di interazione e percorso;
+5. rifinire le schermate per le quattro aree della missione;
 6. verificare la scena a più risoluzioni;
 7. solo dopo, estendere il lavoro alle altre ambientazioni.
 
