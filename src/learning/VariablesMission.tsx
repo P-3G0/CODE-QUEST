@@ -56,7 +56,7 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
   const [quizIndex, setQuizIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [quizScore, setQuizScore] = useState<number | null>(null);\n  const [answerFeedback, setAnswerFeedback] = useState<string | null>(null);\n  const [answerWasCorrect, setAnswerWasCorrect] = useState(false);
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | undefined>(undefined);
 
@@ -253,13 +253,19 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
             ) : !progress.quizPassed ? (
               quizScore === null ? <>
                 <div className="quiz-meta">DOMANDA {quizIndex + 1} DI {VARIABLES_QUIZ.length}</div>
-                <h3>{VARIABLES_QUIZ[quizIndex].question}</h3>
-                <div className="quiz-options">
-                  {VARIABLES_QUIZ[quizIndex].options.map((option, index) => (
-                    <button key={option} className={selectedAnswer === index ? "quiz-option selected" : "quiz-option"} onClick={() => setSelectedAnswer(index)}>{String.fromCharCode(65 + index)}. {option}</button>
-                  ))}
-                </div>
-                <button className="mission-primary" onClick={submitAnswer} disabled={selectedAnswer === null}>Conferma risposta</button>
+                {answerFeedback ? <>
+                  <h3>{answerWasCorrect ? "Risposta corretta!" : "Rivediamo insieme"}</h3>
+                  <p>{answerFeedback}</p>
+                  <button className="mission-primary" onClick={continueQuiz}>Prossima domanda</button>
+                </> : <>
+                  <h3>{VARIABLES_QUIZ[quizIndex].question}</h3>
+                  <div className="quiz-options">
+                    {VARIABLES_QUIZ[quizIndex].options.map((option, index) => (
+                      <button key={option} className={selectedAnswer === index ? "quiz-option selected" : "quiz-option"} onClick={() => setSelectedAnswer(index)}>{String.fromCharCode(65 + index)}. {option}</button>
+                    ))}
+                  </div>
+                  <button className="mission-primary" onClick={submitAnswer} disabled={selectedAnswer === null}>Conferma risposta</button>
+                </>}
               </> : <>
                 <h3>{quizScore}/10 risposte corrette</h3>
                 <p>{quizScore >= 9 ? "Ottimo lavoro! Il mini-Boss è sbloccato." : "Non hai ancora raggiunto 9/10. Ripassa la lezione e riprova: non perdi XP."}</p>
