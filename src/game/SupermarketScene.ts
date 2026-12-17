@@ -135,7 +135,8 @@ export class SupermarketScene extends Phaser.Scene {
       });
       if (marker) {
         const target = Number(marker.getData("routeIndex"));
-        if (target <= this.routeIndex) this.moveToStop(target);
+        if (target === this.routeIndex) this.openCurrentStop();
+        else if (target < this.routeIndex) this.moveToStop(target);
         else if (target === this.routeIndex + 1) this.moveToStop(target);
         return;
       }
