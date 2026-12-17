@@ -2,6 +2,18 @@
 
 Questa procedura è obbligatoria per sprite, loghi, immagini, audio, video, documenti e altri asset. È coerente con la sezione 21 della [Project Bible](./PROJECT_BIBLE.md).
 
+## Specifica di animazione dei personaggi
+
+Ogni protagonista deve mantenere la stessa identità visiva, proporzioni, dimensioni dei frame e punto di ancoraggio in tutte le animazioni. Il set previsto comprende:
+- idle: 4 frame;
+- camminata: 4 frame;
+- corsa: 4 frame;
+- salto;
+- atterraggio;
+- accovacciamento.
+
+Consegnare sia i frame PNG individuali sia lo sprite sheet/atlas PNG e un manifest JSON che descriva nomi, frame, ordine, velocità e animazioni. Il numero e la disposizione dei frame devono corrispondere al manifest. Gli asset devono avere trasparenza reale e non devono includere fondali opachi. Un concept o una tavola di pose non è uno sprite sheet pronto per l'integrazione.
+
 ## Metodo di trasferimento
 
 1. **PNG e altri file piccoli:** trasferimento diretto tramite Git Blob API.
