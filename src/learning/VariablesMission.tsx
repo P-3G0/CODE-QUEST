@@ -56,7 +56,9 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
   const [quizIndex, setQuizIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [quizScore, setQuizScore] = useState<number | null>(null);\n  const [answerFeedback, setAnswerFeedback] = useState<string | null>(null);\n  const [answerWasCorrect, setAnswerWasCorrect] = useState(false);
+  const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [answerFeedback, setAnswerFeedback] = useState<string | null>(null);
+  const [answerWasCorrect, setAnswerWasCorrect] = useState(false);
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | undefined>(undefined);
 
@@ -115,12 +117,18 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
   });
 
   const completeIntro = () => {
-    setProgress((current) => ({ ...current, introDone: true, xp: Math.max(current.xp, 10) }));
+    const next = { ...progress, introDone: true, xp: Math.max(progress.xp, 10) };
+    setProgress(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    onUnlockRoute(1);
     onClose();
   };
 
   const completeLesson = () => {
-    setProgress((current) => ({ ...current, lessonDone: true, xp: Math.max(current.xp, 25) }));
+    const next = { ...progress, lessonDone: true, xp: Math.max(progress.xp, 25) };
+    setProgress(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    onUnlockRoute(2);
     onClose();
   };
 
