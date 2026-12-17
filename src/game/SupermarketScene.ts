@@ -55,7 +55,7 @@ export function getNextRouteIndex(current: number, direction: -1 | 1): number {
 
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.Physics.Arcade.Sprite;
-  private routeIndex = 0;
+  private routeIndex = 0;\n  private maxUnlockedRoute = 0;
   private routeMarkers: Phaser.GameObjects.Container[] = [];
   private routeLine?: Phaser.GameObjects.Graphics;
   private routeHint?: Phaser.GameObjects.Text;
@@ -142,9 +142,9 @@ export class SupermarketScene extends Phaser.Scene {
       if (!this.isMoving) this.openCurrentStop();
     });
 
-    this.game.events.on("lesson-close-request", this.closeStop, this);
+    this.game.events.on("lesson-close-request", this.closeStop, this);\n    this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off("lesson-close-request", this.closeStop, this);
+      this.game.events.off("lesson-close-request", this.closeStop, this);\n      this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
     });
     this.refreshRouteMarkers();
     this.time.delayedCall(180, () => this.openCurrentStop());
@@ -201,12 +201,17 @@ export class SupermarketScene extends Phaser.Scene {
     });
   }
 
+  private setMaxUnlockedRoute(index: number): void {
+    this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, SUPERMARKET_ROUTE.length - 1);
+    this.refreshRouteMarkers();
+  }
+
   private refreshRouteMarkers(): void {
     this.routeMarkers.forEach((marker, index) => {
       const circle = marker.getAt(0) as Phaser.GameObjects.Arc;
       circle.setFillStyle(index <= this.routeIndex ? 0x087bfa : 0x101a35);
       circle.setStrokeStyle(3, index === this.routeIndex ? 0xd000e8 : 0x00e5f5);
-      marker.setAlpha(index <= this.routeIndex + 1 ? 1 : 0.55);
+      marker.setAlpha(index <= this.maxUnlockedRoute ? 1 : 0.45);
     });
     const stop = SUPERMARKET_ROUTE[this.routeIndex];
     this.routeHint?.setText(
