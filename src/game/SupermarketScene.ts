@@ -59,7 +59,6 @@ export class SupermarketScene extends Phaser.Scene {
   private routeMarkers: Phaser.GameObjects.Container[] = [];
   private routeLine?: Phaser.GameObjects.Graphics;
   private routeHint?: Phaser.GameObjects.Text;
-  private stopPanel?: Phaser.GameObjects.Container;
   private isMoving = false;
   private dialogOpen = false;
   private keys?: {
@@ -143,7 +142,12 @@ export class SupermarketScene extends Phaser.Scene {
       if (!this.isMoving) this.openCurrentStop();
     });
 
+    this.game.events.on("lesson-close-request", this.closeStop, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off("lesson-close-request", this.closeStop, this);
+    });
     this.refreshRouteMarkers();
+    this.time.delayedCall(180, () => this.openCurrentStop());
   }
 
   private createAnimations(): void {
@@ -217,8 +221,10 @@ export class SupermarketScene extends Phaser.Scene {
   private moveToStop(targetIndex: number): void {
     if (!this.player || this.isMoving || this.dialogOpen || targetIndex === this.routeIndex) return;
     if (targetIndex < 0 || targetIndex >= SUPERMARKET_ROUTE.length) return;
-    // The player can only travel to the adjacent stop, never cut across the environment.
-    if (Math.abs(targetIndex - this.routeIndex) !== 1) return;
+    const maxUnlocked = Number(this.game.registry.get("maxRouteIndex") ?? 0);
+    if (targetIndex > maxUnlocked) return;
+    // Forward travel is sequential; revisiting any previously reached stop is allowed.
+    if (targetIndex > this.routeIndex && targetIndex !== this.routeIndex + 1) return;
 
     this.isMoving = true;
     const destination = this.getStopPosition(targetIndex);
@@ -244,31 +250,16 @@ export class SupermarketScene extends Phaser.Scene {
 
   private openCurrentStop(): void {
     if (this.isMoving || this.dialogOpen) return;
-    const stop = SUPERMARKET_ROUTE[this.routeIndex];
     this.dialogOpen = true;
-    const panel = this.add.container(480, 425).setScrollFactor(0).setDepth(1100);
-    const background = this.add.rectangle(0, 0, 770, 120, 0x101a35, 0.97)
-      .setStrokeStyle(3, 0x00e5f5);
-    const title = this.add.text(-365, -48, stop.title, {
-      fontFamily: "monospace", fontSize: "15px", color: "#00e5f5", fontStyle: "bold"
-    });
-    const message = this.add.text(-365, -18, stop.message, {
-      fontFamily: "monospace", fontSize: "12px", color: "#f0f2ff",
-      wordWrap: { width: 730 }, lineSpacing: 4
-    });
-    const close = this.add.text(365, -48, "INVIO / E", {
-      fontFamily: "monospace", fontSize: "10px", color: "#a9a1ff"
-    }).setOrigin(1, 0);
-    panel.add([background, title, message, close]);
-    this.stopPanel = panel;
-    this.routeHint?.setText("TAPPA DIDATTICA · PREMI INVIO O E PER CHIUDERE");
+    const stop = SUPERMARKET_ROUTE[this.routeIndex];
+    this.game.events.emit("lesson-open", { stopId: stop.id });
+    this.routeHint?.setText("ATTIVITÀ DIDATTICA · COMPLETA LA TAPPA PER PROSEGUIRE");
   }
 
   private closeStop(): void {
     if (!this.dialogOpen) return;
-    this.stopPanel?.destroy(true);
-    this.stopPanel = undefined;
     this.dialogOpen = false;
+    this.game.events.emit("lesson-close");
     this.refreshRouteMarkers();
   }
 
