@@ -529,3 +529,26 @@ Ogni futura attività deve:
 Le decisioni possono evolvere, ma solo attraverso una revisione esplicita e tracciabile di questa Bibbia.
 
 **Obiettivo ultimo:** costruire un vero videogioco didattico, divertente e coerente, nel quale il giocatore impara competenze concrete perché le usa per superare missioni e problemi, non perché ha semplicemente letto una lezione o indovinato una risposta.
+
+
+---
+
+## 24. Chiarimento approvato — navigazione guidata nel supermercato
+
+Il committente ha precisato che la priorità assoluta di CODE QUEST è l'insegnamento, non il movimento libero o il gameplay fine a sé stesso. Questa decisione chiarisce e restringe il modello di esplorazione descritto nelle sezioni precedenti.
+
+Per il supermercato e per le prime vertical slice:
+
+- il personaggio **non si muove liberamente** nell'ambiente;
+- segue un percorso definito tra gli scaffali e le aree del supermercato;
+- il percorso è composto da tappe e collegamenti prestabiliti;
+- il giocatore avanza da una tappa alla successiva e può tornare alle tappe già raggiunte;
+- lezioni, esercizi, mini-test e incontri si attivano in punti didattici predisposti;
+- il movimento serve a rendere leggibile e coinvolgente il percorso di apprendimento, non è una meccanica da sviluppare autonomamente;
+- non sono richiesti fisica di movimento libera, collisioni complesse o navigazione open-world.
+
+La prima implementazione può usare spostamenti automatici tra punti fissi, controllati da comandi semplici e touch. La struttura del percorso deve essere configurabile con dati, così da poter aggiungere o riordinare tappe senza riscrivere il sistema di movimento.
+
+**Priorità di prodotto:** chiarezza didattica, accesso immediato alle attività, affidabilità e semplicità di sviluppo. L'atmosfera RPG e la pixel art restano, ma sono al servizio dell'apprendimento.
+
+Questo chiarimento è una decisione approvata dal committente e prevale su qualsiasi interpretazione precedente che richieda movimento libero nel supermercato.
