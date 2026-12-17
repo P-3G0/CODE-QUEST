@@ -66,7 +66,6 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <img className="brand-logo" src={`${import.meta.env.BASE_URL}codequest-logo.png`} alt="CODE QUEST" />
         <div>
           <p className="eyebrow">AVVENTURA · PYTHON</p>
           <h1>CODE QUEST</h1>
