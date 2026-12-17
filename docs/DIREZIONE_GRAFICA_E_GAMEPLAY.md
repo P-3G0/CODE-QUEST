@@ -43,15 +43,16 @@ Esempi di ambientazioni possibili, non ancora una sequenza definitiva:
 
 ## 3. Ciclo didattico obbligatorio per ogni missione
 
-1. **Incontro e contesto:** un personaggio presenta una situazione/problema.
-2. **Esplorazione guidata:** il giocatore raggiunge i punti di interazione previsti.
-3. **Spiegazione:** il tutor insegna il concetto necessario per affrontare il problema.
-4. **Laboratorio:** il giocatore scrive ed esegue codice o svolge l'attività prevista.
-5. **Mini-test:** 10 domande; soglia di superamento 9 risposte corrette su 10.
-6. **Boss tematico:** accessibile esclusivamente dopo il superamento del mini-test. Il boss deve essere coerente sia con l'argomento didattico sia con l'ambiente narrativo.
-7. **Ricompensa e progressione:** XP, abilità/conoscenze acquisite e sblocco della tappa successiva.
+Ogni missione segue una sequenza vincolante. Il briefing è Step 0, esterno agli step didattici.
 
-La priorità è l'apprendimento: il platform è il contenitore ludico e narrativo, non un ostacolo.
+- **Briefing (Step 0):** presenta ambientazione, personaggi, problema e obiettivo; non assegna competenze.
+- **Step 1 — Incontro, lezione e laboratorio:** spiegazione progressiva, esempi guidati e laboratorio collegato al mondo.
+- **Step 2 — Ortofrutta / verifica di comprensione:** 10 esercizi, soglia minima 9/10; in caso di esito insufficiente, ripasso mirato e nuovo tentativo con esercizi differenti.
+- **Step 3 — Terminale / scrittura autonoma:** lezione su come tradurre un problema in codice; pulsante «Ho capito»; editor vuoto, senza soluzione o codice precompilato; problema nuovo e contestuale; valutazione oggettiva e indizi progressivi senza rivelare la soluzione.
+- **Step 4 — Direttore / mini-Boss:** accessibile solo dopo il superamento degli Step 2 e 3; problema nuovo che integra tutte le competenze della missione corrente.
+- **Fine del livello — Boss finale:** distinto dai mini-Boss, verifica in modo integrato tutti gli argomenti del livello.
+
+La progressione adattiva può evitare la ripetizione della lezione ordinaria solo sulla base di evidenze oggettive; non consente di saltare prerequisiti o prove pratiche non dimostrati. La priorità è l'apprendimento: il platform è il contenitore ludico e narrativo, non un ostacolo.
 
 ## 4. Personaggi e narrazione
 
