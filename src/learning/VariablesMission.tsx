@@ -301,7 +301,7 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
 
         <footer className="mission-footer">
           <span>XP: {progress.xp}/100</span>
-          <span>Oggetto: {progress.bossDone ? "Variabili Python" : "Non ancora acquisito"}</span>
+          <span>Oggetto: {progress.quizPassed ? "Variabili Python" : "Non ancora acquisito"}</span>
         </footer>
       </div>
     </section>
