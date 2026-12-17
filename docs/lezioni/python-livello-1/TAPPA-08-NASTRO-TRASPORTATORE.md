@@ -117,7 +117,9 @@ for numero in range(3):
 **Output atteso:**
 
 ~~~text
-Etichetta (3 righe)
+Etichetta
+Etichetta
+Etichetta
 ~~~
 
 ### Laboratorio B — Semi-guidato: Semi-guidato — Conteggio da 1 a 5
@@ -396,16 +398,69 @@ A. Include 5 · B. Produce cinque valori da 0 a 4 · C. Produce sei valori · D.
 
 **Sblocco:** soltanto dopo il superamento del mini-test con almeno 9/10 e l'acquisizione dell'oggetto-conoscenza **Interruttore del Ciclo**.
 
-**Sfida applicata:** il giocatore deve correggere un programma del reparto che utilizza in modo errato il concetto della tappa. La prova deve richiedere una modifica reale del codice e un'esecuzione con dati forniti dal gioco.
+### Situazione
 
-**Criteri di vittoria:**
-- programma eseguito senza errori;
-- uso corretto del concetto appena studiato;
-- risultato conforme ai valori attesi su almeno tre casi di prova;
-- almeno un caso limite coerente con la lezione;
-- nessuna dipendenza da valori fissi quando i dati del test cambiano.
+Il nastro deve contare cinque confezioni, ma il ciclo si ferma troppo presto. Il contatore del secondo nastro, invece, non viene aggiornato e rischia di non terminare.
 
-**Recupero:** indizio sul primo errore, suggerimento più preciso, spiegazione completa e nuova prova equivalente con dati diversi. Nessuna perdita di XP, oggetti o progressi.
+### Codice difettoso
+
+```python
+# Primo nastro: deve contare da 1 a 5 inclusi
+for numero in range(1, 5):
+    print(numero)
+
+# Secondo nastro: deve contare da 1 a 3
+contatore = 1
+while contatore <= 3:
+    print(contatore)
+```
+
+### Consegna
+
+Correggi entrambi i cicli:
+- il ciclo for deve stampare i numeri da 1 a 5 inclusi;
+- il ciclo while deve stampare 1, 2 e 3 e poi terminare;
+- non sostituire i cicli con righe print() scritte una per una.
+
+### Output atteso
+
+```text
+1
+2
+3
+4
+5
+1
+2
+3
+```
+
+### Casi di prova
+
+Il runner deve ripetere il test con limiti diversi forniti dal gioco:
+- for: inizio 1, limite finale incluso 4; output 1, 2, 3, 4;
+- for: inizio 2, limite finale incluso 6; output 2, 3, 4, 5, 6;
+- while: contatore iniziale 1, limite 3; output 1, 2, 3;
+- while: contatore iniziale 2, limite 4; output 2, 3, 4.
+
+Il runner applica un timeout: un ciclo che non termina viene interrotto e segnalato come fallimento, senza bloccare la sessione.
+
+### Valutazione deterministica
+
+La vittoria richiede tutti i criteri:
+- entrambi i tipi di ciclo sono utilizzati;
+- gli estremi inclusivi richiesti sono rispettati;
+- il contatore del while viene aggiornato nel corpo;
+- tutti i casi terminano entro il timeout;
+- gli output corrispondono alle sequenze attese.
+
+### Recupero
+
+- Manca l'ultimo numero: indizio sul limite esclusivo di range().
+- Il while non termina: indizio sulla variabile che deve cambiare.
+- Output duplicato o incompleto: indicare la prima posizione divergente.
+
+Dopo la spiegazione, proporre limiti differenti. Nessuna perdita di XP, oggetti o progressi.
 
 **Ricompensa:** oggetto-conoscenza **Interruttore del Ciclo**; XP da definire nel bilanciamento generale; sblocco della tappa successiva.
 
