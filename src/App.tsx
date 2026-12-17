@@ -18,6 +18,7 @@ export default function App() {
 
   const updateShelfTotal = useCallback((value: string) => {
     setShelfTotal(value);
+    gameRef.current?.events.emit("price-updated", value);
   }, []);
 
   const closeMission = useCallback(() => {
