@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
-const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
+const WORLD_BACKGROUND = `${ASSET_BASE}Supermercato pixel art rétro 16-bit.png`;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 
 type RouteStop = {
