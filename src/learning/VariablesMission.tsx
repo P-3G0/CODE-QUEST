@@ -271,12 +271,14 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
           <button className="mission-close" type="button" onClick={onClose} aria-label="Chiudi attività">×</button>
         </header>
 
-        <div className="mission-progress" aria-label="Progressione missione">
+        {progress.briefingDone && (
+          <div className="mission-progress" aria-label="Progressione missione">
           <span className={progress.lessonLabDone ? "done" : activeStep === 1 ? "active" : ""}>1 Lezione + laboratorio</span>
           <span className={progress.exercisePassed ? "done" : activeStep === 2 ? "active" : ""}>2 Esercizi 9/10</span>
           <span className={progress.autonomousCodePassed ? "done" : activeStep === 3 ? "active" : ""}>3 Codice autonomo</span>
           <span className={progress.bossDone ? "done" : activeStep === 4 ? "active" : ""}>4 Mini-Boss</span>
-        </div>
+          </div>
+        )}
 
         {showLocked ? (
           <div className="mission-content">
