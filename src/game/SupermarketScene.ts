@@ -112,7 +112,7 @@ export class SupermarketScene extends Phaser.Scene {
       this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)
         .on("down", () => this.moveAlongRoute(1));
       this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E)
-        .on("down", () => this.openCurrentStop());
+        .on("down", () => this.dialogOpen ? this.closeStop() : this.openCurrentStop());
     }
 
     this.routeHint = this.add.text(480, 500, "TAPPA 1/4 · PREMI → PER AVANZARE · INVIO PER INTERAGIRE", {
@@ -131,7 +131,7 @@ export class SupermarketScene extends Phaser.Scene {
       }
       const marker = this.routeMarkers.find((item) => {
         const bounds = item.getBounds();
-        return bounds.contains(pointer.x, pointer.y);
+        return bounds.contains(pointer.worldX, pointer.worldY);
       });
       if (marker) {
         const target = Number(marker.getData("routeIndex"));
