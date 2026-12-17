@@ -115,16 +115,18 @@ Ogni materia ha un percorso composto da livelli. Ogni livello contiene più argo
 
 ### Ciclo obbligatorio di una tappa
 
-1. Esplorazione guidata fino al punto d'interesse.
-2. Incontro con un personaggio che introduce l'argomento.
-3. Lezione interattiva: breve introduzione, spiegazione, esempio pratico.
-4. Domande progressive per verificare la comprensione.
-5. Esercizio pratico, con codice da scrivere ed eseguire quando pertinente.
-6. Feedback sugli errori e suggerimenti graduali.
-7. Mini-test conclusivo.
-8. Solo dopo il superamento del mini-test, acquisizione dell'oggetto che rappresenta la conoscenza.
-9. Accesso al mini-Boss relativo all'argomento.
-10. Superamento della sfida e avanzamento alla tappa successiva.
+1. Verifica dei prerequisiti della tappa.
+2. Diagnostica iniziale delle competenze già possedute, con domande e prova pratica quando pertinente.
+3. Se la diagnostica non dimostra la padronanza, esplorazione guidata fino al punto d'interesse, incontro con il personaggio, lezione interattiva, esempio pratico e laboratorio.
+4. Feedback sugli errori e suggerimenti graduali.
+5. Verifica conclusiva: mini-test di 10 domande (almeno 9/10) e prova pratica con criteri oggettivi quando pertinente.
+6. Solo dopo la dimostrazione della competenza, acquisizione dell'oggetto che rappresenta la conoscenza.
+7. Accesso al mini-Boss relativo all'argomento.
+8. Superamento della sfida e avanzamento alla tappa successiva.
+
+La diagnostica può evitare la ripetizione della lezione e degli esercizi già padroneggiati, ma non può assegnare una competenza sulla base della sola autovalutazione o di una dichiarazione del giocatore. Deve produrre evidenze verificabili. Per mantenere uniformi gli standard, la diagnostica deve coprire gli stessi obiettivi e rispettare la stessa soglia del mini-test ordinario; le abilità pratiche essenziali devono essere dimostrate con una prova eseguibile o equivalente. Se la diagnostica è superata, la tappa è considerata appresa, l'oggetto-conoscenza viene assegnato e il mini-Boss resta da superare prima di avanzare.
+
+Il percorso guidato mantiene l'ordine predefinito delle tappe. Una tappa successiva può essere diagnosticata o sbloccata soltanto quando i suoi prerequisiti risultano già dimostrati. Il giocatore può tornare alle tappe già raggiunte senza perdere progressi.
 
 Gli oggetti raccolti non sono semplici bonus: rappresentano l'acquisizione di un argomento o di una competenza.
 
@@ -191,12 +193,15 @@ Le difficoltà hanno nomi ludici, approvati per il progetto:
 
 All'inizio il giocatore svolge un test di ingresso. Se dimostra già competenze di livello medio, può iniziare direttamente da **Modalità provvisoria**, con l'evoluzione del personaggio coerente con il livello raggiunto. Le competenze precedenti possono comunque essere verificate.
 
-Se durante il percorso emerge che un argomento precedente non è più padroneggiato:
-- il giocatore resta al livello attuale;
-- affronta una missione di recupero prima di proseguire;
-- non perde XP, oggetti o livelli già conquistati.
+Nel percorso di una materia, la progressione guidata segue l'ordine didattico predefinito, ma non obbliga a ripetere lezioni già padroneggiate:
+- prima di ogni tappa viene verificato che i prerequisiti siano dimostrati;
+- una diagnostica oggettiva può riconoscere una competenza già acquisita e sostituire la lezione ordinaria;
+- la diagnostica deve rispettare gli stessi obiettivi e la stessa soglia del mini-test ordinario, includendo una prova pratica per le abilità operative;
+- superata la diagnostica, il giocatore acquisisce l'oggetto-conoscenza e affronta il mini-Boss della tappa;
+- se la diagnostica evidenzia lacune, il tutor propone la lezione e il recupero mirato sugli obiettivi non padroneggiati;
+- una competenza non dimostrata resta un prerequisito da recuperare prima di procedere oltre.
 
-Il percorso è comune, ma adattivo: chi dimostra maggiore padronanza riceve sfide più impegnative; chi incontra difficoltà riceve spiegazioni e rinforzi. Gli standard di apprendimento e le soglie di superamento restano invariati.
+Il percorso è comune negli obiettivi e adattivo nelle attività. Chi dimostra maggiore padronanza riceve meno ripetizione e sfide adeguate; chi incontra difficoltà riceve spiegazioni, esercizi e rinforzi. Gli standard di apprendimento, le prove pratiche e le soglie di superamento restano invariati. Nessun errore comporta perdita di XP, oggetti o livelli già conquistati.
 
 ## 8. Tutor didattico
 
@@ -240,7 +245,7 @@ Ogni materia avrà il proprio percorso, livelli, ambientazioni coerenti, persona
 - Power BI;
 - Intelligenza Artificiale.
 
-I percorsi sono separati ma interconnessi. I prerequisiti sono intelligenti: il tutor valuta le competenze, suggerisce percorsi alternativi, evita lezioni già padroneggiate e propone recuperi quando rileva lacune. Non deve imporre sempre una sequenza rigida.
+I percorsi sono separati ma interconnessi. I prerequisiti sono intelligenti: il tutor valuta le competenze con prove oggettive, evita lezioni già padroneggiate e propone recuperi mirati quando rileva lacune. L'ordine didattico predefinito resta la guida del percorso; le tappe possono essere superate senza ripetere la lezione soltanto quando prerequisiti e competenze sono stati dimostrati. Non si possono saltare competenze richieste sulla sola base di una scelta o autovalutazione.
 
 ### Modalità Avventura
 
