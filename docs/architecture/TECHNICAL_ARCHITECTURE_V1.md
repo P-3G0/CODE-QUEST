@@ -18,7 +18,7 @@ La prima vertical slice comprende soltanto il Nerd, il supermercato 16-bit e il 
 | Linguaggio applicazione | TypeScript | Tipi statici e manutenzione del codice condiviso. |
 | UI e navigazione | React | Ecosistema maturo per interfaccia, accessibilità e localizzazione. |
 | Build e sviluppo | Vite | Toolchain leggera, rapida e senza servizio proprietario obbligatorio. |
-| Motore 2D | Phaser 3 | Motore HTML5 2D adatto a scene top-down, input, animazioni, tilemap e camera. |
+| Motore 2D | Phaser 4.3.0 (da validare con una scena prototipo) | Motore HTML5 2D adatto a scene top-down, input, animazioni, tilemap e camera. |
 | Runtime Python | Pyodide in Web Worker dedicato | Esegue Python nel browser senza server di esecuzione a pagamento e senza inviare il codice dell'utente al backend. |
 | Backend API | Python + FastAPI | API tipizzate, riuso del linguaggio Python e separazione netta dalla UI. |
 | Database | PostgreSQL | Open source, transazionale, adatto a profili, progressi e salvataggi. |
@@ -45,6 +45,8 @@ L'applicazione è divisa in moduli con contratti espliciti:
 - **Save/Sync:** salvataggio automatico, ripresa e sincronizzazione profilo.
 - **Localization:** italiano e inglese per ogni testo, contenuto e feedback.
 - **API & Persistence:** autenticazione, profili, progressi, contenuti e salvataggi.
+
+Riferimenti di verifica iniziale: [Phaser 4.3.0](https://phaser.io/download/release/v4.3.0) e [licenza MIT di Phaser](https://phaser.io/download). Per Pyodide consultare la [documentazione stabile](https://pyodide.org/en/stable/) e la guida ufficiale all'[uso in Web Worker](https://pyodide.org/en/stable/usage/webworker.html). Questi riferimenti sono un punto di partenza, non sostituiscono il controllo di licenze e compatibilità di tutte le dipendenze.
 
 Il motore di gioco non decide se una competenza è acquisita. Riceve eventi di dominio validati dal Learning/Assessment Engine. Il rendering non contiene regole didattiche o di valutazione.
 
@@ -197,7 +199,7 @@ Non si salta alla fase successiva se i gate della fase corrente non sono verdi. 
 
 ## 13. Decisioni ancora aperte
 
-1. Confermare il proof-of-concept di Phaser + React + Pyodide prima di adottarlo definitivamente.
+1. Confermare il proof-of-concept di Phaser 4.3.0 + React + Pyodide prima di adottarlo definitivamente.
 2. Verificare tecnicamente l'isolamento del runner Python; è un blocco di sicurezza.
 3. Definire hosting e dominio solo dopo aver misurato i requisiti: la soluzione deve restare distribuibile con Docker e senza provider obbligatorio.
 4. Definire il formato finale dei contenuti e il versionamento dei pacchetti didattici.
