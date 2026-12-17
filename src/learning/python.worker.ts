@@ -31,6 +31,7 @@ const workerScope = self as unknown as {
 workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
   try {
     const pyodide = await getRuntime();
+    workerScope.postMessage({ ready: true });
     const wrappedCode = [
       "import io, sys",
       "__cq_output = io.StringIO()",
