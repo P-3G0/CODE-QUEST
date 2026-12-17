@@ -25,6 +25,7 @@ type Props = {
 };
 
 type PythonResult = { ok: true; output: string } | { ok: false; error: string };
+type PythonWorkerMessage = PythonResult | { ready: true };
 
 const STORAGE_KEY = "code-quest:variables-mission:v1";
 const DEFAULT_PROGRESS: Progress = {
@@ -86,7 +87,19 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
     setRunning(true);
     setRuntimeError("");
     setOutput("");
-    worker.onmessage = (event: MessageEvent<PythonResult>) => {
+    worker.onmessage = (event: MessageEvent<PythonWorkerMessage>) => {
+      if ("ready" in event.data) {
+        if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = window.setTimeout(() => {
+          worker.terminate();
+          workerRef.current = null;
+          setRunning(false);
+          const error = "Il codice ha superato il limite di 10 secondi. Controlla eventuali cicli che non terminano.";
+          setRuntimeError(error);
+          resolve({ ok: false, error });
+        }, 10000);
+        return;
+      }
       if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
       setRunning(false);
       const result = event.data;
@@ -109,10 +122,10 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
       worker.terminate();
       workerRef.current = null;
       setRunning(false);
-      const error = "Il codice ha superato il limite di 10 secondi. Controlla eventuali cicli che non terminano.";
+      const error = "Il motore Python non ha completato il caricamento entro 30 secondi.";
       setRuntimeError(error);
       resolve({ ok: false, error });
-    }, 10000);
+    }, 30000);
     worker.postMessage({ code });
   });
 
