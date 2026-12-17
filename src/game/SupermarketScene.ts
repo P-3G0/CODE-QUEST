@@ -140,6 +140,10 @@ export class SupermarketScene extends Phaser.Scene {
         this.closeDialog();
         return;
       }
+      if (this.nearbyInteraction) {
+        this.openDialog(this.nearbyInteraction);
+        return;
+      }
       this.touchTarget = new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
     });
   }
@@ -240,7 +244,7 @@ export class SupermarketScene extends Phaser.Scene {
     if (!this.player) return;
     if (this.dialogOpen) {
       this.player.setVelocity(0, 0);
-      if (Phaser.Input.Keyboard.JustDown(this.interactKey!)) this.closeDialog();
+      if (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey)) this.closeDialog();
       return;
     }
 
