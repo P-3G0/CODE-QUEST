@@ -93,7 +93,7 @@ Se il mini-test non viene superato, il giocatore svolge un ripasso mirato e rice
 - **Laboratorio:** chiedere quantità e nome prodotto, convertire la quantità e visualizzare un riepilogo.
 - **Prova pratica:** il programma usa il valore realmente inserito, non un valore scritto in anticipo nel codice.
 - **Oggetto-conoscenza:** Microfono Interattivo.
-- **Mini-Boss:** Il Cliente Impaziente, che invia risposte in formati inattesi e costringe il giocatore a trattare correttamente l'input.
+- **Mini-Boss:** Il Cliente Impaziente, che inserisce dati numerici come testo: il giocatore deve acquisirli e convertirli correttamente prima di usarli.
 
 ### Tappa 5 — La cassa calcolatrice
 
