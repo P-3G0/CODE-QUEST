@@ -78,9 +78,10 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 2. Quale parte rappresenta il testo da visualizzare in `print("Latte")`?  
    A. `print` · B. Le parentesi · C. `"Latte"` · D. Il punto  
    **Corretta: C.**
-3. Quale riga è sintatticamente corretta?  
+3. Quale riga richiama correttamente la funzione incorporata di Python per stampare il testo?  
    A. `print("Riso")` · B. `print("Riso)` · C. `Print("Riso")` · D. `print Riso)`  
    **Corretta: A.**
+   **Nota:** `Print("Riso")` è sintatticamente analizzabile come chiamata a un identificatore, ma non richiama la funzione incorporata `print`; se `Print` non è definito, produce un errore. La domanda non deve quindi chiedere genericamente quale riga è sintatticamente corretta.
 4. Che cosa produce `print("Pane")` seguito da `print("Pasta")`?  
    A. Una riga · B. Due righe, Pane e Pasta · C. Nessun output · D. Un errore  
    **Corretta: B.**
@@ -210,11 +211,12 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 
 ### Prova pratica — Classifica i dati del fornitore
 
-**Consegna:** definire variabili per nome prodotto, quantità testuale, prezzo testuale e disponibilità. Usare `type()` per riconoscere i tipi; convertire quantità con `int()`, prezzo con `float()` e, in un caso separato, un numero in testo con `str()`. Stampare un riepilogo leggibile.
+**Consegna:** definire variabili per nome prodotto, quantità testuale, prezzo testuale e disponibilità. Usare `type()` per riconoscere i tipi; convertire quantità con `int()`, prezzo con `float()` e, in un caso separato, un numero in testo con `str()`. La disponibilità è un valore booleano (per esempio `True`); il runner deve provare anche `False`. Stampare un riepilogo leggibile.
 
 **Criteri obbligatori:**
-- riconosce correttamente `str`, `int`, `float`, `bool`;
+- riconosce correttamente `str`, `int`, `float`, `bool`, incluso il tipo del valore di disponibilità;
 - usa `type()` su valori pertinenti;
+- distingue i due valori booleani `True` e `False`;
 - converte quantità e prezzo nel tipo richiesto;
 - il riepilogo usa i valori convertiti, non le stringhe originali;
 - non nasconde conversioni incompatibili con codice non ancora studiato.
@@ -316,7 +318,7 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 
 ### Prova pratica — Ripara la cassa
 
-**Consegna:** ricevere prezzo unitario, quantità e budget. Calcolare totale, resto del budget e quante unità intere si possono acquistare in un caso di divisione intera; mostrare anche il resto della divisione. I dati sono numerici e compatibili.
+**Consegna:** il runner fornisce prezzo unitario positivo, quantità intera e budget. Calcolare: (1) il totale della richiesta con `prezzo * quantita`; (2) il budget residuo dopo la richiesta con `budget - totale`; (3) quante unità intere si possono acquistare con tutto il budget usando `budget // prezzo`; (4) il denaro che resta dopo aver acquistato quel numero massimo di unità usando `budget % prezzo`. Il runner simula gli eventuali input; non è richiesta interazione da tastiera reale. I dati sono numerici e compatibili.
 
 **Criteri obbligatori:**
 - usa correttamente `*` per il totale;
@@ -416,13 +418,13 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 9. Se `prezzo = 10`, quale condizione include esattamente 10 nella fascia promozionale?  
    A. `prezzo < 10` · B. `prezzo <= 10` · C. `prezzo > 10` · D. `prezzo != 10`  
    **Corretta: B.**
-10. Che cosa succede se il corpo di un `if` non è indentato correttamente?  
-    A. Python può segnalare un errore o interpretare diversamente il blocco · B. Il codice viene corretto automaticamente · C. Il blocco diventa un commento · D. La condizione diventa True  
+10. Che cosa accade se il corpo di un `if` non è indentato nel modo richiesto dalla sintassi Python?  
+    A. Python segnala un errore di indentazione · B. Il codice viene corretto automaticamente · C. Il blocco diventa un commento · D. La condizione diventa True  
     **Corretta: A.**
 
 ### Prova pratica — Apri la porta corretta
 
-**Consegna:** classificare una quantità di magazzino in tre stati: esaurito, scorta bassa, scorta sufficiente. Le soglie sono fornite dal gioco e includono il valore esattamente uguale a ciascuna soglia. Usare `if`, `elif`, `else`.
+**Consegna:** classificare una quantità intera non negativa in tre stati: esaurito se è 0; scorta bassa se è compresa tra 1 e 4; scorta sufficiente se è almeno 5. Usare `if`, `elif`, `else`. Le soglie sono fisse e dichiarate nella consegna.
 
 **Criteri obbligatori:**
 - tutti e tre i rami sono presenti e raggiungibili;
@@ -431,7 +433,7 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 - indentazione corretta e programma eseguibile;
 - output corretto su almeno quattro casi.
 
-**Casi nascosti:** quantità negativa, zero, appena sotto soglia, uguale alla soglia e sopra soglia. La gestione di quantità negative deve seguire la regola esplicitata nella consegna, senza introdurre eccezioni.  
+**Casi di test:** quantità 0, 1, 4, 5 e 6. Il contratto della prova esclude quantità negative: non si valuta qui la loro gestione.  
 **Lacune:** rami invertiti, soglie non inclusive, else mancante, indentazione errata.
 
 ---
@@ -528,7 +530,7 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 
 ### Prova pratica — Riordina lo scaffale
 
-**Consegna:** ricevere una lista iniziale; sostituire l'elemento indicato usando l'indice corretto; aggiungere un prodotto con `append()`; stampare la lunghezza finale e poi ogni elemento in ordine con `for`.
+**Consegna:** ricevere una lista iniziale; sostituire l'elemento indicato usando l'indice corretto; aggiungere un prodotto in fondo con `append()`; stampare la lunghezza finale e poi ogni elemento in ordine con `for`. Il nome della variabile che contiene la lista è libero: il runner valuta il comportamento, non un identificatore arbitrario.
 
 **Criteri obbligatori:**
 - usa correttamente l'indice a partire da zero;
@@ -682,7 +684,26 @@ Le prove pratiche richiedono un runner Python affidabile e isolato. Prima dell'i
 - [ ] È prevista equivalenza didattica inglese/italiano.
 - [ ] Il syllabus e le dieci tappe sono approvati prima dell'implementazione.
 
-## 19. Stato e decisioni aperte
+## 19. Esito della revisione critica
+
+La revisione ha individuato e corretto questi punti:
+- **Tappa 1, quesito 3:** la formulazione iniziale chiedeva quale riga fosse “sintatticamente corretta”, ma anche `Print("Riso")` è sintatticamente analizzabile; ora si verifica il richiamo corretto della funzione incorporata `print`.
+- **Tappa 3, prova pratica:** era richiesto di riconoscere `bool`, ma non erano garantiti test per entrambi i valori; ora il runner deve verificare sia `True` sia `False`.
+- **Tappa 5, prova pratica:** “resto del budget” e divisione intera erano interpretabili in più modi; ora sono specificate le quattro formule e il significato dei risultati.
+- **Tappa 7, prova pratica:** le fasce di scorta erano indefinite; ora le soglie e i casi di test sono espliciti.
+- **Tappa 7, quesito 10:** la formulazione mescolava errore di indentazione e comportamento logico inatteso; ora misura l'errore sintattico di indentazione.
+- **Tappa 9, prova pratica:** è stato chiarito che il nome della variabile lista non è vincolante, mentre `append()` resta richiesto perché è l'abilità specifica della tappa.
+
+### Limiti ancora aperti prima della produzione
+1. **Banca insufficiente:** il documento contiene soltanto 10 domande per tappa. Non è possibile garantire tentativi successivi senza ripetizioni finché non vengono create e validate varianti equivalenti. La selezione casuale da una banca più ampia è un requisito futuro, non una capacità già disponibile.
+2. **Copertura e bilanciamento:** serve una matrice domanda-obiettivo e una verifica indipendente che ogni domanda abbia una sola risposta corretta.
+3. **Prove pratiche:** i criteri sono più precisi, ma il validatore non è implementato né testato. Deve accettare soluzioni equivalenti e non basarsi sulla ricerca di parole nel codice.
+4. **Contratto del runner:** vanno definiti input, dati iniziali, output atteso, timeout, limiti di risorse e tolleranza numerica per i float.
+5. **Sicurezza:** l'isolamento del codice è bloccante; non basta eseguire il codice in un normale processo client/server senza sandbox adeguata.
+6. **Prerequisiti adattivi:** le evidenze di padronanza devono essere versionate. Modifiche future ai criteri non devono cancellare automaticamente progressi validamente acquisiti.
+7. **Equivalenza linguistica:** la versione inglese non è stata prodotta né confrontata per equivalenza didattica.
+
+## 20. Stato e decisioni aperte
 
 Questo documento definisce una prima specifica completa delle diagnostiche, ma **non dichiara le diagnostiche pronte per la produzione**.
 
