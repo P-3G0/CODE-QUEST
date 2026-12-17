@@ -157,8 +157,11 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
 
   const submitAnswer = () => {
     if (selectedAnswer === null) return;
+    const question = VARIABLES_QUIZ[quizIndex];
     const updated = [...answers, selectedAnswer];
     setAnswers(updated);
+    setAnswerFeedback(question.explanation);
+    setAnswerWasCorrect(selectedAnswer === question.correctIndex);
     setSelectedAnswer(null);
     if (quizIndex === VARIABLES_QUIZ.length - 1) {
       const score = scoreQuiz(updated);
@@ -166,9 +169,12 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
       if (passedVariablesQuiz(updated)) {
         setProgress((current) => ({ ...current, quizPassed: true, xp: Math.max(current.xp, 60) }));
       }
-    } else {
-      setQuizIndex((current) => current + 1);
     }
+  };
+
+  const continueQuiz = () => {
+    setAnswerFeedback(null);
+    setQuizIndex((current) => current + 1);
   };
 
   const retryQuiz = () => {
@@ -176,6 +182,7 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
     setAnswers([]);
     setSelectedAnswer(null);
     setQuizScore(null);
+    setAnswerFeedback(null);
   };
 
   const runBoss = async () => {
