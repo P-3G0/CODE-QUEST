@@ -412,7 +412,15 @@ La diagnostica di una tappa non può essere usata per aggirare i prerequisiti: i
 7. Per classificare prima scorta nulla, poi scorta bassa, poi scorta normale, quale ordine è più sicuro?  
    A. Condizione generale prima, specifica dopo · B. Condizione più specifica prima, poi le altre · C. Ordine casuale · D. Solo else  
    **Corretta: B.**
-8. Con `q = 3`, quale messaggio viene selezionato dal codice `if q == 0: print("esaurito") elif q < 5: print("basso") else: print("sufficiente")`?  
+8. Considera il seguente codice con `q = 3`. Quale messaggio viene stampato?
+   ```python
+   if q == 0:
+       print("esaurito")
+   elif q < 5:
+       print("basso")
+   else:
+       print("sufficiente")
+   ```
    A. `esaurito` · B. `basso` · C. `sufficiente` · D. Nessun messaggio  
    **Corretta: B.**
 9. Se `prezzo = 10`, quale condizione include esattamente 10 nella fascia promozionale?  
