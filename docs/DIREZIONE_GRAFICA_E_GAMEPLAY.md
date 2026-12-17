@@ -5,9 +5,9 @@
 
 ## 1. Identità visiva
 
-CODE QUEST adotta come direzione ufficiale una grafica **pixel art rétro 16-bit**, ispirata all'immagine di esempio del supermercato già presente nel repository.
+CODE QUEST adotta come direzione ufficiale una grafica **pixel art rétro 16-bit**, corrispondente alle due scene del supermercato approvate dall'utente e registrate in `docs/APPROVED_SUPERMARKET_SCENES.md`.
 
-L'immagine originale del supermercato è un **riferimento artistico da preservare**, non l'ambientazione definitiva da lasciare semplicemente sotto gli elementi di gioco. Le ambientazioni effettive devono essere progettate e realizzate appositamente sulla sua base.
+Le due immagini approvate sono le ambientazioni effettive da integrare nel gioco: Scena 01 (ingresso, ortofrutta, scaffali, ufficio e casse) e Scena 02 (reparti, insegne sospese, carrelli, frigoriferi e ufficio). Non sono semplici riferimenti da reinterpretare. Devono essere conservate e caricate come asset originali, senza sostituirle con primitive o grafica generica.
 
 Caratteristiche da mantenere:
 - pixel art 2D rétro, colorata e dettagliata;
@@ -67,7 +67,7 @@ La progressione adattiva può evitare la ripetizione della lezione ordinaria sol
 - Non cancellare o sovrascrivere l'immagine originale di esempio del supermercato.
 - Conservare sprite e loghi approvati.
 - Le nuove ambientazioni devono essere asset di gioco autonomi, creati appositamente sulla base della direzione artistica approvata.
-- Non usare l'immagine di riferimento come sfondo definitivo di tutte le schermate.
+- Usare le due scene approvate come ambientazioni effettive nelle rispettive aree, senza duplicarle sotto altri fondali.
 - Evitare di mostrare la stessa immagine di riferimento come livello separato sotto o dietro una scena che dovrebbe avere una propria ambientazione.
 - Ogni asset nuovo deve essere verificato nel contesto reale del gioco prima di essere considerato completato.
 
@@ -83,8 +83,8 @@ Una schermata è accettabile quando:
 
 ## 7. Applicazione alla versione corrente
 
-La prima vertical slice resta il supermercato e il tema Python — variabili. Il fondale panoramico dedicato `public/assets/worlds/supermarket/supermarket_gameplay.jpg` (1536 × 614 px) è già integrato e caricato dalla scena Phaser nel branch `reboot/clean-foundation`; l'immagine di esempio originale resta preservata esclusivamente come riferimento artistico. Il protagonista, il percorso guidato e le interazioni didattiche sono elementi separati dal fondale.
+La prima vertical slice resta il supermercato e il tema Python — variabili. La Scena 01 è attualmente collegata a `src/game/SupermarketScene.ts` tramite `public/assets/worlds/supermarket/supermarket_gameplay.jpg`. La Scena 02, ricevuta come `1000235960.png`, è registrata nel documento `docs/APPROVED_SUPERMARKET_SCENES.md`, ma il relativo file binario deve ancora essere caricato in `public/assets/worlds/supermarket/supermarket_scene_02.png` e collegato alla scena Phaser.
 
-L'integrazione del fondale è verificata dalla build e dai test automatici. Non equivale ancora al completamento dell'ambiente multilivello: restano da verificare la resa visiva reale su desktop e smartphone e da aggiungere progressivamente arredi in primo piano, collisioni e oggetti interattivi autonomi.
+La prima scena è quindi già presente nel codice, ma il mondo non è completo: il caricamento della seconda immagine e la verifica visiva di entrambe su desktop e smartphone restano obbligatori. Protagonista, percorso guidato e interazioni didattiche restano livelli separati.
 
 Questa direzione non autorizza a modificare o cancellare gli altri asset approvati, né a fondere il branch di lavoro in `main` senza verifica e approvazione.
