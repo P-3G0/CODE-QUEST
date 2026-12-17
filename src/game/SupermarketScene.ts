@@ -60,6 +60,7 @@ export class SupermarketScene extends Phaser.Scene {
   private routeMarkers: Phaser.GameObjects.Container[] = [];
   private routeLine?: Phaser.GameObjects.Graphics;
   private routeHint?: Phaser.GameObjects.Text;
+  private priceTag?: Phaser.GameObjects.Text;
   private isMoving = false;
   private dialogOpen = false;
   private keys?: {
@@ -96,6 +97,7 @@ export class SupermarketScene extends Phaser.Scene {
 
     this.createAnimations();
     this.drawGuidedRoute();
+    this.priceTag = this.add.text(offsetX + width * 0.585, offsetY + height * 0.625, "TOTALE: --", {\n      fontFamily: "monospace", fontSize: "11px", color: "#00e5f5",\n      backgroundColor: "#101a35", padding: { x: 7, y: 5 }\n    }).setDepth(900);
 
     const first = this.getStopPosition(0);
     this.player = this.physics.add.sprite(first.x, first.y, "nerd", 0);
@@ -145,9 +147,11 @@ export class SupermarketScene extends Phaser.Scene {
 
     this.game.events.on("lesson-close-request", this.closeStop, this);
     this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
+    this.game.events.on("price-updated", this.updatePriceTag, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off("lesson-close-request", this.closeStop, this);
       this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
+      this.game.events.off("price-updated", this.updatePriceTag, this);
     });
     this.refreshRouteMarkers();
     this.time.delayedCall(180, () => this.openCurrentStop());
@@ -204,7 +208,7 @@ export class SupermarketScene extends Phaser.Scene {
     });
   }
 
-  private setMaxUnlockedRoute(index: number): void {
+  private updatePriceTag(value: string): void {\n    this.priceTag?.setText(value === "—" ? "TOTALE: --" : `TOTALE €${value}`);\n  }\n\n  private setMaxUnlockedRoute(index: number): void {
     this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, SUPERMARKET_ROUTE.length - 1);
     this.refreshRouteMarkers();
   }
