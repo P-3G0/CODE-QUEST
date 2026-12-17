@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
-const WORLD_BACKGROUND = `${ASSET_BASE}Supermercato%20pixel%20art%20r%C3%A9tro%2016-bit.png`;
+const WORLD_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_background.png`;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 
 type RouteStop = {
@@ -17,32 +17,32 @@ type RouteStop = {
 export const SUPERMARKET_ROUTE: RouteStop[] = [
   {
     id: "entrance",
-    x: 0.145,
-    y: 0.735,
+    x: 0.06,
+    y: 0.77,
     label: "INGRESSO",
     title: "Step 1 — Ingresso: lezione e laboratorio",
     message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato. Quando avrai completato l'attività, potrai avanzare verso Ortofrutta."
   },
   {
     id: "produce",
-    x: 0.425,
-    y: 0.745,
+    x: 0.27,
+    y: 0.77,
     label: "ORTOFRUTTA",
     title: "Step 2 — Ortofrutta: verifica",
     message: "Qui affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire. Se necessario, potrai riprovare con un set differente."
   },
   {
     id: "price-terminal",
-    x: 0.565,
-    y: 0.705,
+    x: 0.43,
+    y: 0.77,
     label: "TERMINALE",
     title: "Step 3 — Terminale: scrittura autonoma",
     message: "Imparerai a tradurre un problema in codice, poi selezionerai Ho capito e scriverai da zero un programma Python. L'editor non mostrerà una soluzione già pronta."
   },
   {
     id: "manager",
-    x: 0.735,
-    y: 0.565,
+    x: 0.72,
+    y: 0.77,
     label: "DIRETTORE",
     title: "Step 4 — Direttore: mini-Boss",
     message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione. Il Boss finale del livello resterà una verifica distinta."
@@ -83,12 +83,13 @@ export class SupermarketScene extends Phaser.Scene {
   create(): void {
     const background = this.add.image(0, 0, "supermarket").setOrigin(0);
     const source = this.textures.get("supermarket").getSourceImage() as HTMLImageElement;
-    const scale = Math.min(960 / source.width, 540 / source.height);
+    // Scale to viewport height and let the camera scroll horizontally across the panoramic world.
+    const scale = 540 / source.height;
     background.setScale(scale);
     const width = background.displayWidth;
     const height = background.displayHeight;
-    const offsetX = (960 - width) / 2;
-    const offsetY = (540 - height) / 2;
+    const offsetX = 0;
+    const offsetY = 0;
     background.setPosition(offsetX, offsetY);
     this.routeOffset = { x: offsetX, y: offsetY, width, height };
 
@@ -97,7 +98,7 @@ export class SupermarketScene extends Phaser.Scene {
 
     this.createAnimations();
     this.drawGuidedRoute();
-    this.priceTag = this.add.text(offsetX + width * 0.585, offsetY + height * 0.625, "TOTALE: --", {
+    this.priceTag = this.add.text(offsetX + width * 0.43, offsetY + height * 0.59, "TOTALE: --", {
       fontFamily: "monospace", fontSize: "11px", color: "#00e5f5",
       backgroundColor: "#101a35", padding: { x: 7, y: 5 }
     }).setDepth(900);
