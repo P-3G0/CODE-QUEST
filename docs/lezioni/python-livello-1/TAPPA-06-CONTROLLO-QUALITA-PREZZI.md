@@ -382,16 +382,55 @@ A. Solo testo · B. True o False · C. Solo numeri · D. Solo liste
 
 **Sblocco:** soltanto dopo il superamento del mini-test con almeno 9/10 e l'acquisizione dell'oggetto-conoscenza **Calibro Logico**.
 
-**Sfida:** il giocatore deve correggere un programma del reparto che applica in modo errato il concetto della tappa. Deve usare dati di prova forniti dal gioco, eseguire il codice e ottenere il risultato previsto. Il Boss non è una domanda a scelta multipla: richiede una modifica concreta del programma.
+### Situazione
 
-**Criteri di vittoria:**
-- programma eseguito senza errori;
-- uso corretto del concetto della tappa;
-- risultato verificato su almeno tre casi, inclusi un caso limite didatticamente pertinente;
-- output o valori finali conformi ai risultati attesi;
-- nessuna dipendenza da valori fissi quando il test cambia i dati.
+L'Ispettore respinge le scorte che raggiungono esattamente la soglia minima. Il controllo usa un confronto troppo restrittivo: considera sufficiente soltanto una quantità strettamente superiore alla soglia.
 
-**Recupero:** indizio sul primo errore, suggerimento più preciso, spiegazione completa e nuova prova equivalente con dati diversi. Nessuna perdita di XP, oggetti o progressi.
+### Codice difettoso
+
+```python
+scorta = 12
+soglia_minima = 12
+
+sufficiente = scorta > soglia_minima
+print(sufficiente)
+```
+
+### Consegna
+
+Correggi il confronto affinché una scorta sia considerata sufficiente anche quando è esattamente uguale alla soglia. Non sostituire il risultato con True o False: deve essere il confronto a produrlo.
+
+### Risultato atteso per i dati iniziali
+
+```text
+True
+```
+
+### Casi di prova
+
+| Caso | Scorta | Soglia | Risultato atteso |
+|---|---:|---:|---|
+| A — uguale | 12 | 12 | True |
+| B — superiore | 15 | 12 | True |
+| C — inferiore | 9 | 12 | False |
+
+### Valutazione deterministica
+
+La vittoria richiede tutti i criteri:
+- il programma termina senza errori;
+- il risultato è prodotto da un operatore di confronto;
+- il caso di uguaglianza è accettato;
+- il caso superiore è accettato;
+- il caso inferiore è rifiutato;
+- cambiando i dati di prova il programma continua a comportarsi correttamente.
+
+### Recupero
+
+- Il caso uguale fallisce: richiamare la differenza tra > e >=.
+- Il caso inferiore viene accettato: chiedere di osservare il verso del confronto.
+- Il risultato è scritto direttamente: ricordare che deve derivare dal confronto.
+
+Dopo la spiegazione, proporre tre nuovi valori. Nessuna perdita di XP, oggetti o progressi.
 
 **Ricompensa:** oggetto-conoscenza **Calibro Logico**; XP da definire nel bilanciamento generale; sblocco della tappa successiva.
 
