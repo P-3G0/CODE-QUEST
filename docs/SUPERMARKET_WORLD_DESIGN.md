@@ -36,7 +36,7 @@ Cartella `public/assets/worlds/supermarket/`:
 - `04-panetteria.webp`
 - `05-cassa.webp`
 
-Questi nomi sono riservati; i cinque file non sono ancora presenti. Dopo la creazione, indicare il relativo file in `SUPERMARKET_ROUTE` (`src/game/SupermarketEnvironment.ts`), aggiornare il manifest e verificare ogni scena nel renderer reale. I vecchi riferimenti originali restano conservati. Il JPG esistente è solo un fondale provvisorio condiviso, non un set di cinque ambientazioni.
+Questi nomi sono riservati; i cinque file non sono ancora presenti. Dopo la creazione, indicare il relativo file in `SUPERMARKET_ROUTE` (`src/game/SupermarketEnvironment.ts`), aggiornare il manifest e verificare ogni scena nel renderer reale. I vecchi riferimenti originali restano conservati. La verifica live ha rilevato che il JPG esistente è vuoto e il vecchio PNG di sfondo è incompleto. Entrambi restano conservati ma non vengono renderizzati: il canvas neutro mostra il Nerd e un'indicazione di fondale da integrare. Il riferimento originale completo, identico all'allegato del committente, è già presente in `public/Supermercato pixel art rétro 16-bit.png` e non viene usato come fondale perché contiene personaggi già disegnati.
 
 ## Verifiche richieste
 

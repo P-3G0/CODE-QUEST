@@ -604,6 +604,6 @@ Il Mini-Boss conclude questa missione; resta distinto dal Boss finale dell'inter
 - Ogni reparto ha un fondale statico dedicato. Le cinque immagini devono condividere pavimento, prospettiva, illuminazione, palette, soffitto, colonne, insegne e scala, in modo da essere percepite come parti contigue dello stesso edificio.
 - Il passaggio avviene soltanto dopo le attività richieste; il personaggio si muove su comando durante la transizione e torna fermo nella scena successiva. Niente sfondi animati, movimento libero o animazione idle continua. Eventuali interlocutori e mini-Boss sono sprite indipendenti.
 - Su schermi stretti il layout può disporre la scena sopra l'attività per mantenere leggibilità e controlli touch.
-- La produzione dei cinque fondali definitivi è **rinviata**: non usare le precedenti immagini rifiutate né sostituzioni grafiche procedurali. Il fondale temporaneo non dimostra l'avvenuta integrazione grafica definitiva.
+- La produzione dei cinque fondali definitivi è **rinviata**: non usare le precedenti immagini rifiutate né sostituzioni grafiche procedurali. Il vecchio JPG provvisorio è risultato privo di una scena utilizzabile nella verifica live; non viene più renderizzato. Fino alla produzione dei cinque fondali si usa uno spazio neutro esplicitamente marcato come provvisorio. L'immagine originale approvata resta conservata nel repository.
 
 Il piano tecnico corrente è in `docs/SUPERMARKET_WORLD_DESIGN.md`. Questa revisione non autorizza modifiche a main o agli asset originali approvati.

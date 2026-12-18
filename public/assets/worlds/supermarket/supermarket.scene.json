@@ -1,6 +1,6 @@
 {
   "id": "supermarket",
-  "version": 6,
+  "version": 7,
   "renderer": "Phaser 4",
   "viewport": {
     "width": 1280,
@@ -15,7 +15,7 @@
     "connectedRooms": true
   },
   "background": {
-    "role": "temporary-static-placeholder",
+    "role": "neutral-stage-until-final-art",
     "motion": "none",
     "finalArt": "pending"
   },
@@ -121,7 +121,7 @@
   },
   "notes": [
     "One supermarket, five consecutive static scenes; matching floor, perspective, architecture, signage, palette and lighting.",
-    "Single temporary panorama until the final five backgrounds are approved. Do not treat it as final artwork.",
+    "The old JPG was visually verified to contain no usable scene. It and the original references are preserved but not rendered; the neutral stage is explicitly marked as temporary.",
     "The Nerd stands on the left; independent NPCs, objective and boss occupy the right in each scene.",
     "Only movement between scenes is animated; progression requires all previous activities."
   ],
@@ -129,41 +129,41 @@
     {
       "scene": 1,
       "plannedFile": "/assets/worlds/supermarket/01-ingresso.webp",
-      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
+      "file": null,
       "purpose": "Briefing, lezione e laboratorio",
-      "status": "placeholder",
+      "status": "pending-approved-art",
       "static": true
     },
     {
       "scene": 2,
       "plannedFile": "/assets/worlds/supermarket/02-ortofrutta.webp",
-      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
+      "file": null,
       "purpose": "Verifica: almeno 9 risposte corrette su 10",
-      "status": "placeholder",
+      "status": "pending-approved-art",
       "static": true
     },
     {
       "scene": 3,
       "plannedFile": "/assets/worlds/supermarket/03-scaffali.webp",
-      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
+      "file": null,
       "purpose": "Metodo di risoluzione dei problemi",
-      "status": "placeholder",
+      "status": "pending-approved-art",
       "static": true
     },
     {
       "scene": 4,
       "plannedFile": "/assets/worlds/supermarket/04-panetteria.webp",
-      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
+      "file": null,
       "purpose": "Scrittura autonoma del codice",
-      "status": "placeholder",
+      "status": "pending-approved-art",
       "static": true
     },
     {
       "scene": 5,
       "plannedFile": "/assets/worlds/supermarket/05-cassa.webp",
-      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
+      "file": null,
       "purpose": "Mini-Boss del supermercato",
-      "status": "placeholder",
+      "status": "pending-approved-art",
       "static": true
     }
   ],

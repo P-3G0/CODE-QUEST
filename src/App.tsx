@@ -69,7 +69,7 @@ export default function App() {
   return (
     <>
       <div className={`intro-screen${showIntro ? " is-visible" : ""}`} aria-hidden={!showIntro}>
-        <img src={`${import.meta.env.BASE_URL}codequest-logo.png`} alt="CODE QUEST" />
+        <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
       <main className="app-shell">
@@ -100,6 +100,7 @@ export default function App() {
             <div className="scene-visual">
               <div className="game-frame">
                 <div ref={gameHost} className="game-host" />
+                {!current.backgroundFile && gameState === "ready" && <span className="art-pending">Fondale definitivo da integrare</span>}
                 {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
               </div>

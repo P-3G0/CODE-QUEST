@@ -7,7 +7,6 @@ export { SUPERMARKET_ROUTE } from "./SupermarketEnvironment";
 const ASSET_BASE = import.meta.env.BASE_URL;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 const BACKGROUND_DIR = `${ASSET_BASE}assets/worlds/supermarket/`;
-const TEMP_BACKGROUND = "supermarket-placeholder";
 
 export function getNextRouteIndex(current: number, direction: -1 | 1): number {
   return Phaser.Math.Clamp(current + direction, 0, SUPERMARKET_ROUTE.length - 1);
@@ -30,7 +29,6 @@ export class SupermarketScene extends Phaser.Scene {
     this.load.on("loaderror", (file: Phaser.Loader.File) => {
       this.game.events.emit("asset-error", file.key);
     });
-    this.load.image(TEMP_BACKGROUND, `${BACKGROUND_DIR}supermarket_gameplay.jpg`);
     for (const stop of SUPERMARKET_ROUTE) {
       if (stop.backgroundFile) this.load.image(`supermarket-${stop.id}`, BACKGROUND_DIR + stop.backgroundFile);
     }
@@ -39,9 +37,6 @@ export class SupermarketScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = SUPERMARKET_WORLD;
-    this.background = this.add.image(width / 2, height / 2, TEMP_BACKGROUND)
-      .setDepth(-1000).setName("level-background");
-
     if (!this.anims.exists("nerd-walk")) {
       this.anims.create({
         key: "nerd-walk",
@@ -73,12 +68,19 @@ export class SupermarketScene extends Phaser.Scene {
 
   private showActiveRoom(): void {
     const stop = SUPERMARKET_ROUTE[this.routeIndex];
-    if (this.background) {
-      const key = stop.backgroundFile ? `supermarket-${stop.id}` : TEMP_BACKGROUND;
-      this.background.setTexture(key);
-      // Preserve source proportions; the final art will use the common 16:9 composition.
+    if (stop.backgroundFile) {
+      const key = `supermarket-${stop.id}`;
       const { width, height } = SUPERMARKET_WORLD;
+      if (!this.background) {
+        this.background = this.add.image(width / 2, height / 2, key)
+          .setDepth(-1000).setName("level-background");
+      } else {
+        this.background.setTexture(key);
+      }
+      this.background.setVisible(true);
       this.background.setScale(Math.max(width / this.background.width, height / this.background.height));
+    } else {
+      this.background?.setVisible(false);
     }
     this.game.events.emit("lesson-open", {
       stopId: stop.id,
