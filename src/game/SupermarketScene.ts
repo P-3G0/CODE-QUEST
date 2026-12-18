@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { SUPERMARKET_WORLD } from "./SupermarketEnvironment";
+import { getSupermarketLevel } from "./supermarketProgress";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
@@ -256,7 +257,7 @@ export class SupermarketScene extends Phaser.Scene {
 
   private setMaxUnlockedRoute(index: number): void {
     this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, 4);
-    this.setCurrentLevel(this.maxUnlockedRoute + 1);
+    this.setCurrentLevel(getSupermarketLevel(this.maxUnlockedRoute));
     this.refreshRouteMarkers();
   }
 
