@@ -20,32 +20,40 @@ export const SUPERMARKET_ROUTE: RouteStop[] = [
     x: 0.12,
     y: 0.76,
     label: "INGRESSO",
-    title: "Step 1 — Ingresso: lezione e laboratorio",
-    message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato. Quando avrai completato l'attività, potrai avanzare verso Ortofrutta."
+    title: "Livello 1 — Ingresso: briefing e laboratorio",
+    message: "Dopo il briefing, imparerai a usare le variabili Python con una spiegazione e un laboratorio guidato."
   },
   {
     id: "produce",
-    x: 0.36,
+    x: 0.30,
     y: 0.76,
     label: "ORTOFRUTTA",
-    title: "Step 2 — Ortofrutta: verifica",
-    message: "Qui affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire. Se necessario, potrai riprovare con un set differente."
+    title: "Livello 2 — Ortofrutta: verifica",
+    message: "Affronterai 10 esercizi per verificare la lezione e il laboratorio. Servono almeno 9 risposte corrette per proseguire."
   },
   {
-    id: "price-terminal",
-    x: 0.46,
+    id: "shelves",
+    x: 0.48,
     y: 0.76,
-    label: "TERMINALE",
-    title: "Step 3 — Terminale: scrittura autonoma",
-    message: "Imparerai a tradurre un problema in codice, poi selezionerai Ho capito e scriverai da zero un programma Python. L'editor non mostrerà una soluzione già pronta."
+    label: "SCAFFALI",
+    title: "Livello 3 — Scaffali: metodo di lavoro",
+    message: "Imparerai a leggere un problema, individuare i dati e pianificare il programma prima di scrivere il codice."
+  },
+  {
+    id: "bakery",
+    x: 0.66,
+    y: 0.76,
+    label: "PANETTERIA",
+    title: "Livello 4 — Panetteria: codice autonomo",
+    message: "Scriverai da zero un programma Python in un editor vuoto e ne verificherai il risultato."
   },
   {
     id: "manager",
-    x: 0.80,
+    x: 0.84,
     y: 0.76,
-    label: "DIRETTORE",
-    title: "Step 4 — Direttore: mini-Boss",
-    message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione. Il Boss finale del livello resterà una verifica distinta."
+    label: "CASSA · MINI-BOSS",
+    title: "Livello 5 — Cassa: Mini-Boss",
+    message: "Il direttore ti proporrà un problema nuovo che integra tutte le competenze affrontate nella missione."
   }
 ];
 
