@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getUnlockedRouteIndex } from "../game/supermarketProgress";
 import { SUPERMARKET_ROUTE, type StopId } from "../game/SupermarketEnvironment";
+import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
 import {
   hasRequiredCodeStructure,
   isExpectedOutput,
@@ -24,6 +25,7 @@ type Progress = {
 type Props = {
   stopId: StopId;
   onAdvance: () => void;
+  onWorkingChanged: (working: boolean) => void;
   onUnlockRoute: (index: number) => void;
   onPriceUpdated: (value: string) => void;
   onEncounterUpdated: (state: { briefingDone: boolean; bossDone: boolean }) => void;
@@ -77,7 +79,7 @@ export function readProgress(): Progress {
   }
 }
 
-export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated, onEncounterUpdated }: Props) {
+export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged }: Props) {
   const [progress, setProgress] = useState<Progress>(readProgress);
   const [guidedCode, setGuidedCode] = useState('prodotto = "Mela"\nprezzo = 2.50\nquantita = 2\ntotale = prezzo * quantita\nprint(totale)');
   const [autonomousCode, setAutonomousCode] = useState("");
@@ -85,6 +87,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
   const [output, setOutput] = useState("");
   const [runtimeError, setRuntimeError] = useState("");
   const [running, setRunning] = useState(false);
+  const [review, setReview] = useState<"briefing" | "variables" | "method" | null>(null);
   const [quizAttempt, setQuizAttempt] = useState(0);
   const questions = quizAttempt % 2 === 0 ? VARIABLES_QUIZ : VARIABLES_QUIZ_VARIANT_B;
   const [quizIndex, setQuizIndex] = useState(0);
@@ -102,6 +105,9 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     onPriceUpdated(progress.shelfTotal);
     onEncounterUpdated({ briefingDone: progress.briefingDone, bossDone: progress.bossDone });
   }, [progress, onUnlockRoute, onPriceUpdated, onEncounterUpdated]);
+
+  useEffect(() => { onWorkingChanged(running); }, [running, onWorkingChanged]);
+  useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); }, [stopId]);
 
   useEffect(() => () => {
     if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
@@ -258,6 +264,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
   const showLocked = sceneIndex > getUnlockedRouteIndex(progress);
 
   const activeQuizQuestion = questions[quizIndex];
+  const canReview = progress.briefingDone;
 
   return (
     <section className="mission-overlay" aria-label={heading}>
@@ -268,7 +275,16 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
           </div>
         </header>
 
-        {showLocked ? (
+        {canReview && <nav className="lesson-review-nav" aria-label="Consulta le lezioni">
+          <button type="button" className="scene-back" disabled={running} aria-pressed={review === "briefing"} onClick={() => setReview("briefing")}>Briefing</button>
+          <button type="button" className="scene-back" disabled={running} aria-pressed={review === "variables"} onClick={() => setReview("variables")}>Ripassa le variabili</button>
+          {progress.exercisePassed && <button type="button" className="scene-back" disabled={running} aria-pressed={review === "method"} onClick={() => setReview("method")}>Dal problema al codice</button>}
+        </nav>}
+        {review ? <div className="mission-content review-content">
+          <div className="review-heading"><span>CONSULTAZIONE · nessun progresso modificato</span><button className="scene-back" onClick={() => setReview(null)}>← Torna alla sfida</button></div>
+          {review === "briefing" ? <MissionBriefing /> : review === "variables" ? <VariablesLesson /> : <MethodLesson />}
+          <button className="mission-primary" onClick={() => setReview(null)}>Torna alla sfida</button>
+        </div> : showLocked ? (
           <div className="mission-content">
             <h3>Scena non ancora disponibile</h3>
             <p>Completa e supera la scena precedente. Il percorso mantiene l'ordine didattico e non permette di saltare le prove.</p>
@@ -276,23 +292,12 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
         ) : stopId === "entrance" ? (
           <div className="mission-content">
             {!progress.briefingDone ? <>
-              <div className="boss-label">BRIEFING · INGRESSO</div>
-              <h3>Una missione per il Nerd</h3>
-              <p>Il direttore ha bisogno di aiuto: la cassa non riesce più a calcolare il totale della spesa. Per ripararla imparerai a usare le <strong>variabili Python</strong>.</p>
-              <div className="mission-callout">Obiettivo: memorizzare prezzo e quantità, calcolare un totale e aiutare il supermercato a riaprire.</div>
+              <MissionBriefing />
               <button className="mission-primary" onClick={completeBriefing}>Ho capito, iniziamo</button>
             </> : !progress.lessonLabDone ? <>
-              <h3>Lezione: che cos'è una variabile?</h3>
-              <p>Una variabile è un nome a cui associamo un valore. È come un'etichetta applicata a una cassetta: ci permette di sapere che cosa contiene.</p>
-              <pre className="lesson-code"><code>prodotto = "Mela"{"\n"}prezzo = 2.50{"\n"}quantita = 2</code></pre>
-              <ul className="lesson-points">
-                <li><strong>prodotto</strong> contiene un testo (stringa).</li>
-                <li><strong>prezzo</strong> contiene un numero decimale (float).</li>
-                <li><strong>quantita</strong> contiene un numero intero (int).</li>
-              </ul>
-              <p>Il simbolo <code>=</code> assegna un valore. Non è un confronto: quello si scrive con <code>==</code>.</p>
+              <VariablesLesson />
               <h3>Laboratorio guidato · La cassetta di mele</h3>
-              <p>Il prezzo è €2,50 e la quantità è 2. Modifica i valori, esegui il programma e osserva il totale.</p>
+              <p>Lucia ha due cassette di mele da €2,50 l’una. Esegui il programma con questi dati e osserva il totale calcolato. Prova a cambiare i valori, poi ripristina i dati della sua spesa per completare il laboratorio.</p>
               <textarea className="python-editor" value={guidedCode} onChange={(event) => setGuidedCode(event.target.value)} spellCheck={false} aria-label="Laboratorio guidato Python" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runGuidedLab} disabled={running}>{running ? "Avvio Python…" : "▶ Esegui laboratorio"}</button>
@@ -352,17 +357,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
         ) : stopId === "shelves" ? (
           <div className="mission-content">
             {!progress.writingLessonDone ? <>
-              <div className="boss-label">LEZIONE · COME SI SCRIVE UN PROGRAMMA</div>
-              <h3>Dal problema al codice</h3>
-              <p>Prima di scrivere, leggi con attenzione la richiesta e individua che cosa deve ottenere il programma.</p>
-              <ol className="lesson-points">
-                <li><strong>Capisci il problema:</strong> qual è il risultato richiesto?</li>
-                <li><strong>Individua i dati:</strong> quali valori conosci già?</li>
-                <li><strong>Scegli le variabili:</strong> dai un nome chiaro a ogni dato.</li>
-                <li><strong>Definisci le operazioni:</strong> quali calcoli servono?</li>
-                <li><strong>Scrivi ed esegui:</strong> controlla se il risultato è quello atteso.</li>
-              </ol>
-              <div className="mission-callout">Suggerimento: non partire scrivendo a caso. Prima traduci la richiesta in piccoli passaggi.</div>
+              <MethodLesson />
               <button className="mission-primary" onClick={confirmWritingLesson}>Ho capito</button>
             </> : <>
               <h3>Scena 3 completata!</h3>
@@ -395,7 +390,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
             ) : !progress.bossDone ? <>
               <div className="boss-label">MINI-BOSS DEL SUPERMERCATO · IL DIRETTORE</div>
               <h3>La spesa fuori controllo</h3>
-              <p>Il direttore ha due ordini da sistemare: 3 cassette di mele da €2,50 ciascuna e 2 cassette di pere da €1,75 ciascuna. Scrivi da zero un programma che memorizzi prezzi e quantità, calcoli i due subtotali, sommi i risultati e stampi il totale complessivo.</p>
+              <p>Prima di riattivare la cassa, il direttore vuole verificare un nuovo scontrino, con due prodotti: 3 cassette di mele da €2,50 ciascuna e 2 cassette di pere da €1,75 ciascuna. Scrivi da zero un programma che memorizzi prezzi e quantità, calcoli i due subtotali, sommi i risultati e stampi il totale complessivo.</p>
               <textarea className="python-editor" value={bossCode} onChange={(event) => setBossCode(event.target.value)} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runBoss} disabled={running}>{running ? "Verifica della sfida…" : "▶ Esegui mini-Boss"}</button>
@@ -405,7 +400,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
             </> : <>
               <div className="boss-label">MINI-BOSS SUPERATO</div>
               <h3>Missione completata!</h3>
-              <p>Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati in un problema nuovo.</p>
+              <p>La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati.</p>
               <div className="mission-reward"><strong>+100 XP</strong><span>Oggetto-conoscenza: Variabili Python</span></div>
             </>}
           </div>

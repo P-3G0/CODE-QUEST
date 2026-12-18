@@ -14,6 +14,8 @@ describe("connected supermarket rooms", () => {
     expect(SUPERMARKET_SPRITES.nerd.frameSize).toBe(320);
     expect(SUPERMARKET_SPRITES.director.frameSize).toBe(320);
     expect(SUPERMARKET_SPRITES.director.baseline).toBe(312);
+    expect(SUPERMARKET_SPRITES.customer.file).toBe("customer/lucia_sprite.png");
+    expect(SUPERMARKET_SPRITES.customer.baseline).toBe(312);
   });
   it("walks beyond the outgoing edge and enters from the opposite edge", () => {
     const forward = getRoomTravel(1);

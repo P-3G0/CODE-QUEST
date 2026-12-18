@@ -74,7 +74,7 @@ export default function CourseMenu({ onPlay, hasProgress }: { onPlay: () => void
           <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Lezione → Laboratorio → Verifica → Codice → Boss</div></div>
           <img src={import.meta.env.BASE_URL + "assets/worlds/supermarket/01-ingresso.webp"} alt="Il supermercato pixel art, prima missione di Python" />
         </section>
-        <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso individua il punto di partenza, non assegna XP né sblocca le prove.</p></div>
+        <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
             <div className="course-card-heading"><span className="course-icon">Py</span><div><h3>Python</h3><span className="course-available">Disponibile · Prima missione</span></div></div>
@@ -83,9 +83,9 @@ export default function CourseMenu({ onPlay, hasProgress }: { onPlay: () => void
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>
               {result.recommended === "medium" ? <p>Il percorso medio non è ancora giocabile. Puoi provare la missione base senza perdere il risultato del test.</p> : result.basicScore !== null && result.basicScore < PLACEMENT_PASS ? <p>Ti consigliamo di iniziare dalle basi con lezioni e laboratorio guidato.</p> : <p>Inizia dalla missione disponibile per dimostrare la competenza pratica.</p>}
-            </div> : <p className="placement-summary">Test adattivo: si parte dal medio, si passa alle basi se necessario. 10 domande per prova, soglia 9/10.</p>}
+            </div> : <p className="placement-summary">Test facoltativo: 10 domande per prova, soglia 9/10. Puoi anche entrare direttamente nella missione base.</p>}
             <div className="course-actions">
-              {result ? <><button className="mission-primary" onClick={onPlay}>{hasProgress ? "Riprendi la missione" : "Inizia la missione"}</button><button className="scene-back" onClick={start}>Ripeti test di livello</button></> : <button className="mission-primary" onClick={start}>Fai il test di livello →</button>}
+              <button className="mission-primary" onClick={onPlay}>{hasProgress ? "Riprendi la missione" : result ? "Inizia la missione" : "Inizia senza test →"}</button><button className="scene-back" onClick={start}>{result ? "Ripeti test di livello" : "Fai il test di livello"}</button>
             </div>
           </article>
           {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><span className="course-icon">{course.icon}</span><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}

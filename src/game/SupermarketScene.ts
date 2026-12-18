@@ -15,7 +15,7 @@ export function getNextRouteIndex(current: number, direction: -1 | 1): number {
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.GameObjects.Sprite;
   private director?: Phaser.GameObjects.Sprite;
-  private briefingDone = false;
+  private customer?: Phaser.GameObjects.Sprite;
   private bossDone = false;
   private background?: Phaser.GameObjects.Image;
   private routeIndex: number;
@@ -67,6 +67,13 @@ export class SupermarketScene extends Phaser.Scene {
       .setName("supermarket-director")
       .setVisible(false);
 
+    this.customer = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "customer", 0)
+      .setOrigin(0.5, SUPERMARKET_SPRITES.customer.baseline / SUPERMARKET_SPRITES.customer.frameSize)
+      .setScale(height * SUPERMARKET_LAYOUT.customerHeight / SUPERMARKET_SPRITES.customer.frameSize)
+      .setDepth(500)
+      .setName("supermarket-customer")
+      .setVisible(false);
+
     this.game.events.on("encounter-state", this.setEncounterState, this);
     this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.game.events.on("route-advance", this.advance, this);
@@ -107,7 +114,6 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   private setEncounterState(state: { briefingDone: boolean; bossDone: boolean }): void {
-    this.briefingDone = state.briefingDone;
     this.bossDone = state.bossDone;
     this.updateDirector();
   }
@@ -115,8 +121,8 @@ export class SupermarketScene extends Phaser.Scene {
   private updateDirector(): void {
     const stop = SUPERMARKET_ROUTE[this.routeIndex];
     if (!this.director) return;
-    if (stop.id === "entrance") this.director.setVisible(true).setFrame(this.briefingDone ? 0 : 1);
-    else if (stop.id === "manager") this.director.setVisible(true).setFrame(this.bossDone ? 3 : 2);
+    this.customer?.setVisible(stop.id === "entrance");
+    if (stop.id === "manager") this.director.setVisible(true).setFrame(this.bossDone ? 3 : 2);
     else this.director.setVisible(false);
   }
 

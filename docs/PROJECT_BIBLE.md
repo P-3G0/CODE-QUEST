@@ -626,3 +626,11 @@ Il nuovo set è registrato in `docs/SUPERMARKET_ART_ASSETS.md`. Restano da reali
 - Diagnostica iniziale Python: 10 domande oggettive di livello medio, 9/10 per raccomandare Modalità provvisoria; in caso contrario 10 domande di base per individuare lacune e raccomandare Spegni e riavvia. Risultato salvato e ripetibile, senza XP e senza sbloccare automaticamente le competenze. La diagnostica è di orientamento: i percorsi medio/avanzato non ancora disponibili e le prove pratiche necessarie non sono sostituiti dal quiz.
 - Le cinque scene del supermercato sono approvate. All'avanzamento il Nerd percorre l'intero fondale verso destra fino a uscire, entra da sinistra nella scena successiva e raggiunge la posizione di riposo. In senso inverso esce a sinistra ed entra da destra. Durante il passaggio i comandi sono bloccati, il fondale cambia solo all'uscita e il movimento cessa a destinazione. Rispettare la preferenza di movimento ridotto.
 - Il menu permette di riprendere la missione dal salvataggio senza azzerare i progressi. Non modificare la grafica approvata.
+
+---
+
+## 28. Accesso diretto, consultazione e briefing narrativo (18 dicembre 2026)
+
+- Il test iniziale è facoltativo. La scelta di saltarlo permette di iniziare la missione base disponibile o riprendere il salvataggio, senza inventare esiti, XP o prerequisiti. Restano obbligatorie le verifiche didattiche della missione.
+- In ogni step, il giocatore può consultare briefing e lezioni già accessibili e rientrare nella sfida. La consultazione è in sola lettura, non azzera le risposte o il codice in corso e non assegna punteggi. La navigazione tra scene già accessibili resta possibile; i comandi sono bloccati durante l'esecuzione di codice e il movimento.
+- Ogni missione inizia con un incontro narrativo visibile con un interlocutore che presenta un problema plausibile, collegato alle competenze da apprendere. Nella missione Python Variabili, Lucia, cliente preoccupata, mostra uno scontrino che riporta solo il prezzo unitario nonostante due cassette di mele. Il Nerd deve memorizzare prezzo, quantità e prodotto, ripristinare il calcolo della spesa, e dimostrare la soluzione al direttore nella sfida finale. La cliente è un NPC indipendente all'ingresso; il direttore resta il Mini-Boss della cassa. Il dialogo è rileggibile anche in seguito.

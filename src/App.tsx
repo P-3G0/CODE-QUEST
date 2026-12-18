@@ -15,6 +15,7 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [inGame, setInGame] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [working, setWorking] = useState(false);
   const [activeRoom, setActiveRoom] = useState<ActiveRoom | null>(null);
   const [shelfTotal, setShelfTotal] = useState("—");
 
@@ -74,7 +75,7 @@ export default function App() {
   }, [inGame]);
 
   const openGame = () => {
-    setGameState("loading"); setActiveRoom(null); setMoving(false); setShelfTotal("—"); setInGame(true);
+    setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
   const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
 
@@ -90,7 +91,7 @@ export default function App() {
             <p className="eyebrow">PYTHON · VARIABILI</p>
             <h1>Il supermercato</h1>
           </div>
-          <button className="scene-back menu-return" disabled={moving} onClick={() => setInGame(false)}>← Menu corsi</button>
+          <button className="scene-back menu-return" disabled={moving || working} onClick={() => setInGame(false)}>← Menu corsi</button>
           <div className="current-scene" aria-live="polite">
             Scena {(activeRoom?.index ?? 0) + 1} / {SUPERMARKET_ROUTE.length}
           </div>
@@ -102,7 +103,7 @@ export default function App() {
               <h2>{current.label}</h2>
             </div>
             <button type="button" className="scene-back" onClick={previous}
-              disabled={moving || gameState !== "ready" || !activeRoom || activeRoom.index === 0}>← Scena precedente</button>
+              disabled={moving || working || gameState !== "ready" || !activeRoom || activeRoom.index === 0}>← Scena precedente</button>
           </div>
           <div className="scene-route" aria-label="Percorso nel supermercato">
             {SUPERMARKET_ROUTE.map((stop, index) => (
@@ -127,9 +128,9 @@ export default function App() {
               <div inert={moving} aria-busy={moving}>
               {activeRoom && gameState === "ready" && (
                 <VariablesMission
-                  key={activeRoom.stopId}
                   stopId={activeRoom.stopId}
                   onAdvance={advance}
+                  onWorkingChanged={setWorking}
                   onUnlockRoute={unlockRoute}
                   onPriceUpdated={updateShelfTotal}
                   onEncounterUpdated={updateEncounter}

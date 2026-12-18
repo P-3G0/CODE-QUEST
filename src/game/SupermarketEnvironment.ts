@@ -9,12 +9,14 @@ export const SUPERMARKET_LAYOUT = {
   floorY: 0.81,
   playerHeight: 0.32,
   targetX: 0.75,
-  directorHeight: 0.34
+  directorHeight: 0.34,
+  customerHeight: 0.34
 } as const;
 
 export const SUPERMARKET_SPRITES = {
   nerd: { file: "nerd/nerd_sprite_atlas_v3.png", frameSize: 320, baseline: 312 },
-  director: { file: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312 }
+  director: { file: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312 },
+  customer: { file: "customer/lucia_sprite.png", frameSize: 320, baseline: 312 }
 } as const;
 
 export type StopId = "entrance" | "produce" | "shelves" | "bakery" | "manager";
