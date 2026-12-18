@@ -1,6 +1,6 @@
 {
   "id": "supermarket",
-  "version": 4,
+  "version": 5,
   "renderer": "Phaser 4",
   "viewport": {
     "width": 1200,
@@ -9,13 +9,14 @@
     "scaling": "FIT"
   },
   "world": {
-    "width": 1536,
-    "height": 614,
-    "scrolling": "camera-follow"
+    "width": 1200,
+    "height": 480,
+    "scrolling": "disabled"
   },
   "background": {
-    "role": "static-per-level-background",
-    "motion": "none"
+    "role": "temporary-static-placeholder",
+    "motion": "none",
+    "finalArt": "pending"
   },
   "player": {
     "id": "nerd",
@@ -56,8 +57,8 @@
         15
       ]
     },
-    "positioning": "fixed-across-levels",
-    "movement": "only-during-guided-interactions; avatar returns to fixed anchor"
+    "positioning": "fixed-screen-anchor",
+    "movement": "disabled; route selection changes active learning station only"
   },
   "route": [
     {
@@ -70,23 +71,30 @@
     {
       "id": "produce",
       "label": "ORTOFRUTTA",
-      "x": 0.36,
+      "x": 0.3,
       "y": 0.76,
       "lesson": "Verifica di comprensione"
     },
     {
-      "id": "price-terminal",
-      "label": "TERMINALE",
-      "x": 0.46,
+      "id": "shelves",
+      "label": "SCAFFALI",
+      "x": 0.48,
       "y": 0.76,
-      "lesson": "Scrittura autonoma"
+      "lesson": "Metodo di lavoro e pianificazione"
+    },
+    {
+      "id": "bakery",
+      "label": "PANETTERIA",
+      "x": 0.66,
+      "y": 0.76,
+      "lesson": "Scrittura autonoma del codice"
     },
     {
       "id": "manager",
-      "label": "DIRETTORE",
-      "x": 0.8,
+      "label": "CASSA · MINI-BOSS",
+      "x": 0.84,
       "y": 0.76,
-      "lesson": "Mini-Boss"
+      "lesson": "Mini-Boss finale"
     }
   ],
   "controls": {
@@ -98,44 +106,45 @@
     "touch": "tap-route-marker"
   },
   "notes": [
-    "Five static vector pixel-art backgrounds have been committed to the levels directory.",
-    "The player remains anchored at the same gameplay position while the background changes on stage unlock.",
-    "Briefing characters and the Mini-Boss must be independent animated sprites, never baked into the background."
+    "One temporary static panorama is reused for all five stages until the five approved-quality backgrounds are created.",
+    "The player remains at the same fixed screen anchor; selecting a learning station never moves the player.",
+    "Briefing characters and the Mini-Boss must be independent animated sprites, never baked into the background.",
+    "Route progression is sequential and gated by completion of the previous learning activity."
   ],
   "backgrounds": [
     {
       "level": 1,
-      "file": "/assets/worlds/supermarket/levels/livello-1-ingresso.svg",
+      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
       "purpose": "Briefing e introduzione",
-      "format": "SVG",
+      "format": "JPG placeholder",
       "static": true
     },
     {
       "level": 2,
-      "file": "/assets/worlds/supermarket/levels/livello-2-ortofrutta.svg",
+      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
       "purpose": "Variabili Python",
-      "format": "SVG",
+      "format": "JPG placeholder",
       "static": true
     },
     {
       "level": 3,
-      "file": "/assets/worlds/supermarket/levels/livello-3-scaffali.svg",
+      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
       "purpose": "Tipi di dati",
-      "format": "SVG",
+      "format": "JPG placeholder",
       "static": true
     },
     {
       "level": 4,
-      "file": "/assets/worlds/supermarket/levels/livello-4-panetteria.svg",
+      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
       "purpose": "Input e output",
-      "format": "SVG",
+      "format": "JPG placeholder",
       "static": true
     },
     {
       "level": 5,
-      "file": "/assets/worlds/supermarket/levels/livello-5-cassa.svg",
+      "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
       "purpose": "Verifica finale e Mini-Boss",
-      "format": "SVG",
+      "format": "JPG placeholder",
       "static": true
     }
   ],
