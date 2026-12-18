@@ -126,5 +126,21 @@
         "height": 70
       }
     }
-  ]
+  ],
+  "individualSprites": [
+    "grocery-shelves.png",
+    "produce-stand.png",
+    "refrigerator.png",
+    "checkout-counter.png",
+    "shopping-cart.png",
+    "potted-plant.png",
+    "hanging-lamp.png",
+    "self-service-kiosk.png",
+    "bread-rack.png",
+    "crates.png",
+    "blank-sign.png",
+    "entrance-doors.png",
+    "entry-mat.png"
+  ],
+  "notes": "The atlas bounds and individual crop names are documented. Binary PNG files still need to be added to this branch and verified in the runtime renderer."
 }
