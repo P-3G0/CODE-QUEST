@@ -1,9 +1,9 @@
 # Scene approvate — Supermercato CODE QUEST 2.0
 
-**Stato:** riferimenti artistici approvati dall'utente il 17/12/2026. Questa scheda è vincolante per l'integrazione.
+**Stato:** archivio dei riferimenti originali del 17/12/2026. La struttura di produzione è stata aggiornata il 18/12/2026: un solo supermercato con cinque scene contigue. La [Bibbia §25](PROJECT_BIBLE.md) e il [contratto grafico](SUPERMARKET_WORLD_DESIGN.md) prevalgono sulle mappature precedenti.
 **Branch di lavoro:** `reboot/clean-foundation`
 
-## Scene ufficiali
+## Riferimenti originali da preservare
 
 ### Scena 01 — Ingresso, ortofrutta, ufficio e casse
 - File sorgente ricevuto: `1000235962.webp`
@@ -21,10 +21,10 @@
 1. Entrambe le immagini sono scene approvate e devono essere preservate come asset originali.
 2. Non usare fondali generici, forme primitive o immagini sostitutive.
 3. Personaggi, indicatori didattici, hitbox, collisioni e interazioni restano livelli separati dal fondale.
-4. Le scene devono essere usate come ambientazioni effettive del gioco, non solo come immagini decorative nella documentazione.
+4. I riferimenti originali sono conservati; i cinque fondali di produzione saranno realizzati secondo la revisione del 18/12/2026.
 5. Il percorso didattico resta guidato e sequenziale; non introdurre movimento libero che consenta di saltare lezioni o verifiche.
 6. Il logo CODE QUEST compare solo nell'introduzione, mai nell'interfaccia durante il gioco.
-7. Non dichiarare completata l'integrazione finché i due file binari non sono presenti nel branch, caricati dalla scena Phaser e verificati su desktop e smartphone.
+7. Non dichiarare completata l'integrazione finale finché i cinque fondali dedicati non saranno presenti, collegati e verificati su desktop e smartphone.
 
 ## Stato tecnico verificato
 - Il branch `reboot/clean-foundation` contiene già `public/assets/worlds/supermarket/supermarket_gameplay.jpg`, caricato da `src/game/SupermarketScene.ts`.

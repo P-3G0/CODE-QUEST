@@ -7,7 +7,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #263b70 0%, #101a35 62%); }
-.app-shell { width: min(1180px, 100%); margin: 0 auto; padding: 26px clamp(14px, 4vw, 42px) 20px; }
+.app-shell { width: min(1480px, 100%); margin: 0 auto; padding: 26px clamp(14px, 4vw, 42px) 20px; }
 .topbar { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
 .brand-logo { display: block; width: 58px; height: 58px; object-fit: contain; }
 .eyebrow { margin: 0 0 4px; color: #76c9f5; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
@@ -15,12 +15,12 @@ h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: 0; font-size: clamp(20px, 4vw, 27px); letter-spacing: 1px; }
 .status-pill { margin-left: auto; padding: 9px 13px; border: 1px solid #5545a8; border-radius: 999px; color: #d4d9ff; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
 .status-pill span { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #d000e8; }
-.game-panel { overflow: hidden; border: 1px solid #5545a8; border-radius: 18px; background: #17264a; box-shadow: 0 18px 60px #0005; }
+.game-panel { overflow: clip; border: 1px solid #5545a8; border-radius: 18px; background: #17264a; box-shadow: 0 18px 60px #0005; }
 .game-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 18px 22px; }
 .game-heading h2 { margin: 0; font-size: 20px; }
 .controls { margin: 0; color: #a9a1ff; font-size: 12px; }
 kbd { padding: 3px 6px; border: 1px solid #5545a8; border-radius: 5px; color: #f0f2ff; background: #263b70; }
-.game-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 5 / 2; background: #101a35; touch-action: none; }
+.game-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; background: #101a35; touch-action: none; }
 .game-host, .game-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .game-overlay { position: absolute; inset: 0; display: grid; place-items: center; color: #d4d9ff; background: #101a35cc; font-weight: 700; pointer-events: none; }
 .game-overlay.error { color: #ff9aaf; }
@@ -39,8 +39,8 @@ kbd { padding: 3px 6px; border: 1px solid #5545a8; border-radius: 5px; color: #f
 /* First playable learning mission */
 .shelf-total { position: absolute; z-index: 4; top: 12px; right: 12px; display: grid; gap: 3px; padding: 8px 12px; border: 1px solid #00e5f5; border-radius: 9px; color: #d4d9ff; background: #101a35ed; font-size: 10px; }
 .shelf-total strong { color: #00e5f5; font-size: 15px; }
-.mission-overlay { position: fixed; z-index: 2000; inset: 0; display: grid; place-items: center; padding: clamp(8px, 2vw, 22px); background: #080f24d9; overflow: auto; }
-.mission-card { width: min(820px, 100%); max-height: 90vh; overflow: auto; border: 2px solid #00e5f5; border-radius: 14px; color: #f0f2ff; background: #101a35; box-shadow: 0 16px 55px #000b; }
+.mission-overlay { min-width: 0; width: 100%; }
+.mission-card { width: 100%; min-width: 0; color: #f0f2ff; background: #101a35; border: 1px solid #5545a8; border-radius: 12px; overflow: hidden; }
 .mission-header { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 17px 20px 12px; border-bottom: 1px solid #5545a8; }
 .mission-header h2 { margin: 0; font-size: clamp(17px, 2.5vw, 23px); }
 .mission-eyebrow, .quiz-meta { margin: 0 0 6px; color: #76c9f5; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
@@ -72,7 +72,6 @@ kbd { padding: 3px 6px; border: 1px solid #5545a8; border-radius: 5px; color: #f
 .mission-reward span { color: #d4d9ff; font-size: 12px; }
 .mission-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 11px 20px; border-top: 1px solid #5545a8; color: #a9a1ff; font-size: 10px; font-weight: 700; }
 @media (max-width: 620px) {
-  .mission-overlay { padding: 6px; }
   .mission-card { border-radius: 10px; }
   .mission-header { padding: 12px; }
   .mission-progress { gap: 5px; padding: 9px 12px; }
@@ -121,4 +120,36 @@ kbd { padding: 3px 6px; border: 1px solid #5545a8; border-radius: 5px; color: #f
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-screen { transition: none; }
+}
+
+/* One connected environment: a fixed stage on the left and the current challenge on the right. */
+.current-scene { margin-left: auto; color: #00e5f5; font-weight: 800; white-space: nowrap; font-size: 13px; }
+.scene-objective { margin: 4px 0 0; color: #a9a1ff; font-size: 13px; }
+.scene-back { flex-shrink: 0; min-height: 40px; padding: 9px 13px; color: #f0f2ff; background: #263b70; border: 1px solid #5545a8; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.scene-back:disabled { opacity: .4; cursor: not-allowed; }
+.scene-route { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 0 22px 16px; }
+.scene-route span { color: #a9a1ff; font-size: 12px; }
+.scene-route span:not(:last-child)::after { content: " →"; margin-left: 7px; color: #76c9f5; }
+.scene-route span[aria-current="step"] { color: #00e5f5; font-weight: 800; }
+.scene-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 16px; padding: 0 16px 16px; }
+.scene-visual { position: sticky; top: 12px; min-width: 0; overflow: hidden; border: 1px solid #5545a8; border-radius: 12px; background: #101a35; }
+.scene-activity { min-width: 0; }
+.scene-total { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px; color: #d4d9ff; background: #101a35; font-size: 12px; }
+.scene-total strong { color: #00e5f5; font-size: 15px; }
+.scene-activity .mission-header { padding: 16px; }
+.scene-activity .mission-header h2 { font-size: clamp(17px, 2vw, 22px); }
+.scene-activity .mission-content { padding: 16px; }
+.scene-activity .mission-content p, .scene-activity .mission-content li { font-size: 14px; }
+.scene-activity .quiz-option { font-size: 14px; min-height: 44px; }
+.scene-activity .mission-primary { min-height: 44px; }
+.scene-activity .python-editor { font-size: 14px; }
+button:focus-visible { outline: 2px solid #00e5f5; outline-offset: 3px; }
+@media (max-width: 820px) {
+  .scene-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 10px 10px; }
+  .scene-visual { position: static; }
+  .scene-route { padding: 0 15px 12px; gap: 5px; }
+  .scene-route span { font-size: 11px; }
+  .scene-route span:not(:last-child)::after { margin-left: 5px; }
+  .scene-activity .mission-content { padding: 14px; }
+  .scene-activity .python-editor { font-size: 16px; }
 }

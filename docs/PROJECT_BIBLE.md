@@ -115,7 +115,7 @@ Ogni materia ha un percorso composto da livelli. Ogni livello contiene più argo
 
 ### Struttura obbligatoria di una missione
 
-Ogni missione didattica ordinaria è organizzata in un briefing iniziale e quattro step sequenziali. Il briefing è esterno agli step e non viene conteggiato come attività didattica.
+Ogni missione didattica ordinaria è organizzata in un briefing iniziale e quattro step didattici sequenziali. Il briefing non viene conteggiato come attività didattica. Nella prima missione del supermercato il briefing e lo Step 1 condividono la Scena 1; lo Step 3 si svolge in due scene distinte (metodo e prova pratica); lo Step 4 è la Scena 5. Vedi §25 per la composizione e i collegamenti vincolanti.
 
 **Briefing — Step 0, fuori dagli step**
 - Presenta contesto narrativo, problema da risolvere, obiettivo e personaggi coinvolti.
@@ -580,3 +580,30 @@ La prima implementazione può usare spostamenti automatici tra punti fissi, cont
 **Priorità di prodotto:** chiarezza didattica, accesso immediato alle attività, affidabilità e semplicità di sviluppo. L'atmosfera RPG e la pixel art restano, ma sono al servizio dell'apprendimento.
 
 Questo chiarimento è una decisione approvata dal committente e prevale su qualsiasi interpretazione precedente che richieda movimento libero nel supermercato.
+
+---
+
+## 25. Revisione approvata — un supermercato, cinque scene collegate (18 dicembre 2026)
+
+Il committente ha precisato la struttura narrativa, didattica e grafica della prima missione. Le cinque scene sono aree distinte dello **stesso supermercato**, non cinque livelli o ambientazioni indipendenti. Questa disposizione prevale sulle precedenti mappature dei reparti.
+
+| Scena | Reparto | Attività obbligatoria | Condizione di avanzamento |
+|---|---|---|---|
+| 1 | Ingresso | Briefing, lezione e laboratorio guidato | Completare briefing e laboratorio |
+| 2 | Ortofrutta | Verifica di 10 esercizi | Almeno 9/10; se insufficiente, ripasso e nuovo tentativo |
+| 3 | Scaffali | Metodo di risoluzione dei problemi | Conferma «Ho capito» dopo la spiegazione |
+| 4 | Panetteria | Scrittura autonoma del codice | Programma autonomo superato |
+| 5 | Cassa | Mini-Boss del supermercato, sfida finale della missione | Risoluzione del problema integrato |
+
+Il Mini-Boss conclude questa missione; resta distinto dal Boss finale dell'intero livello Python previsto dal §6.
+
+### Composizione visiva vincolante
+- Visuale laterale 2D pixel art rétro 16-bit. L'immagine allegata dal committente il 18/12/2026 (protagonista in primo piano a sinistra, interlocutore e cassa a destra, scaffali dettagliati, pavimento riflettente e insegne colorate) è il nuovo riferimento per qualità, prospettiva, scala e composizione.
+- Il protagonista originale, il Nerd, è ben visibile a **sinistra**, in primo piano, rivolto verso il problema. I personaggi dell'immagine di riferimento non sostituiscono il Nerd approvato.
+- L'interlocutore, il briefing, l'obiettivo, la lezione, l'esercizio e il mini-Boss trovano posto nella parte **destra**. Il pannello didattico non deve oscurare il protagonista o sostituire la scena.
+- Ogni reparto ha un fondale statico dedicato. Le cinque immagini devono condividere pavimento, prospettiva, illuminazione, palette, soffitto, colonne, insegne e scala, in modo da essere percepite come parti contigue dello stesso edificio.
+- Il passaggio avviene soltanto dopo le attività richieste; il personaggio si muove su comando durante la transizione e torna fermo nella scena successiva. Niente sfondi animati, movimento libero o animazione idle continua. Eventuali interlocutori e mini-Boss sono sprite indipendenti.
+- Su schermi stretti il layout può disporre la scena sopra l'attività per mantenere leggibilità e controlli touch.
+- La produzione dei cinque fondali definitivi è **rinviata**: non usare le precedenti immagini rifiutate né sostituzioni grafiche procedurali. Il fondale temporaneo non dimostra l'avvenuta integrazione grafica definitiva.
+
+Il piano tecnico corrente è in `docs/SUPERMARKET_WORLD_DESIGN.md`. Questa revisione non autorizza modifiche a main o agli asset originali approvati.

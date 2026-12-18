@@ -1,30 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
 import { SupermarketScene } from "./game/SupermarketScene";
-import VariablesMission from "./learning/VariablesMission";
+import { SUPERMARKET_ROUTE, SUPERMARKET_WORLD, type StopId } from "./game/SupermarketEnvironment";
+import { getUnlockedRouteIndex, restoreSceneIndex, SCENE_STORAGE_KEY } from "./game/supermarketProgress";
+import VariablesMission, { readProgress } from "./learning/VariablesMission";
 
-type StopId = "entrance" | "produce" | "shelves" | "bakery" | "manager";
+type ActiveRoom = { stopId: StopId; index: number };
 
 export default function App() {
   const gameHost = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const [gameState, setGameState] = useState<"loading" | "ready" | "error">("loading");
   const [showIntro, setShowIntro] = useState(true);
-  const [activeStopId, setActiveStopId] = useState<StopId | null>(null);
+  const [activeRoom, setActiveRoom] = useState<ActiveRoom | null>(null);
   const [shelfTotal, setShelfTotal] = useState("—");
 
   const unlockRoute = useCallback((index: number) => {
     gameRef.current?.events.emit("route-unlock", index);
   }, []);
 
-  const updateShelfTotal = useCallback((value: string) => {
-    setShelfTotal(value);
-    gameRef.current?.events.emit("price-updated", value);
-  }, []);
-
-  const closeMission = useCallback(() => {
-    gameRef.current?.events.emit("lesson-close-request");
-  }, []);
+  const advance = useCallback(() => gameRef.current?.events.emit("route-advance"), []);
+  const previous = useCallback(() => gameRef.current?.events.emit("route-previous"), []);
+  const updateShelfTotal = useCallback((value: string) => setShelfTotal(value), []);
 
   useEffect(() => {
     const introTimer = window.setTimeout(() => setShowIntro(false), 2600);
@@ -33,90 +30,98 @@ export default function App() {
 
   useEffect(() => {
     if (!gameHost.current) return;
+    const unlocked = getUnlockedRouteIndex(readProgress());
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(SCENE_STORAGE_KEY); } catch { /* storage unavailable */ }
+    const initialIndex = restoreSceneIndex(saved, unlocked);
 
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: gameHost.current,
-      width: 1200,
-      height: 480,
+      width: SUPERMARKET_WORLD.width,
+      height: SUPERMARKET_WORLD.height,
       backgroundColor: "#101a35",
       pixelArt: true,
-      physics: {
-        default: "arcade",
-        arcade: { debug: false }
-      },
-      scale: {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH
-      },
-      scene: [SupermarketScene]
+      // Gameplay is guided through the activity buttons; no global key interception.
+      input: { keyboard: false },
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scene: [new SupermarketScene(initialIndex, unlocked)]
     });
     gameRef.current = game;
 
-
-    const handleLessonOpen = (payload: { stopId: StopId }) => setActiveStopId(payload.stopId);
-    const handleLessonClose = () => setActiveStopId(null);
+    const handleLessonOpen = (room: ActiveRoom) => {
+      setActiveRoom(room);
+      try { localStorage.setItem(SCENE_STORAGE_KEY, String(room.index)); } catch { /* storage unavailable */ }
+    };
     game.events.on("lesson-open", handleLessonOpen);
-    game.events.on("lesson-close", handleLessonClose);
-    game.events.once("ready", () => setGameState("ready"));
+    game.events.once("ready", () => setGameState((state) => state === "error" ? "error" : "ready"));
     game.events.on("asset-error", () => setGameState("error"));
 
     return () => {
       game.events.off("lesson-open", handleLessonOpen);
-      game.events.off("lesson-close", handleLessonClose);
       gameRef.current = null;
       game.destroy(true);
     };
   }, []);
 
+  const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
+
   return (
     <>
-    <div className={`intro-screen${showIntro ? " is-visible" : ""}`} aria-hidden={!showIntro}>
-      <img src={`${import.meta.env.BASE_URL}codequest-logo.png`} alt="CODE QUEST" />
-      <p>PREPARATI ALL’AVVENTURA</p>
-    </div>
-    <main className="app-shell">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">AVVENTURA · PYTHON</p>
-          <h1>CODE QUEST</h1>
-        </div>
-        <div className="status-pill"><span /> PRIMA MISSIONE</div>
-      </header>
-
-      <section className="game-panel" aria-label="Mondo di gioco">
-        <div className="game-heading">
+      <div className={`intro-screen${showIntro ? " is-visible" : ""}`} aria-hidden={!showIntro}>
+        <img src={`${import.meta.env.BASE_URL}codequest-logo.png`} alt="CODE QUEST" />
+        <p>PREPARATI ALL’AVVENTURA</p>
+      </div>
+      <main className="app-shell">
+        <header className="topbar">
           <div>
-            <p className="eyebrow">MONDO 01</p>
-            <h2>Il Supermercato</h2>
+            <p className="eyebrow">PYTHON · VARIABILI</p>
+            <h1>Il supermercato</h1>
           </div>
-          <p className="controls">Tastiera: <kbd>←</kbd> <kbd>→</kbd> · <kbd>E</kbd> interagisci · Touch: tocca la tappa</p>
-        </div>
-        <div className="game-frame">
-          <div ref={gameHost} className="game-host" />
-          {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
-          {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
-          <div className="shelf-total" aria-live="polite">
-            <span>Totale scaffale</span>
-            <strong>{shelfTotal === "—" ? "Da calcolare" : `€ ${shelfTotal}`}</strong>
+          <div className="current-scene" aria-live="polite">
+            Scena {(activeRoom?.index ?? 0) + 1} / {SUPERMARKET_ROUTE.length}
           </div>
-          {activeStopId && (
-            <VariablesMission
-              stopId={activeStopId}
-              onClose={closeMission}
-              onUnlockRoute={unlockRoute}
-              onPriceUpdated={updateShelfTotal}
-            />
-          )}
-        </div>
-      </section>
+        </header>
 
-      <footer className="bottom-note">
-        <span>MISSIONE 01 · LE VARIABILI</span>
-        <span>Personaggio: Il Nerd</span>
-        <span>Ambiente: Supermercato 16-bit</span>
-      </footer>
-    </main>
+        <section className="game-panel" aria-label="Ambiente supermercato">
+          <div className="game-heading">
+            <div>
+              <h2>{current.label}</h2>
+            </div>
+            <button type="button" className="scene-back" onClick={previous}
+              disabled={gameState !== "ready" || !activeRoom || activeRoom.index === 0}>← Scena precedente</button>
+          </div>
+          <div className="scene-route" aria-label="Percorso nel supermercato">
+            {SUPERMARKET_ROUTE.map((stop, index) => (
+              <span key={stop.id} aria-current={index === (activeRoom?.index ?? 0) ? "step" : undefined}>{stop.label}</span>
+            ))}
+          </div>
+          <div className="scene-layout">
+            <div className="scene-visual">
+              <div className="game-frame">
+                <div ref={gameHost} className="game-host" />
+                {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
+                {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
+              </div>
+              <div className="scene-total" aria-live="polite">
+                <span>Totale calcolato</span>
+                <strong>{shelfTotal === "—" ? "Da calcolare" : `€ ${shelfTotal}`}</strong>
+              </div>
+            </div>
+            <div className="scene-activity">
+              {activeRoom && gameState === "ready" && (
+                <VariablesMission
+                  key={activeRoom.stopId}
+                  stopId={activeRoom.stopId}
+                  onAdvance={advance}
+                  onUnlockRoute={unlockRoute}
+                  onPriceUpdated={updateShelfTotal}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
     </>
   );
 }

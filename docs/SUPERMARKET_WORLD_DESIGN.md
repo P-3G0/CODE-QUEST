@@ -1,66 +1,49 @@
-# Mondo 01 — Progettazione dell'ambientazione supermercato
+# Ambiente 01 — Supermercato
 
-**Stato:** due scene approvate dall'utente; prima scena già collegata alla scena Phaser, seconda scena da caricare e integrare
-**Branch:** `reboot/clean-foundation`
-**Registro vincolante:** `docs/APPROVED_SUPERMARKET_SCENES.md`
-**Asset attualmente caricato:** `public/assets/worlds/supermarket/supermarket_gameplay.jpg`
-**Seconda scena approvata:** sorgente ricevuto `1000235960.png`, destinazione `public/assets/worlds/supermarket/supermarket_scene_02.png`
+**Revisione del 18/12/2026, approvata dal committente.** Fonte vincolante: [Project Bible, §25](PROJECT_BIBLE.md). Branch: `reboot/clean-foundation`.
 
-## 1. Riferimenti visivi ufficiali
+## Percorso unico
 
-Le due immagini approvate dall'utente sono le ambientazioni ufficiali del supermercato:
-- **Scena 01:** ingresso, ortofrutta, scaffali, ufficio e casse.
-- **Scena 02:** reparti con segnaletica sospesa, carrelli, ortofrutta, scaffali, frigoriferi e ufficio.
+Ingresso → Ortofrutta → Scaffali → Panetteria → Cassa.
 
-Devono essere preservate come asset originali. Non reinterpretarle con primitive, non sostituirle con fondali generici e non usare grafiche diverse da quelle approvate. Il registro `docs/APPROVED_SUPERMARKET_SCENES.md` specifica composizione e stato di ciascun file.
+| Scena | Reparto | Attività | Passaggio |
+|---|---|---|---|
+| 1 | Ingresso | Briefing, lezione e laboratorio | Laboratorio completato dopo briefing |
+| 2 | Ortofrutta | 10 esercizi di comprensione | 9/10 o più |
+| 3 | Scaffali | Metodo di risoluzione dei problemi | «Ho capito» |
+| 4 | Panetteria | Scrittura autonoma del codice | Prova pratica superata |
+| 5 | Cassa | Mini-Boss del supermercato | Sfida integrata superata |
 
-## 2. Direzione della scena
+La Cassa conclude la missione delle variabili. Il Boss finale di livello rimane successivo alle missioni previste dalla Bibbia.
 
-- Visuale 2D laterale, pixel art rétro 16-bit, con lo stesso stile delle due immagini approvate.
-- Percorso didattico guidato tra postazioni predisposte; non movimento libero dispersivo.
-- Le lezioni, gli esercizi e le verifiche sono collegati a punti di interazione nel mondo.
-- Il movimento avviene solo su comando e secondo la progressione didattica.
-- Il logo utente compare solo nell'introduzione, mai nelle schermate di gioco.
-- Palette CODE QUEST: ciano `#00E5F5`, blu `#087BFA`, viola `#5427E8`, magenta `#D000E8`, integrata con i colori delle scene approvate.
+## Composizione e raccordi
 
-## 3. Uso delle due scene
+Usare l'immagine allegata il 18/12/2026 come standard qualitativo: pixel art 16-bit laterale, prospettiva coerente, scaffali ricchi, luce calda, colori saturi e pavimento riflettente. Non riprodurre le immagini rifiutate. Ogni reparto è una schermata fissa di un singolo edificio; ai bordi e tra le scene devono continuare pavimento, altezza del soffitto, colonne, segnaletica, palette, illuminazione e scala degli elementi. Nessuna scena deve sembrare un negozio diverso.
 
-La Scena 01 costituisce la prima area panoramica. La Scena 02 è una seconda composizione approvata da integrare come ulteriore area/variante del mondo supermercato. Non appiattire le due immagini in un'unica grafica e non duplicarle sotto i livelli di gioco.
+- A sinistra: Nerd grande e chiaramente leggibile, piedi sullo stesso piano di calpestio.
+- A destra: interlocutore, oggetto-obiettivo o mini-Boss, separati dal fondo, e attività didattica nel pannello persistente a destra della vista. Nessuna finestra a tutto schermo che nasconda il mondo.
+- Desktop: vista e attività affiancate; su schermi stretti vista sopra attività.
+- Il protagonista è fermo durante le prove; cammina brevemente quando si cambia reparto. Gli sfondi non si muovono. Il ritorno a scene già sbloccate è ammesso, il salto delle prove non lo è.
 
-Il passaggio tra scene deve essere esplicito e coerente con la progressione del livello. Gli oggetti didattici devono essere posizionati in corrispondenza dei reparti visibili, senza coprire i dettagli che rendono riconoscibile l'ambiente.
+## Contratto tecnico per la grafica futura
 
-## 4. Struttura tecnica degli asset
+Viewport: 1280 × 720, rapporto 16:9. Ancoraggio provvisorio del Nerd x=20%, piedi y=81%, altezza=29% del frame. L'interlocutore/obiettivo occupa la zona destra (x indicativo 75%). Le dimensioni sono scelte tecniche iniziali da validare con gli asset finali, non un'approvazione definitiva delle proporzioni.
 
-La scena di gioco mantiene livelli separati:
-1. fondale originale della scena approvata;
-2. personaggi e animazioni;
-3. indicatori e tappe del percorso;
-4. pannelli e oggetti interattivi;
-5. collisioni e aree non calpestabili;
-6. eventuali elementi foreground, solo se coerenti con le immagini approvate.
+Cartella `public/assets/worlds/supermarket/`:
+- `01-ingresso.webp`
+- `02-ortofrutta.webp`
+- `03-scaffali.webp`
+- `04-panetteria.webp`
+- `05-cassa.webp`
 
-Non ridisegnare l'ambientazione usando primitive Phaser. Gli elementi aggiuntivi non devono alterare o nascondere la grafica originale.
+Questi nomi sono riservati; i cinque file non sono ancora presenti. Dopo la creazione, indicare il relativo file in `SUPERMARKET_ROUTE` (`src/game/SupermarketEnvironment.ts`), aggiornare il manifest e verificare ogni scena nel renderer reale. I vecchi riferimenti originali restano conservati. Il JPG esistente è solo un fondale provvisorio condiviso, non un set di cinque ambientazioni.
 
-## 5. Personaggio e movimento
+## Verifiche richieste
 
-- Il personaggio resta fermo su un singolo frame idle quando non riceve un comando.
-- L'animazione walk viene attivata soltanto durante lo spostamento richiesto.
-- Al termine dello spostamento torna al frame idle.
-- Il percorso resta sequenziale e non permette di saltare lezioni o verifiche.
-- Tastiera e touch devono produrre lo stesso comportamento funzionale.
+- Continuità artistica e narrativa tra reparti, Nerd e NPC nelle posizioni concordate.
+- Solo una scena visibile alla volta; attività leggibile a destra, protagonista scoperto.
+- Transizioni su comando, nessun accesso a reparti bloccati, esito 8/10 insufficiente e 9/10 sufficiente.
+- Editor autonomo vuoto e mini-Boss accessibile solo dopo superamento della Panetteria.
+- Test di build, test della progressione e verifica visiva reale desktop, tablet e smartphone.
 
-## 6. Criteri di accettazione
-
-- Entrambe le immagini approvate sono presenti nel repository senza alterazioni o sostituzioni.
-- La scena Phaser carica l'asset corretto per ciascuna area.
-- Il personaggio, i marker e le interazioni restano elementi separati.
-- Nessuna grafica procedurale sostitutiva o primitiva viene usata come ambientazione.
-- La resa è verificata su desktop, tablet e smartphone.
-- Il percorso didattico è guidato e le prove obbligatorie non possono essere saltate.
-- Non dichiarare completato il mondo finché caricamento e resa di entrambe le scene non sono verificati.
-
-## 7. Stato effettivo
-
-La Scena 01 è attualmente collegata a `src/game/SupermarketScene.ts` tramite `public/assets/worlds/supermarket/supermarket_gameplay.jpg`. La Scena 02 è stata registrata nel registro approvato ma il relativo file binario non è ancora nel branch: il caricamento e l'integrazione tecnica restano aperti. La presenza della prima immagine non autorizza a dichiarare completato l'intero ambiente.
-
-Nessun asset approvato va cancellato o sovrascritto. `main` resta intatto; il lavoro prosegue su `reboot/clean-foundation`.
+Lo sviluppo grafico definitivo è sospeso fino alla successiva fase dedicata; la struttura può essere verificata con gli asset disponibili.
