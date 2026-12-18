@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { getUnlockedRouteIndex } from "../game/supermarketProgress";
 import {
   hasRequiredCodeStructure,
   isExpectedOutput,
@@ -96,10 +97,7 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    const unlocked = progress.autonomousCodePassed ? 4 :
-      progress.writingLessonDone ? 3 : progress.exercisePassed ? 2 :
-      progress.lessonLabDone ? 1 : 0;
-    onUnlockRoute(unlocked);
+    onUnlockRoute(getUnlockedRouteIndex(progress));
     onPriceUpdated(progress.shelfTotal);
   }, [progress, onUnlockRoute, onPriceUpdated]);
 
