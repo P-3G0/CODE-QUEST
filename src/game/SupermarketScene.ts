@@ -115,7 +115,7 @@ export class SupermarketScene extends Phaser.Scene {
     }).setScrollFactor(0).setDepth(1000);
 
     this.drawGuidedRoute();
-    const playerAnchor = { x: width * 0.5, y: height * 0.76 };
+    const playerAnchor = { x: width * 0.5, y: height * 0.84 };
     this.player = this.physics.add.sprite(playerAnchor.x, playerAnchor.y, "nerd", 0);
     this.player.setScale(1.9).setDepth(600).setCollideWorldBounds(true);
     this.player.setOrigin(0.5, 0.5);
