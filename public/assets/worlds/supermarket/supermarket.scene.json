@@ -1,0 +1,103 @@
+{
+  "id": "supermarket",
+  "version": 2,
+  "renderer": "Phaser 4",
+  "viewport": {
+    "width": 1200,
+    "height": 480,
+    "aspectRatio": "5:2",
+    "scaling": "FIT"
+  },
+  "world": {
+    "width": 1536,
+    "height": 614,
+    "scrolling": "camera-follow"
+  },
+  "background": {
+    "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
+    "role": "panoramic-gameplay-background"
+  },
+  "player": {
+    "id": "nerd",
+    "atlas": "/assets/characters/nerd/nerd_sprite_atlas.png",
+    "animationManifest": "/assets/characters/nerd/nerd.animation.json",
+    "frameSize": {
+      "width": 37,
+      "height": 39
+    },
+    "grid": {
+      "columns": 4,
+      "rows": 4
+    },
+    "scale": 1.9,
+    "animations": {
+      "idle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "walk": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "run": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "jump": [
+        12,
+        13,
+        14,
+        15
+      ]
+    }
+  },
+  "route": [
+    {
+      "id": "entrance",
+      "label": "INGRESSO",
+      "x": 0.12,
+      "y": 0.76,
+      "lesson": "Briefing, lezione e laboratorio"
+    },
+    {
+      "id": "produce",
+      "label": "ORTOFRUTTA",
+      "x": 0.36,
+      "y": 0.76,
+      "lesson": "Verifica di comprensione"
+    },
+    {
+      "id": "price-terminal",
+      "label": "TERMINALE",
+      "x": 0.46,
+      "y": 0.76,
+      "lesson": "Scrittura autonoma"
+    },
+    {
+      "id": "manager",
+      "label": "DIRETTORE",
+      "x": 0.8,
+      "y": 0.76,
+      "lesson": "Mini-Boss"
+    }
+  ],
+  "controls": {
+    "keyboard": {
+      "previous": "ArrowLeft",
+      "next": "ArrowRight",
+      "interact": "E"
+    },
+    "touch": "tap-route-marker"
+  },
+  "notes": [
+    "The referenced background and Nerd atlas are existing repository assets; no binary files were replaced by this commit.",
+    "Newly generated individual prop crops in the assistant-prepared asset pack still require binary upload before they can be used as separate game objects.",
+    "The panorama currently renders as a single background image; prop layering and collision zones remain a subsequent integration step."
+  ]
+}
