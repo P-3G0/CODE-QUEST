@@ -125,7 +125,7 @@ export class SupermarketScene extends Phaser.Scene {
       backgroundColor: "#101a35",
       padding: { x: 10, y: 7 },
       align: "center"
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1100);
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(1100).setY(450);
 
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       if (this.dialogOpen) {
@@ -199,7 +199,7 @@ export class SupermarketScene extends Phaser.Scene {
   private drawGuidedRoute(): void {
     const points = SUPERMARKET_ROUTE.map((_, index) => this.getStopPosition(index));
     const route = this.add.graphics().setDepth(800);
-    route.lineStyle(4, 0x00e5f5, 0.8);
+    route.lineStyle(3, 0x00e5f5, 0.38);
     route.beginPath();
     points.forEach((point, index) => {
       if (index === 0) route.moveTo(point.x, point.y);
@@ -210,12 +210,12 @@ export class SupermarketScene extends Phaser.Scene {
     SUPERMARKET_ROUTE.forEach((stop, index) => {
       const point = this.getStopPosition(index);
       const marker = this.add.container(point.x, point.y).setDepth(850 + index);
-      const circle = this.add.circle(0, -22, 12, 0x101a35, 1).setStrokeStyle(3, 0x00e5f5);
+      const circle = this.add.circle(0, -22, 9, 0x101a35, 0.92).setStrokeStyle(2, 0x00e5f5);
       const number = this.add.text(0, -22, String(index + 1), {
         fontFamily: "monospace", fontSize: "12px", color: "#ffffff", fontStyle: "bold"
       }).setOrigin(0.5);
       const label = this.add.text(0, -43, stop.label, {
-        fontFamily: "monospace", fontSize: "9px", color: "#ffffff",
+        fontFamily: "monospace", fontSize: "8px", color: "#ffffff",
         backgroundColor: "#101a35", padding: { x: 4, y: 3 }
       }).setOrigin(0.5, 1);
       marker.add([circle, number, label]);
