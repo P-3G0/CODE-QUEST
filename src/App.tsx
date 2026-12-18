@@ -3,7 +3,7 @@ import Phaser from "phaser";
 import { SupermarketScene } from "./game/SupermarketScene";
 import VariablesMission from "./learning/VariablesMission";
 
-type StopId = "entrance" | "produce" | "price-terminal" | "manager";
+type StopId = "entrance" | "produce" | "shelves" | "bakery" | "manager";
 
 export default function App() {
   const gameHost = useRef<HTMLDivElement>(null);
