@@ -100,8 +100,9 @@ export class SupermarketScene extends Phaser.Scene {
     this.drawGuidedRoute();
     const first = this.getStopPosition(0);
     this.player = this.physics.add.sprite(first.x, first.y, "nerd", 0);
-    this.player.setScale(1.65).setDepth(600).setCollideWorldBounds(true);
+    this.player.setScale(1.9).setDepth(600).setCollideWorldBounds(true);
     this.player.setOrigin(0.5, 0.5);
+    this.player.play("nerd-idle");
     this.cameras.main.setDeadzone(300, 120);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.08);
 
@@ -156,12 +157,36 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   private createAnimations(): void {
+    if (!this.anims.exists("nerd-idle")) {
+      this.anims.create({
+        key: "nerd-idle",
+        frames: this.anims.generateFrameNumbers("nerd", { start: 0, end: 3 }),
+        frameRate: 4,
+        repeat: -1
+      });
+    }
     if (!this.anims.exists("nerd-walk")) {
       this.anims.create({
         key: "nerd-walk",
         frames: this.anims.generateFrameNumbers("nerd", { start: 4, end: 7 }),
         frameRate: 9,
         repeat: -1
+      });
+    }
+    if (!this.anims.exists("nerd-run")) {
+      this.anims.create({
+        key: "nerd-run",
+        frames: this.anims.generateFrameNumbers("nerd", { start: 8, end: 11 }),
+        frameRate: 12,
+        repeat: -1
+      });
+    }
+    if (!this.anims.exists("nerd-jump")) {
+      this.anims.create({
+        key: "nerd-jump",
+        frames: this.anims.generateFrameNumbers("nerd", { start: 12, end: 15 }),
+        frameRate: 7,
+        repeat: 0
       });
     }
   }
@@ -244,8 +269,7 @@ export class SupermarketScene extends Phaser.Scene {
       onComplete: () => {
         this.routeIndex = targetIndex;
         this.isMoving = false;
-        this.player?.anims.stop();
-        this.player?.setFrame(0);
+        this.player?.play("nerd-idle", true);
         this.refreshRouteMarkers();
         this.openCurrentStop();
       }
