@@ -218,7 +218,7 @@ export class SupermarketScene extends Phaser.Scene {
   private getStopPosition(index: number): { x: number; y: number } {
     const stop = SUPERMARKET_ROUTE[index];
     return {
-      x: SUPERMARKET_WORLD.width * 0.5,
+      x: stop.x * SUPERMARKET_WORLD.width,
       y: stop.y * SUPERMARKET_WORLD.height
     };
   }
@@ -285,8 +285,10 @@ export class SupermarketScene extends Phaser.Scene {
     if (targetIndex > this.routeIndex && targetIndex !== this.routeIndex + 1) return;
 
     this.isMoving = true;
-    const destination = this.getStopPosition(targetIndex);
-    this.player.setFlipX(destination.x < this.player.x);
+    // The avatar remains anchored at the same position; stage progression is
+    // communicated by the background transition and the learning panel.
+    const destination = this.getStopPosition(0);
+    this.player.setFlipX(false);
     this.player.play("nerd-walk", true);
     this.tweens.add({
       targets: this.player,
