@@ -15,7 +15,7 @@
         {
           "label": "Ingresso / accettazione ordini",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/glass-eyes/01-ingresso.webp",
+          "background": "assets/worlds/glass-eyes/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -42,7 +42,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Rame, ambra, bruno e verde vetro",
+        "composition": "Fornace vittoriana a sinistra, banco ottico centrale, campioni di iridi sul lato destro.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/glass-eyes/01-ingresso.webp"
+      }
     },
     {
       "id": "wax-museum",
@@ -52,7 +58,7 @@
         {
           "label": "Biglietteria",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/wax-museum/01-ingresso.webp",
+          "background": "assets/worlds/wax-museum/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -79,7 +85,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Bordeaux, oro antico e ocra",
+        "composition": "Galleria teatrale, statue che si sciolgono, corde di velluto, ventilazione in panne.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/wax-museum/01-ingresso.webp"
+      }
     },
     {
       "id": "mannequins",
@@ -89,7 +101,7 @@
         {
           "label": "Ricevimento merce",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/mannequins/01-ingresso.webp",
+          "background": "assets/worlds/mannequins/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -116,7 +128,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Grigio acciaio, giallo industriale e oliva",
+        "composition": "Scaffalature alte, muletto, scatoloni in bilico, nastro di ispezione.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/mannequins/01-ingresso.webp"
+      }
     },
     {
       "id": "lost-luggage",
@@ -126,7 +144,7 @@
         {
           "label": "Accoglienza",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/lost-luggage/01-ingresso.webp",
+          "background": "assets/worlds/lost-luggage/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -153,7 +171,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Blu notte, azzurro ghiaccio e ambra",
+        "composition": "Aeroporto notturno con vetrata sulla pista, nastro bagagli curvo e sportello semicircolare.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/lost-luggage/01-ingresso.webp"
+      }
     },
     {
       "id": "whirlpool",
@@ -163,7 +187,7 @@
         {
           "label": "Accoglienza",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/whirlpool/01-ingresso.webp",
+          "background": "assets/worlds/whirlpool/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -190,7 +214,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Avorio, terracotta e turchese",
+        "composition": "Spa mediterranea con archi, mosaici, vasche di forme diverse e piante tropicali.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/whirlpool/01-ingresso.webp"
+      }
     },
     {
       "id": "inflatable",
@@ -200,7 +230,7 @@
         {
           "label": "Accoglienza",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/inflatable/01-ingresso.webp",
+          "background": "assets/worlds/inflatable/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -227,7 +257,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Arancio, lime, viola e blu scuro",
+        "composition": "Hangar con enormi omini danzanti, compressori, tessuti e macchine da cucire.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/inflatable/01-ingresso.webp"
+      }
     },
     {
       "id": "impound",
@@ -237,7 +273,7 @@
         {
           "label": "Sportello ingresso",
           "objective": "Briefing, lezione e laboratorio",
-          "background": "assets/worlds/impound/01-ingresso.webp",
+          "background": "assets/worlds/impound/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
@@ -264,7 +300,13 @@
           "background": null,
           "status": "planned"
         }
-      ]
+      ],
+      "artDirection": {
+        "palette": "Grigio cemento, verde muschio e ruggine",
+        "composition": "Deposito-fortezza all'imbrunire, cortile recintato, casse e guardiola illuminata.",
+        "revision": 2,
+        "previousBackground": "assets/worlds/impound/01-ingresso.webp"
+      }
     }
   ]
 }
