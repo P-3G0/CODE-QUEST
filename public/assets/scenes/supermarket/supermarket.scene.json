@@ -1,6 +1,6 @@
 {
   "id": "supermarket",
-  "version": 7,
+  "version": 8,
   "renderer": "Phaser 4",
   "viewport": {
     "width": 1280,
@@ -15,23 +15,23 @@
     "connectedRooms": true
   },
   "background": {
-    "role": "neutral-stage-until-final-art",
+    "role": "approved-dedicated-art",
     "motion": "none",
-    "finalArt": "pending"
+    "finalArt": "integrated"
   },
   "player": {
     "id": "nerd",
-    "atlas": "/assets/characters/nerd/nerd_sprite_atlas.png",
+    "atlas": "/assets/characters/nerd/nerd_sprite_atlas_v3.png",
     "animationManifest": "/assets/characters/nerd/nerd.animation.json",
     "frameSize": {
-      "width": 37,
-      "height": 39
+      "width": 320,
+      "height": 320
     },
     "grid": {
       "columns": 4,
       "rows": 4
     },
-    "scale": 5.3538461538461535,
+    "scale": 0.72,
     "animations": {
       "idle": [
         0,
@@ -53,8 +53,12 @@
       ],
       "jump": [
         12,
-        13,
-        14,
+        13
+      ],
+      "land": [
+        14
+      ],
+      "crouch": [
         15
       ]
     },
@@ -64,8 +68,10 @@
       "x": 0.2,
       "y": 0.81,
       "origin": "feet",
-      "heightRelativeToScene": 0.29
-    }
+      "frameBaseline": 0.975,
+      "heightRelativeToScene": 0.32
+    },
+    "design": "Gamer cicciottello, brufoli visibili, cuffie blu, occhiali, capelli castani, Coca-Cola e patatine."
   },
   "route": [
     {
@@ -121,7 +127,7 @@
   },
   "notes": [
     "One supermarket, five consecutive static scenes; matching floor, perspective, architecture, signage, palette and lighting.",
-    "The old JPG was visually verified to contain no usable scene. It and the original references are preserved but not rendered; the neutral stage is explicitly marked as temporary.",
+    "Five individually generated full-resolution WebP backgrounds; original references and invalid historical placeholders preserved but not rendered.",
     "The Nerd stands on the left; independent NPCs, objective and boss occupy the right in each scene.",
     "Only movement between scenes is animated; progression requires all previous activities."
   ],
@@ -129,41 +135,41 @@
     {
       "scene": 1,
       "plannedFile": "/assets/worlds/supermarket/01-ingresso.webp",
-      "file": null,
+      "file": "/assets/worlds/supermarket/01-ingresso.webp",
       "purpose": "Briefing, lezione e laboratorio",
-      "status": "pending-approved-art",
+      "status": "approved-integrated",
       "static": true
     },
     {
       "scene": 2,
       "plannedFile": "/assets/worlds/supermarket/02-ortofrutta.webp",
-      "file": null,
+      "file": "/assets/worlds/supermarket/02-ortofrutta.webp",
       "purpose": "Verifica: almeno 9 risposte corrette su 10",
-      "status": "pending-approved-art",
+      "status": "approved-integrated",
       "static": true
     },
     {
       "scene": 3,
       "plannedFile": "/assets/worlds/supermarket/03-scaffali.webp",
-      "file": null,
+      "file": "/assets/worlds/supermarket/03-scaffali.webp",
       "purpose": "Metodo di risoluzione dei problemi",
-      "status": "pending-approved-art",
+      "status": "approved-integrated",
       "static": true
     },
     {
       "scene": 4,
       "plannedFile": "/assets/worlds/supermarket/04-panetteria.webp",
-      "file": null,
+      "file": "/assets/worlds/supermarket/04-panetteria.webp",
       "purpose": "Scrittura autonoma del codice",
-      "status": "pending-approved-art",
+      "status": "approved-integrated",
       "static": true
     },
     {
       "scene": 5,
       "plannedFile": "/assets/worlds/supermarket/05-cassa.webp",
-      "file": null,
+      "file": "/assets/worlds/supermarket/05-cassa.webp",
       "purpose": "Mini-Boss del supermercato",
-      "status": "pending-approved-art",
+      "status": "approved-integrated",
       "static": true
     }
   ],
@@ -171,8 +177,20 @@
   "target": {
     "x": 0.75,
     "y": 0.81,
-    "role": "briefing NPC, objective or mini-boss, separate sprite",
-    "status": "art pending"
+    "role": "director NPC for briefing and mini-boss",
+    "status": "integrated",
+    "atlas": "/assets/characters/director/director_sprite_atlas.png",
+    "animationManifest": "/assets/characters/director/director.animation.json",
+    "frameSize": {
+      "width": 320,
+      "height": 320
+    },
+    "poses": {
+      "neutral": 0,
+      "briefing": 1,
+      "miniBoss": 2,
+      "victory": 3
+    }
   },
   "activityLayout": {
     "desktop": "persistent panel to the right of stage",

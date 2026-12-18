@@ -1,16 +1,24 @@
 {
   "id": "nerd",
   "name": "Il Nerd",
-  "version": 1,
+  "version": 3,
   "format": "sprite-atlas",
-  "image": "nerd_sprite_atlas.png",
-  "imageWidth": 148,
-  "imageHeight": 158,
+  "image": "nerd_sprite_atlas_v3.png",
+  "imageWidth": 1280,
+  "imageHeight": 1280,
+  "frameSize": {
+    "width": 320,
+    "height": 320
+  },
   "grid": {
     "columns": 4,
     "rows": 4
   },
-  "notes": "Atlas compatto di preview derivato dal concept. Prima dell'uso in produzione verificare ritaglio dei frame, alpha e animazioni individuali.",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.975
+  },
+  "design": "Gamer cicciottello, brufoli visibili, cuffie blu, occhiali, capelli castani, Coca-Cola e patatine.",
   "animations": {
     "idle": [
       0,
@@ -30,11 +38,17 @@
       10,
       11
     ],
-    "jump_land_crouch": [
+    "jump": [
       12,
-      13,
-      14,
+      13
+    ],
+    "land": [
+      14
+    ],
+    "crouch": [
       15
     ]
-  }
+  },
+  "runtime": "Frame 0 static during activities, walk only on scene transition. Other frames reserved for future gameplay.",
+  "originalPreserved": "nerd_sprite_atlas.png"
 }

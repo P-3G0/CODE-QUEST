@@ -7,7 +7,7 @@
 
 La Project Bible attualmente definisce quattro protagonisti complessivi. Il roster registrato è:
 
-1. **Il Nerd** — protagonista già realizzato e riferimento tecnico/visivo.
+1. **Il Nerd** — gamer cicciottello con brufoli visibili, cuffie blu, occhiali, Coca-Cola e patatine. Nuovo atlas 4×4 ad alta definizione approvato dal committente e integrato; originale conservato.
 2. **La Secchiona** — La Mente Brillante.
 3. **L'Impiegato** — camicia bianca a maniche corte, cravatta e occhiali spessi; aspetto preciso e ordinato.
 4. **La Hacker** — nuovo nome e identità della precedente Ragazza Ribelle; il concept visivo definitivo deve ancora essere progettato e approvato.
@@ -43,7 +43,7 @@ Non sono ancora approvati abbigliamento, acconciatura, accessori, palette person
 
 ## 4. Sequenza di lavoro
 
-1. Completare e verificare l'ambientazione supermercato.
+1. Completare e verificare l'ambientazione supermercato e il nuovo Nerd (asset integrati; collaudo grafico obbligatorio).
 2. Definire i concept dei personaggi non ancora realizzati.
 3. Approvare silhouette, palette e dettagli distintivi.
 4. Produrre frame, atlas e manifest secondo `docs/ASSET_WORKFLOW.md`.

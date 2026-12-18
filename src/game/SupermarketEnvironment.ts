@@ -7,8 +7,14 @@ export const SUPERMARKET_WORLD = {
 export const SUPERMARKET_LAYOUT = {
   playerX: 0.20,
   floorY: 0.81,
-  playerHeight: 0.29,
-  targetX: 0.75
+  playerHeight: 0.32,
+  targetX: 0.75,
+  directorHeight: 0.34
+} as const;
+
+export const SUPERMARKET_SPRITES = {
+  nerd: { file: "nerd/nerd_sprite_atlas_v3.png", frameSize: 320, baseline: 312 },
+  director: { file: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312 }
 } as const;
 
 export type StopId = "entrance" | "produce" | "shelves" | "bakery" | "manager";
@@ -16,15 +22,14 @@ type RouteStop = {
   id: StopId;
   label: string;
   objective: string;
-  // Set to the corresponding final file after the artwork is created and approved.
   backgroundFile: string | null;
   plannedFile: string;
 };
 
 export const SUPERMARKET_ROUTE: readonly RouteStop[] = [
-  { id: "entrance", label: "Ingresso", objective: "Briefing, lezione e laboratorio", backgroundFile: null, plannedFile: "01-ingresso.webp" },
-  { id: "produce", label: "Ortofrutta", objective: "Verifica · 10 esercizi", backgroundFile: null, plannedFile: "02-ortofrutta.webp" },
-  { id: "shelves", label: "Scaffali", objective: "Metodo di risoluzione dei problemi", backgroundFile: null, plannedFile: "03-scaffali.webp" },
-  { id: "bakery", label: "Panetteria", objective: "Scrittura autonoma del codice", backgroundFile: null, plannedFile: "04-panetteria.webp" },
-  { id: "manager", label: "Cassa", objective: "Mini-Boss del supermercato", backgroundFile: null, plannedFile: "05-cassa.webp" }
+  { id: "entrance", label: "Ingresso", objective: "Briefing, lezione e laboratorio", backgroundFile: "01-ingresso.webp", plannedFile: "01-ingresso.webp" },
+  { id: "produce", label: "Ortofrutta", objective: "Verifica · 10 esercizi", backgroundFile: "02-ortofrutta.webp", plannedFile: "02-ortofrutta.webp" },
+  { id: "shelves", label: "Scaffali", objective: "Metodo di risoluzione dei problemi", backgroundFile: "03-scaffali.webp", plannedFile: "03-scaffali.webp" },
+  { id: "bakery", label: "Panetteria", objective: "Scrittura autonoma del codice", backgroundFile: "04-panetteria.webp", plannedFile: "04-panetteria.webp" },
+  { id: "manager", label: "Cassa", objective: "Mini-Boss del supermercato", backgroundFile: "05-cassa.webp", plannedFile: "05-cassa.webp" }
 ];

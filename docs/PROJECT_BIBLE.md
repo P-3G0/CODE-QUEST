@@ -604,6 +604,16 @@ Il Mini-Boss conclude questa missione; resta distinto dal Boss finale dell'inter
 - Ogni reparto ha un fondale statico dedicato. Le cinque immagini devono condividere pavimento, prospettiva, illuminazione, palette, soffitto, colonne, insegne e scala, in modo da essere percepite come parti contigue dello stesso edificio.
 - Il passaggio avviene soltanto dopo le attività richieste; il personaggio si muove su comando durante la transizione e torna fermo nella scena successiva. Niente sfondi animati, movimento libero o animazione idle continua. Eventuali interlocutori e mini-Boss sono sprite indipendenti.
 - Su schermi stretti il layout può disporre la scena sopra l'attività per mantenere leggibilità e controlli touch.
-- La produzione dei cinque fondali definitivi è **rinviata**: non usare le precedenti immagini rifiutate né sostituzioni grafiche procedurali. Il vecchio JPG provvisorio è risultato privo di una scena utilizzabile nella verifica live; non viene più renderizzato. Fino alla produzione dei cinque fondali si usa uno spazio neutro esplicitamente marcato come provvisorio. L'immagine originale approvata resta conservata nel repository.
+- I cinque fondali definitivi sono stati realizzati secondo il riferimento e approvati dal committente: Ingresso, Ortofrutta, Scaffali, Panetteria e Cassa. I vecchi placeholder inutilizzabili non sono renderizzati. I personaggi rimangono sprite indipendenti.
 
 Il piano tecnico corrente è in `docs/SUPERMARKET_WORLD_DESIGN.md`. Questa revisione non autorizza modifiche a main o agli asset originali approvati.
+
+---
+
+## 26. Aggiornamento grafico e feedback delle risposte — 18 dicembre 2026
+
+Il committente ha approvato i cinque fondali coordinati e la nuova rappresentazione del Nerd, confermando i tratti originali: gamer cicciottello, brufoli visibili, cuffie, occhiali, Coca-Cola e patatine. Tali elementi devono restare riconoscibili nelle pose. L'originale sprite compatto è conservato; il nuovo atlas ha 16 pose omogenee. Il direttore è un NPC indipendente, con posa di briefing e posa di mini-Boss alla Cassa, più stato di vittoria.
+
+**Feedback didattico:** dopo ogni risposta, corretta o errata, mostrare un indicatore compatto, colorato e leggibile, la corretta opzione e soprattutto una spiegazione ben evidenziata e di dimensione maggiore. La spiegazione resta visibile fino alla conferma del giocatore, anche dopo la decima domanda, prima di mostrare l'esito della verifica.
+
+Il nuovo set è registrato in `docs/SUPERMARKET_ART_ASSETS.md`. Restano da realizzare e integrare gli sprite della Secchiona, dell'Impiegato e della Hacker secondo il roster approvato; la struttura di gioco non viene modificata.

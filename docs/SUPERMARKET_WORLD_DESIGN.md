@@ -27,7 +27,7 @@ Usare l'immagine allegata il 18/12/2026 come standard qualitativo: pixel art 16-
 
 ## Contratto tecnico per la grafica futura
 
-Viewport: 1280 × 720, rapporto 16:9. Ancoraggio provvisorio del Nerd x=20%, piedi y=81%, altezza=29% del frame. L'interlocutore/obiettivo occupa la zona destra (x indicativo 75%). Le dimensioni sono scelte tecniche iniziali da validare con gli asset finali, non un'approvazione definitiva delle proporzioni.
+Viewport: 1280 × 720, rapporto 16:9. Ancoraggio provvisorio del Nerd x=20%, piedi y=81%, altezza=32% del frame atlas (circa 29% effettivo del personaggio). L'interlocutore/obiettivo occupa la zona destra (x indicativo 75%). Le dimensioni sono scelte tecniche iniziali da validare con gli asset finali, non un'approvazione definitiva delle proporzioni.
 
 Cartella `public/assets/worlds/supermarket/`:
 - `01-ingresso.webp`
@@ -36,7 +36,7 @@ Cartella `public/assets/worlds/supermarket/`:
 - `04-panetteria.webp`
 - `05-cassa.webp`
 
-Questi nomi sono riservati; i cinque file non sono ancora presenti. Dopo la creazione, indicare il relativo file in `SUPERMARKET_ROUTE` (`src/game/SupermarketEnvironment.ts`), aggiornare il manifest e verificare ogni scena nel renderer reale. I vecchi riferimenti originali restano conservati. La verifica live ha rilevato che il JPG esistente è vuoto e il vecchio PNG di sfondo è incompleto. Entrambi restano conservati ma non vengono renderizzati: il canvas neutro mostra il Nerd e un'indicazione di fondale da integrare. Il riferimento originale completo, identico all'allegato del committente, è già presente in `public/Supermercato pixel art rétro 16-bit.png` e non viene usato come fondale perché contiene personaggi già disegnati.
+I cinque file sono ora presenti a piena risoluzione (1671/1672 × 941), in formato WebP di alta qualità. I loro riferimenti sono attivi in `SUPERMARKET_ROUTE` e nei manifest. Il riferimento originale completo `public/Supermercato pixel art rétro 16-bit.png` e gli asset precedenti restano conservati. Il Nerd è aggiornato con atlas PNG 4×4 a 320×320 pixel per frame, rispettoso dei tratti originali (cicciottello, brufoli, cuffie, occhiali, Coca-Cola, patatine). Il direttore è uno sprite indipendente alla scena 1 e alla scena 5, incluso lo stato di vittoria.
 
 ## Verifiche richieste
 
@@ -46,4 +46,4 @@ Questi nomi sono riservati; i cinque file non sono ancora presenti. Dopo la crea
 - Editor autonomo vuoto e mini-Boss accessibile solo dopo superamento della Panetteria.
 - Test di build, test della progressione e verifica visiva reale desktop, tablet e smartphone.
 
-Lo sviluppo grafico definitivo è sospeso fino alla successiva fase dedicata; la struttura può essere verificata con gli asset disponibili.
+Il set grafico approvato è integrato; i controlli reali di resa e progressione restano obbligatori.

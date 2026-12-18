@@ -1,11 +1,11 @@
 import Phaser from "phaser";
-import { SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
+import { SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 import { canNavigateToScene, getSupermarketLevel } from "./supermarketProgress";
 
 export { SUPERMARKET_ROUTE } from "./SupermarketEnvironment";
 
 const ASSET_BASE = import.meta.env.BASE_URL;
-const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
+const CHARACTER_DIR = `${ASSET_BASE}assets/characters/`;
 const BACKGROUND_DIR = `${ASSET_BASE}assets/worlds/supermarket/`;
 
 export function getNextRouteIndex(current: number, direction: -1 | 1): number {
@@ -14,6 +14,9 @@ export function getNextRouteIndex(current: number, direction: -1 | 1): number {
 
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.GameObjects.Sprite;
+  private director?: Phaser.GameObjects.Sprite;
+  private briefingDone = false;
+  private bossDone = false;
   private background?: Phaser.GameObjects.Image;
   private routeIndex: number;
   private maxUnlockedRoute: number;
@@ -32,7 +35,11 @@ export class SupermarketScene extends Phaser.Scene {
     for (const stop of SUPERMARKET_ROUTE) {
       if (stop.backgroundFile) this.load.image(`supermarket-${stop.id}`, BACKGROUND_DIR + stop.backgroundFile);
     }
-    this.load.spritesheet("nerd", NERD_ATLAS, { frameWidth: 37, frameHeight: 39 });
+    for (const [id, asset] of Object.entries(SUPERMARKET_SPRITES)) {
+      this.load.spritesheet(id, CHARACTER_DIR + asset.file, {
+        frameWidth: asset.frameSize, frameHeight: asset.frameSize
+      });
+    }
   }
 
   create(): void {
@@ -48,15 +55,24 @@ export class SupermarketScene extends Phaser.Scene {
 
     // The feet share a fixed baseline in every connected room.
     this.player = this.add.sprite(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY, "nerd", 0)
-      .setOrigin(0.5, 1)
-      .setScale(height * SUPERMARKET_LAYOUT.playerHeight / 39)
+      .setOrigin(0.5, SUPERMARKET_SPRITES.nerd.baseline / SUPERMARKET_SPRITES.nerd.frameSize)
+      .setScale(height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize)
       .setDepth(600)
       .setName("nerd-player");
 
+    this.director = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "director", 0)
+      .setOrigin(0.5, SUPERMARKET_SPRITES.director.baseline / SUPERMARKET_SPRITES.director.frameSize)
+      .setScale(height * SUPERMARKET_LAYOUT.directorHeight / SUPERMARKET_SPRITES.director.frameSize)
+      .setDepth(500)
+      .setName("supermarket-director")
+      .setVisible(false);
+
+    this.game.events.on("encounter-state", this.setEncounterState, this);
     this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.game.events.on("route-advance", this.advance, this);
     this.game.events.on("route-previous", this.previous, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off("encounter-state", this.setEncounterState, this);
       this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
       this.game.events.off("route-advance", this.advance, this);
       this.game.events.off("route-previous", this.previous, this);
@@ -73,20 +89,35 @@ export class SupermarketScene extends Phaser.Scene {
       const { width, height } = SUPERMARKET_WORLD;
       if (!this.background) {
         this.background = this.add.image(width / 2, height / 2, key)
-          .setDepth(-1000).setName("level-background");
+          .setDepth(0).setName("level-background");
       } else {
         this.background.setTexture(key);
       }
       this.background.setVisible(true);
-      this.background.setScale(Math.max(width / this.background.width, height / this.background.height));
+      this.background.setDisplaySize(width, height);
     } else {
       this.background?.setVisible(false);
     }
+    this.updateDirector();
     this.game.events.emit("lesson-open", {
       stopId: stop.id,
       index: this.routeIndex,
       level: getSupermarketLevel(this.routeIndex)
     });
+  }
+
+  private setEncounterState(state: { briefingDone: boolean; bossDone: boolean }): void {
+    this.briefingDone = state.briefingDone;
+    this.bossDone = state.bossDone;
+    this.updateDirector();
+  }
+
+  private updateDirector(): void {
+    const stop = SUPERMARKET_ROUTE[this.routeIndex];
+    if (!this.director) return;
+    if (stop.id === "entrance") this.director.setVisible(true).setFrame(this.briefingDone ? 0 : 1);
+    else if (stop.id === "manager") this.director.setVisible(true).setFrame(this.bossDone ? 3 : 2);
+    else this.director.setVisible(false);
   }
 
   private setMaxUnlockedRoute(index: number): void {

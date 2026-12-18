@@ -21,7 +21,7 @@
 1. Entrambe le immagini sono scene approvate e devono essere preservate come asset originali.
 2. Non usare fondali generici, forme primitive o immagini sostitutive.
 3. Personaggi, indicatori didattici, hitbox, collisioni e interazioni restano livelli separati dal fondale.
-4. I riferimenti originali sono conservati; i cinque fondali di produzione saranno realizzati secondo la revisione del 18/12/2026.
+4. I riferimenti originali sono conservati; i cinque fondali di produzione sono stati realizzati e approvati secondo la revisione del 18/12/2026. Vedi `SUPERMARKET_ART_ASSETS.md`.
 5. Il percorso didattico resta guidato e sequenziale; non introdurre movimento libero che consenta di saltare lezioni o verifiche.
 6. Il logo CODE QUEST compare solo nell'introduzione, mai nell'interfaccia durante il gioco.
 7. Non dichiarare completata l'integrazione finale finché i cinque fondali dedicati non saranno presenti, collegati e verificati su desktop e smartphone.
@@ -30,3 +30,7 @@
 - Il branch conserva `public/assets/worlds/supermarket/supermarket_gameplay.jpg`, ma la verifica live ha mostrato che il file non contiene una scena utilizzabile; il renderer non lo carica più. Il riferimento originale completo del 18/12/2026 è presente e verificato in `public/Supermercato pixel art rétro 16-bit.png`.
 - La seconda immagine ricevuta in questa sessione non risulta ancora presente nel repository: il solo inserimento di questa scheda non equivale al caricamento dell'immagine.
 - `main` non deve essere modificato o aggiornato in questa attività.
+
+## Nuovo set approvato
+
+Il committente ha approvato i cinque nuovi fondali e il Nerd corretto. La loro integrazione è registrata in `docs/SUPERMARKET_ART_ASSETS.md`. I precedenti riferimenti restano in archivio.

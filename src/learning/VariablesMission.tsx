@@ -26,6 +26,7 @@ type Props = {
   onAdvance: () => void;
   onUnlockRoute: (index: number) => void;
   onPriceUpdated: (value: string) => void;
+  onEncounterUpdated: (state: { briefingDone: boolean; bossDone: boolean }) => void;
 };
 
 type PythonResult = { ok: true; output: string } | { ok: false; error: string };
@@ -76,7 +77,7 @@ export function readProgress(): Progress {
   }
 }
 
-export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated }: Props) {
+export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated, onEncounterUpdated }: Props) {
   const [progress, setProgress] = useState<Progress>(readProgress);
   const [guidedCode, setGuidedCode] = useState('prodotto = "Mela"\nprezzo = 2.50\nquantita = 2\ntotale = prezzo * quantita\nprint(totale)');
   const [autonomousCode, setAutonomousCode] = useState("");
@@ -99,7 +100,8 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* storage unavailable */ }
     onUnlockRoute(getUnlockedRouteIndex(progress));
     onPriceUpdated(progress.shelfTotal);
-  }, [progress, onUnlockRoute, onPriceUpdated]);
+    onEncounterUpdated({ briefingDone: progress.briefingDone, bossDone: progress.bossDone });
+  }, [progress, onUnlockRoute, onPriceUpdated, onEncounterUpdated]);
 
   useEffect(() => () => {
     if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
@@ -184,20 +186,22 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     setAnswerFeedback(question.explanation);
     setAnswerWasCorrect(selectedAnswer === question.correctIndex);
     setSelectedAnswer(null);
+  };
+
+  const continueQuiz = () => {
+    // Every explanation must be read/acknowledged, including the last question.
+    setAnswerFeedback(null);
     if (quizIndex === questions.length - 1) {
-      const score = scoreQuiz(updated, questions);
+      const score = scoreQuiz(answers, questions);
       setQuizScore(score);
-      if (passedVariablesQuiz(updated, questions)) {
+      if (passedVariablesQuiz(answers, questions)) {
         setProgress((current) => ({
           ...current, exercisePassed: true, xp: Math.max(current.xp, 50)
         }));
       }
+      return;
     }
-  };
-
-  const continueQuiz = () => {
-    setAnswerFeedback(null);
-    setQuizIndex((current) => Math.min(current + 1, questions.length - 1));
+    setQuizIndex((current) => current + 1);
   };
 
   const retryQuiz = () => {
@@ -306,9 +310,22 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
             {!progress.exercisePassed ? quizScore === null ? <>
               <div className="quiz-meta">ESERCIZIO {quizIndex + 1} DI 10 · TENTATIVO {quizAttempt + 1}</div>
               {answerFeedback ? <>
-                <h3>{answerWasCorrect ? "Risposta corretta!" : "Rivediamo insieme"}</h3>
-                <p>{answerFeedback}</p>
-                <button className="mission-primary" onClick={continueQuiz}>Prossimo esercizio</button>
+                <div className="quiz-feedback" role="status" aria-live="polite">
+                  <span className={`quiz-result ${answerWasCorrect ? "correct" : "incorrect"}`}>
+                    {answerWasCorrect ? "✓ Risposta corretta!" : "✕ Risposta errata"}
+                  </span>
+                  <div className="quiz-correct-answer">
+                    <span>Risposta corretta</span>
+                    <strong>{activeQuizQuestion.options[activeQuizQuestion.correctIndex]}</strong>
+                  </div>
+                  <div className="quiz-explanation">
+                    <h3>Spiegazione</h3>
+                    <p>{answerFeedback}</p>
+                  </div>
+                </div>
+                <button className="mission-primary" onClick={continueQuiz}>
+                  {quizIndex === questions.length - 1 ? "Vedi risultato" : "Prossimo esercizio"}
+                </button>
               </> : <>
                 <h3>{activeQuizQuestion.question}</h3>
                 <div className="quiz-options">
@@ -328,7 +345,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
               </button>
             </> : <>
               <h3>Scena 2 completata!</h3>
-              <p>Hai superato la verifica con almeno 9 risposte corrette su 10. Gli Scaffali sono sbloccati.</p>
+              <p>{quizScore !== null ? `Hai ottenuto ${quizScore}/10 risposte corrette.` : "Hai superato la verifica con almeno 9 risposte corrette su 10."} Gli Scaffali sono sbloccati.</p>
               <button className="mission-primary" onClick={onAdvance}>Vai agli Scaffali</button>
             </>}
           </div>

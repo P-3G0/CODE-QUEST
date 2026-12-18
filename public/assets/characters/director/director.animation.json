@@ -1,0 +1,27 @@
+{
+  "id": "director",
+  "name": "Il Direttore",
+  "version": 1,
+  "image": "director_sprite_atlas.png",
+  "imageWidth": 640,
+  "imageHeight": 640,
+  "frameSize": {
+    "width": 320,
+    "height": 320
+  },
+  "grid": {
+    "columns": 2,
+    "rows": 2
+  },
+  "anchor": {
+    "x": 0.5,
+    "y": 0.975
+  },
+  "poses": {
+    "neutral": 0,
+    "briefing": 1,
+    "miniBoss": 2,
+    "victory": 3
+  },
+  "runtime": "Separate sprite, visible only in entrance and checkout."
+}

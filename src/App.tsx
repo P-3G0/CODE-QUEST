@@ -22,6 +22,9 @@ export default function App() {
   const advance = useCallback(() => gameRef.current?.events.emit("route-advance"), []);
   const previous = useCallback(() => gameRef.current?.events.emit("route-previous"), []);
   const updateShelfTotal = useCallback((value: string) => setShelfTotal(value), []);
+  const updateEncounter = useCallback((state: { briefingDone: boolean; bossDone: boolean }) => {
+    gameRef.current?.events.emit("encounter-state", state);
+  }, []);
 
   useEffect(() => {
     const introTimer = window.setTimeout(() => setShowIntro(false), 2600);
@@ -117,6 +120,7 @@ export default function App() {
                   onAdvance={advance}
                   onUnlockRoute={unlockRoute}
                   onPriceUpdated={updateShelfTotal}
+                  onEncounterUpdated={updateEncounter}
                 />
               )}
             </div>
