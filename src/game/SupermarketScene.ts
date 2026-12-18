@@ -4,6 +4,13 @@ import { SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 const ASSET_BASE = import.meta.env.BASE_URL;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 const SUPERMARKET_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
+const LEVEL_BACKGROUNDS = [
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-1-ingresso.png`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-2-ortofrutta.png`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-3-scaffali.png`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-4-panetteria.png`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-5-cassa.png`
+];
 
 type RouteStop = {
   id: string;
@@ -76,6 +83,9 @@ export class SupermarketScene extends Phaser.Scene {
   preload(): void {
     this.load.on("loaderror", () => this.game.events.emit("asset-error"));
     this.load.image("supermarket-background", SUPERMARKET_BACKGROUND);
+    LEVEL_BACKGROUNDS.forEach((url, index) => {
+      this.load.image(`supermarket-level-${index + 1}`, url);
+    });
     this.load.spritesheet("nerd", NERD_ATLAS, { frameWidth: 37, frameHeight: 39 });
   }
 
@@ -85,7 +95,12 @@ export class SupermarketScene extends Phaser.Scene {
     // The player, route markers and lesson interactions remain separate Phaser objects.
     this.add.image(width / 2, height / 2, "supermarket-background")
       .setDisplaySize(width, height)
-      .setDepth(-1000);
+      .setDepth(-1000)
+      .setName("level-background");
+
+    // The avatar stays at the same authored screen position; only the static
+    // level artwork changes when the learner unlocks the next stage.
+    this.setLevelBackground(0);
 
     this.physics.world.setBounds(0, 0, width, height);
     this.cameras.main.setBounds(0, 0, width, height);
@@ -156,6 +171,15 @@ export class SupermarketScene extends Phaser.Scene {
     this.time.delayedCall(180, () => this.openCurrentStop());
   }
 
+  private setLevelBackground(levelIndex: number): void {
+    const key = `supermarket-level-${levelIndex + 1}`;
+    if (!this.textures.exists(key)) return;
+    const current = this.children.getByName("level-background") as Phaser.GameObjects.Image | null;
+    if (current) {
+      current.setTexture(key).setDisplaySize(SUPERMARKET_WORLD.width, SUPERMARKET_WORLD.height);
+    }
+  }
+
   private createAnimations(): void {
     if (!this.anims.exists("nerd-idle")) {
       this.anims.create({
@@ -193,7 +217,10 @@ export class SupermarketScene extends Phaser.Scene {
 
   private getStopPosition(index: number): { x: number; y: number } {
     const stop = SUPERMARKET_ROUTE[index];
-    return { x: stop.x * SUPERMARKET_WORLD.width, y: stop.y * SUPERMARKET_WORLD.height };
+    return {
+      x: SUPERMARKET_WORLD.width * 0.5,
+      y: stop.y * SUPERMARKET_WORLD.height
+    };
   }
 
   private drawGuidedRoute(): void {
@@ -230,6 +257,7 @@ export class SupermarketScene extends Phaser.Scene {
 
   private setMaxUnlockedRoute(index: number): void {
     this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, SUPERMARKET_ROUTE.length - 1);
+    this.setLevelBackground(Math.min(this.maxUnlockedRoute, LEVEL_BACKGROUNDS.length - 1));
     this.refreshRouteMarkers();
   }
 
