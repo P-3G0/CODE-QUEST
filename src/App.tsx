@@ -37,8 +37,8 @@ export default function App() {
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: gameHost.current,
-      width: 960,
-      height: 540,
+      width: 1200,
+      height: 480,
       backgroundColor: "#101a35",
       pixelArt: true,
       physics: {
