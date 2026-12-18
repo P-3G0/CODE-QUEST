@@ -5,11 +5,11 @@ const ASSET_BASE = import.meta.env.BASE_URL;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 const SUPERMARKET_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
 const LEVEL_BACKGROUNDS = [
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-1-ingresso.png`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-2-ortofrutta.png`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-3-scaffali.png`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-4-panetteria.png`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-5-cassa.png`
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-1-ingresso.svg`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-2-ortofrutta.svg`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-3-scaffali.svg`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-4-panetteria.svg`,
+  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-5-cassa.svg`
 ];
 
 type RouteStop = {
