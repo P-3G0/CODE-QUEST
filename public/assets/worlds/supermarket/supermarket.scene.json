@@ -1,6 +1,6 @@
 {
   "id": "supermarket",
-  "version": 2,
+  "version": 3,
   "renderer": "Phaser 4",
   "viewport": {
     "width": 1200,
@@ -14,8 +14,8 @@
     "scrolling": "camera-follow"
   },
   "background": {
-    "file": "/assets/worlds/supermarket/supermarket_gameplay.jpg",
-    "role": "panoramic-gameplay-background"
+    "file": "/assets/worlds/supermarket/levels/",
+    "role": "one-static-background-per-level"
   },
   "player": {
     "id": "nerd",
@@ -55,7 +55,9 @@
         14,
         15
       ]
-    }
+    },
+    "positioning": "fixed-across-levels",
+    "movement": "only-during-guided-interactions; avatar returns to fixed anchor"
   },
   "route": [
     {
@@ -96,8 +98,37 @@
     "touch": "tap-route-marker"
   },
   "notes": [
-    "The referenced background and Nerd atlas are existing repository assets; no binary files were replaced by this commit.",
-    "Newly generated individual prop crops in the assistant-prepared asset pack still require binary upload before they can be used as separate game objects.",
-    "The panorama currently renders as a single background image; prop layering and collision zones remain a subsequent integration step."
-  ]
+    "Five static background images are required at the listed paths.",
+    "The player remains anchored at the same gameplay position while the background changes on stage unlock.",
+    "Briefing characters and the Mini-Boss must be independent animated sprites, never baked into the background.",
+    "Current repository still needs the five PNG files uploaded to the listed levels directory before the new background transitions can display."
+  ],
+  "backgrounds": [
+    {
+      "level": 1,
+      "file": "/assets/worlds/supermarket/levels/livello-1-ingresso.png",
+      "purpose": "Briefing e introduzione"
+    },
+    {
+      "level": 2,
+      "file": "/assets/worlds/supermarket/levels/livello-2-ortofrutta.png",
+      "purpose": "Variabili Python"
+    },
+    {
+      "level": 3,
+      "file": "/assets/worlds/supermarket/levels/livello-3-scaffali.png",
+      "purpose": "Tipi di dati"
+    },
+    {
+      "level": 4,
+      "file": "/assets/worlds/supermarket/levels/livello-4-panetteria.png",
+      "purpose": "Input e output"
+    },
+    {
+      "level": 5,
+      "file": "/assets/worlds/supermarket/levels/livello-5-cassa.png",
+      "purpose": "Verifica finale e Mini-Boss"
+    }
+  ],
+  "sceneMotion": "backgrounds-static; animate only player and active briefing/mini-boss sprites"
 }
