@@ -20,7 +20,7 @@ h1 { margin-bottom: 0; font-size: clamp(20px, 4vw, 27px); letter-spacing: 1px; }
 .game-heading h2 { margin: 0; font-size: 20px; }
 .controls { margin: 0; color: #a9a1ff; font-size: 12px; }
 kbd { padding: 3px 6px; border: 1px solid #5545a8; border-radius: 5px; color: #f0f2ff; background: #263b70; }
-.game-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; background: #101a35; touch-action: none; }
+.game-frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 5 / 2; background: #101a35; touch-action: none; }
 .game-host, .game-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .game-overlay { position: absolute; inset: 0; display: grid; place-items: center; color: #d4d9ff; background: #101a35cc; font-weight: 700; pointer-events: none; }
 .game-overlay.error { color: #ff9aaf; }
