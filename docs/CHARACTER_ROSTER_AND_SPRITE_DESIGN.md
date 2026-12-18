@@ -1,6 +1,6 @@
 # Roster protagonisti e specifiche sprite — CODE QUEST 2.0
 
-**Stato:** roster aggiornato sul branch di lavoro; concept dei nuovi personaggi da progettare  
+**Stato:** roster aggiornato sul branch di lavoro; quattro protagonisti integrati; nuova grafica in verifica  
 **Stile comune:** pixel art rétro 16-bit, sprite trasparenti, leggibili e coerenti con il Nerd approvato.
 
 ## 1. Roster di riferimento
@@ -20,7 +20,7 @@ Per ogni personaggio:
 - concept frontale/laterale e proporzioni approvati prima della produzione degli sprite;
 - frame PNG individuali con trasparenza reale;
 - dimensioni uniformi e punto di ancoraggio coerente;
-- sprite sheet/atlas PNG organizzato su griglia verificata;
+- sprite sheet/atlas PNG o WebP lossless organizzato su griglia verificata;
 - manifest JSON con nomi e indici dei frame;
 - verifica di alpha, ritagli, margini, leggibilità e animazioni;
 - integrazione in una scena di prova prima di considerare concluso il personaggio.

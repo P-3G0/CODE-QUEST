@@ -1,0 +1,46 @@
+{
+  "character": "secchiona",
+  "atlas": "sprite_atlas.webp",
+  "portrait": "portrait.png",
+  "frameWidth": 320,
+  "frameHeight": 320,
+  "baseline": 312,
+  "rows": 4,
+  "columns": 4,
+  "animations": {
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "run": [
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "additionalPoses": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "gameplay": {
+    "idle": 0,
+    "walk": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "status": "first artwork implementation; only idle and walk in current guided gameplay"
+}

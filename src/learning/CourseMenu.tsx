@@ -46,7 +46,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
 
   return (
     <main className="app-shell course-shell">
-      <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/code-quest-logo-v2.png"} alt="CODE QUEST 2.0" />{!testing && onSelectCharacter && <button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
+      <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/codequest-logo.png"} alt="CODEQUEST" />{!testing && onSelectCharacter && <button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
       {testing ? <section className="placement-panel mission-card" aria-label="Test di livello Python">
         <header className="mission-header"><div><p className="eyebrow">PYTHON · TEST DI LIVELLO</p><h2>{TIER_NAMES[tier]}</h2></div></header>
         <div className="mission-content">

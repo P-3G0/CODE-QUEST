@@ -1,0 +1,19 @@
+{
+  "character": "Lucia",
+  "atlas": "lucia_sprite_atlas.png",
+  "frameWidth": 320,
+  "frameHeight": 320,
+  "baseline": 312,
+  "rows": 2,
+  "columns": 2,
+  "animations": {
+    "talk": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "frameRate": 2,
+  "reducedMotion": 0
+}
