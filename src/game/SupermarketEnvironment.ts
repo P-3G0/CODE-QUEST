@@ -1,5 +1,5 @@
 export const SUPERMARKET_WORLD = {
-  // Matches the approved panoramic gameplay artwork (1536 × 614).
-  width: 1536,
-  height: 614
+  // Matches the 1200 × 480 game viewport; final static level backgrounds will use this canvas.
+  width: 1200,
+  height: 480
 } as const;
