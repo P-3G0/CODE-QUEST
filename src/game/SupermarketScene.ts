@@ -257,7 +257,6 @@ export class SupermarketScene extends Phaser.Scene {
 
   private setMaxUnlockedRoute(index: number): void {
     this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, 4);
-    this.setCurrentLevel(getSupermarketLevel(this.maxUnlockedRoute));
     this.refreshRouteMarkers();
   }
 
@@ -286,6 +285,7 @@ export class SupermarketScene extends Phaser.Scene {
 
     // Guided navigation changes the active learning station, never the avatar position.
     this.routeIndex = targetIndex;
+    this.setCurrentLevel(getSupermarketLevel(targetIndex));
     this.refreshRouteMarkers();
     this.openCurrentStop();
   }
