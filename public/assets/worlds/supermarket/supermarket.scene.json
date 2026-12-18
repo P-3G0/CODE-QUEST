@@ -1,6 +1,6 @@
 {
   "id": "supermarket",
-  "version": 3,
+  "version": 4,
   "renderer": "Phaser 4",
   "viewport": {
     "width": 1200,
@@ -14,8 +14,8 @@
     "scrolling": "camera-follow"
   },
   "background": {
-    "file": "/assets/worlds/supermarket/levels/",
-    "role": "one-static-background-per-level"
+    "role": "static-per-level-background",
+    "motion": "none"
   },
   "player": {
     "id": "nerd",
@@ -98,37 +98,46 @@
     "touch": "tap-route-marker"
   },
   "notes": [
-    "Five static background images are required at the listed paths.",
+    "Five static vector pixel-art backgrounds have been committed to the levels directory.",
     "The player remains anchored at the same gameplay position while the background changes on stage unlock.",
-    "Briefing characters and the Mini-Boss must be independent animated sprites, never baked into the background.",
-    "Current repository still needs the five PNG files uploaded to the listed levels directory before the new background transitions can display."
+    "Briefing characters and the Mini-Boss must be independent animated sprites, never baked into the background."
   ],
   "backgrounds": [
     {
       "level": 1,
-      "file": "/assets/worlds/supermarket/levels/livello-1-ingresso.png",
-      "purpose": "Briefing e introduzione"
+      "file": "/assets/worlds/supermarket/levels/livello-1-ingresso.svg",
+      "purpose": "Briefing e introduzione",
+      "format": "SVG",
+      "static": true
     },
     {
       "level": 2,
-      "file": "/assets/worlds/supermarket/levels/livello-2-ortofrutta.png",
-      "purpose": "Variabili Python"
+      "file": "/assets/worlds/supermarket/levels/livello-2-ortofrutta.svg",
+      "purpose": "Variabili Python",
+      "format": "SVG",
+      "static": true
     },
     {
       "level": 3,
-      "file": "/assets/worlds/supermarket/levels/livello-3-scaffali.png",
-      "purpose": "Tipi di dati"
+      "file": "/assets/worlds/supermarket/levels/livello-3-scaffali.svg",
+      "purpose": "Tipi di dati",
+      "format": "SVG",
+      "static": true
     },
     {
       "level": 4,
-      "file": "/assets/worlds/supermarket/levels/livello-4-panetteria.png",
-      "purpose": "Input e output"
+      "file": "/assets/worlds/supermarket/levels/livello-4-panetteria.svg",
+      "purpose": "Input e output",
+      "format": "SVG",
+      "static": true
     },
     {
       "level": 5,
-      "file": "/assets/worlds/supermarket/levels/livello-5-cassa.png",
-      "purpose": "Verifica finale e Mini-Boss"
+      "file": "/assets/worlds/supermarket/levels/livello-5-cassa.svg",
+      "purpose": "Verifica finale e Mini-Boss",
+      "format": "SVG",
+      "static": true
     }
   ],
-  "sceneMotion": "backgrounds-static; animate only player and active briefing/mini-boss sprites"
+  "sceneMotion": "only-player-and-active-briefing-or-mini-boss-sprites"
 }
