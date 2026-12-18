@@ -1,0 +1,130 @@
+{
+  "id": "supermarket-objects",
+  "name": "Supermarket modular objects",
+  "version": 1,
+  "format": "sprite-atlas",
+  "image": "supermarket-objects-atlas.png",
+  "imageWidth": 1536,
+  "imageHeight": 1024,
+  "background": "transparent",
+  "source": "Generated to match the approved supermarket reference image.",
+  "objects": [
+    {
+      "id": "grocery-shelves",
+      "bounds": {
+        "x": 17,
+        "y": 153,
+        "width": 332,
+        "height": 291
+      }
+    },
+    {
+      "id": "produce-stand",
+      "bounds": {
+        "x": 363,
+        "y": 168,
+        "width": 329,
+        "height": 276
+      }
+    },
+    {
+      "id": "refrigerator",
+      "bounds": {
+        "x": 706,
+        "y": 160,
+        "width": 181,
+        "height": 285
+      }
+    },
+    {
+      "id": "checkout-counter",
+      "bounds": {
+        "x": 911,
+        "y": 208,
+        "width": 280,
+        "height": 235
+      }
+    },
+    {
+      "id": "shopping-cart",
+      "bounds": {
+        "x": 1199,
+        "y": 239,
+        "width": 180,
+        "height": 204
+      }
+    },
+    {
+      "id": "potted-plant",
+      "bounds": {
+        "x": 1400,
+        "y": 200,
+        "width": 126,
+        "height": 244
+      }
+    },
+    {
+      "id": "hanging-lamp",
+      "bounds": {
+        "x": 24,
+        "y": 550,
+        "width": 137,
+        "height": 157
+      }
+    },
+    {
+      "id": "self-service-kiosk",
+      "bounds": {
+        "x": 192,
+        "y": 581,
+        "width": 136,
+        "height": 235
+      }
+    },
+    {
+      "id": "bread-rack",
+      "bounds": {
+        "x": 384,
+        "y": 552,
+        "width": 257,
+        "height": 268
+      }
+    },
+    {
+      "id": "crates",
+      "bounds": {
+        "x": 680,
+        "y": 589,
+        "width": 211,
+        "height": 227
+      }
+    },
+    {
+      "id": "blank-sign",
+      "bounds": {
+        "x": 896,
+        "y": 585,
+        "width": 130,
+        "height": 234
+      }
+    },
+    {
+      "id": "entrance-doors",
+      "bounds": {
+        "x": 1043,
+        "y": 549,
+        "width": 279,
+        "height": 270
+      }
+    },
+    {
+      "id": "entry-mat",
+      "bounds": {
+        "x": 1333,
+        "y": 760,
+        "width": 186,
+        "height": 70
+      }
+    }
+  ]
+}
