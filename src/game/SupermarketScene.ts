@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { reactionAt, sampleReaction, REACTION_ICONS, type Reaction, type ReactionOutcome } from "./characterReactions";
 import { CHARACTERS, type CharacterId } from "./characters";
 import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 import { canNavigateToScene, getSupermarketLevel } from "./supermarketProgress";
@@ -22,6 +23,10 @@ export class SupermarketScene extends Phaser.Scene {
   private routeIndex: number;
   private maxUnlockedRoute: number;
   private isMoving = false;
+  private reaction?: { config: Reaction; elapsed: number; reduced: boolean };
+  private reactionCounts: Record<ReactionOutcome, number> = { win: 0, loss: 0 };
+  private reactionGraphics?: Phaser.GameObjects.Graphics;
+  private reactionLabel?: Phaser.GameObjects.Text;
 
   constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd") {
     super("supermarket");
@@ -78,11 +83,16 @@ export class SupermarketScene extends Phaser.Scene {
       .setName("supermarket-customer")
       .setVisible(false);
 
+    this.reactionGraphics = this.add.graphics().setDepth(650);
+    this.reactionLabel = this.add.text(0,0,"",{ fontFamily: "monospace", fontSize: "22px", fontStyle: "bold", color: "#ffffff", stroke: "#17203a", strokeThickness: 6, align: "center" }).setOrigin(.5).setDepth(660).setVisible(false);
+    this.game.events.on("answer-result", this.playReaction, this);
     this.game.events.on("encounter-state", this.setEncounterState, this);
     this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.game.events.on("route-advance", this.advance, this);
     this.game.events.on("route-previous", this.previous, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off("answer-result", this.playReaction, this);
+      this.reaction = undefined;
       this.game.events.off("encounter-state", this.setEncounterState, this);
       this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
       this.game.events.off("route-advance", this.advance, this);
@@ -91,6 +101,63 @@ export class SupermarketScene extends Phaser.Scene {
 
     this.showActiveRoom();
     this.game.events.emit("ready");
+  }
+
+  private clearReaction(): void {
+    if (!this.reaction) return;
+    this.reaction = undefined;
+    this.reactionGraphics?.clear();
+    this.reactionLabel?.setVisible(false);
+    const { width, height } = SUPERMARKET_WORLD;
+    const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
+    this.player?.setPosition(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY).setScale(scale).setAngle(0).setFlipX(false).setFrame(0);
+  }
+
+  private playReaction(outcome: ReactionOutcome): void {
+    if (!this.player || this.isMoving || SUPERMARKET_ROUTE[this.routeIndex].id !== "produce") return;
+    this.clearReaction();
+    const config = reactionAt(this.character, outcome, this.reactionCounts[outcome]++);
+    this.player.anims.stop();
+    this.reaction = { config, elapsed: 0, reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches };
+    this.reactionLabel?.setText(config.name).setVisible(true);
+    this.update(0, 0);
+  }
+
+  update(_time: number, delta: number): void {
+    const active = this.reaction, player = this.player, g = this.reactionGraphics;
+    if (!active || !player || !g) return;
+    active.elapsed += delta;
+    const t = active.elapsed / active.config.duration;
+    if (t >= 1) { this.clearReaction(); return; }
+    const { width, height } = SUPERMARKET_WORLD;
+    const anchorX = width * SUPERMARKET_LAYOUT.playerX, anchorY = height * SUPERMARKET_LAYOUT.floorY;
+    const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
+    const pose = sampleReaction(active.config, t, active.reduced);
+    player.setPosition(anchorX + pose.dx, anchorY + pose.dy).setScale(scale * pose.sx, scale * pose.sy).setAngle(pose.angle).setFrame(pose.frame);
+    const effectY = anchorY - height * SUPERMARKET_LAYOUT.playerHeight * .74;
+    this.reactionLabel?.setPosition(anchorX + 20, effectY - 112).setAlpha(Math.min(1, (1-t)*5));
+    g.clear();
+    const icon = REACTION_ICONS[active.config.icon];
+    // Integer-sized pixels and hard outlines retain the pixel-art look at native resolution.
+    const count = active.reduced ? 1 : 5;
+    for (let i=0; i<count; i++) {
+      const phase = i / count * Math.PI * 2;
+      let dx = 0, dy = 0, pixel = 4;
+      if (active.reduced) { dx = 106; dy = -35; }
+      else switch (active.config.effect) {
+        case "burst": dx = Math.cos(phase)*(55+95*t); dy = Math.sin(phase)*(45+55*t)-35; break;
+        case "orbit": dx = Math.cos(phase+t*Math.PI*2)*112; dy = Math.sin(phase+t*Math.PI*2)*60-20; break;
+        case "rain": dx = (i-2)*42; dy = -86 + ((t+i*.14)%1)*160; break;
+        case "rise": dx = (i-2)*42 + Math.sin(t*5+i)*12; dy = 45-125*t-i*9; break;
+        case "pulse": dx = Math.cos(phase)*(85+15*Math.sin(t*Math.PI*2)); dy = Math.sin(phase)*48-35; pixel = Math.round(3+2*Math.sin(t*Math.PI)); break;
+      }
+      const x = Math.round(anchorX + dx), y = Math.round(effectY + dy), a = Math.min(1,(1-t)*4);
+      // Shadow/outline so bright icons remain visible in every department.
+      g.fillStyle(0x161b31, a);
+      for (let row=0; row<icon.length; row++) for(let col=0;col<icon[row].length;col++) if(icon[row][col]==="#") g.fillRect(x+col*pixel-1,y+row*pixel-1,pixel+2,pixel+2);
+      g.fillStyle(active.config.color,a);
+      for (let row=0; row<icon.length; row++) for(let col=0;col<icon[row].length;col++) if(icon[row][col]==="#") g.fillRect(x+col*pixel,y+row*pixel,pixel,pixel);
+    }
   }
 
   private showActiveRoom(): void {
@@ -151,6 +218,7 @@ export class SupermarketScene extends Phaser.Scene {
     const player = this.player;
     const target = this.routeIndex + direction;
     if (!player || this.isMoving || !canNavigateToScene(this.routeIndex, target, this.maxUnlockedRoute)) return;
+    this.clearReaction();
     this.isMoving = true;
     this.game.events.emit("route-moving", true);
     const travel = getRoomTravel(direction);

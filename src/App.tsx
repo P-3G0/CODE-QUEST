@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
+import type { ReactionOutcome } from "./game/characterReactions";
 import { SupermarketScene } from "./game/SupermarketScene";
 import { SUPERMARKET_ROUTE, SUPERMARKET_WORLD, type StopId } from "./game/SupermarketEnvironment";
 import { getUnlockedRouteIndex, restoreSceneIndex, SCENE_STORAGE_KEY } from "./game/supermarketProgress";
@@ -27,6 +28,7 @@ export default function App() {
     gameRef.current?.events.emit("route-unlock", index);
   }, []);
 
+  const answerResult = useCallback((outcome: ReactionOutcome) => { gameRef.current?.events.emit("answer-result", outcome); }, []);
   const advance = useCallback(() => gameRef.current?.events.emit("route-advance"), []);
   const previous = useCallback(() => gameRef.current?.events.emit("route-previous"), []);
   const updateShelfTotal = useCallback((value: string) => setShelfTotal(value), []);
@@ -137,6 +139,7 @@ export default function App() {
                   characterId={character}
                   characterName={CHARACTERS[character].name}
                   onAdvance={advance}
+                  onAnswerResult={answerResult}
                   onWorkingChanged={setWorking}
                   onUnlockRoute={unlockRoute}
                   onPriceUpdated={updateShelfTotal}

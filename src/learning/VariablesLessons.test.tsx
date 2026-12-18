@@ -40,3 +40,13 @@ describe("independent mission screens",()=>{
     } finally {vi.unstubAllGlobals();}
   });
 });
+
+it("renders answer buttons without an extra confirmation step",()=>{
+  vi.stubGlobal("localStorage",{getItem:()=>JSON.stringify({briefingDone:true,lessonDone:true})});
+  try {
+    const quiz=renderToStaticMarkup(<VariablesMission stopId="produce" onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}} />);
+    expect(quiz).toContain('class="quiz-option"');
+    expect(quiz).not.toContain("Conferma risposta");
+    expect(quiz).toContain("ESERCIZIO");
+  } finally {vi.unstubAllGlobals();}
+});

@@ -66,8 +66,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
           </> : <>
             <h3>{question.question}</h3>
             {question.code && <pre className="lesson-code"><code>{question.code}</code></pre>}
-            <div className="quiz-options">{question.options.map((option, i) => <button key={i} className={"quiz-option" + (selected === i ? " selected" : "")} aria-pressed={selected === i} onClick={() => setSelected(i)}>{String.fromCharCode(65 + i)}. {option}</button>)}</div>
-            <button className="mission-primary" disabled={selected === null} onClick={() => setConfirmed(true)}>Conferma risposta</button>
+            <div className="quiz-options">{question.options.map((option, i) => <button key={i} className={"quiz-option" + (selected === i ? " selected" : "")} aria-pressed={selected === i} onClick={() => { if (!confirmed) { setSelected(i); setConfirmed(true); } }}>{String.fromCharCode(65 + i)}. {option}</button>)}</div>
           </>}
         </>}
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactionOutcome } from "../game/characterReactions";
 import { getUnlockedRouteIndex } from "../game/supermarketProgress";
 import { SUPERMARKET_ROUTE, type StopId } from "../game/SupermarketEnvironment";
 import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
@@ -27,6 +28,7 @@ type Props = {
   characterId?: string;
   characterName?: string;
   onAdvance: () => void;
+  onAnswerResult?: (outcome: ReactionOutcome) => void;
   onWorkingChanged: (working: boolean) => void;
   onUnlockRoute: (index: number) => void;
   onPriceUpdated: (value: string) => void;
@@ -73,7 +75,7 @@ export function readProgress(characterId = "nerd"): Progress {
   }
 }
 
-export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, characterId = "nerd", characterName = "Il Nerd" }: Props) {
+export default function VariablesMission({ stopId, onAdvance, onAnswerResult, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, characterId = "nerd", characterName = "Il Nerd" }: Props) {
   const [progress, setProgress] = useState<Progress>(() => readProgress(characterId));
   const variant = getMissionVariant(progress.run);
   const [guidedCode, setGuidedCode] = useState(() => guidedProgram(variant.guided));
@@ -87,7 +89,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
   const questions = questionsForRun(progress.run, quizAttempt);
   const [quizIndex, setQuizIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const answeredIndexRef = useRef(-1);
   const [quizScore, setQuizScore] = useState<number | null>(null);
   const [answerFeedback, setAnswerFeedback] = useState<string | null>(null);
   const [answerWasCorrect, setAnswerWasCorrect] = useState(false);
@@ -179,14 +181,16 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     }
   };
 
-  const submitAnswer = () => {
-    if (selectedAnswer === null) return;
+  const submitAnswer = (selectedAnswer: number) => {
+    if (answeredIndexRef.current === quizIndex || answerFeedback !== null) return;
     const question = questions[quizIndex];
-    const updated = [...answers, selectedAnswer];
-    setAnswers(updated);
+    if (!question || selectedAnswer < 0 || selectedAnswer >= question.options.length) return;
+    answeredIndexRef.current = quizIndex;
+    const correct = selectedAnswer === question.correctIndex;
+    setAnswers(current => [...current, selectedAnswer]);
     setAnswerFeedback(question.explanation);
-    setAnswerWasCorrect(selectedAnswer === question.correctIndex);
-    setSelectedAnswer(null);
+    setAnswerWasCorrect(correct);
+    onAnswerResult?.(correct ? "win" : "loss");
   };
 
   const continueQuiz = () => {
@@ -209,7 +213,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     setQuizAttempt((current) => current + 1);
     setQuizIndex(0);
     setAnswers([]);
-    setSelectedAnswer(null);
+    answeredIndexRef.current = -1;
     setQuizScore(null);
     setAnswerFeedback(null);
     setAnswerWasCorrect(false);
@@ -325,12 +329,11 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
                 <h3>{activeQuizQuestion.question}</h3>
                 <div className="quiz-options">
                   {activeQuizQuestion.options.map((option, index) => (
-                    <button key={option} className={selectedAnswer === index ? "quiz-option selected" : "quiz-option"} onClick={() => setSelectedAnswer(index)}>
+                    <button key={option} type="button" className="quiz-option" onClick={() => submitAnswer(index)}>
                       {String.fromCharCode(65 + index)}. {option}
                     </button>
                   ))}
                 </div>
-                <button className="mission-primary" onClick={submitAnswer} disabled={selectedAnswer === null}>Conferma risposta</button>
               </>}
             </> : <>
               <h3>{quizScore}/{QUIZ_LENGTH} risposte corrette</h3>
