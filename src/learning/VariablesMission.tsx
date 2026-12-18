@@ -8,7 +8,7 @@ import {
   VARIABLES_QUIZ_VARIANT_B
 } from "./missionLogic";
 
-type StopId = "entrance" | "produce" | "price-terminal" | "manager";
+type StopId = "entrance" | "produce" | "shelves" | "bakery" | "manager";
 type Progress = {
   briefingDone: boolean;
   lessonLabDone: boolean;
@@ -96,8 +96,9 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    const unlocked = progress.autonomousCodePassed ? 3 :
-      progress.exercisePassed ? 2 : progress.lessonLabDone ? 1 : 0;
+    const unlocked = progress.autonomousCodePassed ? 4 :
+      progress.writingLessonDone ? 3 : progress.exercisePassed ? 2 :
+      progress.lessonLabDone ? 1 : 0;
     onUnlockRoute(unlocked);
     onPriceUpdated(progress.shelfTotal);
   }, [progress, onUnlockRoute, onPriceUpdated]);
@@ -249,13 +250,15 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
     }
   };
 
-  const heading = stopId === "entrance" ? "Step 1 · Ingresso" :
-    stopId === "produce" ? "Step 2 · Ortofrutta" :
-    stopId === "price-terminal" ? "Step 3 · Terminale" : "Step 4 · Direttore";
+  const heading = stopId === "entrance" ? "Livello 1 · Ingresso" :
+    stopId === "produce" ? "Livello 2 · Ortofrutta" :
+    stopId === "shelves" ? "Livello 3 · Scaffali" :
+    stopId === "bakery" ? "Livello 4 · Panetteria" : "Livello 5 · Mini-Boss";
   const activeStep = stopId === "entrance" ? 1 : stopId === "produce" ? 2 :
-    stopId === "price-terminal" ? 3 : 4;
+    stopId === "shelves" ? 3 : stopId === "bakery" ? 4 : 5;
   const showLocked = (stopId === "produce" && !progress.lessonLabDone) ||
-    (stopId === "price-terminal" && !progress.exercisePassed) ||
+    (stopId === "shelves" && !progress.exercisePassed) ||
+    (stopId === "bakery" && !progress.writingLessonDone) ||
     (stopId === "manager" && !progress.autonomousCodePassed);
 
   const activeQuizQuestion = questions[quizIndex];
@@ -274,9 +277,10 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
         {progress.briefingDone && (
           <div className="mission-progress" aria-label="Progressione missione">
           <span className={progress.lessonLabDone ? "done" : activeStep === 1 ? "active" : ""}>1 Lezione + laboratorio</span>
-          <span className={progress.exercisePassed ? "done" : activeStep === 2 ? "active" : ""}>2 Esercizi 9/10</span>
-          <span className={progress.autonomousCodePassed ? "done" : activeStep === 3 ? "active" : ""}>3 Codice autonomo</span>
-          <span className={progress.bossDone ? "done" : activeStep === 4 ? "active" : ""}>4 Mini-Boss</span>
+          <span className={progress.exercisePassed ? "done" : activeStep === 2 ? "active" : ""}>2 Verifica</span>
+          <span className={progress.writingLessonDone ? "done" : activeStep === 3 ? "active" : ""}>3 Metodo di lavoro</span>
+          <span className={progress.autonomousCodePassed ? "done" : activeStep === 4 ? "active" : ""}>4 Codice autonomo</span>
+          <span className={progress.bossDone ? "done" : activeStep === 5 ? "active" : ""}>5 Mini-Boss</span>
           </div>
         )}
 
@@ -349,7 +353,7 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
               <button className="mission-primary" onClick={onClose}>Vai al Terminale</button>
             </>}
           </div>
-        ) : stopId === "price-terminal" ? (
+        ) : stopId === "shelves" ? (
           <div className="mission-content">
             {!progress.writingLessonDone ? <>
               <div className="boss-label">LEZIONE · COME SI SCRIVE UN PROGRAMMA</div>
@@ -364,7 +368,15 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
               </ol>
               <div className="mission-callout">Suggerimento: non partire scrivendo a caso. Prima traduci la richiesta in piccoli passaggi.</div>
               <button className="mission-primary" onClick={confirmWritingLesson}>Ho capito</button>
-            </> : !progress.autonomousCodePassed ? <>
+            </> : <>
+              <h3>Livello 3 completato!</h3>
+              <p>Hai acquisito un metodo per affrontare un problema prima di scrivere il codice. Ora puoi passare al laboratorio autonomo in Panetteria.</p>
+              <button className="mission-primary" onClick={onClose}>Vai in Panetteria</button>
+            </>}
+          </div>
+        ) : stopId === "bakery" ? (
+          <div className="mission-content">
+            {!progress.autonomousCodePassed ? <>
               <div className="quiz-meta">PROVA PRATICA AUTONOMA · EDITOR VUOTO</div>
               <h3>Il cartellino delle arance</h3>
               <p>Il reparto deve preparare 4 confezioni di arance. Ogni confezione costa €1,80. Scrivi da zero un programma che assegni prezzo e quantità a due variabili, calcoli il totale e lo stampi. Non trovi codice già pronto: ragiona sui passaggi e costruisci la soluzione.</p>
@@ -375,9 +387,9 @@ export default function VariablesMission({ stopId, onClose, onUnlockRoute, onPri
               </div>
               {(output || runtimeError) && <pre className={runtimeError ? "python-output error" : "python-output"}>{runtimeError || output}</pre>}
             </> : <>
-              <h3>Step 3 completato!</h3>
-              <p>Hai scritto autonomamente il programma e il terminale ha verificato il risultato. Il Direttore ti aspetta.</p>
-              <button className="mission-primary" onClick={onClose}>Vai dal Direttore</button>
+              <h3>Livello 4 completato!</h3>
+              <p>Hai scritto autonomamente il programma e il terminale ha verificato il risultato. Il Mini-Boss ti aspetta alla Cassa.</p>
+              <button className="mission-primary" onClick={onClose}>Vai alla Cassa</button>
             </>}
           </div>
         ) : (
