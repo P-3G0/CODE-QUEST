@@ -220,3 +220,24 @@ button:focus-visible { outline: 2px solid #00e5f5; outline-offset: 3px; }
 .briefing-dialogue blockquote { margin: 0; color: #f0f2ff; line-height: 1.65; font-size: 15px; }
 .nerd-dialogue { border-left-color: #00e5f5; }
 .nerd-dialogue .speaker-name { color: #7defff; }
+
+@font-face { font-family: "Press Start 2P"; src: url("/assets/fonts/PressStart2P-Regular.ttf") format("truetype"); font-display: swap; }
+.game-logo { display:block; width:clamp(170px,28vw,300px); max-height:130px; object-fit:contain; }
+.course-shell h1,.course-shell h2,.course-shell h3,.course-shell .reset-button,.character-card strong { font-family:"Press Start 2P",monospace; line-height:1.55; }
+.course-hero h1 { font-size:clamp(18px,2.4vw,27px); }
+.course-shell h2 { font-size:clamp(15px,2vw,20px); }
+.course-card h3 { font-size:clamp(11px,1.4vw,14px); }
+.course-icon { width:46px; height:46px; padding:6px; object-fit:contain; background:#e9f1ff; }
+.reset-mission { margin-top:16px; }
+.reset-button { font-size:10px; color:#ffb4eb; border-color:#d000e8; }
+.reset-confirm { margin-top:12px; padding:12px; border:1px solid #d000e8; border-radius:8px; }
+.character-shell { text-align:center; }
+.character-shell .course-top { justify-content:center; }
+.character-shell h1 { font-size:clamp(16px,2.5vw,25px); margin:24px 0 12px; }
+.character-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:24px 0; }
+.character-card { display:flex; flex-direction:column; gap:12px; align-items:center; padding:16px 10px; background:#17264a; border:2px solid #5545a8; border-radius:10px; color:#f0f2ff; cursor:pointer; }
+.character-card img { width:100%; max-width:230px; aspect-ratio:1; object-fit:contain; image-rendering:pixelated; }
+.character-card strong { font-size:12px; }
+.character-card span { font-size:13px; line-height:1.5; color:#d4d9ff; }
+.character-card[aria-pressed=true] { border-color:#00e5f5; box-shadow:0 0 0 2px #087bfa; background:#263b70; }
+@media(max-width:680px){.character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.character-card strong{font-size:10px}.course-top{flex-wrap:wrap}}

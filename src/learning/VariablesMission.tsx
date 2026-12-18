@@ -2,16 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { getUnlockedRouteIndex } from "../game/supermarketProgress";
 import { SUPERMARKET_ROUTE, type StopId } from "../game/SupermarketEnvironment";
 import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
+import { getMissionVariant, money, productTotal, bossTotal, guidedProgram, matchesMoneyOutput, questionsForRun, safeRun } from "./missionVariants";
 import {
   hasRequiredCodeStructure,
-  isExpectedOutput,
   passedVariablesQuiz,
-  scoreQuiz,
-  VARIABLES_QUIZ,
-  VARIABLES_QUIZ_VARIANT_B
+  scoreQuiz
 } from "./missionLogic";
 
 type Progress = {
+  run: number;
   briefingDone: boolean;
   lessonLabDone: boolean;
   exercisePassed: boolean;
@@ -24,6 +23,8 @@ type Progress = {
 
 type Props = {
   stopId: StopId;
+  characterId?: string;
+  characterName?: string;
   onAdvance: () => void;
   onWorkingChanged: (working: boolean) => void;
   onUnlockRoute: (index: number) => void;
@@ -37,6 +38,7 @@ type PythonWorkerMessage = PythonResult | { ready: true };
 const STORAGE_KEY = "code-quest:variables-mission:v2";
 const LEGACY_STORAGE_KEY = "code-quest:variables-mission:v1";
 const DEFAULT_PROGRESS: Progress = {
+  run: 0,
   briefingDone: false,
   lessonLabDone: false,
   exercisePassed: false,
@@ -47,10 +49,16 @@ const DEFAULT_PROGRESS: Progress = {
   shelfTotal: "—"
 };
 
-export function readProgress(): Progress {
+export const missionStorageKey = (characterId = "nerd") => characterId === "nerd" ? STORAGE_KEY : STORAGE_KEY + ":" + characterId;
+export function restartProgress(previous: Progress): Progress { return { ...DEFAULT_PROGRESS, run: safeRun(previous.run) + 1 }; }
+export function resetMission(characterId = "nerd"): boolean {
+  try { localStorage.setItem(missionStorageKey(characterId), JSON.stringify(restartProgress(readProgress(characterId)))); return true; } catch { return false; }
+}
+export function readProgress(characterId = "nerd"): Progress {
   try {
-    const current = localStorage.getItem(STORAGE_KEY);
-    if (current) return { ...DEFAULT_PROGRESS, ...JSON.parse(current) as Partial<Progress> };
+    const current = localStorage.getItem(missionStorageKey(characterId));
+    if (current) { const saved = JSON.parse(current) as Partial<Progress>; return { ...DEFAULT_PROGRESS, ...saved, run: safeRun(saved.run) }; }
+    if (characterId !== "nerd") return { ...DEFAULT_PROGRESS };
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!legacy) return DEFAULT_PROGRESS;
     const old = JSON.parse(legacy) as {
@@ -79,9 +87,10 @@ export function readProgress(): Progress {
   }
 }
 
-export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged }: Props) {
-  const [progress, setProgress] = useState<Progress>(readProgress);
-  const [guidedCode, setGuidedCode] = useState('prodotto = "Mela"\nprezzo = 2.50\nquantita = 2\ntotale = prezzo * quantita\nprint(totale)');
+export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, characterId = "nerd", characterName = "Il Nerd" }: Props) {
+  const [progress, setProgress] = useState<Progress>(() => readProgress(characterId));
+  const variant = getMissionVariant(progress.run);
+  const [guidedCode, setGuidedCode] = useState(() => guidedProgram(variant.guided));
   const [autonomousCode, setAutonomousCode] = useState("");
   const [bossCode, setBossCode] = useState("");
   const [output, setOutput] = useState("");
@@ -89,7 +98,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
   const [running, setRunning] = useState(false);
   const [review, setReview] = useState<"briefing" | "variables" | "method" | null>(null);
   const [quizAttempt, setQuizAttempt] = useState(0);
-  const questions = quizAttempt % 2 === 0 ? VARIABLES_QUIZ : VARIABLES_QUIZ_VARIANT_B;
+  const questions = questionsForRun(progress.run, quizAttempt);
   const [quizIndex, setQuizIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -100,11 +109,11 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
   const timeoutRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(missionStorageKey(characterId), JSON.stringify(progress)); } catch { /* storage unavailable */ }
     onUnlockRoute(getUnlockedRouteIndex(progress));
     onPriceUpdated(progress.shelfTotal);
     onEncounterUpdated({ briefingDone: progress.briefingDone, bossDone: progress.bossDone });
-  }, [progress, onUnlockRoute, onPriceUpdated, onEncounterUpdated]);
+  }, [progress, characterId, onUnlockRoute, onPriceUpdated, onEncounterUpdated]);
 
   useEffect(() => { onWorkingChanged(running); }, [running, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); }, [stopId]);
@@ -173,11 +182,11 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
   const runGuidedLab = async () => {
     const result = await runPython(guidedCode);
     if (result.ok) {
-      if (isExpectedOutput(result.output, "5.0")) {
+      if (matchesMoneyOutput(result.output, productTotal(variant.guided))) {
         setProgress((current) => ({
-          ...current, lessonLabDone: true, shelfTotal: "5.00", xp: Math.max(current.xp, 25)
+          ...current, lessonLabDone: true, shelfTotal: productTotal(variant.guided).toFixed(2), xp: Math.max(current.xp, 25)
         }));
-        onPriceUpdated("5.00");
+        onPriceUpdated(productTotal(variant.guided).toFixed(2));
       } else {
         setRuntimeError("Il risultato non corrisponde al totale atteso. Controlla prezzo, quantità e moltiplicazione.");
       }
@@ -231,11 +240,11 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     }
     const result = await runPython(autonomousCode);
     if (result.ok) {
-      if (isExpectedOutput(result.output, "7.2")) {
+      if (matchesMoneyOutput(result.output, productTotal(variant.bakery))) {
         setProgress((current) => ({
-          ...current, autonomousCodePassed: true, shelfTotal: "7.20", xp: Math.max(current.xp, 75)
+          ...current, autonomousCodePassed: true, shelfTotal: productTotal(variant.bakery).toFixed(2), xp: Math.max(current.xp, 75)
         }));
-        onPriceUpdated("7.20");
+        onPriceUpdated(productTotal(variant.bakery).toFixed(2));
       } else {
         setRuntimeError("Il programma parte, ma il totale calcolato non è corretto. Ricontrolla i dati e il calcolo.");
       }
@@ -249,9 +258,9 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
     }
     const result = await runPython(bossCode);
     if (result.ok) {
-      if (isExpectedOutput(result.output, "11.0")) {
-        setProgress((current) => ({ ...current, bossDone: true, xp: 100, shelfTotal: "11.00" }));
-        onPriceUpdated("11.00");
+      if (matchesMoneyOutput(result.output, bossTotal(variant))) {
+        setProgress((current) => ({ ...current, bossDone: true, xp: 100, shelfTotal: bossTotal(variant).toFixed(2) }));
+        onPriceUpdated(bossTotal(variant).toFixed(2));
       } else {
         setRuntimeError("Il totale della spesa non è corretto. Controlla i prezzi, le quantità e la somma finale.");
       }
@@ -282,7 +291,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
         </nav>}
         {review ? <div className="mission-content review-content">
           <div className="review-heading"><span>CONSULTAZIONE · nessun progresso modificato</span><button className="scene-back" onClick={() => setReview(null)}>← Torna alla sfida</button></div>
-          {review === "briefing" ? <MissionBriefing /> : review === "variables" ? <VariablesLesson /> : <MethodLesson />}
+          {review === "briefing" ? <MissionBriefing variant={variant} characterName={characterName} /> : review === "variables" ? <VariablesLesson /> : <MethodLesson />}
           <button className="mission-primary" onClick={() => setReview(null)}>Torna alla sfida</button>
         </div> : showLocked ? (
           <div className="mission-content">
@@ -292,12 +301,12 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
         ) : stopId === "entrance" ? (
           <div className="mission-content">
             {!progress.briefingDone ? <>
-              <MissionBriefing />
+              <MissionBriefing variant={variant} characterName={characterName} />
               <button className="mission-primary" onClick={completeBriefing}>Ho capito, iniziamo</button>
             </> : !progress.lessonLabDone ? <>
               <VariablesLesson />
-              <h3>Laboratorio guidato · La cassetta di mele</h3>
-              <p>Lucia ha due cassette di mele da €2,50 l’una. Esegui il programma con questi dati e osserva il totale calcolato. Prova a cambiare i valori, poi ripristina i dati della sua spesa per completare il laboratorio.</p>
+              <h3>Laboratorio guidato · Calcola il totale</h3>
+              <p>Lucia ha {variant.guided.qty} {variant.guided.label} da €{money(variant.guided.price)} l’una. Esegui il programma con questi dati e osserva il totale calcolato. Prova a cambiare i valori, poi ripristina i dati della sua spesa per completare il laboratorio.</p>
               <textarea className="python-editor" value={guidedCode} onChange={(event) => setGuidedCode(event.target.value)} spellCheck={false} aria-label="Laboratorio guidato Python" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runGuidedLab} disabled={running}>{running ? "Avvio Python…" : "▶ Esegui laboratorio"}</button>
@@ -369,8 +378,8 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
           <div className="mission-content">
             {!progress.autonomousCodePassed ? <>
               <div className="quiz-meta">PROVA PRATICA AUTONOMA · EDITOR VUOTO</div>
-              <h3>Il cartellino del pane</h3>
-              <p>Il reparto deve preparare 4 confezioni di pane. Ogni confezione costa €1,80. Scrivi da zero un programma che assegni prezzo e quantità a due variabili, calcoli il totale e lo stampi. Non trovi codice già pronto: ragiona sui passaggi e costruisci la soluzione.</p>
+              <h3>Il cartellino del reparto</h3>
+              <p>Il reparto deve preparare {variant.bakery.qty} {variant.bakery.label} al prezzo unitario di €{money(variant.bakery.price)}. Scrivi da zero un programma che assegni prezzo e quantità a due variabili, calcoli il totale e lo stampi. Non trovi codice già pronto: ragiona sui passaggi e costruisci la soluzione.</p>
               <textarea className="python-editor" value={autonomousCode} onChange={(event) => setAutonomousCode(event.target.value)} spellCheck={false} aria-label="Scrivi autonomamente il programma Python" placeholder="# Scrivi qui il tuo programma da zero" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runAutonomousChallenge} disabled={running}>{running ? "Verifica del programma…" : "▶ Esegui e verifica"}</button>
@@ -390,7 +399,7 @@ export default function VariablesMission({ stopId, onAdvance, onUnlockRoute, onP
             ) : !progress.bossDone ? <>
               <div className="boss-label">MINI-BOSS DEL SUPERMERCATO · IL DIRETTORE</div>
               <h3>La spesa fuori controllo</h3>
-              <p>Prima di riattivare la cassa, il direttore vuole verificare un nuovo scontrino, con due prodotti: 3 cassette di mele da €2,50 ciascuna e 2 cassette di pere da €1,75 ciascuna. Scrivi da zero un programma che memorizzi prezzi e quantità, calcoli i due subtotali, sommi i risultati e stampi il totale complessivo.</p>
+              <p>Prima di riattivare la cassa, il direttore vuole verificare un nuovo scontrino, con due prodotti: {variant.boss[0].qty} {variant.boss[0].label} da €{money(variant.boss[0].price)} ciascuna e {variant.boss[1].qty} {variant.boss[1].label} da €{money(variant.boss[1].price)} ciascuna. Scrivi da zero un programma che memorizzi prezzi e quantità, calcoli i due subtotali, sommi i risultati e stampi il totale complessivo.</p>
               <textarea className="python-editor" value={bossCode} onChange={(event) => setBossCode(event.target.value)} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runBoss} disabled={running}>{running ? "Verifica della sfida…" : "▶ Esegui mini-Boss"}</button>

@@ -634,3 +634,11 @@ Il nuovo set è registrato in `docs/SUPERMARKET_ART_ASSETS.md`. Restano da reali
 - Il test iniziale è facoltativo. La scelta di saltarlo permette di iniziare la missione base disponibile o riprendere il salvataggio, senza inventare esiti, XP o prerequisiti. Restano obbligatorie le verifiche didattiche della missione.
 - In ogni step, il giocatore può consultare briefing e lezioni già accessibili e rientrare nella sfida. La consultazione è in sola lettura, non azzera le risposte o il codice in corso e non assegna punteggi. La navigazione tra scene già accessibili resta possibile; i comandi sono bloccati durante l'esecuzione di codice e il movimento.
 - Ogni missione inizia con un incontro narrativo visibile con un interlocutore che presenta un problema plausibile, collegato alle competenze da apprendere. Nella missione Python Variabili, Lucia, cliente preoccupata, mostra uno scontrino che riporta solo il prezzo unitario nonostante due cassette di mele. Il Nerd deve memorizzare prezzo, quantità e prodotto, ripristinare il calcolo della spesa, e dimostrare la soluzione al direttore nella sfida finale. La cliente è un NPC indipendente all'ingresso; il direttore resta il Mini-Boss della cassa. Il dialogo è rileggibile anche in seguito.
+
+
+## 29. Home arcade, ripetizione e protagonisti (18 dicembre 2026)
+
+- Splash LUCIDEAS invariato; logo originale CODE QUEST 2.0 e tipografia Press Start 2P per i titoli del menu. Icone specifiche Python, Excel e Power BI; simboli tematici originali per le discipline senza marchio unico.
+- RICOMINCIA MISSIONI: conferma esplicita, reset dei progressi e XP della missione del solo personaggio selezionato, ritorno all'ingresso, nuovo set di domande e nuovi valori/prodotti per i laboratori e il mini-Boss. La diagnostica rimane disponibile.
+- Il giocatore seleziona uno dei quattro protagonisti dopo lo splash, prima del menu corsi. Può cambiare profilo dal menu: i salvataggi sono separati per protagonista. Tutti usano lo stesso percorso guidato, idle fermo e animazione di camminata. Lucia ha quattro pose di dialogo indipendenti, disattivate con preferenza movimento ridotto.
+- I futuri mondi mantengono la struttura didattica a cinque scene con ambienti differenti. Nessun ambiente è dichiarato giocabile prima dell'integrazione dei contenuti e delle verifiche.

@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { CHARACTERS, type CharacterId } from "./characters";
 import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 import { canNavigateToScene, getSupermarketLevel } from "./supermarketProgress";
 
@@ -22,7 +23,7 @@ export class SupermarketScene extends Phaser.Scene {
   private maxUnlockedRoute: number;
   private isMoving = false;
 
-  constructor(initialIndex = 0, unlocked = 0) {
+  constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd") {
     super("supermarket");
     this.routeIndex = initialIndex;
     this.maxUnlockedRoute = unlocked;
@@ -35,7 +36,9 @@ export class SupermarketScene extends Phaser.Scene {
     for (const stop of SUPERMARKET_ROUTE) {
       if (stop.backgroundFile) this.load.image(`supermarket-${stop.id}`, BACKGROUND_DIR + stop.backgroundFile);
     }
+    this.load.spritesheet("hero", CHARACTER_DIR + CHARACTERS[this.character].file, {frameWidth: 320, frameHeight: 320});
     for (const [id, asset] of Object.entries(SUPERMARKET_SPRITES)) {
+      if (id === "nerd") continue;
       this.load.spritesheet(id, CHARACTER_DIR + asset.file, {
         frameWidth: asset.frameSize, frameHeight: asset.frameSize
       });
@@ -44,21 +47,22 @@ export class SupermarketScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = SUPERMARKET_WORLD;
-    if (!this.anims.exists("nerd-walk")) {
+    if (!this.anims.exists("hero-walk")) {
       this.anims.create({
-        key: "nerd-walk",
-        frames: this.anims.generateFrameNumbers("nerd", { start: 4, end: 7 }),
+        key: "hero-walk",
+        frames: this.anims.generateFrameNumbers("hero", { start: 4, end: 7 }),
         frameRate: 9,
         repeat: -1
       });
     }
 
+    this.anims.create({key: "lucia-talk", frames: this.anims.generateFrameNumbers("customer", {start: 0, end: 3}), frameRate: 2, repeat: -1, yoyo: true});
     // The feet share a fixed baseline in every connected room.
-    this.player = this.add.sprite(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY, "nerd", 0)
+    this.player = this.add.sprite(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY, "hero", 0)
       .setOrigin(0.5, SUPERMARKET_SPRITES.nerd.baseline / SUPERMARKET_SPRITES.nerd.frameSize)
       .setScale(height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize)
       .setDepth(600)
-      .setName("nerd-player");
+      .setName("hero-player");
 
     this.director = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "director", 0)
       .setOrigin(0.5, SUPERMARKET_SPRITES.director.baseline / SUPERMARKET_SPRITES.director.frameSize)
@@ -121,7 +125,12 @@ export class SupermarketScene extends Phaser.Scene {
   private updateDirector(): void {
     const stop = SUPERMARKET_ROUTE[this.routeIndex];
     if (!this.director) return;
-    this.customer?.setVisible(stop.id === "entrance");
+    if (this.customer) {
+      const visible = stop.id === "entrance";
+      this.customer.setVisible(visible);
+      if (visible && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { if (!this.customer.anims.isPlaying) this.customer.play("lucia-talk"); }
+      else { this.customer.anims.stop(); this.customer.setFrame(0); }
+    }
     if (stop.id === "manager") this.director.setVisible(true).setFrame(this.bossDone ? 3 : 2);
     else this.director.setVisible(false);
   }
@@ -171,7 +180,7 @@ export class SupermarketScene extends Phaser.Scene {
     }
     // Walk through the whole foreground, leave the frame, then enter the next room.
     player.setFlipX(direction < 0);
-    player.play("nerd-walk");
+    player.play("hero-walk");
     this.tweens.add({
       targets: player,
       x: travel.exit,

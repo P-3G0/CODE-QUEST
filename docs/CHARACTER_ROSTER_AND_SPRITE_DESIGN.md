@@ -49,3 +49,7 @@ Non sono ancora approvati abbigliamento, acconciatura, accessori, palette person
 4. Produrre frame, atlas e manifest secondo `docs/ASSET_WORKFLOW.md`.
 5. Verificare ogni animazione nel gioco.
 6. Preparare il pacchetto completo ad alta risoluzione soltanto quando tutti gli asset previsti sono completati.
+
+
+## Implementazione 18 dicembre 2026
+I tre nuovi atlas sono in `public/assets/characters/{secchiona,impiegato,hacker}/sprite_atlas.webp`, WebP lossless trasparente, 1280×1280, 16 fotogrammi a 320×320 con baseline a 312. Fotogramma 0 idle, 4–7 camminata. Ritratti 320×320 per tutti e quattro. Le pose aggiuntive sono asset predisposti, non ancora azioni di gameplay. La nuova grafica dei tre protagonisti è una prima realizzazione da verificare visivamente. Lucia: atlas 640×640, quattro pose di dialogo.

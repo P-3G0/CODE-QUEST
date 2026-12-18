@@ -1,14 +1,15 @@
 // The teaching content is shared by the live lesson and read-only review.
-export function MissionBriefing() {
+import { getMissionVariant, money, type MissionVariant } from "./missionVariants";
+export function MissionBriefing({variant = getMissionVariant(0), characterName = "Il Nerd"}: {variant?: MissionVariant; characterName?: string}) {
   return <>
     <div className="boss-label">BRIEFING · INGRESSO</div>
     <h3>Lo scontrino che non torna</h3>
     <div className="briefing-dialogue">
       <span className="speaker-name">Lucia · Cliente</span>
-      <blockquote>«Aiutami, per favore! Ho preso due cassette di mele da €2,50 l'una, ma sullo scontrino compare soltanto il prezzo di una. La cassa non tiene conto della quantità! E se sbagliasse anche il resto della spesa?»</blockquote>
+      <blockquote>«Aiutami, per favore! Ho preso {variant.guided.qty} {variant.guided.label} da €{money(variant.guided.price)} l'una, ma sullo scontrino compare soltanto il prezzo di una. La cassa non tiene conto della quantità! E se sbagliasse anche il resto della spesa?»</blockquote>
     </div>
     <div className="briefing-dialogue nerd-dialogue">
-      <span className="speaker-name">Il Nerd</span>
+      <span className="speaker-name">{characterName}</span>
       <blockquote>«Ci penso io! Devo capire come conservare i dati dei prodotti e far calcolare il totale al programma.»</blockquote>
     </div>
     <div className="mission-callout"><strong>Missione:</strong> impara a usare le variabili Python per memorizzare prodotto, prezzo e quantità; verifica i calcoli nei reparti e dimostra al direttore che la cassa può calcolare correttamente la spesa.</div>

@@ -3,8 +3,11 @@ import Phaser from "phaser";
 import { SupermarketScene } from "./game/SupermarketScene";
 import { SUPERMARKET_ROUTE, SUPERMARKET_WORLD, type StopId } from "./game/SupermarketEnvironment";
 import { getUnlockedRouteIndex, restoreSceneIndex, SCENE_STORAGE_KEY } from "./game/supermarketProgress";
-import VariablesMission, { readProgress } from "./learning/VariablesMission";
+import VariablesMission, { readProgress, resetMission } from "./learning/VariablesMission";
 import CourseMenu from "./learning/CourseMenu";
+import CharacterSelect from "./learning/CharacterSelect";
+import { CHARACTERS, saveCharacter, type CharacterId } from "./game/characters";
+const sceneKey = (id: CharacterId) => id === "nerd" ? SCENE_STORAGE_KEY : SCENE_STORAGE_KEY + ":" + id;
 
 type ActiveRoom = { stopId: StopId; index: number };
 
@@ -13,6 +16,7 @@ export default function App() {
   const gameRef = useRef<Phaser.Game | null>(null);
   const [gameState, setGameState] = useState<"loading" | "ready" | "error">("loading");
   const [showIntro, setShowIntro] = useState(true);
+  const [character, setCharacter] = useState<CharacterId | null>(null);
   const [inGame, setInGame] = useState(false);
   const [moving, setMoving] = useState(false);
   const [working, setWorking] = useState(false);
@@ -36,10 +40,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!inGame || !gameHost.current) return;
-    const unlocked = getUnlockedRouteIndex(readProgress());
+    if (!inGame || !character || !gameHost.current) return;
+    const unlocked = getUnlockedRouteIndex(readProgress(character));
     let saved: string | null = null;
-    try { saved = localStorage.getItem(SCENE_STORAGE_KEY); } catch { /* storage unavailable */ }
+    try { saved = localStorage.getItem(sceneKey(character)); } catch { /* storage unavailable */ }
     const initialIndex = restoreSceneIndex(saved, unlocked);
 
     const game = new Phaser.Game({
@@ -52,13 +56,13 @@ export default function App() {
       // Gameplay is guided through the activity buttons; no global key interception.
       input: { keyboard: false },
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new SupermarketScene(initialIndex, unlocked)]
+      scene: [new SupermarketScene(initialIndex, unlocked, character)]
     });
     gameRef.current = game;
 
     const handleLessonOpen = (room: ActiveRoom) => {
       setActiveRoom(room);
-      try { localStorage.setItem(SCENE_STORAGE_KEY, String(room.index)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem(sceneKey(character), String(room.index)); } catch { /* storage unavailable */ }
     };
     const handleMoving = (value: boolean) => setMoving(value);
     game.events.on("route-moving", handleMoving);
@@ -72,11 +76,12 @@ export default function App() {
       gameRef.current = null;
       game.destroy(true);
     };
-  }, [inGame]);
+  }, [inGame, character]);
 
   const openGame = () => {
     setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
+  const restartGame = () => { if (!character || !resetMission(character)) return false; try {localStorage.setItem(sceneKey(character), "0");} catch { /* unlocked route already clamps to zero */ } openGame(); return true; };
   const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
 
   return (
@@ -85,7 +90,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!inGame ? <div inert={showIntro}><CourseMenu onPlay={openGame} hasProgress={readProgress().briefingDone} /></div> : <main className="app-shell">
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu onPlay={openGame} hasProgress={readProgress(character).briefingDone} onRestart={restartGame} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell">
         <header className="topbar">
           <div>
             <p className="eyebrow">PYTHON · VARIABILI</p>
@@ -124,11 +129,13 @@ export default function App() {
               </div>
             </div>
             <div className="scene-activity">
-              {moving && <div className="route-status" role="status">Il Nerd sta raggiungendo il prossimo reparto…</div>}
+              {moving && <div className="route-status" role="status">{CHARACTERS[character].name} sta raggiungendo il prossimo reparto…</div>}
               <div inert={moving} aria-busy={moving}>
               {activeRoom && gameState === "ready" && (
                 <VariablesMission
                   stopId={activeRoom.stopId}
+                  characterId={character}
+                  characterName={CHARACTERS[character].name}
                   onAdvance={advance}
                   onWorkingChanged={setWorking}
                   onUnlockRoute={unlockRoute}
