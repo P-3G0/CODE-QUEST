@@ -90,7 +90,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu onPlay={openGame} hasProgress={readProgress(character).briefingDone} onRestart={restartGame} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell">
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu onPlay={openGame} hasProgress={readProgress(character).briefingDone} onRestart={restartGame} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
         <header className="topbar">
           <div>
             <p className="eyebrow">PYTHON · VARIABILI</p>

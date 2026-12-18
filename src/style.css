@@ -241,3 +241,51 @@ button:focus-visible { outline: 2px solid #00e5f5; outline-offset: 3px; }
 .character-card span { font-size:13px; line-height:1.5; color:#d4d9ff; }
 .character-card[aria-pressed=true] { border-color:#00e5f5; box-shadow:0 0 0 2px #087bfa; background:#263b70; }
 @media(max-width:680px){.character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.character-card strong{font-size:10px}.course-top{flex-wrap:wrap}}
+
+/* Consistent arcade lettering throughout the playable levels. Long teaching
+   passages and executable code keep their readable text and code faces. */
+.mission-shell {
+  --arcade-font: "Press Start 2P", ui-monospace, monospace;
+}
+.mission-shell h1,
+.mission-shell h2,
+.mission-shell h3,
+.mission-shell .eyebrow,
+.mission-shell .current-scene,
+.mission-shell .scene-route span,
+.mission-shell .scene-back,
+.mission-shell .mission-primary,
+.mission-shell .mission-eyebrow,
+.mission-shell .quiz-meta,
+.mission-shell .boss-label,
+.mission-shell .mission-footer,
+.mission-shell .mission-progress span,
+.mission-shell .quiz-result,
+.mission-shell .speaker-name,
+.mission-shell .mission-reward strong,
+.mission-shell .scene-total strong {
+  font-family: var(--arcade-font);
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+.mission-shell h1 { font-size: clamp(16px, 2.4vw, 23px); }
+.mission-shell .game-heading h2 { font-size: clamp(13px, 1.8vw, 18px); }
+.mission-shell .scene-activity .mission-header h2 { font-size: clamp(12px, 1.45vw, 16px); overflow-wrap: anywhere; }
+.mission-shell .mission-content h3 { font-size: clamp(12px, 1.45vw, 15px); overflow-wrap: anywhere; }
+.mission-shell .scene-activity .quiz-explanation h3 { font-size: 15px; }
+.mission-shell .scene-back, .mission-shell .mission-primary { font-size: 10px; white-space: normal; max-width: 100%; }
+.mission-shell .scene-route span, .mission-shell .current-scene, .mission-shell .eyebrow,
+.mission-shell .mission-eyebrow, .mission-shell .quiz-meta, .mission-shell .boss-label,
+.mission-shell .mission-footer, .mission-shell .mission-progress span, .mission-shell .quiz-result,
+.mission-shell .speaker-name { font-size: 9px; }
+.mission-shell .scene-total strong, .mission-shell .mission-reward strong { font-size: 12px; }
+.mission-shell .scene-route { gap: 9px; }
+.mission-shell .mission-actions > * { min-width: 0; }
+.character-card span { font-size: 14px; line-height: 1.65; text-align:center; }
+@media (max-width: 680px) {
+  .character-card span { font-size: 12px; }
+  .mission-shell .scene-back, .mission-shell .mission-primary { font-size: 9px; }
+  .mission-shell .current-scene, .mission-shell .scene-route span { font-size: 8px; }
+  .mission-shell .topbar > div:first-child { min-width: 0; }
+}

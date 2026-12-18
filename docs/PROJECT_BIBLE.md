@@ -642,3 +642,9 @@ Il nuovo set è registrato in `docs/SUPERMARKET_ART_ASSETS.md`. Restano da reali
 - RICOMINCIA MISSIONI: conferma esplicita, reset dei progressi e XP della missione del solo personaggio selezionato, ritorno all'ingresso, nuovo set di domande e nuovi valori/prodotti per i laboratori e il mini-Boss. La diagnostica rimane disponibile.
 - Il giocatore seleziona uno dei quattro protagonisti dopo lo splash, prima del menu corsi. Può cambiare profilo dal menu: i salvataggi sono separati per protagonista. Tutti usano lo stesso percorso guidato, idle fermo e animazione di camminata. Lucia ha quattro pose di dialogo indipendenti, disattivate con preferenza movimento ridotto.
 - I futuri mondi mantengono la struttura didattica a cinque scene con ambienti differenti. Nessun ambiente è dichiarato giocabile prima dell'integrazione dei contenuti e delle verifiche.
+
+## 30. Identità visiva dei mondi e tono dei personaggi (18 dicembre 2026)
+
+- Ogni mondo deve possedere una propria architettura, palette cromatica, atmosfera e disposizione degli oggetti: evitare la ripetizione del layout del supermercato e il semplice cambio dei colori. Conservare il linguaggio pixel art 16-bit, la prospettiva 2D laterale e il cammino libero in primo piano.
+- Le descrizioni dei quattro protagonisti devono essere divertenti, assurde e irriverenti, valorizzando le caratteristiche originali senza modificarne l'identità grafica.
+- All'interno dei livelli, titoli, indicatori, percorso e pulsanti utilizzano Press Start 2P, come nella home. Testo didattico esteso, opzioni di risposta ed editor Python conservano font leggibili (monospace per il codice).
