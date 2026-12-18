@@ -73,7 +73,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         </div>
       </section> : <>
         <section className="course-hero">
-          <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Lezione → Laboratorio → Verifica → Codice → Boss</div></div>
+          <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Briefing → Lezione → Verifica → Laboratorio → Codice → Mini-Boss</div></div>
           <img src={import.meta.env.BASE_URL + "assets/worlds/supermarket/01-ingresso.webp"} alt="Il supermercato pixel art, prima missione di Python" />
         </section>
         <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>

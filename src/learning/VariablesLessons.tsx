@@ -26,13 +26,20 @@ export function VariablesLesson() {
                 <li><strong>prezzo</strong> contiene un numero decimale (float).</li>
                 <li><strong>quantita</strong> contiene un numero intero (int).</li>
               </ul>
+              <p>Il tipo <code>bool</code> rappresenta vero o falso: <code>disponibile = True</code>. Anche un numero tra virgolette è testo (str).</p>
+              <p>Per i nomi usa lettere, cifre non iniziali e underscore: <code>prezzo_prodotto</code>. Evita spazi e trattini.</p>
               <p>Il simbolo <code>=</code> assegna un valore. Non è un confronto: quello si scrive con <code>==</code>.</p>
+              <h3>Leggere valori e fare calcoli</h3>
+              <p><code>print(prezzo)</code> mostra il valore; <code>print("prezzo")</code> mostra la parola prezzo. Usa + per sommare, - per sottrarre, * per moltiplicare. Fra due stringhe + unisce il testo.</p>
+              <pre className="lesson-code"><code>{"scorta = 10\nscorta = scorta - 2\nprint(scorta)  # 8"}</code></pre>
+              <p>Python esegue le righe in ordine: il lato destro viene calcolato prima dell’assegnazione. Se assegni <code>b = a</code> e poi modifichi a, b conserva il valore precedente (per i numeri e testi). Allo stesso modo un totale già calcolato non cambia automaticamente quando cambia la quantità.</p>
+              <p>Per acquistare 3 prodotti da €2, moltiplica 2 × 3. Se acquisti anche altri 2 prodotti da €1, somma i subtotali: 6 + 2 = 8.</p>
   </>;
 }
 
 export function MethodLesson() {
   return <>
-              <div className="boss-label">LEZIONE · COME SI SCRIVE UN PROGRAMMA</div>
+              <div className="boss-label">LABORATORIO · COME SI SCRIVE UN PROGRAMMA</div>
               <h3>Dal problema al codice</h3>
               <p>Prima di scrivere, leggi con attenzione la richiesta e individua che cosa deve ottenere il programma.</p>
               <ol className="lesson-points">

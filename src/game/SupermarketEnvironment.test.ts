@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 
 describe("connected supermarket rooms", () => {
-  it("uses the five departments in the agreed order", () => {
+  it("uses six independent steps across five departments", () => {
     expect(SUPERMARKET_ROUTE.map((room) => room.label)).toEqual([
-      "Ingresso", "Ortofrutta", "Scaffali", "Panetteria", "Cassa"
+      "Briefing", "Lezione", "Verifica", "Laboratorio", "Scrittura codice", "Mini-Boss"
     ]);
     expect(new Set(SUPERMARKET_ROUTE.map((room) => room.plannedFile)).size).toBe(5);
     expect(SUPERMARKET_ROUTE.every(room => room.backgroundFile === room.plannedFile)).toBe(true);

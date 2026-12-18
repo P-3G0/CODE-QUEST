@@ -1,31 +1,21 @@
 import { describe, expect, it } from "vitest";
-import {
-  hasRequiredCodeStructure,
-  isExpectedOutput,
-  passedVariablesQuiz,
-  scoreQuiz,
-  VARIABLES_QUIZ,
-  VARIABLES_QUIZ_VARIANT_B
-} from "./missionLogic";
-
-describe("variables mission assessment", () => {
-  it("contains two ten-question variants", () => {
-    expect(VARIABLES_QUIZ).toHaveLength(10);
-    expect(VARIABLES_QUIZ_VARIANT_B).toHaveLength(10);
+import { hasRequiredCodeStructure, isExpectedOutput, passedVariablesQuiz, scoreQuiz } from "./missionLogic";
+import { questionsForRun } from "./missionVariants";
+describe("variables mission assessment",()=> {
+  it("uses twenty questions with four ascending difficulty bands",()=>{
+    for (let run=0;run<10;run++) for(let attempt=0;attempt<3;attempt++){
+      const q=questionsForRun(run,attempt);
+      expect(q).toHaveLength(20);
+      expect(q.map(x=>x.difficulty)).toEqual(["Base","Intermedio","Applicazione","Avanzato"].flatMap(x=>Array(5).fill(x)));
+      expect(q.every(x=>new Set(x.options).size===4)).toBe(true);
+    }
   });
-
-  it("requires at least nine correct answers for either variant", () => {
-    for (const questions of [VARIABLES_QUIZ, VARIABLES_QUIZ_VARIANT_B]) {
-      const allCorrect = questions.map((question) => question.correctIndex);
-      expect(scoreQuiz(allCorrect, questions)).toBe(10);
-      expect(passedVariablesQuiz(allCorrect, questions)).toBe(true);
-      const oneWrong = [...allCorrect];
-      oneWrong[0] = (oneWrong[0] + 1) % 4;
-      expect(passedVariablesQuiz(oneWrong, questions)).toBe(true);
-      const twoWrong = [...allCorrect];
-      twoWrong[0] = (twoWrong[0] + 1) % 4;
-      twoWrong[1] = (twoWrong[1] + 1) % 4;
-      expect(passedVariablesQuiz(twoWrong, questions)).toBe(false);
+  it("requires 18/20 and all twenty answers",()=>{
+    for(const questions of [questionsForRun(0,0),questionsForRun(0,1)]){
+      const answers=questions.map(q=>q.correctIndex);
+      expect(scoreQuiz(answers,questions)).toBe(20);
+      expect(passedVariablesQuiz(answers.slice(0,19),questions)).toBe(false);
+      for(let i=0;i<3;i++){answers[i]=(answers[i]+1)%4;expect(passedVariablesQuiz(answers,questions)).toBe(i<2);}
     }
   });
 

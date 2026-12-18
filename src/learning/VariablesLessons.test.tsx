@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import VariablesMission from "./VariablesMission";
 import CharacterSelect from "./CharacterSelect";
 import CourseMenu from "./CourseMenu";
 import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
@@ -22,5 +23,20 @@ describe("optional placement and mission review content", () => {
     expect(briefing).toContain("quantità");
     expect(renderToStaticMarkup(<VariablesLesson />)).toContain("float");
     expect(renderToStaticMarkup(<MethodLesson />)).toContain("Individua i dati");
+  });
+});
+
+describe("independent mission screens",()=>{
+  it("keeps the validated guided code and its result on step 3 until explicit continuation",()=>{
+    vi.stubGlobal("localStorage",{getItem:()=>JSON.stringify({briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,guidedOutput:"5.0"})});
+    const props={onAdvance:()=>{},onWorkingChanged:()=>{},onUnlockRoute:()=>{},onPriceUpdated:()=>{},onEncounterUpdated:()=>{}};
+    try {
+      const lab=renderToStaticMarkup(<VariablesMission stopId="shelves" {...props}/>);
+      expect(lab).toContain("Risultato del codice");expect(lab).toContain("5.0");expect(lab).toContain("Laboratorio guidato Python");expect(lab).toContain("Vai alla scrittura autonoma");
+      const lesson=renderToStaticMarkup(<VariablesMission stopId="lesson" {...props}/>);
+      expect(lesson).toContain("che cos");expect(lesson).not.toContain("Laboratorio guidato Python");
+      const briefing=renderToStaticMarkup(<VariablesMission stopId="entrance" {...props}/>);
+      expect(briefing).toContain("Vai alla lezione");expect(briefing).not.toContain("Laboratorio guidato Python");
+    } finally {vi.unstubAllGlobals();}
   });
 });

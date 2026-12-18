@@ -98,7 +98,7 @@ export default function App() {
           </div>
           <button className="scene-back menu-return" disabled={moving || working} onClick={() => setInGame(false)}>← Menu corsi</button>
           <div className="current-scene" aria-live="polite">
-            Scena {(activeRoom?.index ?? 0) + 1} / {SUPERMARKET_ROUTE.length}
+            Step {activeRoom?.index ?? 0} / {SUPERMARKET_ROUTE.length - 1}
           </div>
         </header>
 
@@ -112,7 +112,7 @@ export default function App() {
           </div>
           <div className="scene-route" aria-label="Percorso nel supermercato">
             {SUPERMARKET_ROUTE.map((stop, index) => (
-              <span key={stop.id} aria-current={index === (activeRoom?.index ?? 0) ? "step" : undefined}>{stop.label}</span>
+              <span key={stop.id} aria-current={index === (activeRoom?.index ?? 0) ? "step" : undefined}>{index} · {stop.label}</span>
             ))}
           </div>
           <div className="scene-layout">

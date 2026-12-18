@@ -14,19 +14,25 @@
       "scenes": [
         {
           "label": "Ingresso / accettazione ordini",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/glass-eyes/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Ingresso / accettazione ordini",
+          "objective": "Lezione",
           "background": "assets/worlds/glass-eyes/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Controllo iridi",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Banco inventario",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },
@@ -57,19 +63,25 @@
       "scenes": [
         {
           "label": "Biglietteria",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/wax-museum/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Biglietteria",
+          "objective": "Lezione",
           "background": "assets/worlds/wax-museum/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Galleria delle statue",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Sala sensori termici",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },
@@ -100,19 +112,25 @@
       "scenes": [
         {
           "label": "Ricevimento merce",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/mannequins/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Ricevimento merce",
+          "objective": "Lezione",
           "background": "assets/worlds/mannequins/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Scaffali componenti",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Controllo difetti",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },
@@ -143,19 +161,25 @@
       "scenes": [
         {
           "label": "Accoglienza",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/lost-luggage/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Accoglienza",
+          "objective": "Lezione",
           "background": "assets/worlds/lost-luggage/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Deposito valigie",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Terminale identificazione",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },
@@ -186,19 +210,25 @@
       "scenes": [
         {
           "label": "Accoglienza",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/whirlpool/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Accoglienza",
+          "objective": "Lezione",
           "background": "assets/worlds/whirlpool/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Area esposizione",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Banco comandi",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },
@@ -229,19 +259,25 @@
       "scenes": [
         {
           "label": "Accoglienza",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/inflatable/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Accoglienza",
+          "objective": "Lezione",
           "background": "assets/worlds/inflatable/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Magazzino tessuti",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Banco ordini",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },
@@ -272,19 +308,25 @@
       "scenes": [
         {
           "label": "Sportello ingresso",
-          "objective": "Briefing, lezione e laboratorio",
+          "objective": "Briefing",
+          "background": "assets/worlds/impound/01-ingresso-v2.webp",
+          "status": "art-ready"
+        },
+        {
+          "label": "Sportello ingresso",
+          "objective": "Lezione",
           "background": "assets/worlds/impound/01-ingresso-v2.webp",
           "status": "art-ready"
         },
         {
           "label": "Area inventario",
-          "objective": "Verifica: 10 esercizi",
+          "objective": "Verifica: 20 esercizi",
           "background": null,
           "status": "planned"
         },
         {
           "label": "Terminale catalogazione",
-          "objective": "Metodo di risoluzione dei problemi",
+          "objective": "Laboratorio guidato",
           "background": null,
           "status": "planned"
         },

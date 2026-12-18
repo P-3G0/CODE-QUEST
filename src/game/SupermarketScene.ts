@@ -172,7 +172,7 @@ export class SupermarketScene extends Phaser.Scene {
         onComplete: finish
       });
     };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (SUPERMARKET_ROUTE[this.routeIndex].backgroundFile === SUPERMARKET_ROUTE[target].backgroundFile || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.routeIndex = target;
       this.showActiveRoom();
       finish();
