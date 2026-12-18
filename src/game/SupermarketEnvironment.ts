@@ -33,3 +33,14 @@ export const SUPERMARKET_ROUTE: readonly RouteStop[] = [
   { id: "bakery", label: "Panetteria", objective: "Scrittura autonoma del codice", backgroundFile: "04-panetteria.webp", plannedFile: "04-panetteria.webp" },
   { id: "manager", label: "Cassa", objective: "Mini-Boss del supermercato", backgroundFile: "05-cassa.webp", plannedFile: "05-cassa.webp" }
 ];
+
+// Travel off the visible frame, then enter the adjacent room from its opposite side.
+export function getRoomTravel(direction: -1 | 1) {
+  const width = SUPERMARKET_WORLD.width;
+  const anchor = width * SUPERMARKET_LAYOUT.playerX;
+  const margin = SUPERMARKET_WORLD.height * SUPERMARKET_LAYOUT.playerHeight / 2 + 8;
+  const exit = direction === 1 ? width + margin : -margin;
+  const entry = direction === 1 ? -margin : width + margin;
+  const duration = (distance: number) => Math.round(Math.abs(distance) / width * 1800);
+  return { anchor, exit, entry, exitDuration: duration(exit - anchor), entryDuration: duration(anchor - entry) };
+}

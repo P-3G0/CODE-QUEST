@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
+import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 
 describe("connected supermarket rooms", () => {
   it("uses the five departments in the agreed order", () => {
@@ -14,6 +14,16 @@ describe("connected supermarket rooms", () => {
     expect(SUPERMARKET_SPRITES.nerd.frameSize).toBe(320);
     expect(SUPERMARKET_SPRITES.director.frameSize).toBe(320);
     expect(SUPERMARKET_SPRITES.director.baseline).toBe(312);
+  });
+  it("walks beyond the outgoing edge and enters from the opposite edge", () => {
+    const forward = getRoomTravel(1);
+    const reverse = getRoomTravel(-1);
+    expect(forward.exit).toBeGreaterThan(SUPERMARKET_WORLD.width);
+    expect(forward.entry).toBeLessThan(0);
+    expect(reverse.exit).toBe(forward.entry);
+    expect(reverse.entry).toBe(forward.exit);
+    expect(forward.anchor).toBe(SUPERMARKET_WORLD.width * SUPERMARKET_LAYOUT.playerX);
+    expect(forward.exitDuration + forward.entryDuration).toBeGreaterThan(1800);
   });
   it("reserves the left foreground for the Nerd and the right for the encounter", () => {
     expect(SUPERMARKET_LAYOUT.playerX).toBeLessThan(0.5);

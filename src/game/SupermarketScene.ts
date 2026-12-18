@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
+import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 import { canNavigateToScene, getSupermarketLevel } from "./supermarketProgress";
 
 export { SUPERMARKET_ROUTE } from "./SupermarketEnvironment";
@@ -137,27 +137,41 @@ export class SupermarketScene extends Phaser.Scene {
     const target = this.routeIndex + direction;
     if (!player || this.isMoving || !canNavigateToScene(this.routeIndex, target, this.maxUnlockedRoute)) return;
     this.isMoving = true;
-    const anchorX = SUPERMARKET_WORLD.width * SUPERMARKET_LAYOUT.playerX;
+    this.game.events.emit("route-moving", true);
+    const travel = getRoomTravel(direction);
     const finish = () => {
-      this.routeIndex = target;
       player.anims.stop();
-      player.setFrame(0).setX(anchorX).setFlipX(false);
+      player.setFrame(0).setX(travel.anchor).setFlipX(false);
       this.isMoving = false;
+      this.game.events.emit("route-moving", false);
+    };
+    const enter = () => {
+      this.routeIndex = target;
+      player.setX(travel.entry);
       this.showActiveRoom();
+      this.tweens.add({
+        targets: player,
+        x: travel.anchor,
+        duration: travel.entryDuration,
+        ease: "Linear",
+        onComplete: finish
+      });
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.routeIndex = target;
+      this.showActiveRoom();
       finish();
       return;
     }
-    // A short directed walk makes the change of department explicit.
-    // The background stays still; no camera scroll or repeated idle animation.
+    // Walk through the whole foreground, leave the frame, then enter the next room.
     player.setFlipX(direction < 0);
     player.play("nerd-walk");
     this.tweens.add({
       targets: player,
-      x: anchorX + direction * SUPERMARKET_WORLD.width * 0.10,
-      duration: 380,
-      onComplete: finish
+      x: travel.exit,
+      duration: travel.exitDuration,
+      ease: "Linear",
+      onComplete: enter
     });
   }
 }

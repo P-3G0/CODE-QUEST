@@ -617,3 +617,12 @@ Il committente ha approvato i cinque fondali coordinati e la nuova rappresentazi
 **Feedback didattico:** dopo ogni risposta, corretta o errata, mostrare un indicatore compatto, colorato e leggibile, la corretta opzione e soprattutto una spiegazione ben evidenziata e di dimensione maggiore. La spiegazione resta visibile fino alla conferma del giocatore, anche dopo la decima domanda, prima di mostrare l'esito della verifica.
 
 Il nuovo set è registrato in `docs/SUPERMARKET_ART_ASSETS.md`. Restano da realizzare e integrare gli sprite della Secchiona, dell'Impiegato e della Hacker secondo il roster approvato; la struttura di gioco non viene modificata.
+
+---
+
+## 27. Navigazione iniziale e attraversamento delle scene (18 dicembre 2026)
+
+- Splash e logo LUCIDEAS approvati: conservare invariati. Dopo lo splash mostrare CODE QUEST 2.0 — Turno Zero, scopo del gioco, menu delle sette materie e test di livello prima della missione. La prima missione Python è giocabile; i corsi non ancora implementati sono dichiarati Coming Soon.
+- Diagnostica iniziale Python: 10 domande oggettive di livello medio, 9/10 per raccomandare Modalità provvisoria; in caso contrario 10 domande di base per individuare lacune e raccomandare Spegni e riavvia. Risultato salvato e ripetibile, senza XP e senza sbloccare automaticamente le competenze. La diagnostica è di orientamento: i percorsi medio/avanzato non ancora disponibili e le prove pratiche necessarie non sono sostituiti dal quiz.
+- Le cinque scene del supermercato sono approvate. All'avanzamento il Nerd percorre l'intero fondale verso destra fino a uscire, entra da sinistra nella scena successiva e raggiunge la posizione di riposo. In senso inverso esce a sinistra ed entra da destra. Durante il passaggio i comandi sono bloccati, il fondale cambia solo all'uscita e il movimento cessa a destinazione. Rispettare la preferenza di movimento ridotto.
+- Il menu permette di riprendere la missione dal salvataggio senza azzerare i progressi. Non modificare la grafica approvata.
