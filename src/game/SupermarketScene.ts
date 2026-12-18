@@ -4,14 +4,6 @@ import { SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 const ASSET_BASE = import.meta.env.BASE_URL;
 const NERD_ATLAS = `${ASSET_BASE}assets/characters/nerd/nerd_sprite_atlas.png`;
 const SUPERMARKET_BACKGROUND = `${ASSET_BASE}assets/worlds/supermarket/supermarket_gameplay.jpg`;
-const LEVEL_BACKGROUNDS = [
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-1-ingresso.svg`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-2-ortofrutta.svg`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-3-scaffali.svg`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-4-panetteria.svg`,
-  `${ASSET_BASE}assets/worlds/supermarket/levels/livello-5-cassa.svg`
-];
-
 type RouteStop = {
   id: string;
   x: number;
@@ -67,6 +59,7 @@ export class SupermarketScene extends Phaser.Scene {
   private maxUnlockedRoute = 0;
   private routeMarkers: Phaser.GameObjects.Container[] = [];
   private routeHint?: Phaser.GameObjects.Text;
+  private levelLabel?: Phaser.GameObjects.Text;
   private priceTag?: Phaser.GameObjects.Text;
   private isMoving = false;
   private dialogOpen = false;
@@ -82,16 +75,9 @@ export class SupermarketScene extends Phaser.Scene {
 
   preload(): void {
     this.load.on("loaderror", (file: Phaser.Loader.File) => {
-      // Level backgrounds are optional until their PNG assets are uploaded.
-      // Keep the existing panorama as a fallback without marking the whole app broken.
-      if (!String(file.key).startsWith("supermarket-level-")) {
-        this.game.events.emit("asset-error");
-      }
+      this.game.events.emit("asset-error", file.key);
     });
     this.load.image("supermarket-background", SUPERMARKET_BACKGROUND);
-    LEVEL_BACKGROUNDS.forEach((url, index) => {
-      this.load.image(`supermarket-level-${index + 1}`, url);
-    });
     this.load.spritesheet("nerd", NERD_ATLAS, { frameWidth: 37, frameHeight: 39 });
   }
 
@@ -104,9 +90,11 @@ export class SupermarketScene extends Phaser.Scene {
       .setDepth(-1000)
       .setName("level-background");
 
-    // The avatar stays at the same authored screen position; only the static
-    // level artwork changes when the learner unlocks the next stage.
-    this.setLevelBackground(0);
+    // Temporary single background: the five final artworks will replace it later.
+    this.levelLabel = this.add.text(18, 18, "LIVELLO 1 / 5", {
+      fontFamily: "monospace", fontSize: "13px", color: "#ffffff",
+      backgroundColor: "#101a35", padding: { x: 9, y: 6 }
+    }).setScrollFactor(0).setDepth(1200);
 
     this.physics.world.setBounds(0, 0, width, height);
     this.cameras.main.setBounds(0, 0, width, height);
@@ -119,13 +107,13 @@ export class SupermarketScene extends Phaser.Scene {
     }).setScrollFactor(0).setDepth(1000);
 
     this.drawGuidedRoute();
-    const first = this.getStopPosition(0);
-    this.player = this.physics.add.sprite(first.x, first.y, "nerd", 0);
+    const playerAnchor = { x: width * 0.5, y: height * 0.76 };
+    this.player = this.physics.add.sprite(playerAnchor.x, playerAnchor.y, "nerd", 0);
     this.player.setScale(1.9).setDepth(600).setCollideWorldBounds(true);
     this.player.setOrigin(0.5, 0.5);
     this.player.play("nerd-idle");
-    this.cameras.main.setDeadzone(300, 120);
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.08);
+    this.cameras.main.stopFollow();
+    this.cameras.main.setScroll(0, 0);
 
     if (this.input.keyboard) {
       this.keys = {
@@ -177,13 +165,10 @@ export class SupermarketScene extends Phaser.Scene {
     this.time.delayedCall(180, () => this.openCurrentStop());
   }
 
-  private setLevelBackground(levelIndex: number): void {
-    const key = `supermarket-level-${levelIndex + 1}`;
-    if (!this.textures.exists(key)) return;
-    const current = this.children.getByName("level-background") as Phaser.GameObjects.Image | null;
-    if (current) {
-      current.setTexture(key).setDisplaySize(SUPERMARKET_WORLD.width, SUPERMARKET_WORLD.height);
-    }
+  // Final per-level backgrounds will be connected after the approved artwork is ready.
+  // Until then, the same temporary panorama remains visible in every stage.
+  private setCurrentLevel(level: number): void {
+    this.levelLabel?.setText(`LIVELLO ${Phaser.Math.Clamp(level, 1, 5)} / 5`);
   }
 
   private createAnimations(): void {
@@ -262,8 +247,8 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   private setMaxUnlockedRoute(index: number): void {
-    this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, SUPERMARKET_ROUTE.length - 1);
-    this.setLevelBackground(Math.min(this.maxUnlockedRoute, LEVEL_BACKGROUNDS.length - 1));
+    this.maxUnlockedRoute = Phaser.Math.Clamp(Math.floor(index), 0, 4);
+    this.setCurrentLevel(this.maxUnlockedRoute + 1);
     this.refreshRouteMarkers();
   }
 
@@ -290,26 +275,10 @@ export class SupermarketScene extends Phaser.Scene {
     if (targetIndex > this.maxUnlockedRoute) return;
     if (targetIndex > this.routeIndex && targetIndex !== this.routeIndex + 1) return;
 
-    this.isMoving = true;
-    // The avatar remains anchored at the same position; stage progression is
-    // communicated by the background transition and the learning panel.
-    const destination = this.getStopPosition(0);
-    this.player.setFlipX(false);
-    this.player.play("nerd-walk", true);
-    this.tweens.add({
-      targets: this.player,
-      x: destination.x,
-      y: destination.y,
-      duration: 1050,
-      ease: "Sine.easeInOut",
-      onComplete: () => {
-        this.routeIndex = targetIndex;
-        this.isMoving = false;
-        this.player?.play("nerd-idle", true);
-        this.refreshRouteMarkers();
-        this.openCurrentStop();
-      }
-    });
+    // Guided navigation changes the active learning station, never the avatar position.
+    this.routeIndex = targetIndex;
+    this.refreshRouteMarkers();
+    this.openCurrentStop();
   }
 
   private openCurrentStop(): void {
