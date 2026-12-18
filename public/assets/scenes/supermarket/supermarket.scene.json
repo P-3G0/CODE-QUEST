@@ -1,0 +1,103 @@
+{
+  "id": "supermarket",
+  "name": {
+    "it": "Supermercato",
+    "en": "Supermarket"
+  },
+  "version": 1,
+  "format": "guided-2d-scene",
+  "artDirection": "16-bit pixel art; side-view; bright saturated colors; warm interior lighting; reflective tiled floor; deep blue structural trim.",
+  "referenceImage": "/assets/scenes/supermarket/supermarket-background.webp",
+  "objectAtlas": "/assets/scenes/supermarket/supermarket-objects-atlas.png",
+  "navigation": {
+    "mode": "guided-stops",
+    "freeRoam": false,
+    "allowReturnToUnlockedStops": true,
+    "movement": "step-to-step"
+  },
+  "canvas": {
+    "referenceWidth": 1983,
+    "referenceHeight": 793,
+    "aspectRatio": "1983:793"
+  },
+  "player": {
+    "characterId": "nerd",
+    "spawn": {
+      "x": 0.06,
+      "y": 0.72
+    },
+    "scale": 1,
+    "depthLayer": "foreground"
+  },
+  "stops": [
+    {
+      "id": "entrance",
+      "label": {
+        "it": "Ingresso",
+        "en": "Entrance"
+      },
+      "position": {
+        "x": 0.08,
+        "y": 0.72
+      },
+      "kind": "story",
+      "unlocksNext": "produce"
+    },
+    {
+      "id": "produce",
+      "label": {
+        "it": "Ortofrutta",
+        "en": "Produce"
+      },
+      "position": {
+        "x": 0.27,
+        "y": 0.72
+      },
+      "kind": "lesson",
+      "topic": "python.variables",
+      "unlocksNext": "shelves"
+    },
+    {
+      "id": "shelves",
+      "label": {
+        "it": "Scaffali",
+        "en": "Shelves"
+      },
+      "position": {
+        "x": 0.48,
+        "y": 0.72
+      },
+      "kind": "lesson",
+      "topic": "python.data-types",
+      "unlocksNext": "bakery"
+    },
+    {
+      "id": "bakery",
+      "label": {
+        "it": "Panetteria",
+        "en": "Bakery"
+      },
+      "position": {
+        "x": 0.65,
+        "y": 0.72
+      },
+      "kind": "practice",
+      "topic": "python.input-output",
+      "unlocksNext": "checkout"
+    },
+    {
+      "id": "checkout",
+      "label": {
+        "it": "Cassa",
+        "en": "Checkout"
+      },
+      "position": {
+        "x": 0.9,
+        "y": 0.72
+      },
+      "kind": "checkpoint",
+      "topic": "python.mission-review"
+    }
+  ],
+  "notes": "Positions are normalized to the reference image. Scene asset paths are reserved and must exist before runtime integration is considered complete."
+}
