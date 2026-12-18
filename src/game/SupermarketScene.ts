@@ -81,7 +81,13 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.on("loaderror", () => this.game.events.emit("asset-error"));
+    this.load.on("loaderror", (file: Phaser.Loader.File) => {
+      // Level backgrounds are optional until their PNG assets are uploaded.
+      // Keep the existing panorama as a fallback without marking the whole app broken.
+      if (!String(file.key).startsWith("supermarket-level-")) {
+        this.game.events.emit("asset-error");
+      }
+    });
     this.load.image("supermarket-background", SUPERMARKET_BACKGROUND);
     LEVEL_BACKGROUNDS.forEach((url, index) => {
       this.load.image(`supermarket-level-${index + 1}`, url);
