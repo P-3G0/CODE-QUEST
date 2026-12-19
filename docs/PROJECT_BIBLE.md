@@ -668,3 +668,7 @@ Le reazioni usano gli stessi quattro fotogrammi originali, con durate complessiv
 
 ### Ritmo arcade turbo — correzione su feedback
 Le 40 reazioni durano ora 305–495 ms, con pose iniziali di 45–65 ms e finali non superiori a 130 ms. La durata è misurata sul tempo monotono reale (non sul delta smussato di Phaser), così un frame lento o saltato non rallenta l'azione. Gli sprite originali e l'impostazione di movimento ridotto restano intatti.
+
+
+### Estensione didattica — secondo argomento Python, Condizioni
+Nel livello supermercato, Variabili sblocca Condizioni solo dopo il suo mini-Boss. Condizioni riutilizza temporaneamente i cinque fondali approvati e presenta sei step indipendenti: briefing sul riordino e sugli sconti, lezione if/elif/else e operatori, verifica 20 esercizi con soglia 18/20, laboratorio guidato, programma autonomo valutato su quattro quantità, mini-Boss valutato su sei combinazioni (totale negativo, soglia inclusiva e tessera). Tutti i casi devono riuscire; è un mini-Boss di argomento, non il Boss finale del livello. Le due missioni mantengono progresso, XP, scena corrente, tentativi e codice distinti per protagonista. Il reset è per argomento; il reset di Variabili blocca Condizioni fino al nuovo completamento senza cancellarne il salvataggio. I draft di quiz e editor sono ripristinati e invalidati al riavvio del relativo argomento. I fondali e gli sprite non vengono modificati. Cicli, funzioni e Boss finale rimangono da implementare.

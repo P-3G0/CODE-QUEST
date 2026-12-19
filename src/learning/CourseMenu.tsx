@@ -11,8 +11,9 @@ const courses = [
   { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
 ] as const;
 
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean }) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmConditionReset, setConfirmConditionReset] = useState(false);
   const [resetError, setResetError] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(readPlacement);
   const [testing, setTesting] = useState(false);
@@ -78,8 +79,8 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
-            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · Prima missione</span></div></div>
-            <p>Programmazione, logica e automazione. Inizia dalle variabili nel supermercato.</p>
+            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 2 missioni</span></div></div>
+            <p>Programmazione, logica e automazione. Livello 1: il supermercato.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>
@@ -88,7 +89,14 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
             <div className="course-actions">
               <button className="mission-primary" onClick={onPlay}>{hasProgress ? "Riprendi la missione" : result ? "Inizia la missione" : "Inizia senza test →"}</button><button className="scene-back" onClick={start}>{result ? "Ripeti test di livello" : "Fai il test di livello"}</button>
             </div>
-            {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP della missione del personaggio attivo saranno azzerati. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
+            <div className="placement-summary">
+              <strong>1 · Variabili {variablesComplete ? "✓ Completata" : ""}</strong>
+              <p>2 · Condizioni (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
+              {variablesComplete ? <><div className="course-actions"><button className="mission-primary" onClick={onPlayConditions}>{conditionProgress?.bossDone?"Rivedi Condizioni":conditionProgress?.briefingDone?"Riprendi Condizioni":"Inizia Condizioni →"}</button></div><p>XP Condizioni: {conditionProgress?.xp??0}/100</p>
+              {onRestartConditions && <><button className="scene-back" onClick={()=>{setConfirmConditionReset(true);setResetError(false);}}>Ricomincia Condizioni</button>{confirmConditionReset && <div className="reset-confirm"><p>Azzerare solo Condizioni e iniziare con nuove soglie? Variabili e gli altri personaggi non vengono modificati.</p><div className="course-actions"><button className="mission-primary" onClick={()=>{if(!onRestartConditions())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmConditionReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile.</p>}</div>}</>}
+              </> : <p>🔒 Completa il mini-Boss di Variabili per sbloccare Condizioni.</p>}
+            </div>
+            {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni resterà salvata ma bloccata fino al nuovo completamento di Variabili. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
           </article>
           {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + course.icon} alt="" /><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}
         </section>

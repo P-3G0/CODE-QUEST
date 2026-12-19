@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
 import type { ReactionOutcome } from "./game/characterReactions";
+import { TOPIC_NAMES, type Topic } from "./learning/conditions";
 import { SupermarketScene } from "./game/SupermarketScene";
 import { SUPERMARKET_ROUTE, SUPERMARKET_WORLD, type StopId } from "./game/SupermarketEnvironment";
 import { getUnlockedRouteIndex, restoreSceneIndex, SCENE_STORAGE_KEY } from "./game/supermarketProgress";
@@ -8,7 +9,10 @@ import VariablesMission, { readProgress, resetMission } from "./learning/Variabl
 import CourseMenu from "./learning/CourseMenu";
 import CharacterSelect from "./learning/CharacterSelect";
 import { CHARACTERS, saveCharacter, type CharacterId } from "./game/characters";
-const sceneKey = (id: CharacterId) => id === "nerd" ? SCENE_STORAGE_KEY : SCENE_STORAGE_KEY + ":" + id;
+const sceneKey = (id: CharacterId, topic: Topic) => {
+  const key = topic==="conditions" ? SCENE_STORAGE_KEY+":conditions" : SCENE_STORAGE_KEY;
+  return id === "nerd" ? key : key + ":" + id;
+};
 
 type ActiveRoom = { stopId: StopId; index: number };
 
@@ -19,6 +23,7 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [character, setCharacter] = useState<CharacterId | null>(null);
   const [inGame, setInGame] = useState(false);
+  const [topic, setTopic] = useState<Topic>("variables");
   const [moving, setMoving] = useState(false);
   const [working, setWorking] = useState(false);
   const [activeRoom, setActiveRoom] = useState<ActiveRoom | null>(null);
@@ -43,9 +48,9 @@ export default function App() {
 
   useEffect(() => {
     if (!inGame || !character || !gameHost.current) return;
-    const unlocked = getUnlockedRouteIndex(readProgress(character));
+    const unlocked = getUnlockedRouteIndex(readProgress(character,topic));
     let saved: string | null = null;
-    try { saved = localStorage.getItem(sceneKey(character)); } catch { /* storage unavailable */ }
+    try { saved = localStorage.getItem(sceneKey(character,topic)); } catch { /* storage unavailable */ }
     const initialIndex = restoreSceneIndex(saved, unlocked);
 
     const game = new Phaser.Game({
@@ -64,7 +69,7 @@ export default function App() {
 
     const handleLessonOpen = (room: ActiveRoom) => {
       setActiveRoom(room);
-      try { localStorage.setItem(sceneKey(character), String(room.index)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem(sceneKey(character,topic), String(room.index)); } catch { /* storage unavailable */ }
     };
     const handleMoving = (value: boolean) => setMoving(value);
     game.events.on("route-moving", handleMoving);
@@ -78,12 +83,13 @@ export default function App() {
       gameRef.current = null;
       game.destroy(true);
     };
-  }, [inGame, character]);
+  }, [inGame, character, topic]);
 
-  const openGame = () => {
-    setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
+  const openGame = (nextTopic: Topic = "variables") => {
+    if (!character || (nextTopic==="conditions" && !readProgress(character).bossDone)) return;
+    setTopic(nextTopic); setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
-  const restartGame = () => { if (!character || !resetMission(character)) return false; try {localStorage.setItem(sceneKey(character), "0");} catch { /* unlocked route already clamps to zero */ } openGame(); return true; };
+  const restartGame = (nextTopic: Topic = "variables") => { if (!character || (nextTopic==="conditions" && !readProgress(character).bossDone) || !resetMission(character,nextTopic)) return false; try {localStorage.setItem(sceneKey(character,nextTopic), "0");} catch { /* unlocked route already clamps to zero */ } openGame(nextTopic); return true; };
   const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
 
   return (
@@ -92,10 +98,10 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu onPlay={openGame} hasProgress={readProgress(character).briefingDone} onRestart={restartGame} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
         <header className="topbar">
           <div>
-            <p className="eyebrow">PYTHON · VARIABILI</p>
+            <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
             <h1>Il supermercato</h1>
           </div>
           <button className="scene-back menu-return" disabled={moving || working} onClick={() => setInGame(false)}>← Menu corsi</button>
@@ -126,8 +132,8 @@ export default function App() {
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
               </div>
               <div className="scene-total" aria-live="polite">
-                <span>Totale calcolato</span>
-                <strong>{shelfTotal === "—" ? "Da calcolare" : `€ ${shelfTotal}`}</strong>
+                <span>{topic==="conditions"?"Esito della regola":"Totale calcolato"}</span>
+                <strong>{shelfTotal === "—" ? (topic==="conditions"?"Da verificare":"Da calcolare") : topic==="conditions"?shelfTotal:`€ ${shelfTotal}`}</strong>
               </div>
             </div>
             <div className="scene-activity">
@@ -135,6 +141,9 @@ export default function App() {
               <div inert={moving} aria-busy={moving}>
               {activeRoom && gameState === "ready" && (
                 <VariablesMission
+                  key={topic}
+                  topic={topic}
+                  onNextMission={() => topic==="conditions" ? setInGame(false) : openGame("conditions")}
                   stopId={activeRoom.stopId}
                   characterId={character}
                   characterName={CHARACTERS[character].name}
