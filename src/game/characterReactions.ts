@@ -6,12 +6,14 @@ export const REACTION_ATLAS_ROWS = 5;
 export const REACTION_ATLAS_COLUMNS = 4;
 export type Reaction = { name: string; row: number; steps: readonly (readonly [number, number])[]; duration: number; motion: "gesture" | "sip" | "dance" | "shock" | "acrobatics"; travel?: "moonwalk" | "flip" | "kick" };
 type Step = readonly [number, number];
-// Snap reactions: first beats at 12–22 drawn poses/sec, no long final freeze.
-const sequential: readonly Step[] = [[0,55],[1,65],[2,85],[3,125]];
-const drink: readonly Step[] = [[0,50],[1,60],[2,95],[1,55],[3,130]];
-const rhythm: readonly Step[] = [[0,45],[1,55],[2,55],[1,55],[2,55],[1,55],[2,55],[3,120]];
-const dramatic: readonly Step[] = [[0,45],[1,60],[2,85],[3,115]];
-const acrobatic: readonly Step[] = [[0,65],[1,70],[2,70],[3,125]];
+// Readable reactions: individual drawn poses stay visible for 130–310 ms.
+// The render loop still interpolates motion at its native cadence. Keep the
+// recognizable action pose (sip, impact, etc.) longer than the anticipation.
+const sequential: readonly Step[] = [[0,140],[1,190],[2,240],[3,310]];
+const drink: readonly Step[] = [[0,140],[1,185],[2,280],[1,145],[3,270]];
+const rhythm: readonly Step[] = [[0,130],[1,130],[2,130],[1,130],[2,130],[1,130],[2,130],[3,280]];
+const dramatic: readonly Step[] = [[0,140],[1,185],[2,260],[3,310]];
+const acrobatic: readonly Step[] = [[0,150],[1,220],[2,220],[3,300]];
 // Monotonic wall clock: Phaser's smoothed/clamped delta must not stretch reactions.
 export const reactionElapsed = (startedAt: number, now: number) => Math.max(0, now - startedAt);
 const sequence = (name:string, row:number, steps:readonly Step[], travel?:Reaction["travel"]):Reaction => ({

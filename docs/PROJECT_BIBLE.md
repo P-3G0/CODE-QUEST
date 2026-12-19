@@ -693,3 +693,8 @@ Nel test facoltativo “Valuta il tuo livello” è presente il protagonista sel
 
 L'Impiegato ora ha la sommità della testa calva e pochi capelli castani intorno ai lati e dietro, con occhiali spessi, camicia bianca a maniche corte e cravatta. Ritratto, 16 pose principali e 40 fotogrammi delle dieci reazioni (5×4 vittoria e 5×4 perdita) sono aggiornati. Si conservano griglia, allineamento e azioni degli atlanti.
 
+
+
+### Regolazione della leggibilità delle reazioni — 19/12/2026
+
+Il test reale su smartphone ha mostrato che la versione da circa 0,3–0,5 secondi era troppo rapida per riconoscere le azioni. La nuova cadenza condivisa tra missioni e diagnostica è di 0,88–1,19 secondi per reazione, con ogni posa disegnata visibile per almeno 130 ms e l'azione centrale evidenziata più a lungo. Il movimento tra pose continua alla frequenza di rendering, con tempo monotono, per evitare il rallentamento artificiale sui dispositivi meno veloci. Restano invariati sprite, coreografie, avanzamento manuale, rotazione delle reazioni e preferenza di movimento ridotto. La nuova taratura costituisce il compromesso tra leggibilità e rapidità e dovrà essere confermata sullo smartphone del committente.
