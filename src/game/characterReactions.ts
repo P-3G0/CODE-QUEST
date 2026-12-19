@@ -4,14 +4,18 @@ export type ReactionOutcome = "win" | "loss";
 export const REACTION_FRAME_SIZE = 320;
 export const REACTION_ATLAS_ROWS = 5;
 export const REACTION_ATLAS_COLUMNS = 4;
-export type Reaction = { name: string; row: number; steps: readonly (readonly [number, number])[]; duration: number; travel?: "moonwalk" | "flip" | "kick" };
+export type Reaction = { name: string; row: number; steps: readonly (readonly [number, number])[]; duration: number; motion: "gesture" | "sip" | "dance" | "shock" | "acrobatics"; travel?: "moonwalk" | "flip" | "kick" };
 type Step = readonly [number, number];
-const sequential: readonly Step[] = [[0,350],[1,420],[2,650],[3,850]];
-const drink: readonly Step[] = [[0,230],[1,350],[2,760],[3,750]];
-const rhythm: readonly Step[] = [[0,240],[1,260],[2,260],[3,260],[1,260],[2,260],[3,520]];
-const dramatic: readonly Step[] = [[0,300],[1,400],[2,500],[3,1050]];
-const acrobatic: readonly Step[] = [[0,350],[1,290],[2,290],[3,900]];
-const sequence = (name:string, row:number, steps:readonly Step[], travel?:Reaction["travel"]):Reaction => ({name,row,steps,duration:steps.reduce((n,[,ms])=>n+ms,0),travel});
+// Short anticipation, quick action, then a readable final beat. No pose freezes for a second.
+const sequential: readonly Step[] = [[0,100],[1,140],[2,180],[3,290]];
+const drink: readonly Step[] = [[0,100],[1,120],[2,220],[1,100],[3,300]];
+const rhythm: readonly Step[] = [[0,90],[1,110],[2,110],[1,110],[2,110],[1,110],[2,110],[3,250]];
+const dramatic: readonly Step[] = [[0,90],[1,120],[2,170],[3,330]];
+const acrobatic: readonly Step[] = [[0,130],[1,160],[2,150],[3,300]];
+const sequence = (name:string, row:number, steps:readonly Step[], travel?:Reaction["travel"]):Reaction => ({
+  name,row,steps,duration:steps.reduce((n,[,ms])=>n+ms,0),travel,
+  motion: travel==="flip" || travel==="kick" ? "acrobatics" : steps===drink ? "sip" : steps===rhythm ? "dance" : steps===dramatic ? "shock" : "gesture",
+});
 export const CHARACTER_REACTIONS: Record<CharacterId, Record<ReactionOutcome, readonly Reaction[]>> = {
   nerd: {
     win: [
@@ -84,7 +88,8 @@ export function reactionAt(character: CharacterId, outcome: ReactionOutcome, cou
 }
 export const reactionTexture = (outcome: ReactionOutcome) => "hero-act-" + outcome;
 export const reactionFile = (character: CharacterId, outcome: ReactionOutcome) => character + "/reaction-" + outcome + ".webp";
-// All movement uses dedicated artwork. Only the moonwalk/acrobatics translate the drawn pose.
+// The four drawn poses are preserved. Continuous motion between them runs at
+// the game render cadence, not at the atlas pose cadence. Keep the feet anchored.
 export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotion = false) {
   const t = Math.max(0, Math.min(1, elapsed / reaction.duration));
   let local = reaction.steps[reaction.steps.length-1][0];
@@ -92,11 +97,48 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
     let ms = Math.max(0, elapsed);
     for(const [frame, length] of reaction.steps) { local=frame; if(ms<length) break; ms-=length; }
   }
-  let dx=0,dy=0;
+  let dx=0,dy=0,sx=1,sy=1,angle=0;
   if (!reducedMotion) {
-    if(reaction.travel==="moonwalk") dx = -83*Math.sin(Math.PI*t);
-    if(reaction.travel==="flip") dy = -80*Math.sin(Math.PI*t)*Math.sin(Math.PI*t);
-    if(reaction.travel==="kick" && local===1) dy=-40;
+    // All curves vanish at both ends; no abrupt teleport or squash at idle.
+    const envelope = Math.sin(Math.PI*t)**2;
+    const wave = Math.sin(2*Math.PI*t);
+    const beat = Math.sin(6*Math.PI*t);
+    switch (reaction.motion) {
+      case "sip":
+        angle=-2.2*envelope*wave;
+        sy=1+.025*envelope*beat;
+        break;
+      case "gesture":
+        angle=2.2*envelope*wave;
+        sy=1+.035*envelope*wave;
+        sx=1-.018*envelope*wave;
+        break;
+      case "shock":
+        angle=2.6*envelope*Math.sin(10*Math.PI*t);
+        sy=1-.045*envelope;
+        sx=1+.025*envelope;
+        break;
+      case "dance":
+        angle=2.8*envelope*beat;
+        sy=1+.035*envelope*beat;
+        sx=1-.025*envelope*beat;
+        dx=9*envelope*beat;
+        break;
+      case "acrobatics":
+        // Flight peaks during the drawn aerial poses, before the final grounded pose.
+        break;
+    }
+    if(reaction.travel==="moonwalk") {
+      dx=-83*envelope;
+      angle=1.6*envelope*beat;
+    }
+    if(reaction.travel==="flip" || reaction.travel==="kick") {
+      const start=reaction.steps[0][1]*.45;
+      const end=reaction.duration-reaction.steps[reaction.steps.length-1][1]*.9;
+      const flight=Math.max(0,Math.min(1,(elapsed-start)/(end-start)));
+      dy=-(reaction.travel==="flip"?78:54)*Math.sin(Math.PI*flight)**2;
+      if(reaction.travel==="kick") dx=36*Math.sin(Math.PI*flight)**2;
+    }
   }
-  return {frame: reaction.row*REACTION_ATLAS_COLUMNS+local, dx, dy};
+  return {frame: reaction.row*REACTION_ATLAS_COLUMNS+local, dx, dy, sx, sy, angle};
 }

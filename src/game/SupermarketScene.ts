@@ -127,7 +127,10 @@ export class SupermarketScene extends Phaser.Scene {
     if(active.elapsed >= active.config.duration) { this.clearReaction(); return; }
     const pose=sampleReaction(active.config,active.elapsed,active.reduced);
     const { width, height } = SUPERMARKET_WORLD;
-    player.setPosition(width*SUPERMARKET_LAYOUT.playerX+pose.dx,height*SUPERMARKET_LAYOUT.floorY+pose.dy).setFrame(pose.frame);
+    const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
+    player.setPosition(width*SUPERMARKET_LAYOUT.playerX+pose.dx,height*SUPERMARKET_LAYOUT.floorY+pose.dy)
+      .setScale(scale*pose.sx, scale*pose.sy).setAngle(pose.angle);
+    if (player.frame.name !== pose.frame) player.setFrame(pose.frame);
   }
 
   private showActiveRoom(): void {
