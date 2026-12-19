@@ -19,7 +19,7 @@ export default function WorldPreview({ character, onBack }: { character: Charact
         <h1>Ambientazioni CODEQUEST</h1>
         <button className="scene-back" onClick={onBack}>← Menu corsi</button>
       </header>
-      <p>Anteprima grafica: esplora i reparti con il tuo personaggio. Le nuove missioni didattiche non sono ancora attive.</p>
+      <p>Anteprima grafica: esplora i reparti con il tuo personaggio. La fabbrica di occhi di vetro è giocabile dal menu corsi dopo il Boss del supermercato; gli altri mondi restano in anteprima.</p>
       <label className="world-select">Ambiente
         <select value={world.id} onChange={event => { setWorldId(event.target.value); setStep(0); setFailedUrl(null); }}>
           {WORLD_CATALOG.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}

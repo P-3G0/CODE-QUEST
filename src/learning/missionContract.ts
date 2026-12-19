@@ -39,6 +39,16 @@ export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
     autonomousProblem: "Scrivere una regola di riordino verificata su quattro quantità, inclusi i valori di confine.",
     miniBoss: {...director, challenge: "Gestire totali negativi, soglia inclusiva e tessera su sei combinazioni differenti."},
   },
+  cycles: {
+    title: "Occhi fuori dal controllo",
+    worldId: "glass-eyes",
+    problem: "La fabbrica numera i pezzi a mano e perde il conto dei difetti nei lotti.",
+    presenter: {...customer, name:"Lucia · Ispezione qualità"},
+    objective: "Automatizzare conteggio e somma con for, range e un accumulatore; combinare ciclo e condizione.",
+    guidedLab: "Contare i pezzi di un lotto usando un ciclo.",
+    autonomousProblem: "Sommare i numeri identificativi da 1 al numero di pezzi del lotto.",
+    miniBoss: {...director, name:"Ispettore dei lotti", challenge:"Contare i pezzi difettosi nelle posizioni multiple di passo."},
+  },
 };
 export const MISSION_REQUIREMENTS = {
   steps: WORLD_STEPS,

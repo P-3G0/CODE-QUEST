@@ -22,11 +22,11 @@ describe("mandatory mission scenario", () => {
     expect(MISSION_REQUIREMENTS.distinctLevelBoss).toBe(true);
   });
   it("keeps the existing supermarket backgrounds and supports a different five-room world", () => {
-    for (const scenario of Object.values(MISSION_SCENARIOS)) {
+    for (const scenario of [MISSION_SCENARIOS.variables,MISSION_SCENARIOS.conditions]) {
       expect(SUPERMARKET_ROUTE.map((_stop, index) => missionBackground(scenario,index,"/")))
         .toEqual(SUPERMARKET_ROUTE.map(stop => "/assets/worlds/supermarket/" + stop.backgroundFile));
     }
-    const another = {...MISSION_SCENARIOS.variables, worldId:"glass-eyes"};
+    const another = MISSION_SCENARIOS.cycles;
     expect(missionBackground(another,0,"/")).toBe("/assets/worlds/glass-eyes/01-ingresso-v2.webp");
     expect(missionBackground(another,5,"/")).toBe("/assets/worlds/glass-eyes/05-collaudo.webp");
   });

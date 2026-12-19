@@ -7,11 +7,13 @@ import { SupermarketScene } from "./game/SupermarketScene";
 import { SUPERMARKET_ROUTE, SUPERMARKET_WORLD, type StopId } from "./game/SupermarketEnvironment";
 import { getUnlockedRouteIndex, restoreSceneIndex, SCENE_STORAGE_KEY } from "./game/supermarketProgress";
 import VariablesMission, { readProgress, resetMission } from "./learning/VariablesMission";
+import { careerSnapshot, readLevelBoss, canEnterFactory, canFightLevelBoss } from "./game/career";
+import LevelBoss from "./learning/LevelBoss";
 import CourseMenu from "./learning/CourseMenu";
 import CharacterSelect from "./learning/CharacterSelect";
 import { CHARACTERS, saveCharacter, type CharacterId } from "./game/characters";
 const sceneKey = (id: CharacterId, topic: Topic) => {
-  const key = topic==="conditions" ? SCENE_STORAGE_KEY+":conditions" : SCENE_STORAGE_KEY;
+  const key = topic==="variables" ? SCENE_STORAGE_KEY : SCENE_STORAGE_KEY+":"+topic;
   return id === "nerd" ? key : key + ":" + id;
 };
 
@@ -24,12 +26,15 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [character, setCharacter] = useState<CharacterId | null>(null);
   const [inGame, setInGame] = useState(false);
+  const [bossOpen,setBossOpen]=useState(false);
+  const [,refreshCareer]=useState(0);
   const [topic, setTopic] = useState<Topic>("variables");
   const [moving, setMoving] = useState(false);
   const [working, setWorking] = useState(false);
   const [activeRoom, setActiveRoom] = useState<ActiveRoom | null>(null);
   const [shelfTotal, setShelfTotal] = useState("—");
 
+  const updateCareer = useCallback(()=>refreshCareer(n=>n+1),[]);
   const unlockRoute = useCallback((index: number) => {
     gameRef.current?.events.emit("route-unlock", index);
   }, []);
@@ -64,7 +69,7 @@ export default function App() {
       // Gameplay is guided through the activity buttons; no global key interception.
       input: { keyboard: false },
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new SupermarketScene(initialIndex, unlocked, character, MISSION_SCENARIOS[topic])]
+      scene: [new SupermarketScene(initialIndex, unlocked, character, MISSION_SCENARIOS[topic],readLevelBoss(character))]
     });
     gameRef.current = game;
 
@@ -86,14 +91,21 @@ export default function App() {
     };
   }, [inGame, character, topic]);
 
+  const isTopicUnlocked=(id:CharacterId,nextTopic:Topic)=>nextTopic==="variables" || (nextTopic==="conditions" ? readProgress(id).bossDone : canEnterFactory(readProgress(id),readProgress(id,"conditions"),readLevelBoss(id)));
+  const openBoss=()=>{
+    if(!character||!canFightLevelBoss(readProgress(character),readProgress(character,"conditions")))return;
+    setInGame(false);setBossOpen(true);
+  };
   const openGame = (nextTopic: Topic = "variables") => {
-    if (!character || !validateMissionScenario(MISSION_SCENARIOS[nextTopic]) || (nextTopic==="conditions" && !readProgress(character).bossDone)) return;
+    if (!character || !validateMissionScenario(MISSION_SCENARIOS[nextTopic]) || !isTopicUnlocked(character,nextTopic)) return;
+    setBossOpen(false);
     setTopic(nextTopic); setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
-  const restartGame = (nextTopic: Topic = "variables") => { if (!character || (nextTopic==="conditions" && !readProgress(character).bossDone) || !resetMission(character,nextTopic)) return false; try {localStorage.setItem(sceneKey(character,nextTopic), "0");} catch { /* unlocked route already clamps to zero */ } openGame(nextTopic); return true; };
+  const restartGame = (nextTopic: Topic = "variables") => { if (!character || !isTopicUnlocked(character,nextTopic) || !resetMission(character,nextTopic)) return false; try {localStorage.setItem(sceneKey(character,nextTopic), "0");} catch { /* unlocked route already clamps to zero */ } openGame(nextTopic); return true; };
   const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
   const scenario = MISSION_SCENARIOS[topic];
   const world = missionWorld(scenario);
+  const career=character?careerSnapshot(readProgress(character),readProgress(character,"conditions"),readProgress(character,"cycles"),readLevelBoss(character)):careerSnapshot();
 
   return (
     <>
@@ -101,7 +113,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu characterId={character} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : bossOpen ? <LevelBoss key={character} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>openGame("cycles")}/> : !inGame ? <div inert={showIntro}><CourseMenu characterId={character} career={career} onPlayBoss={openBoss} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
         <header className="topbar">
           <div>
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
@@ -109,7 +121,7 @@ export default function App() {
           </div>
           <button className="scene-back menu-return" disabled={moving || working} onClick={() => setInGame(false)}>← Menu corsi</button>
           <div className="current-scene" aria-live="polite">
-            Step {activeRoom?.index ?? 0} / {SUPERMARKET_ROUTE.length - 1}
+            Step {activeRoom?.index ?? 0} / {SUPERMARKET_ROUTE.length - 1} · Livello {career.level} · {career.xp} XP
           </div>
         </header>
 
@@ -135,8 +147,8 @@ export default function App() {
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
               </div>
               <div className="scene-total" aria-live="polite">
-                <span>{topic==="conditions"?"Esito della regola":"Totale calcolato"}</span>
-                <strong>{shelfTotal === "—" ? (topic==="conditions"?"Da verificare":"Da calcolare") : topic==="conditions"?shelfTotal:`€ ${shelfTotal}`}</strong>
+                <span>{topic==="cycles"?"Esito lotto":topic==="conditions"?"Esito della regola":"Totale calcolato"}</span>
+                <strong>{shelfTotal === "—" ? (topic!=="variables"?"Da verificare":"Da calcolare") : topic!=="variables"?shelfTotal:`€ ${shelfTotal}`}</strong>
               </div>
             </div>
             <div className="scene-activity">
@@ -146,7 +158,7 @@ export default function App() {
                 <VariablesMission
                   key={topic}
                   topic={topic}
-                  onNextMission={() => topic==="conditions" ? setInGame(false) : openGame("conditions")}
+                  onNextMission={() => topic==="cycles" ? setInGame(false) : topic==="conditions" ? openBoss() : openGame("conditions")}
                   stopId={activeRoom.stopId}
                   characterId={character}
                   characterName={CHARACTERS[character].name}
@@ -156,6 +168,7 @@ export default function App() {
                   onUnlockRoute={unlockRoute}
                   onPriceUpdated={updateShelfTotal}
                   onEncounterUpdated={updateEncounter}
+                  onProgressUpdated={updateCareer}
                 />
               )}
               </div>
@@ -166,5 +179,3 @@ export default function App() {
     </>
   );
 }
-
-

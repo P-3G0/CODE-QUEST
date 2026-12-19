@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter";
 import type { ReactionOutcome } from "../game/characterReactions";
 import WorldPreview from "./WorldPreview";
+import CareerCard from "./CareerCard";
+import type { Career } from "../game/career";
 import type { CharacterId } from "../game/characters";
 import { PLACEMENT_QUESTIONS, PLACEMENT_KEY, PLACEMENT_PASS, TIER_NAMES, placementResult, placementScore, readPlacement, type PlacementTier, type PlacementResult } from "./placement";
 
@@ -15,10 +17,11 @@ const courses = [
   { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
 ] as const;
 
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, characterId = "nerd" }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd" }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean }) {
   const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmConditionReset, setConfirmConditionReset] = useState(false);
+  const [confirmCycleReset,setConfirmCycleReset]=useState(false);
   const [resetError, setResetError] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(readPlacement);
   const [testing, setTesting] = useState(false);
@@ -93,6 +96,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         </div>
         </div>
       </section> : <>
+        <CareerCard career={career} character={characterId}/>
         <section className="course-hero">
           <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Briefing → Lezione → Verifica → Laboratorio → Codice → Mini-Boss</div><button className="mission-primary" onClick={() => setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
           <img src={import.meta.env.BASE_URL + "assets/worlds/supermarket/01-ingresso.webp"} alt="Il supermercato pixel art, prima missione di Python" />
@@ -100,8 +104,8 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
-            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 2 missioni</span></div></div>
-            <p>Programmazione, logica e automazione. Livello 1: il supermercato.</p>
+            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 3 missioni</span></div></div>
+            <p>Programmazione, logica e automazione. Livello 1: il supermercato · Livello 2: fabbrica di occhi di vetro.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>
@@ -114,10 +118,19 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
               <strong>1 · Variabili {variablesComplete ? "✓ Completata" : ""}</strong>
               <p>2 · Condizioni (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
               {variablesComplete ? <><div className="course-actions"><button className="mission-primary" onClick={onPlayConditions}>{conditionProgress?.bossDone?"Rivedi Condizioni":conditionProgress?.briefingDone?"Riprendi Condizioni":"Inizia Condizioni →"}</button></div><p>XP Condizioni: {conditionProgress?.xp??0}/100</p>
-              {onRestartConditions && <><button className="scene-back" onClick={()=>{setConfirmConditionReset(true);setResetError(false);}}>Ricomincia Condizioni</button>{confirmConditionReset && <div className="reset-confirm"><p>Azzerare solo Condizioni e iniziare con nuove soglie? Variabili e gli altri personaggi non vengono modificati.</p><div className="course-actions"><button className="mission-primary" onClick={()=>{if(!onRestartConditions())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmConditionReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile.</p>}</div>}</>}
+              {onRestartConditions && <><button className="scene-back" onClick={()=>{setConfirmConditionReset(true);setResetError(false);}}>Ricomincia Condizioni</button>{confirmConditionReset && <div className="reset-confirm"><p>Azzerare solo Condizioni e iniziare con nuove soglie? Variabili, il Boss e gli altri personaggi non vengono modificati; l’accesso a Cicli richiederà di nuovo Condizioni.</p><div className="course-actions"><button className="mission-primary" onClick={()=>{if(!onRestartConditions())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmConditionReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile.</p>}</div>}</>}
               </> : <p>🔒 Completa il mini-Boss di Variabili per sbloccare Condizioni.</p>}
             </div>
-            {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni resterà salvata ma bloccata fino al nuovo completamento di Variabili. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
+            <div className="placement-summary">
+              <strong>Boss finale · Cassa Centrale {career.trophies.includes("supermarket")?"✓ Sconfitto":""}</strong>
+              {career.bossUnlocked?<button className="mission-primary" onClick={onPlayBoss}>{career.trophies.includes("supermarket")?"Rivedi vittoria":"Affronta il Boss finale →"}</button>:<p>🔒 Completa Variabili e Condizioni.</p>}
+            </div>
+            <div className="placement-summary next-world">
+              <img src={import.meta.env.BASE_URL+"assets/worlds/glass-eyes/01-ingresso-v2.webp"} alt="Fabbrica di occhi di vetro"/>
+              <strong>Livello 2 · Fabbrica di occhi di vetro</strong><p>3 · Cicli for e range {cycleProgress.bossDone?"✓ Completata":""}</p>
+              {career.factoryUnlocked?<><button className="mission-primary" onClick={onPlayCycles}>{cycleProgress.bossDone?"Rivedi Cicli":cycleProgress.briefingDone?"Riprendi Cicli":"Entra nella fabbrica →"}</button><button className="scene-back" onClick={()=>{setConfirmCycleReset(true);setResetError(false);}}>Ricomincia Cicli</button>{confirmCycleReset&&<div className="reset-confirm"><p>Azzerare solo Cicli? I premi e gli XP delle altre missioni rimangono.</p><button className="mission-primary" onClick={()=>{if(!onRestartCycles())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmCycleReset(false)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</>:<p>🔒 Sconfiggi la Cassa Centrale per accedere.</p>}
+            </div>
+            {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni, il Boss e Cicli resteranno salvati; l’accesso richiederà di nuovo i prerequisiti. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
           </article>
           {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + course.icon} alt="" /><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}
         </section>
@@ -125,5 +138,3 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     </main>
   );
 }
-
-

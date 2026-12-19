@@ -16,6 +16,7 @@ export function getNextRouteIndex(current: number, direction: -1 | 1): number {
 
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.GameObjects.Sprite;
+  private rankBadge?:Phaser.GameObjects.Text;
   private director?: Phaser.GameObjects.Sprite;
   private customer?: Phaser.GameObjects.Sprite;
   private bossDone = false;
@@ -26,7 +27,7 @@ export class SupermarketScene extends Phaser.Scene {
   private reaction?: { config: Reaction; outcome: ReactionOutcome; startedAt: number; reduced: boolean };
   private reactionCounts: Record<ReactionOutcome, number> = { win: 0, loss: 0 };
 
-  constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd", private scenario: MissionScenario = MISSION_SCENARIOS.variables) {
+  constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd", private scenario: MissionScenario = MISSION_SCENARIOS.variables, private evolved=false) {
     super("supermarket");
     this.routeIndex = initialIndex;
     this.maxUnlockedRoute = unlocked;
@@ -67,6 +68,8 @@ export class SupermarketScene extends Phaser.Scene {
       .setScale(height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize)
       .setDepth(600)
       .setName("hero-player");
+
+    if(this.evolved) this.rankBadge=this.add.text(this.player.x+44,this.player.y-150,"★",{fontFamily:"monospace",fontSize:"26px",color:"#ffd35a",stroke:"#39245a",strokeThickness:5}).setDepth(601).setOrigin(.5);
 
     this.director = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "director", 0)
       .setOrigin(0.5, this.scenario.miniBoss.baseline / this.scenario.miniBoss.frameSize)
@@ -120,6 +123,7 @@ export class SupermarketScene extends Phaser.Scene {
 
   update(_time: number, _delta: number): void {
     const active=this.reaction, player=this.player;
+    if(player && this.rankBadge)this.rankBadge.setPosition(player.x+44,player.y-150);
     if(!active || !player) return;
     const elapsed = reactionElapsed(active.startedAt, performance.now());
     if(elapsed >= active.config.duration) { this.clearReaction(); return; }
@@ -229,4 +233,3 @@ export class SupermarketScene extends Phaser.Scene {
     });
   }
 }
-
