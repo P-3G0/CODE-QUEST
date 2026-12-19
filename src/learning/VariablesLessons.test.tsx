@@ -3,18 +3,21 @@ import { renderToStaticMarkup } from "react-dom/server";
 import VariablesMission from "./VariablesMission";
 import CharacterSelect from "./CharacterSelect";
 import CourseMenu from "./CourseMenu";
+import { careerSnapshot } from "../game/career";
+import LevelBoss from "./LevelBoss";
+const menuProps={career:careerSnapshot(),onPlayBoss:()=>{},onPlayCycles:()=>{},cycleProgress:{briefingDone:false,bossDone:false,xp:0},onRestartCycles:()=>true};
 import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
 
 describe("optional placement and mission review content", () => {
   it("offers direct entry without a placement result", () => {
-    const markup = renderToStaticMarkup(<CourseMenu onPlay={() => {}} hasProgress={false} />);
+    const markup = renderToStaticMarkup(<CourseMenu {...menuProps} onPlay={() => {}} hasProgress={false} />);
     expect(markup).toContain("Inizia senza test");
     expect(markup).toContain("Fai il test di livello");
     expect(markup).toContain("facoltativo");
   });
-  it("renders all four heroes and restart controls", () => { const selection = renderToStaticMarkup(<CharacterSelect onChoose={() => {}} />); for (const name of ["Il Nerd","La Secchiona","Impiegato","Hacker"]) expect(selection).toContain(name); expect(renderToStaticMarkup(<CourseMenu onPlay={()=>{}} hasProgress onRestart={()=>true}/>)).toContain("RICOMINCIA MISSIONI"); });
+  it("renders all four heroes and restart controls", () => { const selection = renderToStaticMarkup(<CharacterSelect onChoose={() => {}} />); for (const name of ["Il Nerd","La Secchiona","Impiegato","Hacker"]) expect(selection).toContain(name); expect(renderToStaticMarkup(<CourseMenu {...menuProps} onPlay={()=>{}} hasProgress onRestart={()=>true}/>)).toContain("RICOMINCIA MISSIONI"); });
   it("offers resume without a placement result", () => {
-    expect(renderToStaticMarkup(<CourseMenu onPlay={() => {}} hasProgress />)).toContain("Riprendi la missione");
+    expect(renderToStaticMarkup(<CourseMenu {...menuProps} onPlay={() => {}} hasProgress />)).toContain("Riprendi la missione");
   });
   it("shares the briefing and both teaching modules", () => {
     const briefing = renderToStaticMarkup(<MissionBriefing />);
@@ -49,4 +52,22 @@ it("renders answer buttons without an extra confirmation step",()=>{
     expect(quiz).not.toContain("Conferma risposta");
     expect(quiz).toContain("ESERCIZIO");
   } finally {vi.unstubAllGlobals();}
+});
+
+it("shows legacy rewards and locked factory, then the unlocked destination after the final boss",()=>{
+ const won={bossDone:true,xp:100};
+ const menu=(boss:boolean)=>renderToStaticMarkup(<CourseMenu {...menuProps} career={careerSnapshot(won,won,undefined,boss)} onPlay={()=>{}} hasProgress variablesComplete conditionProgress={{...won,briefingDone:true}}/>);
+ expect(menu(false)).toContain("Chip delle variabili");
+ expect(menu(false)).toContain("200 XP");
+ expect(menu(false)).toContain("Sconfiggi la Cassa Centrale per accedere");
+ expect(menu(true)).toContain("350 XP");
+ expect(menu(true)).toContain("Medaglia Cassa Centrale");
+ expect(menu(true)).toContain("Entra nella fabbrica");
+});
+it("renders a separate real-code level boss and victory with next world",()=>{
+ const props={character:"impiegato" as const,onBack:()=>{},onVictory:()=>{},onNext:()=>{}};
+ expect(renderToStaticMarkup(<LevelBoss {...props} won={false}/>)).toContain("Codice per il Boss finale");
+ const victory=renderToStaticMarkup(<LevelBoss {...props} won/>);
+ expect(victory).toContain("BOSS SCONFITTO!");
+ expect(victory).toContain("Entra nella fabbrica di occhi di vetro");
 });
