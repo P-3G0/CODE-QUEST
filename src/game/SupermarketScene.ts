@@ -130,7 +130,7 @@ export class SupermarketScene extends Phaser.Scene {
     const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
     player.setPosition(width*SUPERMARKET_LAYOUT.playerX+pose.dx,height*SUPERMARKET_LAYOUT.floorY+pose.dy)
       .setScale(scale*pose.sx, scale*pose.sy).setAngle(pose.angle);
-    if (player.frame.name !== pose.frame) player.setFrame(pose.frame);
+    if (String(player.frame.name) !== String(pose.frame)) player.setFrame(pose.frame);
   }
 
   private showActiveRoom(): void {
