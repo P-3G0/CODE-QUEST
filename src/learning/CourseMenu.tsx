@@ -1,4 +1,6 @@
 import { useState } from "react";
+import WorldPreview from "./WorldPreview";
+import type { CharacterId } from "../game/characters";
 import { PLACEMENT_QUESTIONS, PLACEMENT_KEY, PLACEMENT_PASS, TIER_NAMES, placementResult, placementScore, readPlacement, type PlacementTier, type PlacementResult } from "./placement";
 
 const courses = [
@@ -11,7 +13,8 @@ const courses = [
   { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
 ] as const;
 
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, characterId = "nerd" }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId }) {
+  const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmConditionReset, setConfirmConditionReset] = useState(false);
   const [resetError, setResetError] = useState(false);
@@ -45,6 +48,8 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(assessed)); } catch { /* storage unavailable */ }
   }
 
+  if (showWorlds) return <WorldPreview character={characterId} onBack={() => setShowWorlds(false)} />;
+
   return (
     <main className="app-shell course-shell">
       <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/codequest-logo.png"} alt="CODEQUEST" />{!testing && onSelectCharacter && <button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
@@ -73,7 +78,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         </div>
       </section> : <>
         <section className="course-hero">
-          <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Briefing → Lezione → Verifica → Laboratorio → Codice → Mini-Boss</div></div>
+          <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Briefing → Lezione → Verifica → Laboratorio → Codice → Mini-Boss</div><button className="mission-primary" onClick={() => setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
           <img src={import.meta.env.BASE_URL + "assets/worlds/supermarket/01-ingresso.webp"} alt="Il supermercato pixel art, prima missione di Python" />
         </section>
         <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>
@@ -104,3 +109,4 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     </main>
   );
 }
+

@@ -98,7 +98,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : !inGame ? <div inert={showIntro}><CourseMenu characterId={character} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
         <header className="topbar">
           <div>
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
@@ -163,3 +163,4 @@ export default function App() {
     </>
   );
 }
+
