@@ -4,11 +4,10 @@ export type ReactionOutcome = "win" | "loss";
 export const REACTION_FRAME_SIZE = 320;
 export const REACTION_ATLAS_ROWS = 5;
 export const REACTION_ATLAS_COLUMNS = 4;
-export type Reaction = { name: string; row: number; steps: readonly (readonly [number, number])[]; duration: number; motion: "gesture" | "sip" | "dance" | "shock" | "acrobatics"; travel?: "moonwalk" | "flip" | "kick" };
+export type Reaction = { name: string; row: number; steps: readonly (readonly [number, number])[]; duration: number; baseDuration: number; motion: "gesture" | "sip" | "dance" | "shock" | "acrobatics"; travel?: "moonwalk" | "flip" | "kick" };
 type Step = readonly [number, number];
-// Readable reactions: individual drawn poses stay visible for 130–310 ms.
-// The render loop still interpolates motion at its native cadence. Keep the
-// recognizable action pose (sip, impact, etc.) longer than the anticipation.
+// Approved pose cadence: 130–310 ms per drawing. Extend the choreography by
+// repeating its distinctive action, not by stretching any individual pose.
 const sequential: readonly Step[] = [[0,140],[1,190],[2,240],[3,310]];
 const drink: readonly Step[] = [[0,140],[1,185],[2,280],[1,145],[3,270]];
 const rhythm: readonly Step[] = [[0,130],[1,130],[2,130],[1,130],[2,130],[1,130],[2,130],[3,280]];
@@ -16,10 +15,25 @@ const dramatic: readonly Step[] = [[0,140],[1,185],[2,260],[3,310]];
 const acrobatic: readonly Step[] = [[0,150],[1,220],[2,220],[3,300]];
 // Monotonic wall clock: Phaser's smoothed/clamped delta must not stretch reactions.
 export const reactionElapsed = (startedAt: number, now: number) => Math.max(0, now - startedAt);
-const sequence = (name:string, row:number, steps:readonly Step[], travel?:Reaction["travel"]):Reaction => ({
-  name,row,steps,duration:steps.reduce((n,[,ms])=>n+ms,0),travel,
-  motion: travel==="flip" || travel==="kick" ? "acrobatics" : steps===drink ? "sip" : steps===rhythm ? "dance" : steps===dramatic ? "shock" : "gesture",
-});
+const totalDuration = (steps: readonly Step[]) => steps.reduce((n,[,ms])=>n+ms,0);
+const beforeFinal = (base: readonly Step[], beat: readonly Step[], repeats: number): readonly Step[] =>
+  [...base.slice(0,-1), ...Array.from({ length: repeats }, () => beat).flat(), base[base.length-1]];
+// Keep anticipation and resolution once. Repeat the central action at the
+// approved cadence. Acrobatics repeat the complete takeoff/landing instead.
+const extended = new Map<readonly Step[], readonly Step[]>([
+  [sequential, beforeFinal(sequential, sequential.slice(1,3), 2)],
+  [drink, beforeFinal(drink, drink.slice(2,4), 2)],
+  [rhythm, beforeFinal(rhythm, rhythm.slice(1,3), 3)],
+  [dramatic, beforeFinal(dramatic, dramatic.slice(1,3), 2)],
+  [acrobatic, [...acrobatic, ...acrobatic]],
+]);
+const sequence = (name:string, row:number, base:readonly Step[], travel?:Reaction["travel"]):Reaction => {
+  const steps = extended.get(base) ?? base;
+  return {
+    name,row,steps,duration:totalDuration(steps),baseDuration:totalDuration(base),travel,
+    motion: travel==="flip" || travel==="kick" ? "acrobatics" : base===drink ? "sip" : base===rhythm ? "dance" : base===dramatic ? "shock" : "gesture",
+  };
+};
 export const CHARACTER_REACTIONS: Record<CharacterId, Record<ReactionOutcome, readonly Reaction[]>> = {
   nerd: {
     win: [
@@ -105,8 +119,11 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
   if (!reducedMotion) {
     // All curves vanish at both ends; no abrupt teleport or squash at idle.
     const envelope = Math.sin(Math.PI*t)**2;
-    const wave = Math.sin(2*Math.PI*t);
-    const beat = Math.sin(6*Math.PI*t);
+    // The continuous wiggle also keeps the original tempo; only its
+    // fade-in/fade-out envelope spans the longer reaction.
+    const phase = t * reaction.duration / reaction.baseDuration;
+    const wave = Math.sin(2*Math.PI*phase);
+    const beat = Math.sin(6*Math.PI*phase);
     switch (reaction.motion) {
       case "sip":
         angle=-2.2*envelope*wave;
@@ -118,7 +135,7 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
         sx=1-.018*envelope*wave;
         break;
       case "shock":
-        angle=2.6*envelope*Math.sin(6*Math.PI*t);
+        angle=2.6*envelope*beat;
         sy=1-.045*envelope;
         sx=1+.025*envelope;
         break;
@@ -133,13 +150,14 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
         break;
     }
     if(reaction.travel==="moonwalk") {
-      dx=-55*envelope;
+      dx=-55*envelope*Math.sin(Math.PI*phase)**2;
       angle=1.6*envelope*beat;
     }
     if(reaction.travel==="flip" || reaction.travel==="kick") {
       const start=reaction.steps[0][1]*.45;
-      const end=reaction.duration-reaction.steps[reaction.steps.length-1][1]*.9;
-      const flight=Math.max(0,Math.min(1,(elapsed-start)/(end-start)));
+      const end=reaction.baseDuration-reaction.steps[reaction.steps.length-1][1]*.9;
+      const cycle=Math.max(0,Math.min(elapsed,reaction.duration))%reaction.baseDuration;
+      const flight=Math.max(0,Math.min(1,(cycle-start)/(end-start)));
       dy=-(reaction.travel==="flip"?48:34)*Math.sin(Math.PI*flight)**2;
       if(reaction.travel==="kick") dx=22*Math.sin(Math.PI*flight)**2;
     }

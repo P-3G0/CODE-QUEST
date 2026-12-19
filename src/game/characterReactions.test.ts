@@ -7,7 +7,7 @@ describe("dedicated acted hero animations",()=>{
   for(const id of CHARACTER_IDS) for(const outcome of ["win","loss"] as const){
    const pool=CHARACTER_REACTIONS[id][outcome];expect(pool).toHaveLength(5);
    expect(reactionFile(id,outcome)).toBe(id+"/reaction-"+outcome+".webp");
-   for (let i=0;i<5;i++){const r=pool[i];names.add(r.name);expect(r.row).toBe(i);expect(new Set(r.steps.map(s=>s[0])).size).toBe(4);expect(r.duration).toBeGreaterThanOrEqual(850);expect(r.duration).toBeLessThanOrEqual(1200);expect(Math.min(...r.steps.map(s=>s[1]))).toBeGreaterThanOrEqual(130);expect(Math.max(...r.steps.map(s=>s[1]))).toBeLessThanOrEqual(310);}
+   for (let i=0;i<5;i++){const r=pool[i];names.add(r.name);expect(r.row).toBe(i);expect(new Set(r.steps.map(s=>s[0])).size).toBe(4);expect(r.duration).toBeGreaterThanOrEqual(1700);expect(r.duration).toBeLessThanOrEqual(2000);expect(r.duration).toBeGreaterThan(r.baseDuration);expect(Math.min(...r.steps.map(s=>s[1]))).toBeGreaterThanOrEqual(130);expect(Math.max(...r.steps.map(s=>s[1]))).toBeLessThanOrEqual(310);}
   }
   expect(names.size).toBe(40);
  });
@@ -16,9 +16,37 @@ describe("dedicated acted hero animations",()=>{
    expect(reactionElapsed(1000,1450)).toBe(450);
    expect(reactionElapsed(1000,990)).toBe(0);
    for(const id of CHARACTER_IDS)for(const outcome of ["win","loss"] as const)for(const r of CHARACTER_REACTIONS[id][outcome]){
-    expect(reactionElapsed(1000,2200)).toBeGreaterThanOrEqual(r.duration);
+    expect(reactionElapsed(1000,3000)).toBeGreaterThanOrEqual(r.duration);
     expect(reactionElapsed(1000,1150)).toBeLessThan(r.duration);
    }
+ });
+ it("matches the approved preview exactly and repeats action beats without slowing the poses",()=>{
+  expect(CHARACTER_REACTIONS.nerd.win[0].steps).toEqual([[0,140],[1,185],[2,280],[1,145],[2,280],[1,145],[2,280],[1,145],[3,270]]);
+  expect(CHARACTER_REACTIONS.nerd.win[0].duration).toBe(1870);
+  expect(CHARACTER_REACTIONS.impiegato.loss[1].steps).toEqual([[0,140],[1,185],[2,260],[1,185],[2,260],[1,185],[2,260],[3,310]]);
+  expect(CHARACTER_REACTIONS.impiegato.loss[1].duration).toBe(1785);
+  const original = {
+   gesture:[[0,140],[1,190],[2,240],[3,310]],
+   sip:[[0,140],[1,185],[2,280],[1,145],[3,270]],
+   dance:[[0,130],[1,130],[2,130],[1,130],[2,130],[1,130],[2,130],[3,280]],
+   shock:[[0,140],[1,185],[2,260],[3,310]],
+   acrobatics:[[0,150],[1,220],[2,220],[3,300]],
+  } as const;
+  for(const id of CHARACTER_IDS)for(const outcome of ["win","loss"] as const)for(const r of CHARACTER_REACTIONS[id][outcome]){
+   const base=original[r.motion];
+   expect(r.baseDuration).toBe(base.reduce((n,[,ms])=>n+ms,0));
+   expect(r.steps[0]).toEqual(base[0]);
+   expect(r.steps.at(-1)).toEqual(base.at(-1));
+   for(const step of r.steps)expect(base.some(([frame,ms])=>step[0]===frame&&step[1]===ms)).toBe(true);
+   expect(r.steps.length).toBeGreaterThan(base.length);
+   if(r.motion==="acrobatics") {
+    expect(r.steps).toEqual([...base,...base]);
+    for(const beat of [0,r.baseDuration]){
+     expect(sampleReaction(r,beat).dy).toBeCloseTo(0);
+     expect(sampleReaction(r,beat+350).dy).toBeLessThan(-10);
+    }
+   }
+  }
  });
  it("plays every row without repeats before restarting",()=>{
   for(const id of CHARACTER_IDS)for(const outcome of ["win","loss"] as const){
