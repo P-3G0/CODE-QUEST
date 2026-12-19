@@ -23,7 +23,7 @@ describe("mandatory mission scenario", () => {
   });
   it("keeps the existing supermarket backgrounds and supports a different five-room world", () => {
     for (const scenario of Object.values(MISSION_SCENARIOS)) {
-      expect(SUPERMARKET_ROUTE.map((stop, index) => missionBackground(scenario,index,"/")))
+      expect(SUPERMARKET_ROUTE.map((_stop, index) => missionBackground(scenario,index,"/")))
         .toEqual(SUPERMARKET_ROUTE.map(stop => "/assets/worlds/supermarket/" + stop.backgroundFile));
     }
     const another = {...MISSION_SCENARIOS.variables, worldId:"glass-eyes"};
