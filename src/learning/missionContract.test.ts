@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { MISSION_SCENARIOS, MISSION_REQUIREMENTS, validateMissionScenario, missionBackground } from "./missionContract";
+import { TOPIC_NAMES } from "./conditions";
+import { SUPERMARKET_ROUTE } from "../game/SupermarketEnvironment";
+
+describe("mandatory mission scenario", () => {
+  it("requires a scenario with problem, five rooms, presenter and mini-boss for every playable topic", () => {
+    expect(Object.keys(MISSION_SCENARIOS).sort()).toEqual(Object.keys(TOPIC_NAMES).sort());
+    for (const scenario of Object.values(MISSION_SCENARIOS)) {
+      expect(validateMissionScenario(scenario)).toBe(true);
+      expect(validateMissionScenario({...scenario, worldId:"missing"})).toBe(false);
+      expect(validateMissionScenario({...scenario, problem:""})).toBe(false);
+      expect(validateMissionScenario({...scenario, miniBoss:{...scenario.miniBoss, challenge:""}})).toBe(false);
+    }
+  });
+  it("enforces the six stages, 90% verification and separate code validation", () => {
+    expect(MISSION_REQUIREMENTS.steps.map(s => s.roomIndex)).toEqual([0,0,1,2,3,4]);
+    expect(MISSION_REQUIREMENTS.quizLength).toBe(20);
+    expect(MISSION_REQUIREMENTS.quizPass).toBe(18);
+    expect(MISSION_REQUIREMENTS.manualAdvanceAfterExecution).toBe(true);
+    expect(MISSION_REQUIREMENTS.miniBossAfterAutonomousPass).toBe(true);
+    expect(MISSION_REQUIREMENTS.distinctLevelBoss).toBe(true);
+  });
+  it("keeps the existing supermarket backgrounds and supports a different five-room world", () => {
+    for (const scenario of Object.values(MISSION_SCENARIOS)) {
+      expect(SUPERMARKET_ROUTE.map((stop, index) => missionBackground(scenario,index,"/")))
+        .toEqual(SUPERMARKET_ROUTE.map(stop => "/assets/worlds/supermarket/" + stop.backgroundFile));
+    }
+    const another = {...MISSION_SCENARIOS.variables, worldId:"glass-eyes"};
+    expect(missionBackground(another,0,"/")).toBe("/assets/worlds/glass-eyes/01-ingresso-v2.webp");
+    expect(missionBackground(another,5,"/")).toBe("/assets/worlds/glass-eyes/05-collaudo.webp");
+  });
+});

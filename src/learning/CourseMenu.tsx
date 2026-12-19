@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter";
+import type { ReactionOutcome } from "../game/characterReactions";
 import WorldPreview from "./WorldPreview";
 import type { CharacterId } from "../game/characters";
 import { PLACEMENT_QUESTIONS, PLACEMENT_KEY, PLACEMENT_PASS, TIER_NAMES, placementResult, placementScore, readPlacement, type PlacementTier, type PlacementResult } from "./placement";
@@ -20,6 +22,9 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
   const [resetError, setResetError] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(readPlacement);
   const [testing, setTesting] = useState(false);
+  const [reaction, setReaction] = useState<PlacementReaction | null>(null);
+  const reactionCounts = useRef<Record<ReactionOutcome, number>>({win: 0, loss: 0});
+  const answered = useRef(false);
   const [tier, setTier] = useState<PlacementTier>("medium");
   const [answers, setAnswers] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -31,12 +36,20 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
   const question = questions[index];
 
   function start() {
+    setReaction(null); reactionCounts.current = {win: 0, loss: 0}; answered.current = false;
     setTesting(true); setTier("medium"); setAnswers([]); setSelected(null); setConfirmed(false); setMediumScore(null); setRegressing(false);
+  }
+  function chooseAnswer(i: number) {
+    if (confirmed || answered.current || !question) return;
+    answered.current = true;
+    const outcome: ReactionOutcome = i === question.correct ? "win" : "loss";
+    setReaction({outcome, count: reactionCounts.current[outcome]++});
+    setSelected(i); setConfirmed(true);
   }
   function next() {
     if (selected === null || !confirmed) return;
     const updated = [...answers, selected];
-    setSelected(null); setConfirmed(false);
+    setSelected(null); setConfirmed(false); setReaction(null); answered.current = false;
     if (updated.length < questions.length) { setAnswers(updated); return; }
     const score = placementScore(tier, updated);
     if (tier === "medium" && score < PLACEMENT_PASS) {
@@ -55,6 +68,8 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
       <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/codequest-logo.png"} alt="CODEQUEST" />{!testing && onSelectCharacter && <button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
       {testing ? <section className="placement-panel mission-card" aria-label="Test di livello Python">
         <header className="mission-header"><div><p className="eyebrow">PYTHON · TEST DI LIVELLO</p><h2>{TIER_NAMES[tier]}</h2></div></header>
+        <div className="placement-layout">
+        <PlacementCharacter key={characterId} character={characterId} reaction={reaction} />
         <div className="mission-content">
         {regressing ? <>
           <h3>{mediumScore}/10 · Valutiamo le basi</h3>
@@ -72,9 +87,10 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
           </> : <>
             <h3>{question.question}</h3>
             {question.code && <pre className="lesson-code"><code>{question.code}</code></pre>}
-            <div className="quiz-options">{question.options.map((option, i) => <button key={i} className={"quiz-option" + (selected === i ? " selected" : "")} aria-pressed={selected === i} onClick={() => { if (!confirmed) { setSelected(i); setConfirmed(true); } }}>{String.fromCharCode(65 + i)}. {option}</button>)}</div>
+            <div className="quiz-options">{question.options.map((option, i) => <button key={i} className={"quiz-option" + (selected === i ? " selected" : "")} aria-pressed={selected === i} onClick={() => chooseAnswer(i)}>{String.fromCharCode(65 + i)}. {option}</button>)}</div>
           </>}
         </>}
+        </div>
         </div>
       </section> : <>
         <section className="course-hero">
@@ -109,4 +125,5 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     </main>
   );
 }
+
 

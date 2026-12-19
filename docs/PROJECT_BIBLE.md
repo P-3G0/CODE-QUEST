@@ -672,3 +672,24 @@ Le 40 reazioni durano ora 305–495 ms, con pose iniziali di 45–65 ms e finali
 
 ### Estensione didattica — secondo argomento Python, Condizioni
 Nel livello supermercato, Variabili sblocca Condizioni solo dopo il suo mini-Boss. Condizioni riutilizza temporaneamente i cinque fondali approvati e presenta sei step indipendenti: briefing sul riordino e sugli sconti, lezione if/elif/else e operatori, verifica 20 esercizi con soglia 18/20, laboratorio guidato, programma autonomo valutato su quattro quantità, mini-Boss valutato su sei combinazioni (totale negativo, soglia inclusiva e tessera). Tutti i casi devono riuscire; è un mini-Boss di argomento, non il Boss finale del livello. Le due missioni mantengono progresso, XP, scena corrente, tentativi e codice distinti per protagonista. Il reset è per argomento; il reset di Variabili blocca Condizioni fino al nuovo completamento senza cancellarne il salvataggio. I draft di quiz e editor sono ripristinati e invalidati al riavvio del relativo argomento. I fondali e gli sprite non vengono modificati. Cicli, funzioni e Boss finale rimangono da implementare.
+
+
+### Regola vincolante per ogni argomento — 19/12/2026
+
+Il modello del supermercato è obbligatorio per **tutte** le materie e tutti gli argomenti, non soltanto per Python. Una missione non si dichiara giocabile finché sono presenti e collegati:
+
+1. Un problema concreto, plausibile e coerente con la competenza da acquisire, inserito in una situazione narrativa assurda e memorabile.
+2. Un ambiente dedicato o coerente con il problema, composto da cinque reparti contigui dello stesso mondo; fondali statici 16:9, protagonista grande a sinistra e interlocutori/obiettivo a destra. Il passaggio tra reparti avviene camminando.
+3. Un NPC visibile e indipendente dallo sfondo che presenta il problema nel briefing: nome, ruolo, dialogo e sprite di conversazione.
+4. Le sei tappe separate e nell'ordine stabilito: **0 Briefing, 1 Lezione, 2 Verifica (20 esercizi progressivi, 18/20), 3 Laboratorio guidato (output reale e prosecuzione manuale), 4 Scrittura autonoma su un problema reale, 5 Mini-Boss**. Briefing e lezione condividono l'ingresso. Il giocatore può tornare a consultare le attività completate.
+5. Un Mini-Boss visibile, diverso dall'NPC del briefing, coerente con ambientazione e argomento. La sfida finale è nuova rispetto al laboratorio, integra gli obiettivi dell'argomento, è verificabile oggettivamente con casi di prova e si sblocca soltanto dopo le verifiche e la prova autonoma. Il Boss finale di livello resta distinto dal Mini-Boss della singola missione.
+6. Progressi, XP e varianti di riavvio separati per argomento e protagonista; il test d'ingresso non assegna XP né sblocca argomenti.
+
+Il catalogo `src/learning/missionContract.ts` richiede per ciascun argomento attivo il titolo narrativo, il problema, il mondo, gli asset e le pose dei due interlocutori, l'obiettivo, il laboratorio, la prova autonoma e la sfida finale. La validazione automatica controlla che non manchino questi dati e che il mondo disponga di cinque reparti distinti; il renderer legge i fondali e gli sprite dal catalogo. Il contenuto didattico, la verifica pratica e il salvataggio vanno implementati e testati per ogni nuova missione. Variabili e Condizioni mantengono le due missioni già giocabili nel supermercato, con problemi diversi ma la stessa Lucia e il Direttore, coerenti con il contesto; gli altri mondi restano in anteprima finché non hanno missioni complete. Non è obbligatorio inventare un mondo per ogni argomento se la stessa ambientazione resta narrativamente appropriata.
+
+### Diagnostica animata e revisione Impiegato — 19/12/2026
+
+Nel test facoltativo “Valuta il tuo livello” è presente il protagonista selezionato. Ogni risposta mostra subito la spiegazione e avvia una delle cinque reazioni di vittoria o delle cinque di sconfitta in rotazione separata; si usano gli stessi atlanti e tempi delle missioni, senza istanziare il motore 3D/2D del gioco. Le reazioni tornano alla posa di riposo e si interrompono se si cambia domanda o schermata; il movimento ridotto mostra solo la posa finale. Soglie, punteggi e salvataggio diagnostico invariati. Questa decisione sostituisce il precedente vincolo che escludeva le reazioni dal test di livello.
+
+L'Impiegato ora ha la sommità della testa calva e pochi capelli castani intorno ai lati e dietro, con occhiali spessi, camicia bianca a maniche corte e cravatta. Ritratto, 16 pose principali e 40 fotogrammi delle dieci reazioni (5×4 vittoria e 5×4 perdita) sono aggiornati. Si conservano griglia, allineamento e azioni degli atlanti.
+

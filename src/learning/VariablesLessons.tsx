@@ -1,11 +1,12 @@
 // The teaching content is shared by the live lesson and read-only review.
+import { MISSION_SCENARIOS } from "./missionContract";
 import { getMissionVariant, money, type MissionVariant } from "./missionVariants";
 export function MissionBriefing({variant = getMissionVariant(0), characterName = "Il Nerd"}: {variant?: MissionVariant; characterName?: string}) {
   return <>
     <div className="boss-label">BRIEFING · INGRESSO</div>
-    <h3>Lo scontrino che non torna</h3>
+    <h3>{MISSION_SCENARIOS.variables.title}</h3>
     <div className="briefing-dialogue">
-      <span className="speaker-name">Lucia · Cliente</span>
+      <span className="speaker-name">{MISSION_SCENARIOS.variables.presenter.name}</span>
       <blockquote>«Aiutami, per favore! Ho preso {variant.guided.qty} {variant.guided.label} da €{money(variant.guided.price)} l'una, ma sullo scontrino compare soltanto il prezzo di una. La cassa non tiene conto della quantità! E se sbagliasse anche il resto della spesa?»</blockquote>
     </div>
     <div className="briefing-dialogue nerd-dialogue">
@@ -52,3 +53,4 @@ export function MethodLesson() {
               <div className="mission-callout">Suggerimento: non partire scrivendo a caso. Prima traduci la richiesta in piccoli passaggi.</div>
   </>;
 }
+

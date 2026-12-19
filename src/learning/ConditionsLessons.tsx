@@ -1,8 +1,9 @@
+import { MISSION_SCENARIOS } from "./missionContract";
 export function ConditionsBriefing({characterName}:{characterName:string}) {
   return <>
     <div className="boss-label">BRIEFING · IL SUPERMERCATO</div>
-    <h3>Lo sconto più assurdo del mondo</h3>
-    <div className="briefing-dialogue"><span className="speaker-name">Lucia · Cliente</span><blockquote>«La cassa dà sconti a casaccio! E il reparto ordina prodotti anche quando gli scaffali sono pieni. Ho quasi ricevuto un premio per aver comprato zero banane.»</blockquote></div>
+    <h3>{MISSION_SCENARIOS.conditions.title}</h3>
+    <div className="briefing-dialogue"><span className="speaker-name">{MISSION_SCENARIOS.conditions.presenter.name}</span><blockquote>«La cassa dà sconti a casaccio! E il reparto ordina prodotti anche quando gli scaffali sono pieni. Ho quasi ricevuto un premio per aver comprato zero banane.»</blockquote></div>
     <div className="briefing-dialogue nerd-dialogue"><span className="speaker-name">{characterName}</span><blockquote>«Questa volta i dati non bastano. Il programma deve saper prendere decisioni.»</blockquote></div>
     <div className="mission-callout"><strong>Missione:</strong> usa confronti, condizioni e operatori logici per ripristinare il sistema di riordino e le regole degli sconti.</div>
   </>;
@@ -23,3 +24,4 @@ export function ConditionsLesson() {
 export function ConditionsMethod() {
   return <><h3>Dal regolamento al codice</h3><ol className="lesson-points"><li>Identifica dati e soglia.</li><li>Traduci ogni regola in una condizione booleana.</li><li>Ordina i casi: errori prima, poi requisiti e alternativa.</li><li>Indenta ogni blocco e stampa un solo esito.</li><li>Verifica i casi al confine della soglia.</li></ol></>;
 }
+

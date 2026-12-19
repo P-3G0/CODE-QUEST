@@ -1,0 +1,74 @@
+import type { Topic } from "./conditions";
+import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
+import { QUIZ_LENGTH, QUIZ_PASS } from "./missionLogic";
+
+type Actor = { name: string; atlas: string; frameSize: number; baseline: number };
+export type MissionScenario = {
+  title: string;
+  worldId: string;
+  problem: string;
+  presenter: Actor & { talkFrames: readonly [number, number] };
+  objective: string;
+  guidedLab: string;
+  autonomousProblem: string;
+  miniBoss: Actor & { challenge: string; challengeFrame: number; victoryFrame: number };
+};
+
+// Every playable topic must declare a concrete scenario, including both encounter
+// sprites. The scenario and visual route are separate from progress/save state.
+const customer = {name: "Lucia · Cliente", atlas: "customer/lucia_sprite_atlas.png", frameSize: 320, baseline: 312, talkFrames: [0, 3] as const};
+const director = {name: "Il Direttore", atlas: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312, challengeFrame: 2, victoryFrame: 3};
+export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
+  variables: {
+    title: "Lo scontrino che non torna",
+    worldId: "supermarket",
+    problem: "La cassa stampa il prezzo unitario invece del totale per la quantità acquistata.",
+    presenter: customer,
+    objective: "Memorizzare prodotto, prezzo e quantità, eseguire calcoli e stampare il risultato.",
+    guidedLab: "Calcolare prezzo per quantità osservando il codice e il risultato.",
+    autonomousProblem: "Riparare il calcolo di una nuova spesa scrivendo il programma in autonomia.",
+    miniBoss: {...director, challenge: "Calcolare e sommare i subtotali di due prodotti su un nuovo scontrino."},
+  },
+  conditions: {
+    title: "Lo sconto più assurdo del mondo",
+    worldId: "supermarket",
+    problem: "La cassa applica sconti arbitrari e il reparto riordina prodotti anche quando gli scaffali sono pieni.",
+    presenter: customer,
+    objective: "Usare confronti, if/elif/else e operatori logici per applicare le regole del negozio.",
+    guidedLab: "Eseguire una condizione di riordino e osservare l'esito.",
+    autonomousProblem: "Scrivere una regola di riordino verificata su quattro quantità, inclusi i valori di confine.",
+    miniBoss: {...director, challenge: "Gestire totali negativi, soglia inclusiva e tessera su sei combinazioni differenti."},
+  },
+};
+export const MISSION_REQUIREMENTS = {
+  steps: WORLD_STEPS,
+  quizLength: QUIZ_LENGTH,
+  quizPass: QUIZ_PASS,
+  manualAdvanceAfterExecution: true,
+  miniBossAfterAutonomousPass: true,
+  distinctLevelBoss: true,
+} as const;
+
+export function missionWorld(scenario: MissionScenario) {
+  const world = WORLD_CATALOG.find(item => item.id === scenario.worldId);
+  if (!world || world.rooms.length !== 5) throw Error("Missione senza cinque reparti: " + scenario.title);
+  return world;
+}
+export function missionBackground(scenario: MissionScenario, stepIndex: number, baseUrl: string) {
+  const step = WORLD_STEPS[stepIndex];
+  return step ? worldRoomUrl(missionWorld(scenario), step.roomIndex, baseUrl) : null;
+}
+export function validateMissionScenario(scenario: MissionScenario): boolean {
+  const texts = [scenario.title, scenario.problem, scenario.objective, scenario.guidedLab, scenario.autonomousProblem,
+    scenario.presenter.name, scenario.miniBoss.name, scenario.miniBoss.challenge];
+  if (texts.some(value => !value.trim())) return false;
+  const actors = [scenario.presenter, scenario.miniBoss];
+  if (actors.some(actor => !actor.atlas.trim() || actor.frameSize <= 0 || actor.baseline <= 0 || actor.baseline > actor.frameSize)) return false;
+  if (scenario.presenter.atlas === scenario.miniBoss.atlas) return false;
+  if (scenario.presenter.talkFrames[0] < 0 || scenario.presenter.talkFrames[1] < scenario.presenter.talkFrames[0] ||
+      scenario.miniBoss.challengeFrame < 0 || scenario.miniBoss.victoryFrame < 0) return false;
+  try {
+    const world = missionWorld(scenario);
+    return world.rooms.every(room => room.name.trim() && room.file.trim()) && new Set(world.rooms.map(room => room.file)).size === 5;
+  } catch { return false; }
+}

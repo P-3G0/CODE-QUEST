@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
+import { MISSION_SCENARIOS, missionWorld, missionBackground, validateMissionScenario } from "./learning/missionContract";
 import type { ReactionOutcome } from "./game/characterReactions";
 import { TOPIC_NAMES, type Topic } from "./learning/conditions";
 import { SupermarketScene } from "./game/SupermarketScene";
@@ -63,7 +64,7 @@ export default function App() {
       // Gameplay is guided through the activity buttons; no global key interception.
       input: { keyboard: false },
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new SupermarketScene(initialIndex, unlocked, character)]
+      scene: [new SupermarketScene(initialIndex, unlocked, character, MISSION_SCENARIOS[topic])]
     });
     gameRef.current = game;
 
@@ -86,11 +87,13 @@ export default function App() {
   }, [inGame, character, topic]);
 
   const openGame = (nextTopic: Topic = "variables") => {
-    if (!character || (nextTopic==="conditions" && !readProgress(character).bossDone)) return;
+    if (!character || !validateMissionScenario(MISSION_SCENARIOS[nextTopic]) || (nextTopic==="conditions" && !readProgress(character).bossDone)) return;
     setTopic(nextTopic); setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
   const restartGame = (nextTopic: Topic = "variables") => { if (!character || (nextTopic==="conditions" && !readProgress(character).bossDone) || !resetMission(character,nextTopic)) return false; try {localStorage.setItem(sceneKey(character,nextTopic), "0");} catch { /* unlocked route already clamps to zero */ } openGame(nextTopic); return true; };
   const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
+  const scenario = MISSION_SCENARIOS[topic];
+  const world = missionWorld(scenario);
 
   return (
     <>
@@ -102,7 +105,7 @@ export default function App() {
         <header className="topbar">
           <div>
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
-            <h1>Il supermercato</h1>
+            <h1>{world.id === "supermarket" ? "Il supermercato" : world.title}</h1>
           </div>
           <button className="scene-back menu-return" disabled={moving || working} onClick={() => setInGame(false)}>← Menu corsi</button>
           <div className="current-scene" aria-live="polite">
@@ -110,7 +113,7 @@ export default function App() {
           </div>
         </header>
 
-        <section className="game-panel" aria-label="Ambiente supermercato">
+        <section className="game-panel" aria-label={"Ambiente " + world.title}>
           <div className="game-heading">
             <div>
               <h2>{current.label}</h2>
@@ -118,7 +121,7 @@ export default function App() {
             <button type="button" className="scene-back" onClick={previous}
               disabled={moving || working || gameState !== "ready" || !activeRoom || activeRoom.index === 0}>← Scena precedente</button>
           </div>
-          <div className="scene-route" aria-label="Percorso nel supermercato">
+          <div className="scene-route" aria-label={"Percorso: " + world.title}>
             {SUPERMARKET_ROUTE.map((stop, index) => (
               <span key={stop.id} aria-current={index === (activeRoom?.index ?? 0) ? "step" : undefined}>{index} · {stop.label}</span>
             ))}
@@ -127,7 +130,7 @@ export default function App() {
             <div className="scene-visual">
               <div className="game-frame">
                 <div ref={gameHost} className="game-host" />
-                {!current.backgroundFile && gameState === "ready" && <span className="art-pending">Fondale definitivo da integrare</span>}
+                {!missionBackground(scenario, activeRoom?.index ?? 0, import.meta.env.BASE_URL) && gameState === "ready" && <span className="art-pending">Fondale definitivo da integrare</span>}
                 {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
               </div>
@@ -163,4 +166,5 @@ export default function App() {
     </>
   );
 }
+
 

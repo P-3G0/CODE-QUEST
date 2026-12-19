@@ -1,3 +1,4 @@
+import { MISSION_SCENARIOS } from "./missionContract";
 import { useEffect, useRef, useState } from "react";
 import type { ReactionOutcome } from "../game/characterReactions";
 import { getUnlockedRouteIndex } from "../game/supermarketProgress";
@@ -437,7 +438,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
             {!progress.autonomousCodePassed ? (
               <><h3>Step non ancora disponibile</h3><p>Prima devi superare la prova pratica autonoma in Panetteria.</p></>
             ) : !progress.bossDone ? <>
-              <div className="boss-label">MINI-BOSS DEL SUPERMERCATO · IL DIRETTORE</div>
+              <div className="boss-label">MINI-BOSS · {MISSION_SCENARIOS[topic].miniBoss.name.toUpperCase()}</div>
               {conditional ? <><h3>La cassa degli sconti impossibili</h3><p>Il direttore fornisce <code>totale</code> (numero) e <code>tessera</code> (booleano): non assegnare questi dati. Stampa ERRORE se il totale è negativo; SCONTO se il totale raggiunge almeno €{discountThreshold(progress.run)} e la tessera è valida; altrimenti NORMALE. Usa if, elif, else e and. Il programma viene eseguito su sei combinazioni differenti: deve superarle tutte.</p></> : <><h3>La spesa fuori controllo</h3>
               <p>Prima di riattivare la cassa, il direttore vuole verificare un nuovo scontrino, con due prodotti: {variant.boss[0].qty} {variant.boss[0].label} da €{money(variant.boss[0].price)} ciascuna e {variant.boss[1].qty} {variant.boss[1].label} da €{money(variant.boss[1].price)} ciascuna. Scrivi da zero un programma che memorizzi prezzi e quantità, calcoli i due subtotali, sommi i risultati e stampi il totale complessivo.</p></>}
               <textarea className="python-editor" value={bossCode} onChange={(event) => setBossCode(event.target.value)} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
@@ -465,3 +466,4 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     </section>
   );
 }
+
