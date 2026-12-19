@@ -6,12 +6,14 @@ export const REACTION_ATLAS_ROWS = 5;
 export const REACTION_ATLAS_COLUMNS = 4;
 export type Reaction = { name: string; row: number; steps: readonly (readonly [number, number])[]; duration: number; motion: "gesture" | "sip" | "dance" | "shock" | "acrobatics"; travel?: "moonwalk" | "flip" | "kick" };
 type Step = readonly [number, number];
-// Short anticipation, quick action, then a readable final beat. No pose freezes for a second.
-const sequential: readonly Step[] = [[0,100],[1,140],[2,180],[3,290]];
-const drink: readonly Step[] = [[0,100],[1,120],[2,220],[1,100],[3,300]];
-const rhythm: readonly Step[] = [[0,90],[1,110],[2,110],[1,110],[2,110],[1,110],[2,110],[3,250]];
-const dramatic: readonly Step[] = [[0,90],[1,120],[2,170],[3,330]];
-const acrobatic: readonly Step[] = [[0,130],[1,160],[2,150],[3,300]];
+// Snap reactions: first beats at 12–22 drawn poses/sec, no long final freeze.
+const sequential: readonly Step[] = [[0,55],[1,65],[2,85],[3,125]];
+const drink: readonly Step[] = [[0,50],[1,60],[2,95],[1,55],[3,130]];
+const rhythm: readonly Step[] = [[0,45],[1,55],[2,55],[1,55],[2,55],[1,55],[2,55],[3,120]];
+const dramatic: readonly Step[] = [[0,45],[1,60],[2,85],[3,115]];
+const acrobatic: readonly Step[] = [[0,65],[1,70],[2,70],[3,125]];
+// Monotonic wall clock: Phaser's smoothed/clamped delta must not stretch reactions.
+export const reactionElapsed = (startedAt: number, now: number) => Math.max(0, now - startedAt);
 const sequence = (name:string, row:number, steps:readonly Step[], travel?:Reaction["travel"]):Reaction => ({
   name,row,steps,duration:steps.reduce((n,[,ms])=>n+ms,0),travel,
   motion: travel==="flip" || travel==="kick" ? "acrobatics" : steps===drink ? "sip" : steps===rhythm ? "dance" : steps===dramatic ? "shock" : "gesture",
@@ -114,7 +116,7 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
         sx=1-.018*envelope*wave;
         break;
       case "shock":
-        angle=2.6*envelope*Math.sin(10*Math.PI*t);
+        angle=2.6*envelope*Math.sin(6*Math.PI*t);
         sy=1-.045*envelope;
         sx=1+.025*envelope;
         break;
@@ -129,15 +131,15 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
         break;
     }
     if(reaction.travel==="moonwalk") {
-      dx=-83*envelope;
+      dx=-55*envelope;
       angle=1.6*envelope*beat;
     }
     if(reaction.travel==="flip" || reaction.travel==="kick") {
       const start=reaction.steps[0][1]*.45;
       const end=reaction.duration-reaction.steps[reaction.steps.length-1][1]*.9;
       const flight=Math.max(0,Math.min(1,(elapsed-start)/(end-start)));
-      dy=-(reaction.travel==="flip"?78:54)*Math.sin(Math.PI*flight)**2;
-      if(reaction.travel==="kick") dx=36*Math.sin(Math.PI*flight)**2;
+      dy=-(reaction.travel==="flip"?48:34)*Math.sin(Math.PI*flight)**2;
+      if(reaction.travel==="kick") dx=22*Math.sin(Math.PI*flight)**2;
     }
   }
   return {frame: reaction.row*REACTION_ATLAS_COLUMNS+local, dx, dy, sx, sy, angle};

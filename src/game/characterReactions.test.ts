@@ -1,15 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTER_IDS } from "./characters";
-import { CHARACTER_REACTIONS, reactionAt, sampleReaction, reactionFile, REACTION_ATLAS_COLUMNS } from "./characterReactions";
+import { CHARACTER_REACTIONS, reactionAt, sampleReaction, reactionElapsed, reactionFile, REACTION_ATLAS_COLUMNS } from "./characterReactions";
 describe("dedicated acted hero animations",()=>{
  it("provides forty distinct reactions, each using its own four-frame atlas row",()=>{
   const names=new Set<string>();
   for(const id of CHARACTER_IDS) for(const outcome of ["win","loss"] as const){
    const pool=CHARACTER_REACTIONS[id][outcome];expect(pool).toHaveLength(5);
    expect(reactionFile(id,outcome)).toBe(id+"/reaction-"+outcome+".webp");
-   for (let i=0;i<5;i++){const r=pool[i];names.add(r.name);expect(r.row).toBe(i);expect(new Set(r.steps.map(s=>s[0])).size).toBe(4);expect(r.duration).toBeGreaterThanOrEqual(650);expect(r.duration).toBeLessThanOrEqual(1100);expect(Math.max(...r.steps.map(s=>s[1]))).toBeLessThanOrEqual(330);}
+   for (let i=0;i<5;i++){const r=pool[i];names.add(r.name);expect(r.row).toBe(i);expect(new Set(r.steps.map(s=>s[0])).size).toBe(4);expect(r.duration).toBeGreaterThanOrEqual(300);expect(r.duration).toBeLessThanOrEqual(500);expect(Math.max(...r.steps.map(s=>s[1]))).toBeLessThanOrEqual(130);}
   }
   expect(names.size).toBe(40);
+ });
+ it("uses elapsed real time, including slow or skipped rendering frames",()=>{
+   expect(reactionElapsed(1000,1016)).toBe(16);
+   expect(reactionElapsed(1000,1450)).toBe(450);
+   expect(reactionElapsed(1000,990)).toBe(0);
+   for(const id of CHARACTER_IDS)for(const outcome of ["win","loss"] as const)for(const r of CHARACTER_REACTIONS[id][outcome]){
+    expect(reactionElapsed(1000,1500)).toBeGreaterThanOrEqual(r.duration);
+    expect(r.steps[0][1]).toBeLessThanOrEqual(65);
+   }
  });
  it("plays every row without repeats before restarting",()=>{
   for(const id of CHARACTER_IDS)for(const outcome of ["win","loss"] as const){
@@ -37,9 +46,9 @@ describe("dedicated acted hero animations",()=>{
    let moved=false;
    for(let ms=16;ms<r.duration;ms+=16){
     const pose=sampleReaction(r,ms);
-    expect(Math.abs(pose.dx-previous.dx)).toBeLessThan(12);
-    expect(Math.abs(pose.dy-previous.dy)).toBeLessThan(15);
-    expect(Math.abs(pose.angle-previous.angle)).toBeLessThan(2);
+    expect(Math.abs(pose.dx-previous.dx)).toBeLessThan(18);
+    expect(Math.abs(pose.dy-previous.dy)).toBeLessThan(20);
+    expect(Math.abs(pose.angle-previous.angle)).toBeLessThan(4);
     expect(pose.sx).toBeGreaterThan(.94);
     expect(pose.sy).toBeGreaterThan(.94);
     if(pose.frame===previous.frame && (pose.dx!==previous.dx || pose.dy!==previous.dy || pose.angle!==previous.angle || pose.sy!==previous.sy)) moved=true;

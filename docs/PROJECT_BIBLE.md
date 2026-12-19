@@ -664,3 +664,7 @@ Le 40 reazioni sono ora vere sequenze disegnate, una fila da quattro fotogrammi 
 
 ### Ritmo arcade e continuità del movimento
 Le reazioni usano gli stessi quattro fotogrammi originali, con durate complessive di circa 0,7–1 secondo e pause massime di 330 ms. Durante i fotogrammi, il renderer aggiorna in modo continuo piccoli movimenti di corpo e traiettorie distinti per tipo di azione, senza scie o sovrapposizioni di immagini; piedi ancorati al pavimento nelle azioni a terra. La modalità movimento ridotto resta statica. I disegni intermedi aggiuntivi non fanno parte di questo intervento.
+
+
+### Ritmo arcade turbo — correzione su feedback
+Le 40 reazioni durano ora 305–495 ms, con pose iniziali di 45–65 ms e finali non superiori a 130 ms. La durata è misurata sul tempo monotono reale (non sul delta smussato di Phaser), così un frame lento o saltato non rallenta l'azione. Gli sprite originali e l'impostazione di movimento ridotto restano intatti.

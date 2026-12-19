@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { reactionAt, sampleReaction, reactionTexture, reactionFile, REACTION_FRAME_SIZE, type Reaction, type ReactionOutcome } from "./characterReactions";
+import { reactionAt, sampleReaction, reactionElapsed, reactionTexture, reactionFile, REACTION_FRAME_SIZE, type Reaction, type ReactionOutcome } from "./characterReactions";
 import { CHARACTERS, type CharacterId } from "./characters";
 import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 import { canNavigateToScene, getSupermarketLevel } from "./supermarketProgress";
@@ -23,7 +23,7 @@ export class SupermarketScene extends Phaser.Scene {
   private routeIndex: number;
   private maxUnlockedRoute: number;
   private isMoving = false;
-  private reaction?: { config: Reaction; outcome: ReactionOutcome; elapsed: number; reduced: boolean };
+  private reaction?: { config: Reaction; outcome: ReactionOutcome; startedAt: number; reduced: boolean };
   private reactionCounts: Record<ReactionOutcome, number> = { win: 0, loss: 0 };
 
   constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd") {
@@ -115,17 +115,17 @@ export class SupermarketScene extends Phaser.Scene {
     this.clearReaction();
     const config = reactionAt(this.character, outcome, this.reactionCounts[outcome]++);
     this.player.anims.stop();
-    this.reaction = { config, outcome, elapsed: 0, reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches };
+    this.reaction = { config, outcome, startedAt: performance.now(), reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches };
     this.player.setTexture(reactionTexture(outcome), sampleReaction(config,0,this.reaction.reduced).frame);
     this.update(0,0);
   }
 
-  update(_time: number, delta: number): void {
+  update(_time: number, _delta: number): void {
     const active=this.reaction, player=this.player;
     if(!active || !player) return;
-    active.elapsed += delta;
-    if(active.elapsed >= active.config.duration) { this.clearReaction(); return; }
-    const pose=sampleReaction(active.config,active.elapsed,active.reduced);
+    const elapsed = reactionElapsed(active.startedAt, performance.now());
+    if(elapsed >= active.config.duration) { this.clearReaction(); return; }
+    const pose=sampleReaction(active.config,elapsed,active.reduced);
     const { width, height } = SUPERMARKET_WORLD;
     const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
     player.setPosition(width*SUPERMARKET_LAYOUT.playerX+pose.dx,height*SUPERMARKET_LAYOUT.floorY+pose.dy)
