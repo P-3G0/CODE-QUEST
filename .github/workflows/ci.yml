@@ -25,6 +25,8 @@ jobs:
         run: npm run build
       - name: Unit tests
         run: npm test
+      - name: Validate Python practice and quiz outputs
+        run: node --experimental-strip-types scripts/check-python-course.mjs
 
   responsive:
     runs-on: ubuntu-24.04

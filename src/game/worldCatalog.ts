@@ -1,3 +1,4 @@
+import { EXTRA_TOPICS } from "../learning/pythonModules";
 // Official world roadmap, approved 20/12/2026. A planned world has no art yet.
 // A completed world has five connected 16:9 rooms across six learning stages.
 export type WorldRoom = { name: string; file: string };
@@ -8,7 +9,7 @@ const SUPERMARKET: WorldDefinition = { id: "supermarket", title: "Supermercato",
   ] };
 
 // This list replaces all former world proposals. Do not display archived worlds here.
-export const WORLD_CATALOG: readonly WorldDefinition[] = [
+const ROADMAP: readonly WorldDefinition[] = [
   { id: "acconciatore-di-parrucche-e-toupet", title: "Acconciatore Di Parrucche E Toupet", rooms: [] },
   { id: "allevamento-di-lumache-e-lombrichi", title: "Allevamento Di Lumache E Lombrichi", rooms: [] },
   { id: "banca", title: "Banca", rooms: [] },
@@ -48,6 +49,12 @@ export const WORLD_CATALOG: readonly WorldDefinition[] = [
   { id: "mercatino-auto-scassate", title: "Mercatino Auto Scassate", rooms: [] }
 ];
 
+const roomFiles=["01-ingresso","02-verifica","03-laboratorio","04-scrittura","05-miniboss"];
+export const WORLD_CATALOG: readonly WorldDefinition[]=ROADMAP.map(world=>{
+  const names=EXTRA_TOPICS.find(m=>m.worldId===world.id)?.rooms ?? (world.id==="centro-estetico-x-manichini"?["Ingresso","Inventario ricambi","Trattamenti","Banco ordini","Controllo spedizioni"]:world.id==="vivaio-piante-finte"?["Ingresso","Smistamento piante","Lavorazione","Controllo lotti","Collaudo"]:undefined);
+  return names?{...world,rooms:names.map((name,i)=>room(name,roomFiles[i]))}:world;
+});
+
 // Existing lessons and saved games must remain playable while new art is produced.
 // These two environments are temporary compatibility only, NOT part of the roadmap.
 export const LEGACY_MISSION_WORLDS: readonly WorldDefinition[] = [
@@ -58,7 +65,7 @@ export const LEGACY_MISSION_WORLDS: readonly WorldDefinition[] = [
     room("Ingresso", "01-ingresso-v2"), room("Inventario pezzi", "02-inventario"), room("Riparazioni", "03-riparazioni"), room("Imballaggio", "04-imballaggio"), room("Controllo spedizioni", "05-spedizioni")
   ] }
 ];
-export const PLAYABLE_WORLDS: readonly WorldDefinition[] = [...WORLD_CATALOG.filter(world=>world.rooms.length===5), ...LEGACY_MISSION_WORLDS];
+export const PLAYABLE_WORLDS: readonly WorldDefinition[] = WORLD_CATALOG.filter(world=>world.rooms.length===5);
 export const isWorldReady = (world: WorldDefinition) => world.rooms.length===5;
 
 export const WORLD_STEPS = [

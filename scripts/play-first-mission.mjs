@@ -71,8 +71,8 @@ try{
   await shot("04-reward");
   await page.getByRole("button",{name:/Prossima missione: Condizioni/}).click();
   await stage("0/5");
-  await page.getByText("BRIEFING · MAGAZZINO DI MANICHINI",{exact:true}).waitFor();
-  assert.equal(await page.locator(".game-host").getAttribute("data-world"),"mannequins");
+  await page.getByText("BRIEFING · CENTRO ESTETICO X MANICHINI",{exact:true}).waitFor();
+  assert.equal(await page.locator(".game-host").getAttribute("data-world"),"centro-estetico-x-manichini");
   await shot("05-new-environment");
   await click("Menu corsi");
   await page.getByRole("region",{name:"Progressi e inventario"}).getByText("Chip delle variabili",{exact:true}).waitFor();

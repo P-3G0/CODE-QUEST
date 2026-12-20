@@ -1,6 +1,6 @@
 import { ConceptCode, TeachingBlock } from "./TeachingContent";
 export function CyclesBriefing({characterName}:{characterName:string}){
- return <><p className="eyebrow">FABBRICA DI OCCHI DI VETRO</p><h3>Occhi fuori dal controllo</h3><div className="mission-callout"><strong>Lucia · Ispezione qualità</strong><p>«Sono venuta a controllare la fabbrica: numerano i pezzi a mano, perdono il conto e scartano occhi perfetti. Puoi automatizzare la verifica del lotto?»</p></div><div className="mission-callout"><strong>{characterName}</strong><p>«Un ciclo per ripetere l'operazione senza perdere il conto. Ci penso io!»</p></div></>;
+ return <><p className="eyebrow">VIVAIO PIANTE FINTE</p><h3>Il vivaio delle piante che non crescono</h3><div className="mission-callout"><strong>Lucia · Ispezione qualità</strong><p>«Sono venuta a controllare il vivaio: numerano i pezzi a mano, perdono il conto e scartano piante perfette. Puoi automatizzare la verifica del lotto?»</p></div><div className="mission-callout"><strong>{characterName}</strong><p>«Un ciclo per ripetere l'operazione senza perdere il conto. Ci penso io!»</p></div></>;
 }
 export function CyclesLesson(){
   return <div className="teaching-lesson">

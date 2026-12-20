@@ -1,3 +1,4 @@
+import { EXTRA_TOPICS } from "./pythonModules";
 import type { Topic } from "./conditions";
 import { PLAYABLE_WORLDS, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
 import { QUIZ_LENGTH, QUIZ_PASS } from "./missionLogic";
@@ -30,9 +31,9 @@ export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
     miniBoss: {...director, challenge: "Calcolare e sommare i subtotali di due prodotti su un nuovo scontrino."},
   },
   conditions: {
-    title: "Il magazzino dei manichini senza testa",
-    worldId: "mannequins",
-    problem: "Il magazzino ordina pezzi di ricambio a caso e applica sconti sbagliati ai clienti.",
+    title: "Il centro estetico dei manichini senza testa",
+    worldId: "centro-estetico-x-manichini",
+    problem: "Il centro estetico ordina pezzi di ricambio a caso e applica sconti sbagliati ai clienti.",
     presenter: {...customer, name:"Lucia · Responsabile magazzino"},
     objective: "Usare confronti, if/elif/else e operatori logici per ripristinare riordini e sconti sulle spedizioni.",
     guidedLab: "Eseguire una condizione di riordino e osservare l'esito.",
@@ -40,16 +41,21 @@ export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
     miniBoss: {...director, name:"Il Capo del magazzino", challenge: "Verificare totali degli ordini, soglia inclusiva e tessera cliente su sei combinazioni differenti."},
   },
   cycles: {
-    title: "Occhi fuori dal controllo",
-    worldId: "glass-eyes",
-    problem: "La fabbrica numera i pezzi a mano e perde il conto dei difetti nei lotti.",
+    title: "Il vivaio delle piante che non crescono",
+    worldId: "vivaio-piante-finte",
+    problem: "Il vivaio numera i pezzi a mano e perde il conto dei difetti nei lotti.",
     presenter: {...customer, name:"Lucia · Ispezione qualità"},
     objective: "Automatizzare conteggio e somma con for, range e un accumulatore. Combinare ciclo e condizione.",
     guidedLab: "Contare i pezzi di un lotto usando un ciclo.",
     autonomousProblem: "Sommare i numeri identificativi da 1 al numero di pezzi del lotto.",
     miniBoss: {...director, name:"Ispettore dei lotti", challenge:"Contare i pezzi difettosi nelle posizioni multiple di passo."},
   },
-};
+  ...Object.fromEntries(EXTRA_TOPICS.map(m=>[m.id,{
+    title:m.mission,worldId:m.worldId,problem:m.problem,presenter:{...customer,name:m.presenter},objective:m.goal,
+    guidedLab:m.practices(0).guided.objective,autonomousProblem:m.practices(0).autonomous.objective,
+    miniBoss:{...director,name:m.boss,challenge:m.practices(0).boss.objective}
+  }]))
+} as Record<Topic,MissionScenario>;
 export const MISSION_REQUIREMENTS = {
   steps: WORLD_STEPS,
   quizLength: QUIZ_LENGTH,

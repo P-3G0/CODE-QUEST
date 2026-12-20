@@ -1,3 +1,6 @@
+import type { CourseNode } from "./courseRoute";
+import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
+import { TOPIC_NAMES, type Topic } from "./conditions";
 import QuizInteraction from "./QuizInteraction";
 import { useRef, useState } from "react";
 import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter";
@@ -18,7 +21,8 @@ const courses = [
   { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
 ] as const;
 
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd" }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean }) {
+  const [resetTopic,setResetTopic]=useState<Topic|null>(null);
   const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmConditionReset, setConfirmConditionReset] = useState(false);
@@ -65,7 +69,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(assessed)); } catch { /* storage unavailable */ }
   }
 
-  if (showWorlds) return <WorldPreview character={characterId} onBack={() => setShowWorlds(false)} />;
+  if (showWorlds) return <WorldPreview courseNodes={courseNodes} onPlayTopic={onPlayTopic} character={characterId} onBack={() => setShowWorlds(false)} />;
 
   return (
     <main className={"app-shell course-shell" + (testing ? " placement-play" : "")}>
@@ -96,8 +100,8 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
-            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 3 missioni</span></div></div>
-            <p>Programmazione, logica e automazione. Missioni disponibili: Variabili, Condizioni e Cicli. Le ultime due mantengono temporaneamente i fondali precedenti fino alla realizzazione degli ambienti del nuovo catalogo.</p>
+            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 15 missioni</span></div></div>
+            <p>Dalle variabili alla programmazione a oggetti. 15 missioni, 20 esercizi per argomento, codice reale e un progetto conclusivo.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>
@@ -108,7 +112,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
             </div>
             <div className="placement-summary">
               <strong>1 · Variabili {variablesComplete ? "✓ Completata" : ""}</strong>
-              <p>2 · Condizioni · Magazzino di manichini (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
+              <p>2 · Condizioni · Centro estetico per manichini (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
               {variablesComplete ? <><div className="course-actions"><button className="mission-primary" onClick={onPlayConditions}>{conditionProgress?.bossDone?"Rivedi Condizioni":conditionProgress?.briefingDone?"Riprendi Condizioni":"Inizia Condizioni →"}</button></div><p>XP Condizioni: {conditionProgress?.xp??0}/100</p>
               {onRestartConditions && <><button className="scene-back" onClick={()=>{setConfirmConditionReset(true);setResetError(false);}}>Ricomincia Condizioni</button>{confirmConditionReset && <div className="reset-confirm"><p>Azzerare solo Condizioni e iniziare con nuove soglie? Variabili, il Boss e gli altri personaggi non vengono modificati; l’accesso a Cicli richiederà di nuovo Condizioni.</p><div className="course-actions"><button className="mission-primary" onClick={()=>{if(!onRestartConditions())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmConditionReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile.</p>}</div>}</>}
               </> : <p>🔒 Completa il mini-Boss di Variabili per sbloccare Condizioni.</p>}
@@ -118,10 +122,16 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
               {career.bossUnlocked?<button className="mission-primary" onClick={onPlayBoss}>{career.trophies.includes("supermarket")?"Rivedi vittoria":"Affronta il Boss finale →"}</button>:<p>🔒 Completa Variabili e Condizioni.</p>}
             </div>
             <div className="placement-summary next-world">
-              <img src={import.meta.env.BASE_URL+"assets/worlds/glass-eyes/01-ingresso-v2.webp"} alt="Fabbrica di occhi di vetro"/>
-              <strong>Livello 2 · Fabbrica di occhi di vetro</strong><p>3 · Cicli for e range {cycleProgress.bossDone?"✓ Completata":""}</p>
-              {career.factoryUnlocked?<><button className="mission-primary" onClick={onPlayCycles}>{cycleProgress.bossDone?"Rivedi Cicli":cycleProgress.briefingDone?"Riprendi Cicli":"Entra nella fabbrica →"}</button><button className="scene-back" onClick={()=>{setConfirmCycleReset(true);setResetError(false);}}>Ricomincia Cicli</button>{confirmCycleReset&&<div className="reset-confirm"><p>Azzerare solo Cicli? I premi e gli XP delle altre missioni rimangono.</p><button className="mission-primary" onClick={()=>{if(!onRestartCycles())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmCycleReset(false)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</>:<p>🔒 Sconfiggi il Terminale Centrale per accedere.</p>}
+              <img src={import.meta.env.BASE_URL+"assets/worlds/vivaio-piante-finte/01-ingresso.webp"} alt="Vivaio di piante finte"/>
+              <strong>Livello 2 · Vivaio di piante finte</strong><p>3 · Cicli for e range {cycleProgress.bossDone?"✓ Completata":""}</p>
+              {career.factoryUnlocked?<><button className="mission-primary" onClick={onPlayCycles}>{cycleProgress.bossDone?"Rivedi Cicli":cycleProgress.briefingDone?"Riprendi Cicli":"Entra nel vivaio →"}</button><button className="scene-back" onClick={()=>{setConfirmCycleReset(true);setResetError(false);}}>Ricomincia Cicli</button>{confirmCycleReset&&<div className="reset-confirm"><p>Azzerare solo Cicli? I premi e gli XP delle altre missioni rimangono.</p><button className="mission-primary" onClick={()=>{if(!onRestartCycles())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmCycleReset(false)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</>:<p>🔒 Sconfiggi il Terminale Centrale per accedere.</p>}
             </div>
+            {courseNodes.length>3&&<section className="placement-summary course-extra"><h3>Prosegui il percorso Python</h3><p>{courseNodes.filter(n=>n.progress.bossDone).length}/{courseNodes.length} argomenti completati</p>
+              {courseNodes.slice(3).map((node,i)=><div className="course-mission-row" key={node.topic}><div><strong>{i+4} · {TOPIC_NAMES[node.topic]}</strong><p>{missionWorld(MISSION_SCENARIOS[node.topic]).title}</p><small>{node.progress.bossDone?"✓ Completata":node.unlocked?"Disponibile":"🔒 Da sbloccare"} · {node.progress.xp}/100 XP</small></div>
+              {node.unlocked&&<div className="course-actions"><button className="mission-primary" onClick={()=>onPlayTopic?.(node.topic)}>{node.progress.bossDone?"Rivedi":node.progress.briefingDone?"Riprendi":"Inizia"} →</button><button className="scene-back" onClick={()=>{setResetTopic(node.topic);setResetError(false);}}>Ricomincia</button></div>}
+              {resetTopic===node.topic&&<div className="reset-confirm"><p>Azzerare solo questa missione con nuovi esercizi? Gli altri salvataggi restano intatti. Le missioni successive richiedono nuovamente questo prerequisito.</p><button className="mission-primary" onClick={()=>{if(!onRestartTopic?.(node.topic))setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setResetTopic(null)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}
+              </div>)}
+            </section>}
             {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni, il Boss e Cicli resteranno salvati; l’accesso richiederà di nuovo i prerequisiti. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
           </article>
           {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + course.icon} alt="" /><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}

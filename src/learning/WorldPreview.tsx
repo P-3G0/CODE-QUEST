@@ -1,11 +1,14 @@
+import type { CourseNode } from "./courseRoute";
+import { TOPIC_NAMES, type Topic } from "./conditions";
+import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { useRef, useState } from "react";
 import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, isWorldReady } from "../game/worldCatalog";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import "./worldPreview.css";
 
-export default function WorldPreview({ character, onBack }: { character: CharacterId; onBack: () => void }) {
+export default function WorldPreview({ character, onBack, courseNodes=[], onPlayTopic }: { character: CharacterId; onBack: () => void; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void }) {
   const stageRef = useRef<HTMLElement>(null);
-  const [worldId, setWorldId] = useState(WORLD_CATALOG.find(isWorldReady)?.id ?? WORLD_CATALOG[0].id);
+  const [worldId, setWorldId] = useState("supermarket");
   const [step, setStep] = useState(0);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const world = WORLD_CATALOG.find(item => item.id === worldId) ?? WORLD_CATALOG[0];
@@ -21,6 +24,9 @@ export default function WorldPreview({ character, onBack }: { character: Charact
         <button className="scene-back" onClick={onBack}>← Menu corsi</button>
       </header>
       <p>{WORLD_CATALOG.length} ambientazioni nel nuovo catalogo. Esplora i reparti già disponibili oppure seleziona un ambiente da realizzare.</p>
+      {courseNodes.length>0&&<section className="world-route" aria-label="Mappa del percorso Python"><header><h2>MAPPA PYTHON</h2><p>{courseNodes.filter(n=>n.progress.bossDone).length}/{courseNodes.length} missioni completate · il percorso si sblocca in ordine.</p></header><ol className="world-route-path">
+      {courseNodes.map((node,i)=>{const location=missionWorld(MISSION_SCENARIOS[node.topic]);return <li key={node.topic} style={{gridRow:Math.floor(i/3)+1,gridColumn:Math.floor(i/3)%2===0?i%3+1:3-i%3}} className={node.progress.bossDone?"route-complete":node.unlocked?"route-open":"route-locked"}><button className="route-location" aria-pressed={location.id===worldId} onClick={()=>{setWorldId(location.id);setStep(0);setFailedUrl(null);stageRef.current?.scrollIntoView({block:"start"});}}><img loading="lazy" src={worldRoomUrl(location,0,import.meta.env.BASE_URL)??""} alt=""/><span className="route-location-info"><strong>{i+1} · {TOPIC_NAMES[node.topic]}</strong><span>{location.title}</span><small>{node.progress.bossDone?"✓ Completata":node.unlocked?"◆ Disponibile":"🔒 Bloccata"}</small></span></button>{i===1&&<small className="route-gate">↓ Boss del Terminale Centrale</small>}</li>;})}
+      </ol></section>}
       <label className="world-select">Ambiente
         <select value={world.id} onChange={event => { setWorldId(event.target.value); setStep(0); setFailedUrl(null); }}>
           {WORLD_CATALOG.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
@@ -38,13 +44,13 @@ export default function WorldPreview({ character, onBack }: { character: Charact
             <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")" }} />
           </> : <div className="game-overlay error">Fondale non disponibile</div>}
         </div>
-        <div className="world-nav">
+        <div className="world-nav">{courseNodes.filter(n=>MISSION_SCENARIOS[n.topic].worldId===world.id&&n.unlocked).map(n=><button key={n.topic} className="mission-primary" onClick={()=>onPlayTopic?.(n.topic)}>Entra nella missione →</button>)}
           <button className="scene-back" disabled={step === 0} onClick={() => setStep(index => Math.max(0, index - 1))}>← Precedente</button>
           <button className="scene-back" disabled={step === WORLD_STEPS.length - 1 || !world.rooms[WORLD_STEPS[step + 1]?.roomIndex]} onClick={() => setStep(index => Math.min(WORLD_STEPS.length - 1, index + 1))}>Successiva →</button>
         </div>
         </>}
       </section>
-      <div className="world-cards catalog-cards" aria-label="Catalogo ambientazioni">
+      <h2>Catalogo completo</h2><div className="world-cards catalog-cards" aria-label="Catalogo ambientazioni">
         {WORLD_CATALOG.map(item => <button className={"world-card catalog-card"+(isWorldReady(item)?" is-ready":" is-planned")} key={item.id} aria-pressed={item.id === world.id} onClick={() => {setWorldId(item.id);setStep(0);setFailedUrl(null);stageRef.current?.scrollIntoView({ block: "start" });}}>
           <span>{item.title}</span>
           <small className="world-state">{isWorldReady(item)?"Disponibile":"Da realizzare"}</small>

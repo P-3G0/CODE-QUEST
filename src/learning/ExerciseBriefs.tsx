@@ -44,7 +44,7 @@ export function AutonomousExercise({topic,run,variant}:Props) {
 }
 
 export function MiniBossExercise({topic,run,variant}:Props) {
-  if(topic==="cycles") return <ExerciseBrief title="Il lotto degli occhi storti" objective="Conta quanti pezzi difettosi ci sono nel lotto."
+  if(topic==="cycles") return <ExerciseBrief title="Il lotto delle piante storte" objective="Conta quanti pezzi difettosi ci sono nel lotto."
     data={[<><ConceptCode>lotto</ConceptCode> — numero di pezzi (<ConceptCode>int</ConceptCode> non negativo).</>,<><ConceptCode>passo</ConceptCode> — distanza tra i difetti (<ConceptCode>int</ConceptCode> positivo).</>,<>Entrambi i valori sono forniti dal sistema.</>]}
     steps={[<>Numera le posizioni da 1 a lotto incluso.</>,<>Usa <ConceptCode>for</ConceptCode> e <ConceptCode>range</ConceptCode> per visitarle.</>,<>Con <ConceptCode>if</ConceptCode> e l'operatore <ConceptCode>%</ConceptCode> individua i multipli di passo.</>,<>Conta soltanto i pezzi difettosi e stampa il conteggio finale.</>]}
     output={<>Un solo numero: il conteggio dei difetti.</>}

@@ -1,8 +1,9 @@
+import { EXTRA_TOPICS, type ExtraTopic } from "./pythonModules";
 import type { QuizExample, QuizQuestion } from "./missionLogic";
 import { safeRun } from "./missionVariants";
 
-export type Topic = "variables" | "conditions" | "cycles";
-export const TOPIC_NAMES: Record<Topic,string> = {variables:"Variabili", conditions:"Condizioni", cycles:"Cicli"};
+export type Topic = "variables" | "conditions" | "cycles" | ExtraTopic;
+export const TOPIC_NAMES: Record<Topic,string> = {variables:"Variabili", conditions:"Condizioni", cycles:"Cicli", ...Object.fromEntries(EXTRA_TOPICS.map(m=>[m.id,m.name]))} as Record<Topic,string>;
 export const conditionThreshold = (run:number) => 4 + safeRun(run)%7;
 export const discountThreshold = (run:number) => 20 + 5*(safeRun(run)%7);
 type Case = { inputs: Record<string,number|boolean>; expected:string };

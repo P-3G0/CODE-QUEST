@@ -1,0 +1,17 @@
+import type { ModuleData, Practice } from "./pythonModules";
+import { ExerciseBrief, InlineConcepts, TeachingBlock, DataTypes } from "./TeachingContent";
+export function ExtraBriefing({module,characterName}:{module:ModuleData;characterName:string}) {
+  return <div className="briefing-copy"><h3>{module.mission}</h3>
+    <TeachingBlock title={module.presenter}><p>«{module.problem}»</p></TeachingBlock>
+    <TeachingBlock title={characterName} variant="task"><p>Obiettivo: {module.goal}</p></TeachingBlock>
+    <p>Supera la verifica, sperimenta il codice e affronta {module.boss} per ottenere {module.reward.name}.</p></div>;
+}
+export function ExtraLesson({module}:{module:ModuleData}){
+ return <><h3>{module.name}</h3>{module.name==="Input, output e tipi"&&<DataTypes/>}{module.lessons.map(l=><TeachingBlock key={l.title} title={l.title}><ul className="teaching-points">{l.points.map((p,i)=><li key={i}><InlineConcepts text={p}/></li>)}</ul><pre className="lesson-code"><code>{l.example}</code></pre><h4>Risultato</h4><pre className="python-output">{l.result}</pre></TeachingBlock>)}</>;
+}
+export function ExtraMethod({practice}:{practice:Practice}){
+ return <TeachingBlock title="Dal problema al codice"><ol className="teaching-points"><li>Identifica i dati iniziali.</li>{practice.steps.map((p,i)=><li key={i}><InlineConcepts text={p}/></li>)}<li>Esegui il programma. Confronta il risultato con quello atteso.</li></ol></TeachingBlock>;
+}
+export function ExtraExercise({exercise,guided=false}:{exercise:Practice;guided?:boolean}){
+ return <ExerciseBrief title={exercise.title} objective={exercise.objective} data={exercise.data.map((p,i)=><InlineConcepts key={i} text={p}/>)} steps={exercise.steps.map((p,i)=><InlineConcepts key={i} text={p}/>)} output={<>{exercise.output}{guided&&<pre className="python-output">{exercise.cases[0].expected}</pre>}</>} checks={[guided?"Nel laboratorio il codice è precompilato. Puoi modificarlo e verificare il risultato.":"Il sistema fornisce i dati per più casi. Non sovrascriverli con valori fissi.",`${exercise.cases.length} casi da superare. Il programma deve rispettare i passaggi richiesti.`]}/>;
+}

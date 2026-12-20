@@ -25,10 +25,10 @@ describe("mandatory mission scenario", () => {
     expect(SUPERMARKET_ROUTE.map((_stop, index) => missionBackground(MISSION_SCENARIOS.variables,index,"/")))
       .toEqual(SUPERMARKET_ROUTE.map(stop => "/assets/worlds/supermarket/" + stop.backgroundFile));
     expect(new Set(Object.values(MISSION_SCENARIOS).map(s=>s.worldId)).size).toBe(Object.keys(MISSION_SCENARIOS).length);
-    expect(missionBackground(MISSION_SCENARIOS.conditions,0,"/")).toBe("/assets/worlds/mannequins/01-ingresso-v2.webp");
-    expect(missionBackground(MISSION_SCENARIOS.conditions,5,"/")).toBe("/assets/worlds/mannequins/05-spedizioni.webp");
+    expect(missionBackground(MISSION_SCENARIOS.conditions,0,"/")).toBe("/assets/worlds/centro-estetico-x-manichini/01-ingresso.webp");
+    expect(missionBackground(MISSION_SCENARIOS.conditions,5,"/")).toBe("/assets/worlds/centro-estetico-x-manichini/05-miniboss.webp");
     const another = MISSION_SCENARIOS.cycles;
-    expect(missionBackground(another,0,"/")).toBe("/assets/worlds/glass-eyes/01-ingresso-v2.webp");
-    expect(missionBackground(another,5,"/")).toBe("/assets/worlds/glass-eyes/05-collaudo.webp");
+    expect(missionBackground(another,0,"/")).toBe("/assets/worlds/vivaio-piante-finte/01-ingresso.webp");
+    expect(missionBackground(another,5,"/")).toBe("/assets/worlds/vivaio-piante-finte/05-miniboss.webp");
   });
 });

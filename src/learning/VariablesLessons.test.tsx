@@ -69,14 +69,14 @@ it("shows legacy rewards and locked factory, then the unlocked destination after
  expect(menu(false)).toContain("Sconfiggi il Terminale Centrale per accedere");
  expect(menu(true)).toContain("350 XP");
  expect(menu(true)).toContain("Medaglia del Terminale Centrale");
- expect(menu(true)).toContain("Entra nella fabbrica");
+ expect(menu(true)).toContain("Entra nel vivaio");
 });
 it("renders a separate real-code level boss and victory with next world",()=>{
  const props={character:"impiegato" as const,onBack:()=>{},onVictory:()=>{},onNext:()=>{}};
  expect(renderToStaticMarkup(<LevelBoss {...props} won={false}/>)).toContain("Codice per il Boss finale");
  const victory=renderToStaticMarkup(<LevelBoss {...props} won/>);
  expect(victory).toContain("BOSS SCONFITTO!");
- expect(victory).toContain("Entra nella fabbrica di occhi di vetro");
+ expect(victory).toContain("Entra nel vivaio di piante finte");
 });
 
 it("restores selected answer and prominent feedback from a saved conditions quiz",()=>{
@@ -154,7 +154,7 @@ it("puts the earned reward and the next distinct world together on the victory s
   const html=renderToStaticMarkup(<VariablesMission stopId="manager" onNextMission={()=>{}} onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}}/>);
   expect(html).toContain("OGGETTO CONQUISTATO");
   expect(html).toContain("Chip delle variabili");
-  expect(html).toContain("Prossima missione: Condizioni · Magazzino");
+  expect(html).toContain("Prossima missione: Condizioni");
   expect(html).not.toContain("Codice Python per il mini-Boss");
  }finally{vi.unstubAllGlobals();}
 });

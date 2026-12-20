@@ -2,7 +2,7 @@ import { ConceptCode, TeachingBlock } from "./TeachingContent";
 import { MISSION_SCENARIOS } from "./missionContract";
 export function ConditionsBriefing({characterName}:{characterName:string}) {
   return <>
-    <div className="boss-label">BRIEFING · MAGAZZINO DI MANICHINI</div>
+    <div className="boss-label">BRIEFING · CENTRO ESTETICO X MANICHINI</div>
     <h3>{MISSION_SCENARIOS.conditions.title}</h3>
     <div className="briefing-dialogue"><span className="speaker-name">{MISSION_SCENARIOS.conditions.presenter.name}</span><blockquote>«Il sistema ordina teste di ricambio anche quando il magazzino ne è pieno! E i clienti ricevono sconti a caso. Abbiamo cento teste e neanche una regola che funzioni.»</blockquote></div>
     <div className="briefing-dialogue nerd-dialogue"><span className="speaker-name">{characterName}</span><blockquote>«Questa volta i dati non bastano. Il programma deve saper prendere decisioni.»</blockquote></div>

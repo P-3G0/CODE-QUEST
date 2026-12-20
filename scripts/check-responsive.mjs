@@ -125,8 +125,8 @@ try {
     assert.equal(await catalogue.locator("option").count(),37);
     await page.locator(".world-stage img").waitFor();
     assert.equal(await catalogue.inputValue(),"supermarket");
-    assert.equal(await page.locator(".world-card.is-planned").count(),36);
-    assert.equal(await page.locator(".world-card.is-ready").count(),1);
+    assert.equal(await page.locator(".world-card.is-planned").count(),22);
+    assert.equal(await page.locator(".world-card.is-ready").count(),15);
     await catalogue.selectOption("gelateria-in-antartide");
     assert.match(await page.locator(".world-planned").innerText(),/Gelateria In Antartide/);
     assert.equal(await page.locator(".world-stage").count(),0);
