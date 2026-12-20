@@ -50,6 +50,7 @@ jobs:
           done
           node scripts/check-responsive.mjs
           node scripts/play-first-mission.mjs
+          node --experimental-strip-types scripts/play-python-expansion.mjs
       - name: Save responsive screenshots
         uses: actions/upload-artifact@v4
         if: always()
