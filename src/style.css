@@ -510,3 +510,60 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
   .mission-play .quiz-interaction .quiz-status { min-height:38px; padding:5px 8px; }
   .mission-play .quiz-interaction .quiz-status-icon { width:23px; height:23px; font-size:17px; }
 }
+
+
+/* Readable teaching content, shared by lessons, revision and coding challenges.
+   Pixel font for main headings, plain large type for instructions and code. */
+.teaching-lesson, .exercise-brief { display:grid; gap:10px; min-width:0; }
+.teaching-lesson > h3, .exercise-brief > h3 { margin:0 !important; color:#f0f4ff; }
+.mission-content .lesson-intro, .mission-content .exercise-objective { font:500 16px/1.55 system-ui,sans-serif; color:#edf3ff; margin:0; }
+.teaching-block { min-width:0; background:#17264a; border:1px solid #46578f; border-left:3px solid #638ee7; border-radius:8px; padding:11px 12px; }
+.teaching-block > h4, .teaching-error > h4 { margin:0 0 8px; color:#b9daff; font:750 16px/1.35 system-ui,sans-serif; }
+.teaching-data { border-left-color:#8ee9ff; background:#142c47; }
+.teaching-task { border-left-color:#ffd773; background:#252843; }
+.teaching-task > h4 { color:#ffe09a; }
+.teaching-output { border-left-color:#55dc9a; background:#13372f; }
+.teaching-output > h4 { color:#b3ffd0; }
+.teaching-check { border-left-color:#b9a2ff; background:#232b49; }
+.teaching-check > h4 { color:#d5c6ff; }
+.teaching-block > :last-child, .teaching-note > :last-child { margin-bottom:0; }
+.teaching-points, .explanation-points { margin:0; padding-left:1.26rem; display:grid; gap:7px; }
+.mission-shell .scene-activity .teaching-points li, .level-boss-shell .teaching-points li,
+.mission-shell .scene-activity .teaching-block p, .level-boss-shell .teaching-block p {
+  color:#edf3ff; font:400 16px/1.5 system-ui,sans-serif; overflow-wrap:anywhere; margin:0;
+}
+.teaching-points li::marker, .explanation-points li::marker { color:#8ee9ff; font-weight:750; }
+.teaching-task .teaching-points li::marker { color:#ffd773; }
+.teaching-block .lesson-code { margin:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.55; }
+.teaching-note { padding:8px 10px; margin-top:9px; color:#e4e9ff; background:#253457; border-radius:6px; font:400 15px/1.5 system-ui,sans-serif; overflow-wrap:anywhere; }
+.concept-code { padding:1px 5px; background:#0b1730; border:1px solid #52668c; border-radius:4px; color:#9cefff; font:700 .94em/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.concept-code.type-text { color:#bdeaff; border-color:#459ac6; }
+.concept-code.type-integer { color:#aaffc8; border-color:#3bb174; }
+.concept-code.type-decimal { color:#ffe19b; border-color:#c49b4e; }
+.concept-code.type-boolean { color:#f9b9f4; border-color:#b969b1; }
+.data-type-grid, .operator-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.data-type-card { min-width:0; background:#101a35; border:1px solid #52668c; border-radius:7px; padding:10px; }
+.data-type-card > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
+.data-type-card > div strong { font:700 15px/1.4 system-ui,sans-serif; color:#edf3ff; }
+.data-type-card .type-example { margin:7px 0 6px; white-space:pre-wrap; overflow-wrap:anywhere; color:#f4f8ff; font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.mission-shell .scene-activity .data-type-card p { color:#becde5; font:400 14px/1.4 system-ui,sans-serif; }
+.operator-grid li { display:flex; align-items:baseline; gap:8px; min-width:0; border:1px solid #46578f; background:#101a35; border-radius:6px; padding:7px 8px; color:#edf3ff; }
+.operator-grid li span { font:500 15px/1.4 system-ui,sans-serif; }
+.exercise-brief { margin:0 0 12px; }
+.teaching-error { background:#432538; border:1px solid #f47d99; border-radius:8px; margin:10px 0; padding:10px 12px; color:#ffd2da; }
+.teaching-error > h4 { color:#ffd2da; }
+.teaching-error > p { margin:0 0 8px; }
+.teaching-error .python-output { margin:0; border:0; background:#241d32; color:#ffced8; white-space:pre-wrap; overflow-wrap:anywhere; }
+.mission-shell .scene-activity .quiz-explanation .explanation-points li,
+.course-shell .placement-panel .quiz-explanation .explanation-points li { color:#f4f8ff; font:400 17px/1.5 system-ui,sans-serif; margin:0; overflow-wrap:anywhere; }
+.quiz-explanation .explanation-points { gap:5px; }
+.quiz-question-code { max-width:100%; overflow-x:auto; }
+@media (max-width: 600px) {
+  .teaching-lesson, .exercise-brief { gap:8px; }
+  .teaching-block { padding:9px 10px; }
+  .data-type-grid { grid-template-columns:1fr; }
+  .operator-grid { gap:6px; }
+  .operator-grid li { flex-wrap:wrap; gap:5px; }
+  .mission-shell .scene-activity .quiz-explanation .explanation-points li,
+  .course-shell .placement-panel .quiz-explanation .explanation-points li { font-size:16px; }
+}

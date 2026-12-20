@@ -1,3 +1,4 @@
+import { ConceptCode, TeachingBlock } from "./TeachingContent";
 import { MISSION_SCENARIOS } from "./missionContract";
 export function ConditionsBriefing({characterName}:{characterName:string}) {
   return <>
@@ -9,19 +10,49 @@ export function ConditionsBriefing({characterName}:{characterName:string}) {
   </>;
 }
 export function ConditionsLesson() {
-  return <>
+  return <div className="teaching-lesson">
     <h3>Lezione: prendere decisioni in Python</h3>
-    <p>Una condizione è un'espressione che vale True o False. Un blocco if si esegue soltanto quando la condizione è vera. I due punti e l'indentazione sono obbligatori.</p>
-    <pre className="lesson-code"><code>{'temperatura = 8\nif temperatura > 5:\n    print("Controlla il frigo")\nelse:\n    print("Temperatura OK")'}</code></pre>
-    <p>Usa == per confrontare l'uguaglianza, != per la disuguaglianza, &lt; e &gt; per minore e maggiore, &lt;= e &gt;= per includere il limite. Un singolo = assegna.</p>
-    <h3>Più alternative: elif ed else</h3>
-    <pre className="lesson-code"><code>{'voto = 7\nif voto < 0:\n    print("Non valido")\nelif voto >= 6:\n    print("Superato")\nelse:\n    print("Riprova")'}</code></pre>
-    <p>elif controlla un'altra condizione solo quando le precedenti sono false; else è il caso residuo. In una catena viene eseguito un solo ramo.</p>
-    <h3>Combinare le condizioni</h3><ul className="lesson-points"><li><code>and</code> richiede entrambe le condizioni vere.</li><li><code>or</code> ne richiede almeno una vera.</li><li><code>not</code> inverte il valore logico.</li></ul>
-    <p>Prova sempre un valore sotto la soglia, uno uguale e uno superiore. Verifica prima i dati non validi, poi le regole ordinarie.</p>
-  </>;
+    <p className="lesson-intro">Una condizione produce un valore <ConceptCode>bool</ConceptCode>: <ConceptCode>True</ConceptCode> oppure <ConceptCode>False</ConceptCode>.</p>
+    <TeachingBlock title="Le istruzioni if ed else">
+      <ul className="teaching-points">
+        <li><ConceptCode>if</ConceptCode> esegue il blocco se la condizione è vera.</li>
+        <li><ConceptCode>else</ConceptCode> gestisce il caso alternativo.</li>
+        <li>Scrivi i due punti <ConceptCode>:</ConceptCode> e indenta le istruzioni del blocco.</li>
+      </ul>
+      <pre className="lesson-code"><code>{'temperatura = 8\nif temperatura > 5:\n    print("Controlla il frigo")\nelse:\n    print("Temperatura OK")'}</code></pre>
+      <div className="teaching-note"><strong>Output:</strong> Controlla il frigo, perché 8 è maggiore di 5.</div>
+    </TeachingBlock>
+    <TeachingBlock title="Operatori di confronto">
+      <ul className="operator-grid">
+        <li><ConceptCode>==</ConceptCode><span>Uguale a</span></li>
+        <li><ConceptCode>!=</ConceptCode><span>Diverso da</span></li>
+        <li><ConceptCode>&lt;</ConceptCode><span>Minore di</span></li>
+        <li><ConceptCode>&gt;</ConceptCode><span>Maggiore di</span></li>
+        <li><ConceptCode>&lt;=</ConceptCode><span>Minore o uguale</span></li>
+        <li><ConceptCode>&gt;=</ConceptCode><span>Maggiore o uguale</span></li>
+      </ul>
+      <div className="teaching-note"><ConceptCode>=</ConceptCode> assegna un valore. <ConceptCode>==</ConceptCode> lo confronta.</div>
+    </TeachingBlock>
+    <TeachingBlock title="Più alternative: elif ed else">
+      <pre className="lesson-code"><code>{'voto = 7\nif voto < 0:\n    print("Non valido")\nelif voto >= 6:\n    print("Superato")\nelse:\n    print("Riprova")'}</code></pre>
+      <ul className="teaching-points">
+        <li><ConceptCode>elif</ConceptCode> verifica un'altra condizione solo se le precedenti sono false.</li>
+        <li><ConceptCode>else</ConceptCode> gestisce tutti i casi rimanenti.</li>
+        <li>Viene eseguito <strong>un solo ramo</strong>: il primo valido. Qui stampa "Superato".</li>
+      </ul>
+    </TeachingBlock>
+    <TeachingBlock title="Combinare le condizioni">
+      <ul className="teaching-points">
+        <li><ConceptCode>and</ConceptCode> — entrambe vere. <ConceptCode>True and False</ConceptCode> → <strong>False</strong>.</li>
+        <li><ConceptCode>or</ConceptCode> — almeno una vera. <ConceptCode>True or False</ConceptCode> → <strong>True</strong>.</li>
+        <li><ConceptCode>not</ConceptCode> — inverte il valore. <ConceptCode>not True</ConceptCode> → <strong>False</strong>.</li>
+      </ul>
+    </TeachingBlock>
+    <TeachingBlock title="Controlla i casi limite" variant="check">
+      <ul className="teaching-points"><li>Valore sotto la soglia.</li><li>Valore esattamente uguale alla soglia.</li><li>Valore sopra la soglia.</li><li>Gestisci i dati non validi prima delle regole normali.</li></ul>
+    </TeachingBlock>
+  </div>;
 }
 export function ConditionsMethod() {
-  return <><h3>Dal regolamento al codice</h3><ol className="lesson-points"><li>Identifica dati e soglia.</li><li>Traduci ogni regola in una condizione booleana.</li><li>Ordina i casi: errori prima, poi requisiti e alternativa.</li><li>Indenta ogni blocco e stampa un solo esito.</li><li>Verifica i casi al confine della soglia.</li></ol></>;
+  return <div className="teaching-lesson"><h3>Dal regolamento al codice</h3><TeachingBlock title="Metodo in 5 passaggi" variant="task"><ol className="teaching-points"><li><strong>Individua i dati e la soglia.</strong></li><li>Trasforma ogni regola in una condizione booleana.</li><li>Metti prima gli errori, poi i requisiti e l'alternativa.</li><li>Indenta ogni blocco e stampa un solo esito.</li><li>Prova i valori ai confini della soglia.</li></ol></TeachingBlock></div>;
 }
-

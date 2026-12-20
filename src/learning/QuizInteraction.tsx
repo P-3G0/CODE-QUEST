@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { ExplanationText } from "./TeachingContent";
 import type { QuizExample } from "./missionLogic";
 
 type Props = {
@@ -67,7 +68,7 @@ export default function QuizInteraction({ question, code, options, correctIndex,
         </div>
         <section className="quiz-explanation" aria-label="Spiegazione">
           <h3>Spiegazione</h3>
-          <p>{explanation}</p>
+          <ExplanationText text={explanation}/>
           {example && <div className="quiz-example"><span>Esempio</span><div><code>{example.expression}</code><span aria-hidden="true">→</span><code>{example.result}</code></div></div>}
         </section>
       </div>

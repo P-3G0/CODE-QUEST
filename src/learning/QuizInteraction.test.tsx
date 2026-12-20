@@ -42,3 +42,10 @@ describe("shared quiz interaction",()=>{
     expect(html).toContain("Spiegazione");
   });
 });
+
+it("renders multiline feedback as individual points and highlights type names",()=>{
+  const html=renderToStaticMarkup(<QuizInteraction {...base} selectedIndex={1} explanation={"\x60float\x60 indica un numero decimale.\nIn Python si usa il punto."}/>);
+  expect(html).toContain('class="explanation-points"');
+  expect(html).toContain('class="concept-code type-decimal">float</code>');
+  expect(html).toContain("In Python si usa il punto.");
+});
