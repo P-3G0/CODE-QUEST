@@ -42,7 +42,7 @@ describe("independent mission screens",()=>{
     const props={onAdvance:()=>{},onWorkingChanged:()=>{},onUnlockRoute:()=>{},onPriceUpdated:()=>{},onEncounterUpdated:()=>{}};
     try {
       const lab=renderToStaticMarkup(<VariablesMission stopId="shelves" {...props}/>);
-      expect(lab).toContain("Risultato del codice");expect(lab).toContain("5.0");expect(lab).toContain("Laboratorio guidato Python");expect(lab).toContain("Vai alla scrittura autonoma");
+      expect(lab).toContain("Risultato del codice");expect(lab).toContain("5.0");expect(lab).toContain("Laboratorio guidato Python");expect(lab).toContain("Ho imparato il codice");
       const lesson=renderToStaticMarkup(<VariablesMission stopId="lesson" {...props}/>);
       expect(lesson).toContain("che cos");expect(lesson).not.toContain("Laboratorio guidato Python");
       const briefing=renderToStaticMarkup(<VariablesMission stopId="entrance" {...props}/>);
@@ -66,9 +66,9 @@ it("shows legacy rewards and locked factory, then the unlocked destination after
  const menu=(boss:boolean)=>renderToStaticMarkup(<CourseMenu {...menuProps} career={careerSnapshot(won,won,undefined,boss)} onPlay={()=>{}} hasProgress variablesComplete conditionProgress={{...won,briefingDone:true}}/>);
  expect(menu(false)).toContain("Chip delle variabili");
  expect(menu(false)).toContain("200 XP");
- expect(menu(false)).toContain("Sconfiggi la Cassa Centrale per accedere");
+ expect(menu(false)).toContain("Sconfiggi il Terminale Centrale per accedere");
  expect(menu(true)).toContain("350 XP");
- expect(menu(true)).toContain("Medaglia Cassa Centrale");
+ expect(menu(true)).toContain("Medaglia del Terminale Centrale");
  expect(menu(true)).toContain("Entra nella fabbrica");
 });
 it("renders a separate real-code level boss and victory with next world",()=>{
@@ -146,4 +146,15 @@ describe("concise teaching content",()=>{
     expect(questionsForRun(0,0)[15].code).toContain("b = a");
     expect(conditionsQuestions(0,0)[15].code).toContain("elif");
   });
+});
+
+it("puts the earned reward and the next distinct world together on the victory screen",()=>{
+ vi.stubGlobal("localStorage",{getItem:()=>JSON.stringify({briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,autonomousCodePassed:true,bossDone:true,xp:100,bossOutput:"11.0"})});
+ try{
+  const html=renderToStaticMarkup(<VariablesMission stopId="manager" onNextMission={()=>{}} onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}}/>);
+  expect(html).toContain("OGGETTO CONQUISTATO");
+  expect(html).toContain("Chip delle variabili");
+  expect(html).toContain("Prossima missione: Condizioni · Magazzino");
+  expect(html).not.toContain("Codice Python per il mini-Boss");
+ }finally{vi.unstubAllGlobals();}
 });
