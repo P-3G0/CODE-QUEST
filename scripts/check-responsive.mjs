@@ -56,6 +56,15 @@ try {
       await visibleIn(question,panel);
       await page.locator(".quiz-review-menu summary").click();
       await page.getByRole("button",{name:"Ripassa Variabili"}).click();
+      const typeCards=page.locator(".data-type-card");
+      await typeCards.first().waitFor();
+      assert.equal(await typeCards.count(),4);
+      for(const type of ["str","int","float","bool"])assert.ok((await typeCards.allTextContents()).some(t=>t.includes(type)));
+      await typeCards.first().scrollIntoViewIfNeeded();
+      await page.screenshot({path:output+"/"+width+"-lesson-types.png"});
+      await typeCards.last().scrollIntoViewIfNeeded();
+      const lessonScene=await scene.evaluate(rect);
+      assert.ok(Math.abs(before.top-lessonScene.top)<2 && Math.abs(before.bottom-lessonScene.bottom)<2,"Scene fixed while reviewing lesson");
       await page.getByRole("button",{name:"← Torna alla sfida"}).click();
       await question.waitFor();
       assert.match(await page.locator(".quiz-progress-header").innerText(),/ESERCIZIO 2\s*\/\s*20/);
@@ -74,6 +83,35 @@ try {
       console.log("PASS responsive placement "+width+"×"+height);
     } catch(error) {
       await page.screenshot({path:output+"/"+width+"-failure.png"}).catch(()=>{});
+      throw error;
+    } finally {await page.close();}
+  }
+  for(const [width,height] of [[390,720],[1366,850]]) {
+    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600});
+    await page.addInitScript(()=>{
+      localStorage.setItem("code-quest:variables-mission:v3",JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,xp:65}));
+      localStorage.setItem("code-quest:supermarket:active-scene:v3","4");
+    });
+    try {
+      await page.goto(url);
+      await page.getByRole("button",{name:"Conferma e continua →"}).click();
+      await page.getByRole("button",{name:"Riprendi la missione"}).click();
+      const brief=page.locator(".exercise-brief");
+      await brief.waitFor({timeout:30000});
+      for(const title of ["Dati disponibili","Cosa devi fare","Output richiesto","Verifica e vincoli"])assert.ok((await brief.innerText()).includes(title));
+      const scene=page.locator(".scene-visual");
+      const before=await scene.evaluate(rect);
+      await page.screenshot({path:output+"/"+width+"-writing-brief.png"});
+      const editor=page.getByRole("textbox",{name:"Scrivi autonomamente il programma Python"});
+      await editor.scrollIntoViewIfNeeded();
+      await visibleIn(editor,page.locator(".scene-activity"));
+      assert.equal(await editor.inputValue(),"");
+      const after=await scene.evaluate(rect);
+      assert.ok(Math.abs(before.top-after.top)<2 && Math.abs(before.bottom-after.bottom)<2,"Scene fixed beside editor");
+      await page.screenshot({path:output+"/"+width+"-writing-editor.png"});
+      console.log("PASS structured writing brief "+width+"×"+height);
+    } catch(error) {
+      await page.screenshot({path:output+"/"+width+"-writing-failure.png"}).catch(()=>{});
       throw error;
     } finally {await page.close();}
   }

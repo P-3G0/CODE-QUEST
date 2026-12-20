@@ -116,7 +116,7 @@ describe("concise teaching content",()=>{
     for(const html of [variables,renderToStaticMarkup(<ConditionsLesson/>),renderToStaticMarkup(<CyclesLesson/>)]) {
       expect(html).toContain("teaching-block");
       expect(html).toContain("<ul");
-      expect(html.replace(/&(?:[a-z]+|#\d+);/gi,"")).not.toContain(";");
+      expect(html.replace(/&(?:[a-z]+|#(?:\d+|x[0-9a-f]+));/gi,"")).not.toContain(";");
     }
   });
   it("uses the same data, task, output and validation sections for every coding exercise",()=>{
@@ -127,7 +127,7 @@ describe("concise teaching content",()=>{
         for(const label of ["Dati disponibili","Cosa devi fare","Output richiesto","Verifica e vincoli"]) expect(html).toContain(label);
         expect(html).toContain("<ol");
         expect(html).toContain("<ul");
-        expect(html.replace(/&(?:[a-z]+|#\d+);/gi,"")).not.toContain(";");
+        expect(html.replace(/&(?:[a-z]+|#(?:\d+|x[0-9a-f]+));/gi,"")).not.toContain(";");
       }
     }
     const final=renderToStaticMarkup(<FinalBossExercise/>);
