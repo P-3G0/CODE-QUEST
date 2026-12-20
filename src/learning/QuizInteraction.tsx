@@ -30,7 +30,11 @@ export default function QuizInteraction({ question, code, options, correctIndex,
         else {
           const bounds = panel.getBoundingClientRect();
           if (rect.bottom > bounds.bottom) panel.scrollTop += rect.bottom - bounds.bottom + 8;
-          else if (rect.top < bounds.top) panel.scrollTop += rect.top - bounds.top - 8;
+          else {
+            const heading = questionRef.current;
+            const pinned = heading && window.getComputedStyle(heading).position === "sticky" ? heading.getBoundingClientRect().bottom : bounds.top;
+            if (rect.top < Math.max(bounds.top, pinned)) panel.scrollTop += rect.top - Math.max(bounds.top, pinned) - 8;
+          }
         }
       } else if (rect.bottom > window.innerHeight || rect.top < 0) target.scrollIntoView({ block: "nearest", behavior: "auto" });
     }

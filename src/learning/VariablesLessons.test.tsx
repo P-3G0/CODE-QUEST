@@ -94,6 +94,7 @@ it("keeps the active quiz compact and allows the player to consult lessons",()=>
     const html=renderToStaticMarkup(<VariablesMission stopId="produce" onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}}/>);
     expect(html).toContain("mission-quiz-card");
     expect(html).not.toContain('class="mission-header"');
+    expect(html).not.toContain('class="mission-footer"');
     expect(html).toContain('class="quiz-review-menu"');
     expect(html).toContain("Ripassa Variabili");
     expect(html).toContain('class="quiz-question"');

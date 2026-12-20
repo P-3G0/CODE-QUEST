@@ -477,10 +477,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           </div>
         )}
 
-        <footer className="mission-footer">
-          <span>XP: {progress.xp}/100</span>
-          <span>Oggetto: {progress.bossDone ? TOPIC_NAMES[topic]+" Python" : "Da conquistare"}</span>
-        </footer>
+
       </div>
     </section>
   );

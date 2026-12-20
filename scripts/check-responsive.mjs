@@ -31,6 +31,7 @@ try {
       await question.waitFor({timeout:30000});
       assert.equal(await page.locator(".scene-route").count(),0);
       assert.equal(await page.locator(".scene-total").count(),0);
+      assert.equal(await page.locator(".mission-footer").count(),0);
       const before=await scene.evaluate(rect);
       const activity=await panel.evaluate(rect);
       assert.ok(before.height>100 && before.bottom<=height+1,"Scene must fit viewport");
@@ -48,6 +49,7 @@ try {
       const after=await scene.evaluate(rect);
       assert.ok(Math.abs(before.top-after.top)<2 && Math.abs(before.bottom-after.bottom)<2,"Scene must not move during feedback scroll");
       assert.equal(await page.evaluate(()=>window.scrollY),0);
+      await visibleIn(question,panel);
       await visibleIn(page.getByRole("button",{name:"Prossimo esercizio"}),panel);
       await page.screenshot({path:output+"/"+width+"-feedback.png"});
       await page.getByRole("button",{name:"Prossimo esercizio"}).click();
