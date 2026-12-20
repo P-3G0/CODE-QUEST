@@ -115,4 +115,24 @@ try {
       throw error;
     } finally {await page.close();}
   }
+  // The new official catalogue includes only the 37 replacement worlds.
+  const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  try {
+    await page.goto(url);
+    await page.getByRole("button",{name:"Conferma e continua →"}).click();
+    await page.getByRole("button",{name:"ESPLORA LE AMBIENTAZIONI"}).click();
+    const catalogue=page.getByRole("combobox",{name:"Ambiente"});
+    assert.equal(await catalogue.locator("option").count(),37);
+    await page.locator(".world-stage img").waitFor();
+    assert.equal(await catalogue.inputValue(),"supermarket");
+    assert.equal(await page.locator(".world-card.is-planned").count(),36);
+    assert.equal(await page.locator(".world-card.is-ready").count(),1);
+    await catalogue.selectOption("gelateria-in-antartide");
+    assert.match(await page.locator(".world-planned").innerText(),/Gelateria In Antartide/);
+    assert.equal(await page.locator(".world-stage").count(),0);
+    await catalogue.selectOption("supermarket");
+    await page.locator(".world-stage img").waitFor();
+    await page.screenshot({path:output+"/new-world-catalog.png"});
+    console.log("PASS official 37-world roadmap, accurate availability, no missing planned artwork.");
+  } finally {await page.close();}
 } finally {await browser.close();}

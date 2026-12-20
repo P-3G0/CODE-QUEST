@@ -12,3 +12,13 @@
 .world-card[aria-pressed="true"] { border: 2px solid #00e5f5; }
 .world-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .world-card span { display: block; padding: 12px; }
+
+/* Official roadmap: compact, honest status cards instead of fake backgrounds. */
+.world-planned{padding:clamp(16px,4vw,30px);min-height:130px}
+.world-planned h2{font-size:clamp(1rem,3vw,1.35rem);line-height:1.55;overflow-wrap:anywhere;margin-top:0}
+.world-state{font:700 .82rem/1.5 system-ui,sans-serif;color:#c3b9fa}
+.catalog-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.catalog-card{padding:12px;min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.catalog-card span{padding:0;line-height:1.45;overflow-wrap:anywhere}
+.catalog-card.is-ready .world-state{color:#8dffbb}
+.catalog-card:focus-visible{outline:2px solid #00e5f5;outline-offset:3px}

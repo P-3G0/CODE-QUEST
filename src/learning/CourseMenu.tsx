@@ -97,7 +97,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
             <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 3 missioni</span></div></div>
-            <p>Programmazione, logica e automazione. Livello 1: supermercato e magazzino di manichini · Livello 2: fabbrica di occhi di vetro.</p>
+            <p>Programmazione, logica e automazione. Missioni disponibili: Variabili, Condizioni e Cicli. Le ultime due mantengono temporaneamente i fondali precedenti fino alla realizzazione degli ambienti del nuovo catalogo.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>

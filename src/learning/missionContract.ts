@@ -1,5 +1,5 @@
 import type { Topic } from "./conditions";
-import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
+import { PLAYABLE_WORLDS, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
 import { QUIZ_LENGTH, QUIZ_PASS } from "./missionLogic";
 
 type Actor = { name: string; atlas: string; frameSize: number; baseline: number };
@@ -60,7 +60,7 @@ export const MISSION_REQUIREMENTS = {
 } as const;
 
 export function missionWorld(scenario: MissionScenario) {
-  const world = WORLD_CATALOG.find(item => item.id === scenario.worldId);
+  const world = PLAYABLE_WORLDS.find(item => item.id === scenario.worldId);
   if (!world || world.rooms.length !== 5) throw Error("Missione senza cinque reparti: " + scenario.title);
   return world;
 }

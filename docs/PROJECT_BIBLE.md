@@ -94,16 +94,49 @@ Il roster completo non è necessario nel primo prototipo. Ogni profilo di gioco 
 
 Le ambientazioni devono essere surreali, comiche e memorabili. La loro scelta non è casuale: deve essere coerente con la difficoltà e con gli argomenti del percorso didattico.
 
-Ambientazioni già approvate come idee per i livelli futuri:
-1. Fabbrica di occhi di vetro.
-2. Museo delle cere senza aria condizionata a Ferragosto.
-3. Magazzino di manichini difettati.
-4. Ufficio oggetti smarriti di un aeroporto internazionale.
-5. Showroom di vasche idromassaggio accese.
-6. Fabbrica di omini gonfiabili per concessionarie.
-7. Deposito giudiziario.
+**Catalogo ufficiale sostitutivo – 20/12/2026 (37 ambientazioni)**
 
-Il primo ambiente è il **supermercato pixel art 16-bit**.
+Il committente sostituisce integralmente l'elenco precedente con questa lista, nell'ordine indicato. È la fonte di verità per la produzione delle future ambientazioni. La sequenza didattica e le associazioni agli argomenti saranno definite in base alle competenze da insegnare.
+
+1. Acconciatore Di Parrucche E Toupet
+2. Allevamento Di Lumache E Lombrichi
+3. Banca
+4. Barbiere X Pelati
+5. Base Militare
+6. Boutique Di Arredamento Sacro
+7. Cantiere
+8. Cantina Di Invecchiamento Bibite Gassate
+9. Centro Di Collaudo Di Materassi E Divani
+10. Centro Estetico X Manichini
+11. Centro Raccolta Rifiuti Con Oggetti Impossibili
+12. Clinica Per La Riparazione Di Bambole
+13. Coffee Shop Marijuana
+14. Deposito Bagagli Di Una Stazione Ferroviaria
+15. Deposito Di Giostre E Autoscontri Smontati
+16. Distributore Automatico Bambole Gonfiabili
+17. Fabbrica Buchi Di Ciambelle
+18. Filatura Lanuggine Ombelico
+19. Galleria D'Arte Per Quadri Bianchi
+20. Gelateria In Antartide
+21. Hotel In Un'Isola Deserta
+22. Laboratorio Di Dentiere
+23. Lavanderia Carta Igienica Usata
+24. Museo Sex Toys Divertenti
+25. Negozio Estintori Scarichi
+26. Outlet Natale Estivo
+27. Ristorante Sushi Sotto Il Mare
+28. Serra Piante Carnivore
+29. Showroom Wc
+30. Supermercato
+31. Ufficio
+32. Vendita Noleggio Bare
+33. Vivaio Piante Finte
+34. Officina Giostre Luna Park
+35. Magazzino Di Magazzini
+36. Distilleria Analcolici
+37. Mercatino Auto Scassate
+
+Il Supermercato esistente è confermato. I precedenti mondi non presenti in questa lista sono esclusi dal catalogo ufficiale. Gli asset già creati sono conservati nel repository per evitare perdita di lavoro. Le missioni Condizioni (magazzino di manichini) e Cicli (fabbrica di occhi di vetro) restano temporaneamente compatibili con i salvataggi e i contenuti precedenti, fino a migrazione verso ambienti della nuova lista. Non presentare i vecchi fondali come nuove ambientazioni: ogni nuovo ambiente richiede cinque reparti, briefing, missioni, NPC, Mini-Boss e ricompensa coerenti. I riferimenti storici alle ambientazioni precedenti nelle altre sezioni descrivono lo stato di implementazione, non nuove approvazioni.
 
 La storia è un'avventura RPG con personaggi ricorrenti, dialoghi, imprevisti, missioni secondarie e Boss narrativi. L'esplorazione è guidata e limitata: il giocatore segue missioni e tappe sequenziali, senza perdersi in un mondo aperto dispersivo. Restano fondamentali movimento, interazioni e atmosfera RPG.
 
