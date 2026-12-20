@@ -41,6 +41,7 @@ export default function App() {
   }, []);
 
   const answerResult = useCallback((outcome: ReactionOutcome) => { gameRef.current?.events.emit("answer-result", outcome); }, []);
+  const learningApproved = useCallback(() => gameRef.current?.events.emit("learning-approved"), []);
   const advance = useCallback(() => gameRef.current?.events.emit("route-advance"), []);
   const previous = useCallback(() => gameRef.current?.events.emit("route-previous"), []);
   const updateShelfTotal = useCallback((value: string) => setShelfTotal(value), []);
@@ -134,7 +135,7 @@ export default function App() {
           <div className="scene-layout">
             <div className="scene-visual">
               <div className="game-frame">
-                <div ref={gameHost} className="game-host" />
+                <div ref={gameHost} className="game-host" data-world={world.id} />
                 {!missionBackground(scenario, activeRoom?.index ?? 0, import.meta.env.BASE_URL) && gameState === "ready" && <span className="art-pending">Fondale definitivo da integrare</span>}
                 {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
@@ -145,7 +146,7 @@ export default function App() {
               </div>}
             </div>
             <div ref={activityHost} className="scene-activity" role="region" aria-label="Attività didattica" tabIndex={0}>
-              {moving && <div className="route-status" role="status">{CHARACTERS[character].name} sta raggiungendo il prossimo reparto…</div>}
+              {moving && <div className="route-status" role="status">{CHARACTERS[character].name} sta raggiungendo la prossima scena…</div>}
               <div inert={moving} aria-busy={moving}>
               {activeRoom && gameState === "ready" && (
                 <VariablesMission
@@ -157,6 +158,7 @@ export default function App() {
                   characterName={CHARACTERS[character].name}
                   onAdvance={advance}
                   onAnswerResult={answerResult}
+                  onLearningApproved={learningApproved}
                   onWorkingChanged={setWorking}
                   onUnlockRoute={unlockRoute}
                   onPriceUpdated={updateShelfTotal}

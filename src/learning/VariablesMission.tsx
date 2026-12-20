@@ -43,6 +43,7 @@ type Props = {
   characterName?: string;
   onAdvance: () => void;
   onAnswerResult?: (outcome: ReactionOutcome) => void;
+  onLearningApproved?:()=>void;
   onWorkingChanged: (working: boolean) => void;
   onProgressUpdated?:()=>void;
   onUnlockRoute: (index: number) => void;
@@ -108,7 +109,7 @@ export function readProgress(characterId = "nerd", topic: Topic = "variables"): 
   }
 }
 
-export default function VariablesMission({ stopId, topic = "variables", onNextMission, onAdvance, onAnswerResult, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd" }: Props) {
+export default function VariablesMission({ stopId, topic = "variables", onNextMission, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd" }: Props) {
   const [progress, setProgress] = useState<Progress>(() => readProgress(characterId,topic));
   const conditional = topic==="conditions";
   const looping = topic==="cycles";
@@ -121,6 +122,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const [output, setOutput] = useState("");
   const [runtimeError, setRuntimeError] = useState("");
   const [running, setRunning] = useState(false);
+  const [acknowledging,setAcknowledging]=useState(false);
+  const approvalTimer=useRef<number|undefined>(undefined);
+  const approvalBusy=useRef(false);
   const [review, setReview] = useState<"briefing" | "variables" | "method" | null>(null);
   const [quizAttempt, setQuizAttempt] = useState(draft?.quizAttempt??0);
   const questions = looping ? cyclesQuestions(progress.run,quizAttempt) : conditional ? conditionsQuestions(progress.run,quizAttempt) : questionsForRun(progress.run, quizAttempt);
@@ -144,11 +148,12 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     const saved:MissionDraft={run:progress.run,guidedCode,autonomousCode,bossCode,quizAttempt,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
   },[progress.run,characterId,topic,guidedCode,autonomousCode,bossCode,quizAttempt,quizIndex,answers,answerFeedback,quizScore]);
-  useEffect(() => { onWorkingChanged(running); }, [running, onWorkingChanged]);
+  useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); }, [stopId]);
 
   useEffect(() => () => {
     if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
+    window.clearTimeout(approvalTimer.current);
     workerRef.current?.terminate();
     workerRef.current = null;
   }, []);
@@ -271,8 +276,20 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     
   };
 
+  const approveLearning=(advanceAfter=false)=>{
+    if(approvalBusy.current)return;
+    approvalBusy.current=true;
+    setAcknowledging(true);
+    onLearningApproved?.();
+    const duration=window.matchMedia("(prefers-reduced-motion: reduce)").matches?250:1550;
+    approvalTimer.current=window.setTimeout(()=>{
+      approvalBusy.current=false;setAcknowledging(false);
+      if(advanceAfter)onAdvance();
+    },duration);
+  };
   const confirmLesson = () => {
     setProgress((current) => ({ ...current, lessonDone: true, xp: Math.max(current.xp, 25) }));
+    approveLearning();
   };
 
   const runAutonomousChallenge = async () => {
@@ -323,7 +340,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
       if (!/\bif\s/.test(bossCode) || !/\belif\s/.test(bossCode) || !/\belse\s*:/.test(bossCode) || !/\band\b/.test(bossCode)) {setRuntimeError("Mancano le istruzioni richieste.\n- Usa if, elif ed else per i tre casi.\n- Usa and per combinare soglia e tessera.");setOutput("");return;}
       const cases=checkoutCases(progress.run);
       const result=await runPython(conditionCaseProgram(bossCode,cases));
-      if(result.ok && matchesCaseOutput(result.output,cases)) setProgress(current=>({...current,bossDone:true,bossOutput:result.output,xp:100,shelfTotal:"Cassa riparata"}));
+      if(result.ok && matchesCaseOutput(result.output,cases)) setProgress(current=>({...current,bossDone:true,bossOutput:result.output,xp:100,shelfTotal:"Spedizioni verificate"}));
       else if(result.ok) setRuntimeError("Almeno uno dei sei casi non è corretto.\n- Controlla prima i totali negativi.\n- Verifica che la soglia sia inclusiva.\n- Controlla anche la tessera.");
       return;
     }
@@ -359,17 +376,29 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     const panel = missionRef.current?.closest(".scene-activity");
     if(panel) panel.scrollTop = 0;
   }, [stopId, review]);
-  const resultPanel = (saved: string) => <>
+  const resultRef=useRef<HTMLDivElement>(null);
+  const lastPassed=useRef({guided:progress.guidedLabDone,autonomous:progress.autonomousCodePassed,boss:progress.bossDone});
+  useEffect(()=>{
+    const before=lastPassed.current;
+    lastPassed.current={guided:progress.guidedLabDone,autonomous:progress.autonomousCodePassed,boss:progress.bossDone};
+    if((!before.guided&&progress.guidedLabDone)||(!before.autonomous&&progress.autonomousCodePassed)||(!before.boss&&progress.bossDone))onAnswerResult?.("win");
+  },[progress.guidedLabDone,progress.autonomousCodePassed,progress.bossDone,onAnswerResult]);
+  useEffect(()=>{
+    if(running||progress.bossDone||(!output&&!runtimeError))return;
+    if(runtimeError)onAnswerResult?.("loss");
+    resultRef.current?.scrollIntoView({block:"start",behavior:"auto"});
+  },[running,output,runtimeError,progress.bossDone,onAnswerResult]);
+  const resultPanel = (saved: string) => <div ref={resultRef} className="code-result">
     {!running && (output || (!runtimeError && saved)) && <div role="status"><h3>Risultato del codice</h3><pre className="python-output">{output || saved}</pre></div>}
     {runtimeError && <ExerciseError message={runtimeError}/>}
-  </>;
+  </div>;
 
   return (
     <section ref={missionRef} className="mission-overlay" aria-label={heading}>
       <div className={"mission-card" + (activeQuiz ? " mission-quiz-card" : "")}>
         {!activeQuiz && <header className="mission-header">
           <div>
-            <h2>{looping ? WORLD_STEPS[sceneIndex].label+" · "+world.rooms[WORLD_STEPS[sceneIndex].roomIndex].name : SUPERMARKET_ROUTE[sceneIndex].objective}</h2>
+            <h2>{topic!=="variables" ? WORLD_STEPS[sceneIndex].label+" · "+world.rooms[WORLD_STEPS[sceneIndex].roomIndex].name+(stopId==="produce"?" · 20 esercizi":"") : SUPERMARKET_ROUTE[sceneIndex].objective}</h2>
           </div>
         </header>}
 
@@ -395,7 +424,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
         ) : stopId === "lesson" ? (
           <div className="mission-content">
             {lesson}
-            <button className="mission-primary" onClick={progress.lessonDone ? onAdvance : confirmLesson}>{progress.lessonDone ? "Vai alla verifica" : "Ho capito la lezione"}</button>
+            <button className="mission-primary" disabled={acknowledging} onClick={progress.lessonDone ? onAdvance : confirmLesson}>{acknowledging ? "✓ Lezione imparata!" : progress.lessonDone ? "Vai alla verifica" : "Ho imparato la lezione"}</button>
           </div>
         ) : stopId === "produce" ? (
           <div className="mission-content">
@@ -434,7 +463,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               <span className="runtime-note">Python nel browser · limite 10 secondi</span>
             </div>
             {resultPanel(progress.guidedOutput)}
-            {progress.guidedLabDone && !running && !runtimeError && <><div className="mission-callout">✓ Laboratorio superato. Controlla il risultato prima di proseguire.</div><button className="mission-primary" onClick={onAdvance}>Vai alla scrittura autonoma</button></>}
+            {progress.guidedLabDone && !running && !runtimeError && <><div className="mission-callout">✓ Laboratorio superato. Controlla il risultato prima di proseguire.</div><button className="mission-primary" disabled={acknowledging} onClick={()=>approveLearning(true)}>{acknowledging?"✓ Codice imparato!":"Ho imparato il codice →"}</button></>}
           </div>
         ) : stopId === "bakery" ? (
           <div className="mission-content">
@@ -468,10 +497,11 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               </div>
               {resultPanel(progress.bossOutput)}
             </> : <>
-              <MissionVictory id={topic} characterName={characterName} character={characterId}/>
+              <MissionVictory id={topic} characterName={characterName} character={characterId}>
+                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{looping ? "Torna al menu corsi" : conditional ? "Affronta il Boss finale →" : "Prossima missione: Condizioni · Magazzino →"}</button>}
+              </MissionVictory>
               {resultPanel(progress.bossOutput)}
-              <p>{looping ? "Hai automatizzato il conteggio dei lotti e completato tutte le prove." : conditional ? "La cassa applica correttamente gli sconti in tutti i sei casi! Hai dimostrato di saper usare confronti, condizioni e operatori logici." : "La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati."}</p>
-              {onNextMission && <button className="mission-primary" onClick={onNextMission}>{looping ? "Torna al menu corsi" : conditional ? "Affronta il Boss finale →" : "Prossima missione: Condizioni →"}</button>}
+              <p>{looping ? "Hai automatizzato il conteggio dei lotti e completato tutte le prove." : conditional ? "Il magazzino applica correttamente gli sconti in tutti i sei casi! Hai dimostrato di saper usare confronti, condizioni e operatori logici." : "La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati."}</p>
             </>}
           </div>
         )}

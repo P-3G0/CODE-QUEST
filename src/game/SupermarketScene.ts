@@ -25,6 +25,7 @@ export class SupermarketScene extends Phaser.Scene {
   private maxUnlockedRoute: number;
   private isMoving = false;
   private reaction?: { config: Reaction; outcome: ReactionOutcome; startedAt: number; reduced: boolean };
+  private approval?: { badge: Phaser.GameObjects.Text; startedAt: number; reduced: boolean };
   private reactionCounts: Record<ReactionOutcome, number> = { win: 0, loss: 0 };
 
   constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd", private scenario: MissionScenario = MISSION_SCENARIOS.variables, private evolved=false) {
@@ -86,12 +87,14 @@ export class SupermarketScene extends Phaser.Scene {
       .setVisible(false);
 
     this.game.events.on("answer-result", this.playReaction, this);
+    this.game.events.on("learning-approved", this.playApproval, this);
     this.game.events.on("encounter-state", this.setEncounterState, this);
     this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.game.events.on("route-advance", this.advance, this);
     this.game.events.on("route-previous", this.previous, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off("answer-result", this.playReaction, this);
+      this.game.events.off("learning-approved", this.playApproval, this);
       this.reaction = undefined;
       this.game.events.off("encounter-state", this.setEncounterState, this);
       this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
@@ -112,7 +115,7 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   private playReaction(outcome: ReactionOutcome): void {
-    if (!this.player || this.isMoving || SUPERMARKET_ROUTE[this.routeIndex].id !== "produce") return;
+    if (!this.player || this.isMoving) return;
     this.clearReaction();
     const config = reactionAt(this.character, outcome, this.reactionCounts[outcome]++);
     this.player.anims.stop();
@@ -121,7 +124,31 @@ export class SupermarketScene extends Phaser.Scene {
     this.update(0,0);
   }
 
+  // A short positive gesture uses the character's own existing victory atlas.
+  // The large, readable approval mark makes it clear even on a small screen.
+  private playApproval(): void {
+    if (!this.player || this.isMoving) return;
+    this.clearApproval();
+    this.playReaction("win");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const badge = this.add.text(this.player.x + 82, this.player.y - 190, "✓ OK", {
+      fontFamily:"monospace",fontSize:"37px",fontStyle:"bold",color:"#c8ffd5",backgroundColor:"#164c39",
+      stroke:"#10291e",strokeThickness:3,padding:{x:12,y:7}
+    }).setOrigin(.5).setDepth(602);
+    this.approval = {badge,startedAt:performance.now(),reduced};
+  }
+
+  private clearApproval(): void {
+    this.approval?.badge.destroy();
+    this.approval=undefined;
+  }
+
   update(_time: number, _delta: number): void {
+    if(this.approval){
+      const a=this.approval, t=(performance.now()-a.startedAt)/1500;
+      if(t>=1)this.clearApproval();
+      else if(!a.reduced){a.badge.setY((this.player?.y ?? 583)-190-12*Math.sin(Math.PI*t));a.badge.setAlpha(t>.8?1-(t-.8)/.2:1);}
+    }
     const active=this.reaction, player=this.player;
     if(player && this.rankBadge)this.rankBadge.setPosition(player.x+44,player.y-150);
     if(!active || !player) return;
@@ -194,6 +221,7 @@ export class SupermarketScene extends Phaser.Scene {
     const target = this.routeIndex + direction;
     if (!player || this.isMoving || !canNavigateToScene(this.routeIndex, target, this.maxUnlockedRoute)) return;
     this.clearReaction();
+    this.clearApproval();
     this.isMoving = true;
     this.game.events.emit("route-moving", true);
     const travel = getRoomTravel(direction);

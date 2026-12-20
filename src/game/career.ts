@@ -4,9 +4,9 @@ export type MissionMark = {bossDone:boolean; xp:number};
 export const LEVEL_BOSS_XP=150;
 export type TrophyId=Topic|"supermarket";
 export const TROPHIES:Record<TrophyId,{symbol:string;name:string;description:string}> = {
- variables:{symbol:"VAR",name:"Chip delle variabili",description:"Dati, calcoli e scontrini"},
- conditions:{symbol:"IF",name:"Chiave delle condizioni",description:"Decisioni e regole"},
- supermarket:{symbol:"★",name:"Medaglia Cassa Centrale",description:"Boss del supermercato sconfitto"},
+ variables:{symbol:"VAR",name:"Chip delle variabili",description:"Conserva i dati e calcola i totali"},
+ conditions:{symbol:"IF",name:"Chiave delle condizioni",description:"Sblocca le decisioni e le regole"},
+ supermarket:{symbol:"★",name:"Medaglia del Terminale Centrale",description:"Boss finale del livello 1 sconfitto"},
  cycles:{symbol:"FOR",name:"Ingranaggio dei cicli",description:"Ripetizione e controllo dei lotti"}
 };
 const empty = {bossDone:false,xp:0};
@@ -19,7 +19,7 @@ export function careerSnapshot(variables:MissionMark=empty,conditions:MissionMar
  if(conditions.bossDone)trophies.push("conditions");
  if(bossWon)trophies.push("supermarket");
  if(cycles.bossDone)trophies.push("cycles");
- return {xp:validXP(variables)+validXP(conditions)+validXP(cycles)+(bossWon?LEVEL_BOSS_XP:0),level:bossWon?2:1,rank:bossWon?"Tecnico di cassa":"Principiante",trophies,factoryUnlocked:canEnterFactory(variables,conditions,bossWon),bossUnlocked:canFightLevelBoss(variables,conditions)};
+ return {xp:validXP(variables)+validXP(conditions)+validXP(cycles)+(bossWon?LEVEL_BOSS_XP:0),level:bossWon?2:1,rank:bossWon?"Tecnico dei sistemi":"Principiante",trophies,factoryUnlocked:canEnterFactory(variables,conditions,bossWon),bossUnlocked:canFightLevelBoss(variables,conditions)};
 }
 export type Career = ReturnType<typeof careerSnapshot>;
 const bossKey=(character:CharacterId)=>"code-quest:level-boss:supermarket:v1:"+character;

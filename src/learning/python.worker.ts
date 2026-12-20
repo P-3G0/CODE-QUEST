@@ -11,12 +11,13 @@ let runtimePromise: Promise<PyodideRuntime> | undefined;
 async function getRuntime(): Promise<PyodideRuntime> {
   if (!runtimePromise) {
     runtimePromise = (async () => {
-      const moduleUrl = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs";
+      const indexURL = new URL(import.meta.env.VITE_PYODIDE_BASE || "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/", self.location.href).href;
+      const moduleUrl = indexURL + "pyodide.mjs";
       const pyodideModule = await import(/* @vite-ignore */ moduleUrl) as {
         loadPyodide(options: { indexURL: string }): Promise<PyodideRuntime>;
       };
       return pyodideModule.loadPyodide({
-        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
+        indexURL
       });
     })();
   }
@@ -33,10 +34,10 @@ workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
     const pyodide = await getRuntime();
     workerScope.postMessage({ ready: true });
     const wrappedCode = [
-      "import io, sys",
+      "import io, contextlib",
       "__cq_output = io.StringIO()",
-      "sys.stdout = __cq_output",
-      event.data.code,
+      "with contextlib.redirect_stdout(__cq_output):",
+      "    exec("+JSON.stringify(event.data.code)+", {'__name__': '__main__'})",
       "__cq_output.getvalue()"
     ].join("\n");
     const result = await pyodide.runPythonAsync(wrappedCode);

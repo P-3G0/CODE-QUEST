@@ -97,7 +97,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
             <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 3 missioni</span></div></div>
-            <p>Programmazione, logica e automazione. Livello 1: il supermercato · Livello 2: fabbrica di occhi di vetro.</p>
+            <p>Programmazione, logica e automazione. Livello 1: supermercato e magazzino di manichini · Livello 2: fabbrica di occhi di vetro.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>
@@ -108,19 +108,19 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
             </div>
             <div className="placement-summary">
               <strong>1 · Variabili {variablesComplete ? "✓ Completata" : ""}</strong>
-              <p>2 · Condizioni (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
+              <p>2 · Condizioni · Magazzino di manichini (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
               {variablesComplete ? <><div className="course-actions"><button className="mission-primary" onClick={onPlayConditions}>{conditionProgress?.bossDone?"Rivedi Condizioni":conditionProgress?.briefingDone?"Riprendi Condizioni":"Inizia Condizioni →"}</button></div><p>XP Condizioni: {conditionProgress?.xp??0}/100</p>
               {onRestartConditions && <><button className="scene-back" onClick={()=>{setConfirmConditionReset(true);setResetError(false);}}>Ricomincia Condizioni</button>{confirmConditionReset && <div className="reset-confirm"><p>Azzerare solo Condizioni e iniziare con nuove soglie? Variabili, il Boss e gli altri personaggi non vengono modificati; l’accesso a Cicli richiederà di nuovo Condizioni.</p><div className="course-actions"><button className="mission-primary" onClick={()=>{if(!onRestartConditions())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmConditionReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile.</p>}</div>}</>}
               </> : <p>🔒 Completa il mini-Boss di Variabili per sbloccare Condizioni.</p>}
             </div>
             <div className="placement-summary">
-              <strong>Boss finale · Cassa Centrale {career.trophies.includes("supermarket")?"✓ Sconfitto":""}</strong>
+              <strong>Boss finale · Terminale Centrale {career.trophies.includes("supermarket")?"✓ Sconfitto":""}</strong>
               {career.bossUnlocked?<button className="mission-primary" onClick={onPlayBoss}>{career.trophies.includes("supermarket")?"Rivedi vittoria":"Affronta il Boss finale →"}</button>:<p>🔒 Completa Variabili e Condizioni.</p>}
             </div>
             <div className="placement-summary next-world">
               <img src={import.meta.env.BASE_URL+"assets/worlds/glass-eyes/01-ingresso-v2.webp"} alt="Fabbrica di occhi di vetro"/>
               <strong>Livello 2 · Fabbrica di occhi di vetro</strong><p>3 · Cicli for e range {cycleProgress.bossDone?"✓ Completata":""}</p>
-              {career.factoryUnlocked?<><button className="mission-primary" onClick={onPlayCycles}>{cycleProgress.bossDone?"Rivedi Cicli":cycleProgress.briefingDone?"Riprendi Cicli":"Entra nella fabbrica →"}</button><button className="scene-back" onClick={()=>{setConfirmCycleReset(true);setResetError(false);}}>Ricomincia Cicli</button>{confirmCycleReset&&<div className="reset-confirm"><p>Azzerare solo Cicli? I premi e gli XP delle altre missioni rimangono.</p><button className="mission-primary" onClick={()=>{if(!onRestartCycles())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmCycleReset(false)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</>:<p>🔒 Sconfiggi la Cassa Centrale per accedere.</p>}
+              {career.factoryUnlocked?<><button className="mission-primary" onClick={onPlayCycles}>{cycleProgress.bossDone?"Rivedi Cicli":cycleProgress.briefingDone?"Riprendi Cicli":"Entra nella fabbrica →"}</button><button className="scene-back" onClick={()=>{setConfirmCycleReset(true);setResetError(false);}}>Ricomincia Cicli</button>{confirmCycleReset&&<div className="reset-confirm"><p>Azzerare solo Cicli? I premi e gli XP delle altre missioni rimangono.</p><button className="mission-primary" onClick={()=>{if(!onRestartCycles())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmCycleReset(false)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</>:<p>🔒 Sconfiggi il Terminale Centrale per accedere.</p>}
             </div>
             {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni, il Boss e Cicli resteranno salvati; l’accesso richiederà di nuovo i prerequisiti. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
           </article>

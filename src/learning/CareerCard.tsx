@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
-import PlacementCharacter from "./PlacementCharacter";
+import { useEffect, useRef, type ReactNode } from "react";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import { TROPHIES, type Career, type TrophyId } from "../game/career";
 export function Trophy({id}:{id:TrophyId}){
@@ -13,9 +12,11 @@ export default function CareerCard({career,character}:{career:Career;character:C
   {career.trophies.length?<div className="trophy-grid">{career.trophies.map(id=><Trophy id={id} key={id}/>)}</div>:<p>Completa il primo mini-Boss per conquistare un oggetto-conoscenza.</p>}
  </section>;
 }
-export function MissionVictory({id,characterName,character}:{id:TrophyId;characterName:string;character:CharacterId}){
+export function MissionVictory({id,characterName,children}:{id:TrophyId;characterName:string;character:CharacterId;children?:ReactNode}){
  const ref=useRef<HTMLElement>(null);
- const reaction=useMemo(()=>({outcome:"win" as const,count:0}),[]);
- useEffect(()=>{ref.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},[]);
- return <section ref={ref} className="victory-banner" role="status"><p className="eyebrow">MISSIONE COMPLETATA</p><h2>VITTORIA!</h2><div className="victory-character"><PlacementCharacter character={character} reaction={reaction}/></div><p>{characterName} ha conquistato un nuovo oggetto.</p><Trophy id={id}/><strong className="career-xp">100 XP · salvati nella missione</strong></section>;
+ useEffect(()=>{ref.current?.focus({preventScroll:true});ref.current?.scrollIntoView({block:"start",behavior:"auto"});},[]);
+ return <section ref={ref} tabIndex={-1} className="victory-banner mission-reward" aria-label="Ricompensa missione">
+  <div role="status"><h2>VITTORIA!</h2><p>{characterName} ha completato la missione.</p><p className="reward-unlocked">OGGETTO CONQUISTATO · AGGIUNTO ALL'INVENTARIO</p><Trophy id={id}/><strong className="career-xp">100 XP complessivi</strong></div>
+  {children}
+ </section>;
 }

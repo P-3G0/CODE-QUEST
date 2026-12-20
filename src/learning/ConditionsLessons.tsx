@@ -2,11 +2,11 @@ import { ConceptCode, TeachingBlock } from "./TeachingContent";
 import { MISSION_SCENARIOS } from "./missionContract";
 export function ConditionsBriefing({characterName}:{characterName:string}) {
   return <>
-    <div className="boss-label">BRIEFING · IL SUPERMERCATO</div>
+    <div className="boss-label">BRIEFING · MAGAZZINO DI MANICHINI</div>
     <h3>{MISSION_SCENARIOS.conditions.title}</h3>
-    <div className="briefing-dialogue"><span className="speaker-name">{MISSION_SCENARIOS.conditions.presenter.name}</span><blockquote>«La cassa dà sconti a casaccio! E il reparto ordina prodotti anche quando gli scaffali sono pieni. Ho quasi ricevuto un premio per aver comprato zero banane.»</blockquote></div>
+    <div className="briefing-dialogue"><span className="speaker-name">{MISSION_SCENARIOS.conditions.presenter.name}</span><blockquote>«Il sistema ordina teste di ricambio anche quando il magazzino ne è pieno! E i clienti ricevono sconti a caso. Abbiamo cento teste e neanche una regola che funzioni.»</blockquote></div>
     <div className="briefing-dialogue nerd-dialogue"><span className="speaker-name">{characterName}</span><blockquote>«Questa volta i dati non bastano. Il programma deve saper prendere decisioni.»</blockquote></div>
-    <div className="mission-callout"><strong>Missione:</strong> usa confronti, condizioni e operatori logici per ripristinare il sistema di riordino e le regole degli sconti.</div>
+    <div className="mission-callout"><strong>Missione:</strong> usa confronti, condizioni e operatori logici per ripristinare il sistema di riordino dei pezzi e le regole degli sconti sulle spedizioni.</div>
   </>;
 }
 export function ConditionsLesson() {
@@ -19,7 +19,7 @@ export function ConditionsLesson() {
         <li><ConceptCode>else</ConceptCode> gestisce il caso alternativo.</li>
         <li>Scrivi i due punti <ConceptCode>:</ConceptCode> e indenta le istruzioni del blocco.</li>
       </ul>
-      <pre className="lesson-code"><code>{'temperatura = 8\nif temperatura > 5:\n    print("Controlla il frigo")\nelse:\n    print("Temperatura OK")'}</code></pre>
+      <pre className="lesson-code"><code>{'temperatura = 8\nif temperatura > 5:\n    print("Controlla il deposito")\nelse:\n    print("Temperatura OK")'}</code></pre>
       <div className="teaching-note"><strong>Output:</strong> Controlla il frigo, perché 8 è maggiore di 5.</div>
     </TeachingBlock>
     <TeachingBlock title="Operatori di confronto">
