@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import VariablesMission from "./VariablesMission";
+import VariablesMission, { missionDraftKey } from "./VariablesMission";
+import { conditionsQuestions } from "./conditions";
 import CharacterSelect from "./CharacterSelect";
 import CourseMenu from "./CourseMenu";
 import { careerSnapshot } from "../game/career";
@@ -70,4 +71,19 @@ it("renders a separate real-code level boss and victory with next world",()=>{
  const victory=renderToStaticMarkup(<LevelBoss {...props} won/>);
  expect(victory).toContain("BOSS SCONFITTO!");
  expect(victory).toContain("Entra nella fabbrica di occhi di vetro");
+});
+
+it("restores selected answer and prominent feedback from a saved conditions quiz",()=>{
+  const question=conditionsQuestions(0,0)[11];
+  const wrong=(question.correctIndex+1)%4;
+  const draft={run:0,guidedCode:"",autonomousCode:"",bossCode:"",quizAttempt:0,quizIndex:11,answers:[...Array(11).fill(0),wrong],feedback:true,quizScore:null};
+  vi.stubGlobal("localStorage",{getItem:(key:string)=>JSON.stringify(key===missionDraftKey("nerd","conditions")?draft:{briefingDone:true,lessonDone:true})});
+  try {
+    const html=renderToStaticMarkup(<VariablesMission topic="conditions" stopId="produce" onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}} />);
+    expect(html).toContain("RISPOSTA ERRATA");
+    expect(html).toContain("quiz-answer-tile is-incorrect");
+    expect(html).toContain("quiz-answer-tile is-correct");
+    expect(html).toContain("strettamente minore");
+    expect(html).toContain("quiz-example");
+  } finally {vi.unstubAllGlobals();}
 });

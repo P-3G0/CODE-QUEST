@@ -1,10 +1,10 @@
-.course-shell .placement-panel { max-width: 1080px; }
-.placement-panel .placement-layout { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 18px; align-items: start; padding: 18px; }
+.course-shell .placement-panel { max-width: 1180px; }
+.placement-panel .placement-layout { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 18px; align-items: start; padding: 18px; }
 .placement-layout > .mission-content { padding: 0; min-width: 0; }
 .placement-character { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 12px; border: 1px solid #5545a8; border-radius: 12px; background: radial-gradient(ellipse at 50% 65%, #263b70, #101a35 72%); }
 .placement-character canvas { display: block; width: 100%; max-width: 440px; height: auto; image-rendering: pixelated; }
 .placement-character strong { color: #00e5f5; font-size: 15px; text-align: center; padding: 5px 0 8px; }
-@media (max-width: 700px) {
+@media (max-width: 820px) {
   .placement-panel .placement-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
   .placement-character { padding: 4px; }
   .placement-character canvas { width: min(100%, 220px); }

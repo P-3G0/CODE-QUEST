@@ -1,3 +1,4 @@
+import QuizInteraction from "./QuizInteraction";
 import { useRef, useState } from "react";
 import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter";
 import type { ReactionOutcome } from "../game/characterReactions";
@@ -79,19 +80,10 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
           <p>La soglia per Modalità provvisoria è 9/10. Passiamo a 10 domande di base per individuare il punto di partenza più adatto. Non perdi alcun progresso.</p>
           <button className="mission-primary" onClick={() => { setTier("basic"); setAnswers([]); setRegressing(false); }}>Continua con Spegni e riavvia</button>
         </> : <>
-          <div className="placement-progress"><span>Domanda {index + 1} di 10</span><progress max={10} value={index + Number(confirmed)} /></div>
-          {confirmed ? <>
-            <div className="quiz-feedback" role="status">
-              <span className={"quiz-result " + (selected === question.correct ? "correct" : "incorrect")}>{selected === question.correct ? "✓ Risposta corretta!" : "✕ Risposta errata"}</span>
-              <div className="quiz-correct-answer"><span>Risposta corretta</span><strong>{question.options[question.correct]}</strong></div>
-              <div className="quiz-explanation"><h3>Spiegazione</h3><p>{question.explanation}</p></div>
-            </div>
-            <button className="mission-primary" onClick={next}>{index === 9 ? "Vedi risultato" : "Prossima domanda"}</button>
-          </> : <>
-            <h3>{question.question}</h3>
-            {question.code && <pre className="lesson-code"><code>{question.code}</code></pre>}
-            <div className="quiz-options">{question.options.map((option, i) => <button key={i} className={"quiz-option" + (selected === i ? " selected" : "")} aria-pressed={selected === i} onClick={() => chooseAnswer(i)}>{String.fromCharCode(65 + i)}. {option}</button>)}</div>
-          </>}
+          <QuizInteraction question={question.question} code={question.code} options={question.options}
+            correctIndex={question.correct} selectedIndex={confirmed ? selected : null} explanation={question.explanation}
+            example={question.example} index={index} total={questions.length} label="DOMANDA"
+            onAnswer={chooseAnswer} onNext={next} nextLabel={index === questions.length - 1 ? "Vedi risultato" : "Prossima domanda"} />
         </>}
         </div>
         </div>

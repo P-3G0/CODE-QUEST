@@ -1,3 +1,4 @@
+import QuizInteraction from "./QuizInteraction";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { useEffect, useRef, useState } from "react";
 import type { CharacterId } from "../game/characters";
@@ -126,7 +127,6 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const answeredIndexRef = useRef(draft?.feedback?draft.quizIndex:-1);
   const [quizScore, setQuizScore] = useState<number | null>(draft?.quizScore??null);
   const [answerFeedback, setAnswerFeedback] = useState<string | null>(draft?.feedback?questions[draft.quizIndex].explanation:null);
-  const [answerWasCorrect, setAnswerWasCorrect] = useState(Boolean(draft?.feedback && draft.answers[draft.quizIndex]===questions[draft.quizIndex].correctIndex));
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | undefined>(undefined);
 
@@ -239,7 +239,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     const correct = selectedAnswer === question.correctIndex;
     setAnswers(current => [...current, selectedAnswer]);
     setAnswerFeedback(question.explanation);
-    setAnswerWasCorrect(correct);
+    
     onAnswerResult?.(correct ? "win" : "loss");
   };
 
@@ -266,7 +266,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     answeredIndexRef.current = -1;
     setQuizScore(null);
     setAnswerFeedback(null);
-    setAnswerWasCorrect(false);
+    
   };
 
   const confirmLesson = () => {
@@ -392,34 +392,11 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
         ) : stopId === "produce" ? (
           <div className="mission-content">
             {!progress.exercisePassed ? quizScore === null ? <>
-              <div className="quiz-meta">ESERCIZIO {quizIndex + 1} DI {QUIZ_LENGTH} · {activeQuizQuestion.difficulty.toUpperCase()} · TENTATIVO {quizAttempt + 1}</div>
-              {answerFeedback ? <>
-                <div className="quiz-feedback" role="status" aria-live="polite">
-                  <span className={`quiz-result ${answerWasCorrect ? "correct" : "incorrect"}`}>
-                    {answerWasCorrect ? "✓ Risposta corretta!" : "✕ Risposta errata"}
-                  </span>
-                  <div className="quiz-correct-answer">
-                    <span>Risposta corretta</span>
-                    <strong>{activeQuizQuestion.options[activeQuizQuestion.correctIndex]}</strong>
-                  </div>
-                  <div className="quiz-explanation">
-                    <h3>Spiegazione</h3>
-                    <p>{answerFeedback}</p>
-                  </div>
-                </div>
-                <button className="mission-primary" onClick={continueQuiz}>
-                  {quizIndex === questions.length - 1 ? "Vedi risultato" : "Prossimo esercizio"}
-                </button>
-              </> : <>
-                <h3>{activeQuizQuestion.question}</h3>
-                <div className="quiz-options">
-                  {activeQuizQuestion.options.map((option, index) => (
-                    <button key={option} type="button" className="quiz-option" onClick={() => submitAnswer(index)}>
-                      {String.fromCharCode(65 + index)}. {option}
-                    </button>
-                  ))}
-                </div>
-              </>}
+              <QuizInteraction question={activeQuizQuestion.question} options={activeQuizQuestion.options}
+                correctIndex={activeQuizQuestion.correctIndex} selectedIndex={answerFeedback !== null ? answers[quizIndex] ?? null : null}
+                explanation={activeQuizQuestion.explanation} example={activeQuizQuestion.example}
+                index={quizIndex} total={questions.length} label="ESERCIZIO" difficulty={activeQuizQuestion.difficulty} attempt={quizAttempt + 1}
+                onAnswer={submitAnswer} onNext={continueQuiz} nextLabel={quizIndex === questions.length - 1 ? "Vedi risultato" : "Prossimo esercizio"} />
             </> : <>
               <h3>{quizScore}/{QUIZ_LENGTH} risposte corrette</h3>
               <p>{quizScore >= QUIZ_PASS ? "Verifica superata! Hai dimostrato di aver compreso la lezione." : "Non hai ancora raggiunto 18/20. Ripassa i punti indicati e riprova con un set differente. Non perdi XP o progressi."}</p>
