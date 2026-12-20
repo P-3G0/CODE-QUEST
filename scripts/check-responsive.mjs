@@ -1,0 +1,78 @@
+// Run against npm run dev -- --host 127.0.0.1 --port 4173.
+// Chromium, via Playwright installed only in the CI smoke-test job.
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const output = "responsive-artifacts";
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch({ headless:true, args:["--enable-unsafe-swiftshader"] });
+const url = process.env.SMOKE_URL || "http://127.0.0.1:4173/";
+const rect = (el) => {const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
+async function visibleIn(loc, panel) {
+  const box=await loc.boundingBox(), bounds=await panel.boundingBox();
+  assert.ok(box && bounds && box.y >= bounds.y-2 && box.y+box.height <= bounds.y+bounds.height+2,
+    "Expected visible within the activity viewport: "+(await loc.innerText()));
+}
+try {
+  for (const [width,height] of [[390,720],[360,640],[1366,850]]) {
+    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1, isMobile:width<600,hasTouch:width<600});
+    await page.addInitScript(()=>{
+      localStorage.setItem("code-quest:variables-mission:v3",JSON.stringify({run:0,briefingDone:true,lessonDone:true,xp:25}));
+      localStorage.setItem("code-quest:supermarket:active-scene:v3","2");
+    });
+    try {
+      await page.goto(url);
+      await page.getByRole("button",{name:"Conferma e continua →"}).click();
+      await page.getByRole("button",{name:"Riprendi la missione"}).click();
+      const panel=page.locator(".scene-activity");
+      const scene=page.locator(".scene-visual");
+      const question=page.locator(".quiz-question");
+      await question.waitFor({timeout:30000});
+      assert.equal(await page.locator(".scene-route").count(),0);
+      assert.equal(await page.locator(".scene-total").count(),0);
+      const before=await scene.evaluate(rect);
+      const activity=await panel.evaluate(rect);
+      assert.ok(before.height>100 && before.bottom<=height+1,"Scene must fit viewport");
+      if(width<600)assert.ok(before.bottom<=activity.top+1,"Scene above activity");
+      else assert.ok(before.right<=activity.left+1,"Scene to the left of activity");
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=window.innerHeight+2),"No document scrolling");
+      await visibleIn(question,panel);
+      for(const option of await page.locator(".quiz-option").all())await visibleIn(option,panel);
+      await page.screenshot({path:output+"/"+width+"-question.png"});
+      // First variable question: choose a wrong answer, then review and return.
+      await page.getByRole("button",{name:/A colorare lo schermo/}).click();
+      await page.getByText("RISPOSTA ERRATA",{exact:true}).waitFor();
+      await visibleIn(page.locator(".quiz-status"),panel);
+      await panel.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+      const after=await scene.evaluate(rect);
+      assert.ok(Math.abs(before.top-after.top)<2 && Math.abs(before.bottom-after.bottom)<2,"Scene must not move during feedback scroll");
+      assert.equal(await page.evaluate(()=>window.scrollY),0);
+      await visibleIn(page.getByRole("button",{name:"Prossimo esercizio"}),panel);
+      await page.screenshot({path:output+"/"+width+"-feedback.png"});
+      await page.getByRole("button",{name:"Prossimo esercizio"}).click();
+      await visibleIn(question,panel);
+      await page.locator(".quiz-review-menu summary").click();
+      await page.getByRole("button",{name:"Ripassa Variabili"}).click();
+      await page.getByRole("button",{name:"← Torna alla sfida"}).click();
+      await question.waitFor();
+      assert.match(await page.locator(".quiz-progress-header").innerText(),/ESERCIZIO 2\s*\/\s*20/);
+      console.log("PASS responsive mission "+width+"×"+height+" (scene fixed, options, feedback, review)");
+      // Diagnostic assessment uses the same fixed stage and compact question.
+      await page.getByRole("button",{name:"Menu corsi"}).click();
+      await page.getByRole("button",{name:"Fai il test di livello"}).click();
+      const assessment=page.locator(".placement-activity");
+      await page.getByRole("button",{name:"B 10"}).click();
+      await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=window.innerHeight+2),"No document scrolling in test");
+      await visibleIn(page.locator(".quiz-status"),assessment);
+      await assessment.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+      await visibleIn(page.getByRole("button",{name:"Prossima domanda"}),assessment);
+      await page.screenshot({path:output+"/"+width+"-placement.png"});
+      console.log("PASS responsive placement "+width+"×"+height);
+    } catch(error) {
+      await page.screenshot({path:output+"/"+width+"-failure.png"}).catch(()=>{});
+      throw error;
+    } finally {await page.close();}
+  }
+} finally {await browser.close();}

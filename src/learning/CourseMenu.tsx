@@ -68,13 +68,13 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
   if (showWorlds) return <WorldPreview character={characterId} onBack={() => setShowWorlds(false)} />;
 
   return (
-    <main className="app-shell course-shell">
+    <main className={"app-shell course-shell" + (testing ? " placement-play" : "")}>
       <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/codequest-logo.png"} alt="CODEQUEST" />{!testing && onSelectCharacter && <button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
       {testing ? <section className="placement-panel mission-card" aria-label="Test di livello Python">
         <header className="mission-header"><div><p className="eyebrow">PYTHON · TEST DI LIVELLO</p><h2>{TIER_NAMES[tier]}</h2></div></header>
         <div className="placement-layout">
         <PlacementCharacter key={characterId} character={characterId} reaction={reaction} />
-        <div className="mission-content">
+        <div className="mission-content placement-activity" role="region" aria-label="Domande del test" tabIndex={0}>
         {regressing ? <>
           <h3>{mediumScore}/10 · Valutiamo le basi</h3>
           <p>La soglia per Modalità provvisoria è 9/10. Passiamo a 10 domande di base per individuare il punto di partenza più adatto. Non perdi alcun progresso.</p>

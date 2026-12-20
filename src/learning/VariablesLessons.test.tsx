@@ -87,3 +87,16 @@ it("restores selected answer and prominent feedback from a saved conditions quiz
     expect(html).toContain("quiz-example");
   } finally {vi.unstubAllGlobals();}
 });
+
+it("keeps the active quiz compact and allows the player to consult lessons",()=>{
+  vi.stubGlobal("localStorage",{getItem:()=>JSON.stringify({briefingDone:true,lessonDone:true})});
+  try {
+    const html=renderToStaticMarkup(<VariablesMission stopId="produce" onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}}/>);
+    expect(html).toContain("mission-quiz-card");
+    expect(html).not.toContain('class="mission-header"');
+    expect(html).toContain('class="quiz-review-menu"');
+    expect(html).toContain("Ripassa Variabili");
+    expect(html).toContain('class="quiz-question"');
+    expect(html).toContain('class="quiz-option"');
+  } finally {vi.unstubAllGlobals();}
+});

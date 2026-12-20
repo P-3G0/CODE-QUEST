@@ -351,21 +351,27 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const lesson = looping ? <CyclesLesson/> : conditional ? <ConditionsLesson /> : <VariablesLesson />;
   const method = looping ? <CyclesMethod run={progress.run}/> : conditional ? <ConditionsMethod /> : <MethodLesson />;
   const canReview = progress.briefingDone;
+  const activeQuiz = stopId === "produce" && !review && !showLocked && !progress.exercisePassed && quizScore === null;
+  const missionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const panel = missionRef.current?.closest(".scene-activity");
+    if(panel) panel.scrollTop = 0;
+  }, [stopId, review]);
   const resultPanel = (saved: string) => <>
     {!running && (output || (!runtimeError && saved)) && <div role="status"><h3>Risultato del codice</h3><pre className="python-output">{output || saved}</pre></div>}
     {runtimeError && <pre role="alert" className="python-output error">{runtimeError}</pre>}
   </>;
 
   return (
-    <section className="mission-overlay" aria-label={heading}>
-      <div className="mission-card">
-        <header className="mission-header">
+    <section ref={missionRef} className="mission-overlay" aria-label={heading}>
+      <div className={"mission-card" + (activeQuiz ? " mission-quiz-card" : "")}>
+        {!activeQuiz && <header className="mission-header">
           <div>
             <h2>{looping ? WORLD_STEPS[sceneIndex].label+" · "+world.rooms[WORLD_STEPS[sceneIndex].roomIndex].name : SUPERMARKET_ROUTE[sceneIndex].objective}</h2>
           </div>
-        </header>
+        </header>}
 
-        {canReview && <nav className="lesson-review-nav" aria-label="Consulta le lezioni">
+        {canReview && !activeQuiz && !review && <nav className="lesson-review-nav" aria-label="Consulta le lezioni">
           <button type="button" className="scene-back" disabled={running} aria-pressed={review === "briefing"} onClick={() => setReview("briefing")}>Briefing</button>
           {progress.lessonDone && <button type="button" className="scene-back" disabled={running} aria-pressed={review === "variables"} onClick={() => setReview("variables")}>Ripassa {TOPIC_NAMES[topic]}</button>}
           {progress.exercisePassed && <button type="button" className="scene-back" disabled={running} aria-pressed={review === "method"} onClick={() => setReview("method")}>Dal problema al codice</button>}
@@ -396,6 +402,13 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
                 correctIndex={activeQuizQuestion.correctIndex} selectedIndex={answerFeedback !== null ? answers[quizIndex] ?? null : null}
                 explanation={activeQuizQuestion.explanation} example={activeQuizQuestion.example}
                 index={quizIndex} total={questions.length} label="ESERCIZIO" difficulty={activeQuizQuestion.difficulty} attempt={quizAttempt + 1}
+                utility={canReview && <details className="quiz-review-menu">
+                  <summary>Ripassa</summary>
+                  <nav aria-label="Consulta le lezioni">
+                    <button type="button" className="scene-back" disabled={running} onClick={() => setReview("briefing")}>Briefing</button>
+                    {progress.lessonDone && <button type="button" className="scene-back" disabled={running} onClick={() => setReview("variables")}>Ripassa {TOPIC_NAMES[topic]}</button>}
+                  </nav>
+                </details>}
                 onAnswer={submitAnswer} onNext={continueQuiz} nextLabel={quizIndex === questions.length - 1 ? "Vedi risultato" : "Prossimo esercizio"} />
             </> : <>
               <h3>{quizScore}/{QUIZ_LENGTH} risposte corrette</h3>

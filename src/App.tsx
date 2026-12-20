@@ -21,6 +21,7 @@ type ActiveRoom = { stopId: StopId; index: number };
 
 export default function App() {
   const gameHost = useRef<HTMLDivElement>(null);
+  const activityHost = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const [gameState, setGameState] = useState<"loading" | "ready" | "error">("loading");
   const [showIntro, setShowIntro] = useState(true);
@@ -103,6 +104,8 @@ export default function App() {
   };
   const restartGame = (nextTopic: Topic = "variables") => { if (!character || !isTopicUnlocked(character,nextTopic) || !resetMission(character,nextTopic)) return false; try {localStorage.setItem(sceneKey(character,nextTopic), "0");} catch { /* unlocked route already clamps to zero */ } openGame(nextTopic); return true; };
   const current = activeRoom ? SUPERMARKET_ROUTE[activeRoom.index] : SUPERMARKET_ROUTE[0];
+  const sceneIndex = activeRoom?.index ?? 0;
+  useEffect(() => { if (activityHost.current) activityHost.current.scrollTop = 0; }, [sceneIndex, topic]);
   const scenario = MISSION_SCENARIOS[topic];
   const world = missionWorld(scenario);
   const career=character?careerSnapshot(readProgress(character),readProgress(character,"conditions"),readProgress(character,"cycles"),readLevelBoss(character)):careerSnapshot();
@@ -113,31 +116,21 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : bossOpen ? <LevelBoss key={character} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>openGame("cycles")}/> : !inGame ? <div inert={showIntro}><CourseMenu characterId={character} career={career} onPlayBoss={openBoss} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell">
-        <header className="topbar">
-          <div>
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : bossOpen ? <LevelBoss key={character} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>openGame("cycles")}/> : !inGame ? <div inert={showIntro}><CourseMenu characterId={character} career={career} onPlayBoss={openBoss} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell mission-play">
+        <header className="mission-topbar">
+          <div className="mission-title">
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
             <h1>{world.id === "supermarket" ? "Il supermercato" : world.title}</h1>
+            <div className="mission-stage" aria-live="polite">{sceneIndex}/{SUPERMARKET_ROUTE.length - 1} · {current.label} <span className="mission-xp">· {career.xp} XP</span></div>
           </div>
-          <button className="scene-back menu-return" disabled={moving || working} onClick={() => setInGame(false)}>← Menu corsi</button>
-          <div className="current-scene" aria-live="polite">
-            Step {activeRoom?.index ?? 0} / {SUPERMARKET_ROUTE.length - 1} · Livello {career.level} · {career.xp} XP
+          <div className="mission-top-actions">
+            <button type="button" className="scene-back mission-prev" aria-label="Scena precedente" title="Scena precedente" onClick={previous}
+              disabled={moving || working || gameState !== "ready" || !activeRoom || sceneIndex === 0}>←</button>
+            <button className="scene-back mission-menu" disabled={moving || working} onClick={() => setInGame(false)}>Menu corsi</button>
           </div>
         </header>
 
         <section className="game-panel" aria-label={"Ambiente " + world.title}>
-          <div className="game-heading">
-            <div>
-              <h2>{current.label}</h2>
-            </div>
-            <button type="button" className="scene-back" onClick={previous}
-              disabled={moving || working || gameState !== "ready" || !activeRoom || activeRoom.index === 0}>← Scena precedente</button>
-          </div>
-          <div className="scene-route" aria-label={"Percorso: " + world.title}>
-            {SUPERMARKET_ROUTE.map((stop, index) => (
-              <span key={stop.id} aria-current={index === (activeRoom?.index ?? 0) ? "step" : undefined}>{index} · {stop.label}</span>
-            ))}
-          </div>
           <div className="scene-layout">
             <div className="scene-visual">
               <div className="game-frame">
@@ -146,12 +139,12 @@ export default function App() {
                 {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
               </div>
-              <div className="scene-total" aria-live="polite">
+              {sceneIndex >= 3 && shelfTotal !== "—" && <div className="scene-total" aria-live="polite">
                 <span>{topic==="cycles"?"Esito lotto":topic==="conditions"?"Esito della regola":"Totale calcolato"}</span>
-                <strong>{shelfTotal === "—" ? (topic!=="variables"?"Da verificare":"Da calcolare") : topic!=="variables"?shelfTotal:`€ ${shelfTotal}`}</strong>
-              </div>
+                <strong>{topic!=="variables" ? shelfTotal : `€ ${shelfTotal}`}</strong>
+              </div>}
             </div>
-            <div className="scene-activity">
+            <div ref={activityHost} className="scene-activity" role="region" aria-label="Attività didattica" tabIndex={0}>
               {moving && <div className="route-status" role="status">{CHARACTERS[character].name} sta raggiungendo il prossimo reparto…</div>}
               <div inert={moving} aria-busy={moving}>
               {activeRoom && gameState === "ready" && (

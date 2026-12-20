@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { QuizExample } from "./missionLogic";
 
 type Props = {
@@ -6,11 +6,11 @@ type Props = {
   correctIndex: number; selectedIndex: number | null;
   explanation: string; example?: QuizExample;
   index: number; total: number; label: "ESERCIZIO" | "DOMANDA";
-  difficulty?: string; attempt?: number;
+  difficulty?: string; attempt?: number; utility?: ReactNode;
   onAnswer: (index: number) => void; onNext: () => void; nextLabel: string;
 };
 
-export default function QuizInteraction({ question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, onAnswer, onNext, nextLabel }: Props) {
+export default function QuizInteraction({ question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
   const answered = selectedIndex !== null;
   const correct = selectedIndex === correctIndex;
   const statusRef = useRef<HTMLDivElement>(null);
@@ -24,20 +24,30 @@ export default function QuizInteraction({ question, code, options, correctIndex,
     if (target) {
       target.focus({ preventScroll: true });
       const rect = target.getBoundingClientRect();
-      if (rect.bottom > window.innerHeight || rect.top < 0) target.scrollIntoView({ block: "nearest", behavior: "auto" });
+      const panel = target.closest<HTMLElement>(".scene-activity, .placement-activity");
+      if (panel) {
+        if (!answered) panel.scrollTop = 0;
+        else {
+          const bounds = panel.getBoundingClientRect();
+          if (rect.bottom > bounds.bottom) panel.scrollTop += rect.bottom - bounds.bottom + 8;
+          else if (rect.top < bounds.top) panel.scrollTop += rect.top - bounds.top - 8;
+        }
+      } else if (rect.bottom > window.innerHeight || rect.top < 0) target.scrollIntoView({ block: "nearest", behavior: "auto" });
     }
   }, [answered, index, question]);
 
   return <div className="quiz-interaction">
     <div className="quiz-progress-header">
       <span>{label} {index + 1} / {total}</span>
-      {difficulty && <span>{difficulty.toUpperCase()}</span>}
+      <div className="quiz-progress-tools">
+        {difficulty && <span className="quiz-difficulty">{difficulty.toUpperCase()}{attempt !== undefined && attempt > 1 ? " · Tent. " + attempt : ""}</span>}
+        {utility}
+      </div>
     </div>
     <progress className="quiz-progress-bar" max={total} value={index + Number(answered)} aria-label="Risposte registrate" />
-    {attempt !== undefined && <div className="quiz-attempt">Tentativo {attempt}</div>}
     <h3 className="quiz-question" ref={questionRef} tabIndex={-1}>{question}</h3>
     {code && <pre className="lesson-code quiz-question-code"><code>{code}</code></pre>}
-    {selectedIndex === null ? <div className="quiz-options">
+    {selectedIndex === null ? <div className={"quiz-options" + (options.every(option => option.length <= 30) ? " quiz-options-short" : "")}>
       {options.map((option, i) => <button key={i} type="button" className="quiz-option" onClick={() => onAnswer(i)}>
         <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span><span>{option}</span>
       </button>)}
@@ -45,8 +55,7 @@ export default function QuizInteraction({ question, code, options, correctIndex,
       <div className="quiz-feedback">
         <div ref={statusRef} tabIndex={-1} className={"quiz-status " + (correct ? "is-correct" : "is-incorrect")} role="status" aria-live="polite">
           <span className="quiz-status-icon" aria-hidden="true">{correct ? "✓" : "×"}</span>
-          <div><strong>{correct ? "RISPOSTA CORRETTA" : "RISPOSTA ERRATA"}</strong>
-            <small>{correct ? "Ottimo lavoro!" : "Vediamo insieme dove hai sbagliato."}</small></div>
+          <strong>{correct ? "RISPOSTA CORRETTA" : "RISPOSTA ERRATA"}</strong>
         </div>
         <div className={"quiz-answer-grid" + (correct ? "" : " is-incorrect")}>
           {!correct && <div className="quiz-answer-tile is-incorrect"><span>La tua risposta</span><strong>{options[selectedIndex]}</strong></div>}

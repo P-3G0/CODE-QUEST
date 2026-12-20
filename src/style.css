@@ -376,3 +376,126 @@ button:focus-visible { outline: 2px solid #00e5f5; outline-offset: 3px; }
   .quiz-interaction .quiz-option { padding:9px; }
   .quiz-interaction .quiz-explanation { padding:14px; }
 }
+
+
+/* Compact gameplay viewport: only the activity can scroll, never the scene.
+   All mission controls remain available without repeating the route or heading. */
+body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidden; }
+.app-shell.mission-play, .app-shell.placement-play {
+  display:flex; flex-direction:column; height:100vh; height:100dvh; min-height:0;
+  overflow:hidden; padding:10px clamp(8px,2vw,24px) max(8px,env(safe-area-inset-bottom)); gap:8px;
+}
+.mission-play .mission-topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; }
+.mission-title { min-width:0; }
+.mission-play .mission-title .eyebrow { font-size:9px; margin:0 0 3px; }
+.mission-play .mission-title h1 { font-size:clamp(12px,1.8vw,20px); line-height:1.55; overflow-wrap:anywhere; }
+.mission-stage { font:700 12px/1.35 system-ui,sans-serif; color:#8ee9ff; margin-top:3px; }
+.mission-xp { color:#ffd773; white-space:nowrap; }
+.mission-top-actions { display:flex; flex:none; gap:6px; align-items:center; }
+.mission-play .mission-top-actions .scene-back { min-height:44px; margin:0; padding:7px 10px; font:700 13px/1.3 system-ui,sans-serif; white-space:nowrap; }
+.mission-play .mission-top-actions .mission-prev { min-width:44px; font-size:22px; }
+.mission-play .game-panel { flex:1; min-height:0; display:flex; border:0; background:transparent; box-shadow:none; border-radius:0; }
+.mission-play .scene-layout { flex:1; width:100%; min-height:0; min-width:0; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); padding:0; gap:12px; }
+.mission-play .scene-visual { position:static; align-self:start; width:100%; border-radius:10px; }
+.mission-play .scene-visual .game-frame { width:min(100%, calc((100vh - 100px) * 1.7778)); width:min(100%, calc((100dvh - 100px) * 1.7778)); margin-inline:auto; }
+.mission-play .scene-activity, .placement-play .placement-activity {
+  align-self:stretch; min-height:0; min-width:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain;
+  scrollbar-width:thin; scrollbar-color:#625bb1 #101a35; scroll-padding-block:8px; -webkit-overflow-scrolling:touch;
+}
+.mission-play .scene-activity:focus-visible, .placement-play .placement-activity:focus-visible { outline:2px solid #8ee9ff; outline-offset:-2px; }
+.mission-play .scene-total { padding:5px 10px; gap:4px; }
+.mission-play .scene-activity .mission-header { padding:10px 12px; }
+.mission-play .lesson-review-nav { padding:6px 10px; }
+.mission-play .scene-activity .mission-content { padding:12px; }
+.mission-play .mission-quiz-card { border-radius:10px; }
+.mission-play .mission-quiz-card .mission-content { padding:10px 12px 12px; }
+
+.quiz-progress-tools { display:flex; align-items:center; gap:8px; min-width:0; }
+.quiz-progress-tools .quiz-difficulty { color:#b5c1e3; font:700 11px/1.3 system-ui,sans-serif; }
+.quiz-review-menu { position:relative; font:700 12px/1.3 system-ui,sans-serif; color:#a0eaff; }
+.quiz-review-menu summary { list-style:none; padding:7px 8px; min-height:32px; display:flex; align-items:center; border:1px solid #625bb1; border-radius:6px; cursor:pointer; background:#24375d; }
+.quiz-review-menu summary::-webkit-details-marker { display:none; }
+.quiz-review-menu summary::after { content:" ▾"; margin-left:5px; }
+.quiz-review-menu[open] summary::after { content:" ▴"; }
+.quiz-review-menu summary:focus-visible { outline:2px solid #f4e38b; outline-offset:2px; }
+.quiz-review-menu nav { position:absolute; z-index:5; right:0; top:calc(100% + 4px); width:max-content; max-width:210px; padding:6px; background:#17264a; border:1px solid #625bb1; border-radius:8px; box-shadow:0 5px 16px #0008; display:grid; gap:4px; }
+.quiz-review-menu nav .scene-back { font:600 13px/1.4 system-ui,sans-serif; text-align:left; padding:9px; min-height:40px; margin:0; }
+.quiz-interaction .quiz-progress-bar { height:6px; margin-top:5px; }
+.mission-shell .mission-content .quiz-interaction .quiz-question,
+.course-shell .placement-panel .quiz-interaction .quiz-question {
+  background:#272846; border:1px solid #87734f; border-left:4px solid #ffd773; border-radius:8px;
+  color:#fff1c8; font-size:clamp(18px,1.6vw,22px); font-weight:750; line-height:1.38;
+  margin:9px 0; padding:11px 12px; overflow-wrap:anywhere;
+}
+.quiz-interaction .quiz-options { margin-top:8px; gap:7px; }
+.quiz-interaction .quiz-option { min-height:44px; }
+.quiz-interaction .quiz-feedback { margin-top:8px; gap:8px; }
+.quiz-interaction .quiz-status { min-height:44px; padding:8px 10px; gap:8px; }
+.quiz-interaction .quiz-status-icon { width:27px; height:27px; font-size:20px; }
+.quiz-interaction .quiz-status strong { font-size:10px; }
+.quiz-interaction .quiz-answer-grid { gap:6px; }
+.quiz-interaction .quiz-answer-tile { padding:7px 9px; gap:3px; }
+.quiz-interaction .quiz-answer-tile span { font-size:11px; }
+.quiz-interaction .quiz-answer-tile strong { font-size:15px; }
+.quiz-interaction .quiz-explanation { padding:11px 12px; }
+.mission-shell .scene-activity .quiz-interaction .quiz-explanation h3,
+.course-shell .placement-panel .quiz-interaction .quiz-explanation h3 { margin-bottom:6px; }
+.quiz-interaction .quiz-example { padding:7px 9px; margin-top:8px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+.quiz-interaction .quiz-example > span { margin:0; }
+.quiz-interaction .quiz-example > div { min-width:0; }
+.mission-shell .quiz-interaction .quiz-next, .course-shell .quiz-interaction .quiz-next { margin-top:8px; min-height:44px; padding:7px 12px; }
+@container (min-width: 310px) {
+  .quiz-interaction .quiz-feedback:has(.quiz-status.is-correct) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .quiz-interaction .quiz-feedback:has(.quiz-status.is-correct) .quiz-explanation { grid-column:1 / -1; }
+  .quiz-interaction .quiz-feedback:has(.quiz-status.is-correct) .quiz-status { align-items:center; }
+}
+.placement-play .course-top { margin:0; flex:none; align-items:center; gap:8px; }
+.placement-play .course-top .game-logo { width:clamp(120px,20vw,220px); max-height:58px; }
+.placement-play .placement-panel { flex:1; min-height:0; display:flex; flex-direction:column; width:100%; }
+.placement-play .placement-panel .mission-header { padding:9px 14px; flex:none; }
+.placement-play .placement-panel .mission-header h2 { font-size:clamp(12px,1.6vw,18px); }
+.placement-play .placement-panel .placement-layout { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-rows:minmax(0,1fr); flex:1; min-height:0; padding:8px; gap:10px; }
+.placement-play .placement-character { align-self:start; padding:8px; }
+.placement-play .placement-character canvas { width:min(100%, 440px, 48dvh); }
+.placement-play .placement-activity { padding:4px 6px 8px; }
+@media (max-width:820px) and (orientation:portrait), (max-width:559px) {
+  .app-shell.mission-play, .app-shell.placement-play { padding:6px 8px max(6px,env(safe-area-inset-bottom)); gap:6px; }
+  .mission-play .mission-title .eyebrow { font-size:8px; }
+  .mission-play .mission-title h1 { font-size:clamp(10px,2.8vw,14px); }
+  .mission-stage { font-size:11px; }
+  .mission-top-actions { gap:4px; }
+  .mission-play .mission-top-actions .scene-back { padding:6px 8px; font-size:12px; }
+  .mission-play .mission-top-actions .mission-prev { font-size:20px; min-width:44px; }
+  .mission-play .scene-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:6px; }
+  .mission-play .scene-visual .game-frame {
+    width:min(100%, 56vh); width:min(100%, 56dvh); aspect-ratio:16/9; 
+  }
+  .mission-play .scene-activity .mission-content, .mission-play .mission-quiz-card .mission-content { padding:8px 9px 10px; }
+  .quiz-interaction .quiz-options-short { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quiz-interaction .quiz-option { min-height:44px; grid-template-columns:23px minmax(0,1fr); padding:6px 7px; gap:7px; font-size:15px; }
+  .quiz-interaction .quiz-option-letter { width:23px; height:23px; font-size:13px; }
+  .quiz-interaction .quiz-question-code { margin-bottom:8px; padding:8px 10px; font-size:12px; line-height:1.5; }
+  .mission-shell .mission-content .quiz-interaction .quiz-question,
+  .course-shell .placement-panel .quiz-interaction .quiz-question { font-size:18px; padding:9px 10px; }
+  .mission-shell .scene-activity .quiz-interaction .quiz-explanation p,
+  .course-shell .placement-panel .quiz-interaction .quiz-explanation p { font-size:16px; line-height:1.5; }
+  .quiz-interaction .quiz-status strong { font-size:9px; }
+  .quiz-interaction .quiz-status { padding:6px 8px; }
+  .quiz-interaction .quiz-answer-grid.is-incorrect { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quiz-interaction .quiz-explanation { padding:9px 10px; }
+  .placement-play .placement-panel .placement-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); padding:6px; gap:6px; }
+  .placement-play .placement-character { padding:0 4px; }
+  .placement-play .placement-character canvas { width:min(100%, 170px, 23dvh); }
+  .placement-play .placement-character strong { padding:2px 0 4px; font-size:10px; }
+  .placement-play .placement-panel .mission-header { padding:7px 10px; }
+  .placement-play .placement-panel .mission-header .eyebrow { margin-bottom:2px; }
+}
+@media (max-width:360px) {
+  .mission-play .mission-title h1 { font-size:10px; }
+  .mission-play .mission-top-actions .scene-back { padding-inline:6px; }
+  .quiz-interaction .quiz-option { font-size:14px; }
+  .quiz-interaction .quiz-options-short { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-height:420px) and (orientation:landscape) {
+  .mission-play .scene-visual .game-frame { width:min(100%,calc((100dvh - 82px) * 1.7778)); }
+}
