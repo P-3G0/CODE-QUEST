@@ -9,8 +9,8 @@ export function CyclesLesson(){
       <ul className="teaching-points"><li><ConceptCode>for</ConceptCode> esegue un blocco per ogni valore della sequenza.</li><li>Le istruzioni da ripetere sono indentate.</li><li>La riga del ciclo termina con <ConceptCode>:</ConceptCode>.</li></ul>
       <pre className="lesson-code"><code>{"for i in range(4):\n    print(i)\n# 0, 1, 2, 3"}</code></pre>
     </TeachingBlock>
-    <TeachingBlock title="range(): inizio e fine">
-      <ul className="teaching-points"><li><ConceptCode>range(4)</ConceptCode> genera 0, 1, 2, 3.</li><li><ConceptCode>range(1, 4)</ConceptCode> genera 1, 2, 3.</li><li>Il limite finale è <strong>escluso</strong>.</li><li>Per arrivare a n incluso usa <ConceptCode>range(1, n+1)</ConceptCode>.</li></ul>
+    <TeachingBlock title="range(): inizio, fine e passo">
+      <ul className="teaching-points"><li><ConceptCode>range(4)</ConceptCode> genera 0, 1, 2, 3.</li><li><ConceptCode>range(1, 4)</ConceptCode> genera 1, 2, 3.</li><li><ConceptCode>range(2, 7, 2)</ConceptCode> genera 2, 4, 6. Il terzo argomento è il passo.</li><li>Il limite finale è <strong>escluso</strong>.</li><li>Per arrivare a n incluso usa <ConceptCode>range(1, n+1)</ConceptCode>.</li></ul>
     </TeachingBlock>
     <TeachingBlock title="Contare e sommare">
       <pre className="lesson-code"><code>{"totale = 0\nfor i in range(1, 4):\n    totale = totale + i\nprint(totale)  # 6"}</code></pre>

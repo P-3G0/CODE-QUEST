@@ -22,7 +22,7 @@ const ITEMS:Record<Topic,Row[]> = {
  ["Qual è l'output di questo programma?","7","10","3","Errore","b riceve 7 prima che a venga modificata.\nUna nuova assegnazione ad a non cambia quel numero in b.","a = 7\nb = a\na = 10\nprint(b)"]
  ],
  conditions:[
- ["Con quale valore logico entra un if?","True","False","None","'False'","Un if esegue il proprio blocco quando l’espressione è vera."],
+ ["Quale valore di tipo bool fa eseguire il blocco if?","True","False","None","'False'","True è il valore booleano vero.\nUna stringa non vuota come 'False' è invece di tipo str, anche se la sua conversione in bool restituisce True."],
  ["Quale confronto esclude esattamente il limite?","x > limite","x >= limite","x == limite","x <= limite","Il simbolo > significa strettamente maggiore.\nIl valore uguale viene escluso."],
  ["Qual è l'output di questo programma?","OK","KO","True","Errore","5 è uguale alla soglia.\nIl confronto >= include l’uguaglianza.","x = 5\nif x >= 5:\n    print('OK')\nelse:\n    print('KO')"],
  ["Serve almeno una delle due autorizzazioni. Quale operatore?","or","and","not","=","or è vero quando almeno una condizione è vera.\nand richiede entrambe."],
