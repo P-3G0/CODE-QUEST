@@ -1,7 +1,8 @@
+import { heroAtlasFile, heroWalkFrames, EVOLUTION_COLORS, type EvolutionStage } from "./evolution";
 import Phaser from "phaser";
 import { MISSION_SCENARIOS, missionBackground, type MissionScenario } from "../learning/missionContract";
 import { reactionAt, sampleReaction, reactionElapsed, reactionTexture, reactionFile, REACTION_FRAME_SIZE, type Reaction, type ReactionOutcome } from "./characterReactions";
-import { CHARACTERS, type CharacterId } from "./characters";
+import { type CharacterId } from "./characters";
 import { getRoomTravel, SUPERMARKET_LAYOUT, SUPERMARKET_ROUTE, SUPERMARKET_SPRITES, SUPERMARKET_WORLD } from "./SupermarketEnvironment";
 import { canNavigateToScene, getSupermarketLevel } from "./supermarketProgress";
 
@@ -28,7 +29,7 @@ export class SupermarketScene extends Phaser.Scene {
   private approval?: { badge: Phaser.GameObjects.Text; startedAt: number; reduced: boolean };
   private reactionCounts: Record<ReactionOutcome, number> = { win: 0, loss: 0 };
 
-  constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd", private scenario: MissionScenario = MISSION_SCENARIOS.variables, private evolved=false) {
+  constructor(initialIndex = 0, unlocked = 0, private character: CharacterId = "nerd", private scenario: MissionScenario = MISSION_SCENARIOS.variables, private stage:EvolutionStage=1) {
     super("supermarket");
     this.routeIndex = initialIndex;
     this.maxUnlockedRoute = unlocked;
@@ -42,7 +43,7 @@ export class SupermarketScene extends Phaser.Scene {
       const background = missionBackground(this.scenario, index, ASSET_BASE);
       if (background) this.load.image(`supermarket-${stop.id}`, background);
     });
-    this.load.spritesheet("hero", CHARACTER_DIR + CHARACTERS[this.character].file, {frameWidth: 320, frameHeight: 320});
+    this.load.spritesheet("hero", CHARACTER_DIR + heroAtlasFile(this.character,this.stage), {frameWidth: 320, frameHeight: 320});
     for (const outcome of ["win","loss"] as const) {
       this.load.spritesheet(reactionTexture(outcome), CHARACTER_DIR + reactionFile(this.character, outcome), {frameWidth: REACTION_FRAME_SIZE, frameHeight: REACTION_FRAME_SIZE});
     }
@@ -56,13 +57,14 @@ export class SupermarketScene extends Phaser.Scene {
     if (!this.anims.exists("hero-walk")) {
       this.anims.create({
         key: "hero-walk",
-        frames: this.anims.generateFrameNumbers("hero", { start: 4, end: 7 }),
-        frameRate: 9,
+        frames: heroWalkFrames(this.stage).map(frame=>({key:"hero",frame})),
+        frameRate: 11,
         repeat: -1
       });
     }
 
-    this.anims.create({key: "lucia-talk", frames: this.anims.generateFrameNumbers("customer", {start: this.scenario.presenter.talkFrames[0], end: this.scenario.presenter.talkFrames[1]}), frameRate: 2, repeat: -1, yoyo: true});
+    this.anims.create({key: "lucia-talk", frames: this.anims.generateFrameNumbers("customer", {start: this.scenario.presenter.talkFrames[0], end: this.scenario.presenter.talkFrames[1]}), frameRate: 4, repeat: -1, yoyo: true});
+    this.anims.create({key:"boss-challenge",frames:[0,1,2,1].map(frame=>({key:"director",frame})),frameRate:3,repeat:-1});
     // The feet share a fixed baseline in every connected room.
     this.player = this.add.sprite(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY, "hero", 0)
       .setOrigin(0.5, SUPERMARKET_SPRITES.nerd.baseline / SUPERMARKET_SPRITES.nerd.frameSize)
@@ -70,7 +72,7 @@ export class SupermarketScene extends Phaser.Scene {
       .setDepth(600)
       .setName("hero-player");
 
-    if(this.evolved) this.rankBadge=this.add.text(this.player.x+44,this.player.y-150,"★",{fontFamily:"monospace",fontSize:"26px",color:"#ffd35a",stroke:"#39245a",strokeThickness:5}).setDepth(601).setOrigin(.5);
+    if(this.stage>1) this.rankBadge=this.add.text(this.player.x+44,this.player.y-150,"★",{fontFamily:"monospace",fontSize:"26px",color:EVOLUTION_COLORS[this.stage],stroke:"#39245a",strokeThickness:5}).setDepth(601).setOrigin(.5);
 
     this.director = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "director", 0)
       .setOrigin(0.5, this.scenario.miniBoss.baseline / this.scenario.miniBoss.frameSize)
@@ -200,8 +202,11 @@ export class SupermarketScene extends Phaser.Scene {
       if (visible && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { if (!this.customer.anims.isPlaying) this.customer.play("lucia-talk"); }
       else { this.customer.anims.stop(); this.customer.setFrame(0); }
     }
-    if (stop.id === "manager") this.director.setVisible(true).setFrame(this.bossDone ? this.scenario.miniBoss.victoryFrame : this.scenario.miniBoss.challengeFrame);
-    else this.director.setVisible(false);
+    if (stop.id === "manager") {
+      this.director.setVisible(true);
+      if(this.bossDone||window.matchMedia("(prefers-reduced-motion: reduce)").matches){this.director.anims.stop();this.director.setFrame(this.bossDone?this.scenario.miniBoss.victoryFrame:this.scenario.miniBoss.challengeFrame);}
+      else if(!this.director.anims.isPlaying)this.director.play("boss-challenge");
+    } else {this.director.anims.stop();this.director.setVisible(false);}
   }
 
   private setMaxUnlockedRoute(index: number): void {

@@ -1,3 +1,4 @@
+import { heroAtlasFile, EVOLUTION_COLORS, type EvolutionStage } from "../game/evolution";
 import { useEffect, useRef } from "react";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import { reactionAt, reactionFile, sampleReaction, REACTION_FRAME_SIZE, REACTION_ATLAS_COLUMNS, type ReactionOutcome } from "../game/characterReactions";
@@ -19,18 +20,18 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 // Preload only the selected protagonist; reuse the exact mission atlas and clock.
-export default function PlacementCharacter({ character, reaction }: { character: CharacterId; reaction: PlacementReaction | null }) {
+export default function PlacementCharacter({ character, reaction,stage=1 }: { character: CharacterId; reaction: PlacementReaction | null;stage?:EvolutionStage }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const atlases = useRef<Atlases | null>(null);
   useEffect(() => {
     const base = import.meta.env.BASE_URL + "assets/characters/";
     atlases.current = {
-      idle: loadImage(base + CHARACTERS[character].file),
+      idle: loadImage(base + heroAtlasFile(character,stage)),
       win: loadImage(base + reactionFile(character, "win")),
       loss: loadImage(base + reactionFile(character, "loss")),
     };
     return () => { atlases.current = null; };
-  }, [character]);
+  }, [character,stage]);
 
   useEffect(() => {
     const images = atlases.current;
@@ -46,6 +47,7 @@ export default function PlacementCharacter({ character, reaction }: { character:
       context.translate(width / 2 + dx, 320 + dy);
       context.rotate(angle * Math.PI / 180);
       context.scale(sx, sy);
+      if(stage>1){context.shadowColor=EVOLUTION_COLORS[stage];context.shadowBlur=6;}
       context.drawImage(image, (frame % REACTION_ATLAS_COLUMNS) * size, Math.floor(frame / REACTION_ATLAS_COLUMNS) * size,
         size, size, -size / 2, -312, size, size);
       context.restore();
@@ -75,7 +77,7 @@ export default function PlacementCharacter({ character, reaction }: { character:
       });
     }
     return () => { cancelled = true; cancelAnimationFrame(raf); };
-  }, [character, reaction]);
+  }, [character, reaction,stage]);
 
   return <aside className="placement-character" aria-label={"Personaggio: " + CHARACTERS[character].name}>
     <canvas ref={canvas} width={width} height={height} role="img" aria-label={CHARACTERS[character].name} />

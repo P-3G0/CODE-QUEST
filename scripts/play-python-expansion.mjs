@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
 import {chromium} from "playwright";
 import {PYTHON_MODULES} from "../src/learning/pythonModules.ts";
-import {moduleQuestions} from "../src/learning/pythonQuiz.ts";
 const dir="responsive-artifacts";await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--enable-unsafe-swiftshader"]});
 for(const [width,height] of [[1366,850],[390,720]]){
@@ -35,7 +34,8 @@ for(const [width,height] of [[1366,850],[390,720]]){
   assert.equal(await page.locator(".game-host").getAttribute("data-world"),"ufficio");
   await click("Ho capito, iniziamo");await click("Vai alla lezione");await stage("1/5");
   await click("Ho imparato la lezione");await click("Vai alla verifica");await stage("2/5");
-  for(const q of moduleQuestions("io",0,0)){
+  const questions=await page.evaluate(async()=>{const {questionsForTopic}=await import("/src/learning/questionBank.ts");return questionsForTopic("io",0,0);});
+  for(const q of questions){
    await page.locator(".quiz-option").nth(q.correctIndex).click();
    await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
    await page.locator(".quiz-next").click();

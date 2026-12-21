@@ -578,3 +578,21 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .trophy-variables .trophy-icon{position:relative;clip-path:polygon(10% 12%,20% 12%,20% 0,32% 0,32% 12%,44% 12%,44% 0,56% 0,56% 12%,68% 12%,68% 0,80% 0,80% 12%,90% 12%,90% 25%,100% 25%,100% 40%,90% 40%,90% 60%,100% 60%,100% 75%,90% 75%,90% 88%,80% 88%,80% 100%,68% 100%,68% 88%,56% 88%,56% 100%,44% 100%,44% 88%,32% 88%,32% 100%,20% 100%,20% 88%,10% 88%,10% 75%,0 75%,0 60%,10% 60%,10% 40%,0 40%,0 25%,10% 25%);background:repeating-linear-gradient(90deg,#153f54 0 10px,#1c5272 10px 12px);border:0;outline:2px solid #5aeaff;outline-offset:-10px}
 .reward-next{width:100%;margin:4px 0 0}
 .code-result:empty{display:none}
+
+/* Final certification and five visible protagonist stages. */
+.evolution-title{font-size:.82rem;font-weight:700;margin:.35rem 0;}
+.exam-entry,.exam-map-node{border:1px solid #dcb967;border-radius:12px;padding:1rem;background:#252139;}
+.exam-map-node{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin:.7rem 0;}
+.final-exam-shell{max-width:980px;margin-inline:auto;min-width:0;}
+.final-exam-shell .topbar h1{overflow-wrap:anywhere;line-height:1.55;}
+.exam-question-card .quiz-question{position:static;color:#fff4bb;border-left:4px solid #ffcf65;padding:.8rem 1rem;background:#222e50;border-radius:8px;}
+.exam-question-card .quiz-options{margin:1rem 0;}
+.quiz-option span:last-child,.quiz-answer-tile strong{white-space:pre-wrap;overflow-wrap:anywhere;}
+.exam-review{display:grid;gap:12px;margin:1rem 0;}
+.exam-review .teaching-block{overflow-wrap:anywhere;}
+.exam-correct{color:#8cf2b6;font-weight:700;}
+.exam-incorrect{color:#ffaaaa;font-weight:700;}
+.exam-certificate .victory-banner{border:2px solid #ffd36b;padding:clamp(.65rem,3vw,1.8rem);}
+.exam-certificate .placement-character{max-width:300px;margin:0 auto;}
+@media(max-width:600px){.final-exam-shell .topbar{align-items:flex-start;gap:.5rem}.final-exam-shell .quiz-progress-header{gap:.4rem;flex-wrap:wrap}.final-exam-shell .mission-content{padding:.8rem}.exam-question-card .quiz-question{font-size:1.05rem;line-height:1.5}.final-exam-shell .mission-primary{max-width:100%;white-space:normal}}
+@media print{body:has(.exam-certificate){background:white!important;color:black!important}.final-exam-shell:has(.exam-certificate) .topbar,.exam-certificate button{display:none!important}.exam-certificate,.exam-certificate .mission-content,.exam-certificate .victory-banner{color:#141414!important;background:white!important;box-shadow:none!important;border-color:#999!important}.exam-certificate p,.exam-certificate strong,.exam-certificate h2{color:#141414!important}}

@@ -26,7 +26,9 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Validate Python practice and quiz outputs
-        run: node --experimental-strip-types scripts/check-python-course.mjs
+        run: |
+          node --experimental-strip-types scripts/check-python-course.mjs
+          node scripts/check-python-final.mjs
 
   responsive:
     runs-on: ubuntu-24.04
@@ -57,4 +59,40 @@ jobs:
         with:
           name: responsive-screenshots
           path: responsive-artifacts
+          if-no-files-found: warn
+
+  full-python:
+    name: Python full course (${{ matrix.device }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies and browser runner
+        run: npm install --no-save --package-lock=false playwright@1.51.1 pyodide@0.27.7
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Prepare local Python runtime
+        run: mkdir -p public/test-python && cp -R node_modules/pyodide/. public/test-python/
+      - name: Play every Python mission and the final exam from clean storage
+        env:
+          CQ_DEVICE: ${{ matrix.device }}
+        run: |
+          VITE_PYODIDE_BASE=/test-python/ npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/codequest-vite.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/play-complete-python.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-python-${{ matrix.device }}
+          path: full-course-artifacts
           if-no-files-found: warn

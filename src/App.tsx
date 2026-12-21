@@ -1,3 +1,5 @@
+import FinalExam from "./learning/FinalExam";
+import { readExamCertificate } from "./learning/finalExamLogic";
 import { TOPIC_ORDER, EXTRA_TOPIC_IDS } from "./learning/pythonModules";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
@@ -29,6 +31,7 @@ export default function App() {
   const [character, setCharacter] = useState<CharacterId | null>(null);
   const [inGame, setInGame] = useState(false);
   const [bossOpen,setBossOpen]=useState(false);
+  const [examOpen,setExamOpen]=useState(false);
   const [,refreshCareer]=useState(0);
   const [topic, setTopic] = useState<Topic>("variables");
   const [moving, setMoving] = useState(false);
@@ -72,7 +75,7 @@ export default function App() {
       // Gameplay is guided through the activity buttons; no global key interception.
       input: { keyboard: false },
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [new SupermarketScene(initialIndex, unlocked, character, MISSION_SCENARIOS[topic],readLevelBoss(character))]
+      scene: [new SupermarketScene(initialIndex, unlocked, character, MISSION_SCENARIOS[topic],careerSnapshot(readProgress(character),readProgress(character,"conditions"),readProgress(character,"cycles"),readLevelBoss(character),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(character,t)])),Boolean(readExamCertificate(character))).evolution)]
     });
     gameRef.current = game;
 
@@ -105,7 +108,7 @@ export default function App() {
   };
   const openGame = (nextTopic: Topic = "variables") => {
     if (!character || !validateMissionScenario(MISSION_SCENARIOS[nextTopic]) || !isTopicUnlocked(character,nextTopic)) return;
-    setBossOpen(false);
+    setBossOpen(false);setExamOpen(false);
     setTopic(nextTopic); setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
   const restartGame = (nextTopic: Topic = "variables") => { if (!character || !isTopicUnlocked(character,nextTopic) || !resetMission(character,nextTopic)) return false; try {localStorage.setItem(sceneKey(character,nextTopic), "0");} catch { /* unlocked route already clamps to zero */ } openGame(nextTopic); return true; };
@@ -114,7 +117,8 @@ export default function App() {
   useEffect(() => { if (activityHost.current) activityHost.current.scrollTop = 0; }, [sceneIndex, topic]);
   const scenario = MISSION_SCENARIOS[topic];
   const world = missionWorld(scenario);
-  const career=character?careerSnapshot(readProgress(character),readProgress(character,"conditions"),readProgress(character,"cycles"),readLevelBoss(character),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(character,t)]))):careerSnapshot();
+  const career=character?careerSnapshot(readProgress(character),readProgress(character,"conditions"),readProgress(character,"cycles"),readLevelBoss(character),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(character,t)])),Boolean(readExamCertificate(character))):careerSnapshot();
+  const openExam=()=>{if(!character||!careerSnapshot(readProgress(character),readProgress(character,"conditions"),readProgress(character,"cycles"),readLevelBoss(character),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(character,t)])),Boolean(readExamCertificate(character))).examUnlocked)return;setInGame(false);setBossOpen(false);setExamOpen(true);};
   const courseNodes=character?TOPIC_ORDER.map(t=>({topic:t,unlocked:isTopicUnlocked(character,t),progress:readProgress(character,t)})):[];
 
   return (
@@ -123,7 +127,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : bossOpen ? <LevelBoss key={character} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>openGame("cycles")}/> : !inGame ? <div inert={showIntro}><CourseMenu courseNodes={courseNodes} onPlayTopic={openGame} onRestartTopic={restartGame} characterId={character} career={career} onPlayBoss={openBoss} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell mission-play">
+      {!character ? <div inert={showIntro}><CharacterSelect onChoose={id => {saveCharacter(id);setCharacter(id);}} /></div> : examOpen ? <FinalExam key={character} character={character} onBack={()=>setExamOpen(false)} onVictory={updateCareer}/> : bossOpen ? <LevelBoss key={character} stage={career.evolution} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>openGame("cycles")}/> : !inGame ? <div inert={showIntro}><CourseMenu onPlayExam={openExam} courseNodes={courseNodes} onPlayTopic={openGame} onRestartTopic={restartGame} characterId={character} career={career} onPlayBoss={openBoss} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setCharacter(null)} /></div> : <main className="app-shell mission-shell mission-play">
         <header className="mission-topbar">
           <div className="mission-title">
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
@@ -158,7 +162,7 @@ export default function App() {
                 <VariablesMission
                   key={topic}
                   topic={topic}
-                  onNextMission={() => topic==="conditions" ? openBoss() : topic==="project" ? setInGame(false) : openGame(TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1])}
+                  onNextMission={() => topic==="conditions" ? openBoss() : topic==="project" ? openExam() : openGame(TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1])}
                   stopId={activeRoom.stopId}
                   characterId={character}
                   characterName={CHARACTERS[character].name}

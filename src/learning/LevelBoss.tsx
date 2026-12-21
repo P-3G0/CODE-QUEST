@@ -1,3 +1,4 @@
+import { heroAtlasFile, heroBackgroundSize, type EvolutionStage } from "../game/evolution";
 import { FinalBossExercise } from "./ExerciseBriefs";
 import { ExerciseError } from "./TeachingContent";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import PlacementCharacter from "./PlacementCharacter";
 import { Trophy } from "./CareerCard";
 import "./worldPreview.css";
 
-export default function LevelBoss({character,won,onBack,onVictory,onNext}:{character:CharacterId;won:boolean;onBack:()=>void;onVictory:()=>void;onNext:()=>void}){
+export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1}:{character:CharacterId;stage?:EvolutionStage;won:boolean;onBack:()=>void;onVictory:()=>void;onNext:()=>void}){
  const [code,setCode]=useState(()=>{try{return localStorage.getItem("code-quest:level-boss:draft:"+character)??"";}catch{return "";}});
  const [running,setRunning]=useState(false),[error,setError]=useState(""),[output,setOutput]=useState("");
  const rewardRef=useRef<HTMLDivElement>(null);
@@ -42,9 +43,9 @@ export default function LevelBoss({character,won,onBack,onVictory,onNext}:{chara
  return <main className="app-shell level-boss-shell">
   <header className="topbar"><div><p className="eyebrow">PYTHON · SUPERAMENTO LIVELLO 1</p><h1>Il Terminale Centrale</h1></div><button className="scene-back menu-return" disabled={running} onClick={onBack}>← Menu corsi</button></header>
   <div className="game-panel"><div className="game-heading"><h2>{won?"BOSS SCONFITTO":"BOSS FINALE"}</h2></div><div className="world-stage boss-arena"><img className="world-background" src={base+"assets/worlds/centro-estetico-x-manichini/05-miniboss.webp"} alt="Controllo spedizioni del centro estetico per manichini"/>
-  <span className="world-hero" style={{backgroundImage:"url("+base+"assets/characters/"+CHARACTERS[character].file+")"}} role="img" aria-label={CHARACTERS[character].name}/>
+  <span className="world-hero" style={{backgroundImage:"url("+base+"assets/characters/"+heroAtlasFile(character,stage)+")",backgroundSize:heroBackgroundSize(stage)}} role="img" aria-label={CHARACTERS[character].name}/>
   <div className={"central-boss"+(won?" central-boss-won":"")} aria-label="Terminale centrale delle spedizioni"><div className="central-boss-screen"><strong>{won?"✓":"!"}</strong><span>{won?"SISTEMA OK":"ERRORE"}</span></div><div className="central-boss-controls"><i/><i/><i/></div></div></div></div>
-  <section className="mission-card"><div className="mission-content">{won?<><div ref={rewardRef} className="victory-banner" role="status"><p className="eyebrow">LIVELLO 1 COMPLETATO</p><h2>BOSS SCONFITTO!</h2><div className="victory-character"><PlacementCharacter character={character} reaction={reaction}/></div><Trophy id="supermarket"/><strong className="career-xp">+{LEVEL_BOSS_XP} XP · Livello 2 sbloccato</strong><p>Hai ottenuto la medaglia e il nuovo distintivo del personaggio.</p></div><button className="mission-primary" onClick={onNext}>Entra nel vivaio di piante finte →</button></>:<>
+  <section className="mission-card"><div className="mission-content">{won?<><div ref={rewardRef} className="victory-banner" role="status"><p className="eyebrow">LIVELLO 1 COMPLETATO</p><h2>BOSS SCONFITTO!</h2><div className="victory-character"><PlacementCharacter character={character} stage={stage} reaction={reaction}/></div><Trophy id="supermarket"/><strong className="career-xp">+{LEVEL_BOSS_XP} XP · Livello 2 sbloccato</strong><p>Hai ottenuto la medaglia e il nuovo distintivo del personaggio.</p></div><button className="mission-primary" onClick={onNext}>Entra nel vivaio di piante finte →</button></>:<>
    <FinalBossExercise/>
    <textarea className="python-editor" value={code} disabled={running} onChange={e=>{setCode(e.target.value);try{localStorage.setItem("code-quest:level-boss:draft:"+character,e.target.value);}catch{/* no storage */}}} aria-label="Codice per il Boss finale" spellCheck={false} placeholder="# Scrivi il programma da zero"/>
    <button className="mission-primary" disabled={running} onClick={run}>{running?"Verifica del Boss…":"▶ Affronta il Boss finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{error&&<ExerciseError message={error}/>}

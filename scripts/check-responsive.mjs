@@ -42,7 +42,8 @@ try {
       for(const option of await page.locator(".quiz-option").all())await visibleIn(option,panel);
       await page.screenshot({path:output+"/"+width+"-question.png"});
       // First variable question: choose a wrong answer, then review and return.
-      await page.getByRole("button",{name:/A colorare lo schermo/}).click();
+      const correct=await page.evaluate(async()=>{const {questionsForTopic}=await import("/src/learning/questionBank.ts");return questionsForTopic("variables",0,0)[0].correctIndex;});
+      await page.locator(".quiz-option").nth((correct+1)%4).click();
       await page.getByText("RISPOSTA ERRATA",{exact:true}).waitFor();
       await visibleIn(page.locator(".quiz-status"),panel);
       await panel.evaluate(el=>{el.scrollTop=el.scrollHeight;});

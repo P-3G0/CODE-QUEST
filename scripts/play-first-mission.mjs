@@ -26,10 +26,11 @@ try{
   await shot("01-approval");
   await click("Vai alla verifica");
   await stage("2/5");
+  const questions=await page.evaluate(async()=>{const {questionsForTopic}=await import("/src/learning/questionBank.ts");return questionsForTopic("variables",0,0);});
   for(let i=0;i<20;i++){
     // The question bank rotates the correct answer by index. Intentionally miss
     // question 1, check both feedback outcomes and still meet the 90% threshold.
-    const expected=(4-(i*3)%4)%4;
+    const expected=questions[i].correctIndex;
     await page.locator(".quiz-option").nth(i===0?(expected+1)%4:expected).click();
     await page.getByText(i===0?"RISPOSTA ERRATA":"RISPOSTA CORRETTA",{exact:true}).waitFor();
     await page.locator(".quiz-next").click();

@@ -123,7 +123,8 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
     // fade-in/fade-out envelope spans the longer reaction.
     const phase = t * reaction.duration / reaction.baseDuration;
     const wave = Math.sin(2*Math.PI*phase);
-    const beat = Math.sin(6*Math.PI*phase);
+    // Slightly softer, continuous ease: the pose cadence is unchanged.
+    const beat = Math.sin(4*Math.PI*phase);
     switch (reaction.motion) {
       case "sip":
         angle=-2.2*envelope*wave;
@@ -135,15 +136,15 @@ export function sampleReaction(reaction: Reaction, elapsed: number, reducedMotio
         sx=1-.018*envelope*wave;
         break;
       case "shock":
-        angle=2.6*envelope*beat;
+        angle=1.8*envelope*beat;
         sy=1-.045*envelope;
         sx=1+.025*envelope;
         break;
       case "dance":
-        angle=2.8*envelope*beat;
+        angle=2.1*envelope*beat;
         sy=1+.035*envelope*beat;
         sx=1-.025*envelope*beat;
-        dx=9*envelope*beat;
+        dx=7*envelope*beat;
         break;
       case "acrobatics":
         // Flight peaks during the drawn aerial poses, before the final grounded pose.

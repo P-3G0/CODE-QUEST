@@ -6,6 +6,7 @@ import { SUPERMARKET_ROUTE } from "../game/SupermarketEnvironment";
 describe("mandatory mission scenario", () => {
   it("requires a scenario with problem, five rooms, presenter and mini-boss for every playable topic", () => {
     expect(Object.keys(MISSION_SCENARIOS).sort()).toEqual(Object.keys(TOPIC_NAMES).sort());
+    expect(new Set(Object.values(MISSION_SCENARIOS).flatMap(s=>[s.presenter.atlas,s.miniBoss.atlas])).size).toBe(30);
     for (const scenario of Object.values(MISSION_SCENARIOS)) {
       expect(validateMissionScenario(scenario)).toBe(true);
       expect(validateMissionScenario({...scenario, worldId:"missing"})).toBe(false);

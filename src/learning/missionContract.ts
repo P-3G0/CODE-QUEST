@@ -19,6 +19,8 @@ export type MissionScenario = {
 // sprites. The scenario and visual route are separate from progress/save state.
 const customer = {name: "Lucia · Cliente", atlas: "customer/lucia_sprite_atlas.png", frameSize: 320, baseline: 312, talkFrames: [0, 3] as const};
 const director = {name: "Il Direttore", atlas: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312, challengeFrame: 2, victoryFrame: 3};
+const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:"npc/"+topic+"/presenter.webp"});
+const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:"npc/"+topic+"/boss.webp",challenge});
 export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
   variables: {
     title: "Lo scontrino che non torna",
@@ -34,26 +36,26 @@ export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
     title: "Il centro estetico dei manichini senza testa",
     worldId: "centro-estetico-x-manichini",
     problem: "Il centro estetico ordina pezzi di ricambio a caso e applica sconti sbagliati ai clienti.",
-    presenter: {...customer, name:"Lucia · Responsabile magazzino"},
+    presenter: presenterFor("conditions","Gemma · Estetista dei manichini"),
     objective: "Usare confronti, if/elif/else e operatori logici per ripristinare riordini e sconti sulle spedizioni.",
     guidedLab: "Eseguire una condizione di riordino e osservare l'esito.",
     autonomousProblem: "Scrivere una regola di riordino verificata su quattro quantità, inclusi i valori di confine.",
-    miniBoss: {...director, name:"Il Capo del magazzino", challenge: "Verificare totali degli ordini, soglia inclusiva e tessera cliente su sei combinazioni differenti."},
+    miniBoss: bossFor("conditions","Il Supervisore senza testa","Verificare totali degli ordini, soglia inclusiva e tessera cliente su sei combinazioni differenti."),
   },
   cycles: {
     title: "Il vivaio delle piante che non crescono",
     worldId: "vivaio-piante-finte",
     problem: "Il vivaio numera i pezzi a mano e perde il conto dei difetti nei lotti.",
-    presenter: {...customer, name:"Lucia · Ispezione qualità"},
+    presenter: presenterFor("cycles","Ornella · Vivaista"),
     objective: "Automatizzare conteggio e somma con for, range e un accumulatore. Combinare ciclo e condizione.",
     guidedLab: "Contare i pezzi di un lotto usando un ciclo.",
     autonomousProblem: "Sommare i numeri identificativi da 1 al numero di pezzi del lotto.",
-    miniBoss: {...director, name:"Ispettore dei lotti", challenge:"Contare i pezzi difettosi nelle posizioni multiple di passo."},
+    miniBoss: bossFor("cycles","Ispettore dei lotti","Contare i pezzi difettosi nelle posizioni multiple di passo."),
   },
   ...Object.fromEntries(EXTRA_TOPICS.map(m=>[m.id,{
-    title:m.mission,worldId:m.worldId,problem:m.problem,presenter:{...customer,name:m.presenter},objective:m.goal,
+    title:m.mission,worldId:m.worldId,problem:m.problem,presenter:presenterFor(m.id,m.presenter),objective:m.goal,
     guidedLab:m.practices(0).guided.objective,autonomousProblem:m.practices(0).autonomous.objective,
-    miniBoss:{...director,name:m.boss,challenge:m.practices(0).boss.objective}
+    miniBoss:bossFor(m.id,m.boss,m.practices(0).boss.objective)
   }]))
 } as Record<Topic,MissionScenario>;
 export const MISSION_REQUIREMENTS = {

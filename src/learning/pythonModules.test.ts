@@ -12,7 +12,11 @@ describe("complete Python course",()=>{
  const career=careerSnapshot(won,won,won,true,Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,won])));
  expect(career.xp).toBe(1650);
  expect(career.trophies).toHaveLength(16);
- expect(career.rank).toBe("Python completato");
+ expect(career.rank).toBe("Pronto per l’esame");
+ expect(career.examUnlocked).toBe(true);
+ expect(career.certified).toBe(false);
+ const certified=careerSnapshot(won,won,won,true,Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,won])),true);
+ expect(certified).toMatchObject({xp:1900,evolution:5,certified:true,rank:"Python completato"});
  });
  it("provides deterministic but varied quizzes and progressively difficult 20-item sets",()=>{
  for(const t of EXTRA_TOPIC_IDS){

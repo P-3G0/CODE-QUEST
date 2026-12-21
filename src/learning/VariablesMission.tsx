@@ -1,5 +1,5 @@
-import { getModule, isExtraTopic, practiceProgram, matchesPractice, TOPIC_ORDER, type Practice } from "./pythonModules";
-import { moduleQuestions } from "./pythonQuiz";
+import { getModule, practiceProgram, matchesPractice, TOPIC_ORDER, type Practice } from "./pythonModules";
+import { questionsForTopic, QUIZ_BANK_VERSION } from "./questionBank";
 import { ExtraBriefing, ExtraLesson, ExtraMethod, ExtraExercise } from "./ExtraMissionContent";
 import QuizInteraction from "./QuizInteraction";
 import { GuidedExercise, AutonomousExercise, MiniBossExercise } from "./ExerciseBriefs";
@@ -12,13 +12,13 @@ import { getUnlockedRouteIndex } from "../game/supermarketProgress";
 import { SUPERMARKET_ROUTE, type StopId } from "../game/SupermarketEnvironment";
 import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
 import { CyclesBriefing, CyclesLesson, CyclesMethod } from "./CyclesLessons";
-import { cycleBatch, cyclesGuidedCode, cycleSumCases, cycleDefectCases, cyclesQuestions, usesLoop } from "./cycles";
+import { cycleBatch, cyclesGuidedCode, cycleSumCases, cycleDefectCases, usesLoop } from "./cycles";
 import { MissionVictory } from "./CareerCard";
 import { TOPIC_NAMES } from "./conditions";
 import { WORLD_STEPS } from "../game/worldCatalog";
 import { ConditionsBriefing, ConditionsLesson, ConditionsMethod } from "./ConditionsLessons";
-import { conditionGuidedCode, conditionsQuestions, stockCases, checkoutCases, conditionCaseProgram, matchesCaseOutput, type Topic } from "./conditions";
-import { getMissionVariant, productTotal, bossTotal, guidedProgram, matchesMoneyOutput, questionsForRun, safeRun } from "./missionVariants";
+import { conditionGuidedCode, stockCases, checkoutCases, conditionCaseProgram, matchesCaseOutput, type Topic } from "./conditions";
+import { getMissionVariant, productTotal, bossTotal, guidedProgram, matchesMoneyOutput, safeRun } from "./missionVariants";
 import {
   hasRequiredCodeStructure,
   passedVariablesQuiz,
@@ -75,12 +75,13 @@ export const missionStorageKey = (characterId = "nerd", topic: Topic = "variable
   const key = topic==="variables" ? STORAGE_KEY : "code-quest:"+topic+"-mission:v1";
   return characterId === "nerd" ? key : key + ":" + characterId;
 };
-type MissionDraft = {run:number;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
+type MissionDraft = {run:number;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
 export const missionDraftKey=(characterId:string,topic:Topic)=>missionStorageKey(characterId,topic)+":draft";
 export function validDraft(value:unknown,run:number):MissionDraft|null {
   if(!value || typeof value!=="object")return null;
   const d=value as Partial<MissionDraft>;
   if(d.run!==run || !Number.isInteger(d.quizAttempt) || (d.quizAttempt??-1)<0 || !Number.isInteger(d.quizIndex) || (d.quizIndex??-1)<0 || (d.quizIndex??20)>=QUIZ_LENGTH || !Array.isArray(d.answers) || d.answers.some(a=>!Number.isInteger(a)||a<0||a>3) || typeof d.feedback!=="boolean" || typeof d.guidedCode!=="string" || typeof d.autonomousCode!=="string" || typeof d.bossCode!=="string")return null;
+  if(d.quizVersion!==undefined&&d.quizVersion!==1&&d.quizVersion!==QUIZ_BANK_VERSION)return null;
   const final=d.quizScore!==null;
   if(final && (!Number.isInteger(d.quizScore) || (d.quizScore??-1)<0 || (d.quizScore??21)>QUIZ_LENGTH || d.quizIndex!==QUIZ_LENGTH-1 || d.feedback || d.answers.length!==QUIZ_LENGTH))return null;
   if(!final && d.answers.length!==d.quizIndex!+Number(d.feedback))return null;
@@ -132,7 +133,8 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const approvalBusy=useRef(false);
   const [review, setReview] = useState<"briefing" | "variables" | "method" | null>(null);
   const [quizAttempt, setQuizAttempt] = useState(draft?.quizAttempt??0);
-  const questions = isExtraTopic(topic) ? moduleQuestions(topic,progress.run,quizAttempt) : looping ? cyclesQuestions(progress.run,quizAttempt) : conditional ? conditionsQuestions(progress.run,quizAttempt) : questionsForRun(progress.run, quizAttempt);
+  const [quizVersion,setQuizVersion]=useState(draft ? draft.quizVersion??1 : QUIZ_BANK_VERSION);
+  const questions=questionsForTopic(topic,progress.run,quizAttempt,quizVersion);
   const [quizIndex, setQuizIndex] = useState(draft?.quizIndex??0);
   const [answers, setAnswers] = useState<number[]>(draft?.answers??[]);
   const answeredIndexRef = useRef(draft?.feedback?draft.quizIndex:-1);
@@ -150,9 +152,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   }, [progress, characterId, topic, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onProgressUpdated]);
 
   useEffect(()=>{
-    const saved:MissionDraft={run:progress.run,guidedCode,autonomousCode,bossCode,quizAttempt,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
+    const saved:MissionDraft={run:progress.run,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
-  },[progress.run,characterId,topic,guidedCode,autonomousCode,bossCode,quizAttempt,quizIndex,answers,answerFeedback,quizScore]);
+  },[progress.run,characterId,topic,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
   useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); }, [stopId]);
 
@@ -283,6 +285,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
 
   const retryQuiz = () => {
     setQuizAttempt((current) => current + 1);
+    setQuizVersion(QUIZ_BANK_VERSION);
     setQuizIndex(0);
     setAnswers([]);
     answeredIndexRef.current = -1;
@@ -515,7 +518,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               {resultPanel(progress.bossOutput)}
             </> : <>
               <MissionVictory id={topic} characterName={characterName} character={characterId}>
-                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Affronta il Boss finale →" : topic==="project" ? "Corso completato · Menu corsi" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
+                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Affronta il Boss finale →" : topic==="project" ? "Affronta l’esame finale →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
               </MissionVictory>
               {resultPanel(progress.bossOutput)}
               <p>{extra ? "Missione completata! "+extra.reward.description+". Hai superato tutti i casi del mini-Boss." : looping ? "Hai automatizzato il conteggio dei lotti e completato tutte le prove." : conditional ? "Il magazzino applica correttamente gli sconti in tutti i sei casi! Hai dimostrato di saper usare confronti, condizioni e operatori logici." : "La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati."}</p>

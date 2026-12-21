@@ -21,7 +21,7 @@ const courses = [
   { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
 ] as const;
 
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void }) {
   const [resetTopic,setResetTopic]=useState<Topic|null>(null);
   const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -69,7 +69,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(assessed)); } catch { /* storage unavailable */ }
   }
 
-  if (showWorlds) return <WorldPreview courseNodes={courseNodes} onPlayTopic={onPlayTopic} character={characterId} onBack={() => setShowWorlds(false)} />;
+  if (showWorlds) return <WorldPreview stage={career.evolution} examUnlocked={career.examUnlocked} certified={career.certified} onPlayExam={onPlayExam} courseNodes={courseNodes} onPlayTopic={onPlayTopic} character={characterId} onBack={() => setShowWorlds(false)} />;
 
   return (
     <main className={"app-shell course-shell" + (testing ? " placement-play" : "")}>
@@ -77,7 +77,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
       {testing ? <section className="placement-panel mission-card" aria-label="Test di livello Python">
         <header className="mission-header"><div><p className="eyebrow">PYTHON · TEST DI LIVELLO</p><h2>{TIER_NAMES[tier]}</h2></div></header>
         <div className="placement-layout">
-        <PlacementCharacter key={characterId} character={characterId} reaction={reaction} />
+        <PlacementCharacter key={characterId} stage={career.evolution} character={characterId} reaction={reaction} />
         <div className="mission-content placement-activity" role="region" aria-label="Domande del test" tabIndex={0}>
         {regressing ? <>
           <h3>{mediumScore}/10 · Valutiamo le basi</h3>
@@ -132,6 +132,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
               {resetTopic===node.topic&&<div className="reset-confirm"><p>Azzerare solo questa missione con nuovi esercizi? Gli altri salvataggi restano intatti. Le missioni successive richiedono nuovamente questo prerequisito.</p><button className="mission-primary" onClick={()=>{if(!onRestartTopic?.(node.topic))setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setResetTopic(null)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}
               </div>)}
             </section>}
+            <div className="placement-summary exam-entry"><strong>ESAME CONCLUSIVO PYTHON {career.certified?"✓ Superato":""}</strong><p>30 domande cumulative · soglia 27/30 · prova pratica con dieci casi.</p>{career.examUnlocked?<button className="mission-primary" onClick={onPlayExam}>{career.certified?"Rivedi attestato":"Affronta l’esame finale →"}</button>:<p>🔒 Completa tutte le 15 missioni e il Boss intermedio.</p>}</div>
             {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni, il Boss e Cicli resteranno salvati; l’accesso richiederà di nuovo i prerequisiti. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
           </article>
           {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + course.icon} alt="" /><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}

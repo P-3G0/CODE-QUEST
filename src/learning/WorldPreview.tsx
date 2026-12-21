@@ -1,3 +1,4 @@
+import { heroAtlasFile, heroBackgroundSize, type EvolutionStage } from "../game/evolution";
 import type { CourseNode } from "./courseRoute";
 import { TOPIC_NAMES, type Topic } from "./conditions";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
@@ -6,7 +7,7 @@ import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, isWorldReady } from "../game/
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import "./worldPreview.css";
 
-export default function WorldPreview({ character, onBack, courseNodes=[], onPlayTopic }: { character: CharacterId; onBack: () => void; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void }) {
+export default function WorldPreview({ character, onBack, courseNodes=[], onPlayTopic, stage:heroStage=1, examUnlocked=false, certified=false, onPlayExam }: { character: CharacterId; onBack: () => void; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void;stage?:EvolutionStage;examUnlocked?:boolean;certified?:boolean;onPlayExam?:()=>void }) {
   const stageRef = useRef<HTMLElement>(null);
   const [worldId, setWorldId] = useState("supermarket");
   const [step, setStep] = useState(0);
@@ -16,7 +17,7 @@ export default function WorldPreview({ character, onBack, courseNodes=[], onPlay
   const ready = isWorldReady(world);
   const room = world.rooms[active.roomIndex];
   const url = worldRoomUrl(world, active.roomIndex, import.meta.env.BASE_URL);
-  const heroUrl = import.meta.env.BASE_URL + "assets/characters/" + CHARACTERS[character].file;
+  const heroUrl = import.meta.env.BASE_URL + "assets/characters/" + heroAtlasFile(character,heroStage);
   return (
     <main className="app-shell course-shell world-preview">
       <header className="course-top">
@@ -26,7 +27,7 @@ export default function WorldPreview({ character, onBack, courseNodes=[], onPlay
       <p>{WORLD_CATALOG.length} ambientazioni nel nuovo catalogo. Esplora i reparti già disponibili oppure seleziona un ambiente da realizzare.</p>
       {courseNodes.length>0&&<section className="world-route" aria-label="Mappa del percorso Python"><header><h2>MAPPA PYTHON</h2><p>{courseNodes.filter(n=>n.progress.bossDone).length}/{courseNodes.length} missioni completate · il percorso si sblocca in ordine.</p></header><ol className="world-route-path">
       {courseNodes.map((node,i)=>{const location=missionWorld(MISSION_SCENARIOS[node.topic]);return <li key={node.topic} style={{gridRow:Math.floor(i/3)+1,gridColumn:Math.floor(i/3)%2===0?i%3+1:3-i%3}} className={node.progress.bossDone?"route-complete":node.unlocked?"route-open":"route-locked"}><button className="route-location" aria-pressed={location.id===worldId} onClick={()=>{setWorldId(location.id);setStep(0);setFailedUrl(null);stageRef.current?.scrollIntoView({block:"start"});}}><img loading="lazy" src={worldRoomUrl(location,0,import.meta.env.BASE_URL)??""} alt=""/><span className="route-location-info"><strong>{i+1} · {TOPIC_NAMES[node.topic]}</strong><span>{location.title}</span><small>{node.progress.bossDone?"✓ Completata":node.unlocked?"◆ Disponibile":"🔒 Bloccata"}</small></span></button>{i===1&&<small className="route-gate">↓ Boss del Terminale Centrale</small>}</li>;})}
-      </ol></section>}
+      </ol><div className="exam-map-node"><strong>ESAME FINALE {certified?"✓ Superato":""}</strong>{examUnlocked?<button className="mission-primary" onClick={onPlayExam}>{certified?"Attestato":"Affronta l’esame →"}</button>:<span>🔒 Completa tutte le missioni</span>}</div></section>}
       <label className="world-select">Ambiente
         <select value={world.id} onChange={event => { setWorldId(event.target.value); setStep(0); setFailedUrl(null); }}>
           {WORLD_CATALOG.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
@@ -41,7 +42,7 @@ export default function WorldPreview({ character, onBack, courseNodes=[], onPlay
         <div className="world-stage">
           {url && failedUrl !== url ? <>
             <img key={url} className="world-background" src={url} alt={world.title + " — " + room.name} onError={() => setFailedUrl(url)} />
-            <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")" }} />
+            <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")",backgroundSize:heroBackgroundSize(heroStage) }} />
           </> : <div className="game-overlay error">Fondale non disponibile</div>}
         </div>
         <div className="world-nav">{courseNodes.filter(n=>MISSION_SCENARIOS[n.topic].worldId===world.id&&n.unlocked).map(n=><button key={n.topic} className="mission-primary" onClick={()=>onPlayTopic?.(n.topic)}>Entra nella missione →</button>)}
