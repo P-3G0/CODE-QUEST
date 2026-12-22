@@ -779,3 +779,8 @@ Ogni missione mantiene i sei step, cinque fondali statici distinti (briefing e l
 - Collaudo integrale in CI: browser desktop e mobile da storage vuoto, 15 missioni con codice effettivo, boss intermedio, fallimento e ripetizione dell'esame, verifica pratica, certificato, premio e persistenza. Le simulazioni integrali riducono le animazioni tramite prefers-reduced-motion per velocizzare, mentre i test responsive ordinari usano le animazioni normali.
 
 - Raccordo didattico finale: lezioni su passo di range, f-string .2f, operazioni di lista, unione/intersezione, CSV con DictReader, StringIO, conteggi filtrati e criterio alfabetico in caso di parità. La medaglia del progetto segnala l'esame sbloccato, non l'intero corso completato.
+
+## Avvio arcade e ripresa — 22/12/2026
+- Logo LUCIDEAS solo all'avvio, poi menu CODEQUEST: Continua, Nuova missione, Esplora il mondo, I tuoi traguardi, Impostazioni.
+- Continua ripristina l'ultima attività effettivamente aperta (personaggio, missione/scena e bozza, Boss intermedio, esame, test di livello). Il nuovo checkpoint non sostituisce le chiavi dei progressi; per salvataggi precedenti si ricostruisce la prima missione incompleta disponibile del personaggio selezionato. Nessuna cancellazione in Nuova missione; selezione del protagonista poi dei corsi disponibili, gli altri in arrivo. La sola esplorazione non cambia l'ultima attività.
+- Traguardi consultabili per tutti i protagonisti, mappa accessibile dal menu, preferenza per animazioni ridotte e gestione dei reset espliciti per missione. I salvataggi sono locali al dispositivo/browser. Nessun controllo audio fittizio (audio non ancora implementato).

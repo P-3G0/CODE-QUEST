@@ -14,6 +14,7 @@ const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest
 const shot=async(name)=>page.screenshot({path:output+"/playthrough-"+name+".png"});
 try{
   await page.goto(url);
+  await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();
   await click("Conferma e continua →");
   await click("Inizia senza test →");
   await stage("0/5");
@@ -78,7 +79,10 @@ try{
   await click("Menu corsi");
   await page.getByRole("region",{name:"Progressi e inventario"}).getByText("Chip delle variabili",{exact:true}).waitFor();
   await page.reload();
-  await click("Conferma e continua →");
+  await page.getByRole("button",{name:/^CONTINUA/}).click();
+  await stage("0/5");
+  assert.equal(await page.locator(".game-host").getAttribute("data-world"),"centro-estetico-x-manichini");
+  await click("Menu corsi");
   const inv=page.getByRole("region",{name:"Progressi e inventario"});
   await inv.getByText("Chip delle variabili",{exact:true}).waitFor();
   assert.equal(await inv.getByText("Chip delle variabili",{exact:true}).count(),1);

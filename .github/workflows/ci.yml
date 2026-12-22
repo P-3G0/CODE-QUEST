@@ -50,6 +50,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
             sleep 1
           done
+          node scripts/check-start-menu.mjs
           node scripts/check-responsive.mjs
           node scripts/play-first-mission.mjs
           node --experimental-strip-types scripts/play-python-expansion.mjs

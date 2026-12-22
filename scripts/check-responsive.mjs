@@ -23,8 +23,7 @@ try {
     });
     try {
       await page.goto(url);
-      await page.getByRole("button",{name:"Conferma e continua →"}).click();
-      await page.getByRole("button",{name:"Riprendi la missione"}).click();
+      await page.getByRole("button",{name:/^CONTINUA/}).click();
       const panel=page.locator(".scene-activity");
       const scene=page.locator(".scene-visual");
       const question=page.locator(".quiz-question");
@@ -95,8 +94,7 @@ try {
     });
     try {
       await page.goto(url);
-      await page.getByRole("button",{name:"Conferma e continua →"}).click();
-      await page.getByRole("button",{name:"Riprendi la missione"}).click();
+      await page.getByRole("button",{name:/^CONTINUA/}).click();
       const brief=page.locator(".exercise-brief");
       await brief.waitFor({timeout:30000});
       for(const title of ["Dati disponibili","Cosa devi fare","Output richiesto","Verifica e vincoli"])assert.ok((await brief.innerText()).includes(title));
@@ -107,6 +105,9 @@ try {
       await editor.scrollIntoViewIfNeeded();
       await visibleIn(editor,page.locator(".scene-activity"));
       assert.equal(await editor.inputValue(),"");
+      await editor.fill("bozza = 42");
+      await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+      await editor.waitFor();assert.equal(await editor.inputValue(),"bozza = 42");
       const after=await scene.evaluate(rect);
       assert.ok(Math.abs(before.top-after.top)<2 && Math.abs(before.bottom-after.bottom)<2,"Scene fixed beside editor");
       await page.screenshot({path:output+"/"+width+"-writing-editor.png"});
@@ -120,6 +121,7 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   try {
     await page.goto(url);
+    await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();
     await page.getByRole("button",{name:"Conferma e continua →"}).click();
     await page.getByRole("button",{name:"ESPLORA LE AMBIENTAZIONI"}).click();
     const catalogue=page.getByRole("combobox",{name:"Ambiente"});

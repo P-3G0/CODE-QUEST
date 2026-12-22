@@ -18,8 +18,7 @@ for(const [width,height] of [[1366,850],[390,720]]){
  const shot=name=>page.screenshot({path:dir+"/python-"+width+"-"+name+".png"});
  try{
   await page.goto(process.env.SMOKE_URL||"http://127.0.0.1:4173/");
-  await click("Conferma e continua →");
-  await click("ESPLORA LE AMBIENTAZIONI");
+  await page.getByRole("button",{name:/ESPLORA IL MONDO/}).click();
   const route=page.locator(".world-route-path");
   assert.equal(await route.locator(".route-location").count(),15);
   assert.equal(await route.locator(".route-complete").count(),3);

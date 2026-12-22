@@ -23,7 +23,7 @@ const legacy={
 const terminal="if prezzo < 0 or quantita <= 0:\n    print('ERRORE')\nelse:\n    totale=prezzo*quantita\n    if totale>=20 and tessera:\n        totale-=3\n    else:\n        totale=totale\n    print(totale)";
 try{
  await page.goto(process.env.SMOKE_URL||"http://127.0.0.1:4173/");
- await click("Conferma e continua →");
+ await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();await click("Conferma e continua →");
  assert.match(await page.locator(".exam-entry").innerText(),/Completa tutte le 15/);
  const data=await page.evaluate(async()=>{
   const {TOPIC_ORDER,PYTHON_MODULES}=await import("/src/learning/pythonModules.ts");
@@ -61,6 +61,8 @@ try{
   if(m.topic==="conditions"){
    await click("Affronta il Boss finale →");
    await page.getByRole("textbox",{name:"Codice per il Boss finale"}).fill(terminal);
+   await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+   assert.equal(await page.getByRole("textbox",{name:"Codice per il Boss finale"}).inputValue(),terminal);
    await click("▶ Affronta il Boss finale");
    await page.getByRole("heading",{name:"BOSS SCONFITTO!",exact:true}).waitFor();
    await click("Entra nel vivaio di piante finte →");
@@ -97,7 +99,7 @@ try{
  await click("Torna al menu corsi");
  const inv=page.getByRole("region",{name:"Progressi e inventario"});
  assert.match(await inv.innerText(),/1900 XP/);assert.match(await inv.innerText(),/5\/5/);assert.match(await inv.innerText(),/17 oggetti/);
- await page.reload();await click("Conferma e continua →");
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();await click("Torna al menu corsi");
  assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/1900 XP/);
  await click("Rivedi attestato");await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
  assert.equal(errors.length,0,errors.join("\n"));

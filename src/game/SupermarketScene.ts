@@ -1,3 +1,4 @@
+import { reducedMotion } from "./navigation";
 import { heroAtlasFile, heroWalkFrames, EVOLUTION_COLORS, type EvolutionStage } from "./evolution";
 import Phaser from "phaser";
 import { MISSION_SCENARIOS, missionBackground, type MissionScenario } from "../learning/missionContract";
@@ -121,7 +122,7 @@ export class SupermarketScene extends Phaser.Scene {
     this.clearReaction();
     const config = reactionAt(this.character, outcome, this.reactionCounts[outcome]++);
     this.player.anims.stop();
-    this.reaction = { config, outcome, startedAt: performance.now(), reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches };
+    this.reaction = { config, outcome, startedAt: performance.now(), reduced: reducedMotion() };
     this.player.setTexture(reactionTexture(outcome), sampleReaction(config,0,this.reaction.reduced).frame);
     this.update(0,0);
   }
@@ -132,7 +133,7 @@ export class SupermarketScene extends Phaser.Scene {
     if (!this.player || this.isMoving) return;
     this.clearApproval();
     this.playReaction("win");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = reducedMotion();
     const badge = this.add.text(this.player.x + 82, this.player.y - 190, "✓ OK", {
       fontFamily:"monospace",fontSize:"37px",fontStyle:"bold",color:"#c8ffd5",backgroundColor:"#164c39",
       stroke:"#10291e",strokeThickness:3,padding:{x:12,y:7}
@@ -199,12 +200,12 @@ export class SupermarketScene extends Phaser.Scene {
     if (this.customer) {
       const visible = stop.id === "entrance";
       this.customer.setVisible(visible);
-      if (visible && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { if (!this.customer.anims.isPlaying) this.customer.play("lucia-talk"); }
+      if (visible && !reducedMotion()) { if (!this.customer.anims.isPlaying) this.customer.play("lucia-talk"); }
       else { this.customer.anims.stop(); this.customer.setFrame(0); }
     }
     if (stop.id === "manager") {
       this.director.setVisible(true);
-      if(this.bossDone||window.matchMedia("(prefers-reduced-motion: reduce)").matches){this.director.anims.stop();this.director.setFrame(this.bossDone?this.scenario.miniBoss.victoryFrame:this.scenario.miniBoss.challengeFrame);}
+      if(this.bossDone||reducedMotion()){this.director.anims.stop();this.director.setFrame(this.bossDone?this.scenario.miniBoss.victoryFrame:this.scenario.miniBoss.challengeFrame);}
       else if(!this.director.anims.isPlaying)this.director.play("boss-challenge");
     } else {this.director.anims.stop();this.director.setVisible(false);}
   }
@@ -248,7 +249,7 @@ export class SupermarketScene extends Phaser.Scene {
         onComplete: finish
       });
     };
-    if (missionBackground(this.scenario, this.routeIndex, ASSET_BASE) === missionBackground(this.scenario, target, ASSET_BASE) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (missionBackground(this.scenario, this.routeIndex, ASSET_BASE) === missionBackground(this.scenario, target, ASSET_BASE) || reducedMotion()) {
       this.routeIndex = target;
       this.showActiveRoom();
       finish();

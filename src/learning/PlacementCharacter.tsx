@@ -1,3 +1,4 @@
+import { reducedMotion } from "../game/navigation";
 import { heroAtlasFile, EVOLUTION_COLORS, type EvolutionStage } from "../game/evolution";
 import { useEffect, useRef } from "react";
 import { CHARACTERS, type CharacterId } from "../game/characters";
@@ -63,7 +64,7 @@ export default function PlacementCharacter({ character, reaction,stage=1 }: { ch
       void images[reaction.outcome].then(image => {
         if (cancelled) return;
         if (!image) { void idle(); return; }
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduced = reducedMotion();
         const startedAt = performance.now();
         const tick = (now: number) => {
           if (cancelled) return;

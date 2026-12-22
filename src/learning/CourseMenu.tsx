@@ -2,7 +2,7 @@ import type { CourseNode } from "./courseRoute";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { TOPIC_NAMES, type Topic } from "./conditions";
 import QuizInteraction from "./QuizInteraction";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter";
 import type { ReactionOutcome } from "../game/characterReactions";
 import WorldPreview from "./WorldPreview";
@@ -21,7 +21,18 @@ const courses = [
   { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
 ] as const;
 
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void }) {
+type PlacementDraft={tier:PlacementTier;answers:number[];selected:number|null;confirmed:boolean;mediumScore:number|null;regressing:boolean};
+const draftKey=(id:CharacterId)=>"code-quest:placement-draft:v1:"+id;
+function placementDraft(id:CharacterId):PlacementDraft|null{
+ try{
+  const d=JSON.parse(localStorage.getItem(draftKey(id))??"null") as PlacementDraft|null;
+  if(!d||(d.tier!=="basic"&&d.tier!=="medium")||!Array.isArray(d.answers)||d.answers.length>=10||d.answers.some(a=>!Number.isInteger(a)||a<0||a>2)||typeof d.confirmed!=="boolean"||typeof d.regressing!=="boolean")return null;
+  if(d.confirmed?(!Number.isInteger(d.selected)||d.selected!<0||d.selected!>2):d.selected!==null)return null;
+  if((d.tier==="basic"||d.regressing)&&(!Number.isInteger(d.mediumScore)||d.mediumScore!<0||d.mediumScore!>=PLACEMENT_PASS))return null;
+  return d;
+ }catch{return null;}
+}
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam, onHome, resumePlacement=false, onPlacementChanged }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void }) {
   const [resetTopic,setResetTopic]=useState<Topic|null>(null);
   const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -29,21 +40,26 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
   const [confirmCycleReset,setConfirmCycleReset]=useState(false);
   const [resetError, setResetError] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(readPlacement);
-  const [testing, setTesting] = useState(false);
+  const [initialDraft]=useState(()=>resumePlacement?placementDraft(characterId):null);
+  const [testing, setTesting] = useState(resumePlacement);
   const [reaction, setReaction] = useState<PlacementReaction | null>(null);
   const reactionCounts = useRef<Record<ReactionOutcome, number>>({win: 0, loss: 0});
-  const answered = useRef(false);
-  const [tier, setTier] = useState<PlacementTier>("medium");
-  const [answers, setAnswers] = useState<number[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
-  const [mediumScore, setMediumScore] = useState<number | null>(null);
-  const [regressing, setRegressing] = useState(false);
+  const answered = useRef(initialDraft?.confirmed??false);
+  const [tier, setTier] = useState<PlacementTier>(initialDraft?.tier??"medium");
+  const [answers, setAnswers] = useState<number[]>(initialDraft?.answers??[]);
+  const [selected, setSelected] = useState<number | null>(initialDraft?.selected??null);
+  const [confirmed, setConfirmed] = useState(initialDraft?.confirmed??false);
+  const [mediumScore, setMediumScore] = useState<number | null>(initialDraft?.mediumScore??null);
+  const [regressing, setRegressing] = useState(initialDraft?.regressing??false);
   const questions = PLACEMENT_QUESTIONS[tier];
   const index = answers.length;
   const question = questions[index];
 
+  useEffect(()=>{
+    if(testing)try{localStorage.setItem(draftKey(characterId),JSON.stringify({tier,answers,selected,confirmed,mediumScore,regressing}));}catch{/* storage unavailable */}
+  },[testing,characterId,tier,answers,selected,confirmed,mediumScore,regressing]);
   function start() {
+    onPlacementChanged?.("placement");
     setReaction(null); reactionCounts.current = {win: 0, loss: 0}; answered.current = false;
     setTesting(true); setTier("medium"); setAnswers([]); setSelected(null); setConfirmed(false); setMediumScore(null); setRegressing(false);
   }
@@ -65,7 +81,8 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     }
     const assessed = placementResult(tier === "medium" ? score : mediumScore!, tier === "basic" ? score : null);
     if (!assessed) return;
-    setResult(assessed); setTesting(false);
+    setResult(assessed); setTesting(false);onPlacementChanged?.("courses");
+    try{localStorage.removeItem(draftKey(characterId));}catch{/* storage unavailable */}
     try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(assessed)); } catch { /* storage unavailable */ }
   }
 
@@ -73,7 +90,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
 
   return (
     <main className={"app-shell course-shell" + (testing ? " placement-play" : "")}>
-      <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/codequest-logo.png"} alt="CODEQUEST" />{!testing && onSelectCharacter && <button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
+      <header className="course-top"><img className="game-logo" src={import.meta.env.BASE_URL + "assets/branding/codequest-logo.png"} alt="CODEQUEST" />{!testing && <div className="course-actions">{onSelectCharacter&&<button className="scene-back" onClick={onSelectCharacter}>{characterName} · Cambia personaggio</button>}{onHome&&<button className="scene-back" onClick={onHome}>← Menu principale</button>}</div>}{testing && <button className="scene-back" onClick={() => setTesting(false)}>← Menu corsi</button>}</header>
       {testing ? <section className="placement-panel mission-card" aria-label="Test di livello Python">
         <header className="mission-header"><div><p className="eyebrow">PYTHON · TEST DI LIVELLO</p><h2>{TIER_NAMES[tier]}</h2></div></header>
         <div className="placement-layout">

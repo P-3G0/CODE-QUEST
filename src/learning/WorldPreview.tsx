@@ -7,7 +7,7 @@ import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, isWorldReady } from "../game/
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import "./worldPreview.css";
 
-export default function WorldPreview({ character, onBack, courseNodes=[], onPlayTopic, stage:heroStage=1, examUnlocked=false, certified=false, onPlayExam }: { character: CharacterId; onBack: () => void; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void;stage?:EvolutionStage;examUnlocked?:boolean;certified?:boolean;onPlayExam?:()=>void }) {
+export default function WorldPreview({ character, onBack, backLabel="← Menu corsi", courseNodes=[], onPlayTopic, stage:heroStage=1, examUnlocked=false, certified=false, onPlayExam }: { character: CharacterId; onBack: () => void;backLabel?:string; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void;stage?:EvolutionStage;examUnlocked?:boolean;certified?:boolean;onPlayExam?:()=>void }) {
   const stageRef = useRef<HTMLElement>(null);
   const [worldId, setWorldId] = useState("supermarket");
   const [step, setStep] = useState(0);
@@ -22,7 +22,7 @@ export default function WorldPreview({ character, onBack, courseNodes=[], onPlay
     <main className="app-shell course-shell world-preview">
       <header className="course-top">
         <h1>Ambientazioni CODEQUEST</h1>
-        <button className="scene-back" onClick={onBack}>← Menu corsi</button>
+        <button className="scene-back" onClick={onBack}>{backLabel}</button>
       </header>
       <p>{WORLD_CATALOG.length} ambientazioni nel nuovo catalogo. Esplora i reparti già disponibili oppure seleziona un ambiente da realizzare.</p>
       {courseNodes.length>0&&<section className="world-route" aria-label="Mappa del percorso Python"><header><h2>MAPPA PYTHON</h2><p>{courseNodes.filter(n=>n.progress.bossDone).length}/{courseNodes.length} missioni completate · il percorso si sblocca in ordine.</p></header><ol className="world-route-path">
