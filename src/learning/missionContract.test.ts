@@ -1,3 +1,4 @@
+import { TOPIC_ORDER, ALL_TOPIC_ORDER } from "./pythonModules";
 import { describe, expect, it } from "vitest";
 import { MISSION_SCENARIOS, MISSION_REQUIREMENTS, validateMissionScenario, missionBackground } from "./missionContract";
 import { TOPIC_NAMES } from "./conditions";
@@ -6,7 +7,8 @@ import { SUPERMARKET_ROUTE } from "../game/SupermarketEnvironment";
 describe("mandatory mission scenario", () => {
   it("requires a scenario with problem, five rooms, presenter and mini-boss for every playable topic", () => {
     expect(Object.keys(MISSION_SCENARIOS).sort()).toEqual(Object.keys(TOPIC_NAMES).sort());
-    expect(new Set(Object.values(MISSION_SCENARIOS).flatMap(s=>[s.presenter.atlas,s.miniBoss.atlas])).size).toBe(30);
+    expect(new Set(TOPIC_ORDER.flatMap(topic=>[MISSION_SCENARIOS[topic].presenter.atlas,MISSION_SCENARIOS[topic].miniBoss.atlas])).size).toBe(30);
+    expect(ALL_TOPIC_ORDER).toHaveLength(31);
     for (const scenario of Object.values(MISSION_SCENARIOS)) {
       expect(validateMissionScenario(scenario)).toBe(true);
       expect(validateMissionScenario({...scenario, worldId:"missing"})).toBe(false);

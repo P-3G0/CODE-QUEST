@@ -29,6 +29,7 @@ jobs:
         run: |
           node --experimental-strip-types scripts/check-python-course.mjs
           node scripts/check-python-final.mjs
+          node scripts/check-python-extension.mjs
 
   responsive:
     runs-on: ubuntu-24.04
@@ -65,7 +66,7 @@ jobs:
   full-python:
     name: Python full course (${{ matrix.device }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -80,7 +81,9 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Prepare local Python runtime
-        run: mkdir -p public/test-python && cp -R node_modules/pyodide/. public/test-python/
+        run: |
+          mkdir -p public/test-python && cp -R node_modules/pyodide/. public/test-python/
+          node scripts/prepare-pyodide-packages.mjs
       - name: Play every Python mission and the final exam from clean storage
         env:
           CQ_DEVICE: ${{ matrix.device }}

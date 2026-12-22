@@ -1,4 +1,5 @@
-import { EXTRA_TOPICS } from "./pythonModules";
+import { ADVANCED_TOPIC_IDS,isAdvancedTopic } from "./advancedModules";
+import { ALL_EXTRA_TOPICS, EXTRA_TOPIC_IDS } from "./pythonModules";
 import type { Topic } from "./conditions";
 import { PLAYABLE_WORLDS, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
 import { QUIZ_LENGTH, QUIZ_PASS } from "./missionLogic";
@@ -19,8 +20,10 @@ export type MissionScenario = {
 // sprites. The scenario and visual route are separate from progress/save state.
 const customer = {name: "Lucia · Cliente", atlas: "customer/lucia_sprite_atlas.png", frameSize: 320, baseline: 312, talkFrames: [0, 3] as const};
 const director = {name: "Il Direttore", atlas: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312, challengeFrame: 2, victoryFrame: 3};
-const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:"npc/"+topic+"/presenter.webp"});
-const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:"npc/"+topic+"/boss.webp",challenge});
+// Temporary encounter art for expansion: real animated legacy atlases, pending dedicated sprites.
+const actorArtTopic=(topic:Topic)=>isAdvancedTopic(topic)?EXTRA_TOPIC_IDS[ADVANCED_TOPIC_IDS.indexOf(topic)%EXTRA_TOPIC_IDS.length]:topic;
+const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:"npc/"+actorArtTopic(topic)+"/presenter.webp"});
+const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:"npc/"+actorArtTopic(topic)+"/boss.webp",challenge});
 export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
   variables: {
     title: "Lo scontrino che non torna",
@@ -52,7 +55,7 @@ export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
     autonomousProblem: "Sommare i numeri identificativi da 1 al numero di pezzi del lotto.",
     miniBoss: bossFor("cycles","Ispettore dei lotti","Contare i pezzi difettosi nelle posizioni multiple di passo."),
   },
-  ...Object.fromEntries(EXTRA_TOPICS.map(m=>[m.id,{
+  ...Object.fromEntries(ALL_EXTRA_TOPICS.map(m=>[m.id,{
     title:m.mission,worldId:m.worldId,problem:m.problem,presenter:presenterFor(m.id,m.presenter),objective:m.goal,
     guidedLab:m.practices(0).guided.objective,autonomousProblem:m.practices(0).autonomous.objective,
     miniBoss:bossFor(m.id,m.boss,m.practices(0).boss.objective)

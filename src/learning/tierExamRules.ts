@@ -1,0 +1,10 @@
+import { ADVANCED_TOPIC_IDS, type AdvancedTopic } from "./advancedModules";
+export const TIER_IDS=["intermediate","advanced","expert","general"] as const;
+export type TierExamId=typeof TIER_IDS[number];
+export const TIER_NAMES:Record<TierExamId,string>={intermediate:"Modalità provvisoria",advanced:"Overclock",expert:"Matrix",general:"Esame generale Python"};
+export const TIER_TOPICS={intermediate:ADVANCED_TOPIC_IDS.slice(0,5),advanced:ADVANCED_TOPIC_IDS.slice(5,11),expert:ADVANCED_TOPIC_IDS.slice(11)} as const;
+export const TIER_LENGTH=(t:TierExamId)=>t==="general"?40:20;
+export const TIER_PASS=(t:TierExamId)=>Math.ceil(TIER_LENGTH(t)*.9);
+export const TIER_XP=(t:TierExamId)=>t==="general"?250:150;
+export const tierOf=(topic:string)=> (["intermediate","advanced","expert"] as const).find(t=>TIER_TOPICS[t].includes(topic as AdvancedTopic));
+export const tierForCompletion=(topic:string)=> (["intermediate","advanced","expert"] as const).find(t=>TIER_TOPICS[t].at(-1)===topic);

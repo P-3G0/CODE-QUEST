@@ -102,7 +102,64 @@ try{
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();await click("Torna al menu corsi");
  assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/1900 XP/);
  await click("Rivedi attestato");await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
+
+ await click("Torna al menu corsi");
+ const extension=await page.evaluate(async()=>{
+  const {ADVANCED_TOPIC_IDS,ADVANCED_MODULES}=await import("/src/learning/advancedModules.ts");
+  const {questionsForTopic}=await import("/src/learning/questionBank.ts");
+  const {tierForCompletion}=await import("/src/learning/tierExamRules.ts");
+  return ADVANCED_TOPIC_IDS.map(topic=>({topic,name:ADVANCED_MODULES[topic].name,world:ADVANCED_MODULES[topic].worldId,questions:questionsForTopic(topic,0,0),practice:ADVANCED_MODULES[topic].practices(0),tier:tierForCompletion(topic)??null}));
+ });
+ async function passTier(tier){
+  await click("Inizia esame finale →");
+  const exam=await page.evaluate(async t=>{
+   const {tierQuestions,tierPractice}=await import("/src/learning/tierExamLogic.ts");
+   return {questions:tierQuestions(t,0),solution:tierPractice(t,0).solution};
+  },tier);
+  for(const q of exam.questions)await page.locator(".exam-question-card .quiz-option").nth(q.correctIndex).click();
+  await page.getByText("TEORIA SUPERATA · "+exam.questions.length+"/"+exam.questions.length,{exact:true}).waitFor();
+  await page.getByRole("textbox",{name:"Codice per l’esame finale"}).fill(exam.solution);
+  await click("▶ Verifica esame finale");
+  await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
+  await shot("tier-"+tier);
+  assert.ok(await page.evaluate(t=>localStorage.getItem("code-quest:python-tier:v1:"+t+":nerd"),tier));
+  await click("Torna al menu corsi");
+  console.log("PASS tier",tier);
+ }
+ for(const [index,m] of extension.entries()){
+  if(index===0||extension[index-1].tier){
+   await page.locator(".course-mission-row").filter({has:page.getByText(m.name,{exact:true})}).getByRole("button",{name:"Inizia →",exact:true}).click();
+  }
+  await stage("0/5");
+  assert.equal(await page.locator(".game-host").getAttribute("data-world"),m.world);
+  await click("Ho capito, iniziamo");await click("Vai alla lezione");await stage("1/5");
+  await click("Ho imparato la lezione");await click("Vai alla verifica");await stage("2/5");
+  for(const q of m.questions){
+   await page.locator(".quiz-option").nth(q.correctIndex).click();
+   await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
+   await page.locator(".quiz-next").click();
+  }
+  await click("Vai al laboratorio");await stage("3/5");
+  await click("▶ Esegui e verifica codice");
+  await click("Ho imparato il codice →");await stage("4/5");
+  await page.getByRole("textbox",{name:"Scrivi autonomamente il programma Python"}).fill(m.practice.autonomous.solution);
+  await click("▶ Esegui e verifica");await click("Vai al Mini-Boss");await stage("5/5");
+  await page.getByRole("textbox",{name:"Codice Python per il mini-Boss"}).fill(m.practice.boss.solution);
+  await click("▶ Esegui mini-Boss");await page.getByRole("heading",{name:"VITTORIA!",exact:true}).waitFor();
+  assert.match(await page.getByRole("region",{name:"Ricompensa missione"}).innerText(),/100 XP/);
+  const mark=await page.evaluate(topic=>JSON.parse(localStorage.getItem("code-quest:"+topic+"-mission:v1")),m.topic);
+  assert.equal(mark.bossDone,true);assert.equal(mark.quizScore,20);
+  await shot("extension-"+m.topic);
+  console.log("PASS extension mission",m.topic);
+  await page.locator(".reward-next").click();
+  if(m.tier)await passTier(m.tier);
+ }
+ await page.locator(".tier-exam-entry").filter({hasText:"Esame generale Python"}).getByRole("button",{name:"Inizia esame →"}).click();
+ await passTier("general");
+ assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/Maestro Matrix/);
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+ await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
  assert.equal(errors.length,0,errors.join("\n"));
- console.log("PASS COMPLETE PYTHON",mobile?"mobile":"desktop","15/15 missions, intermediate boss, exam fail/retry, real final code 10/10, certification, 1900 XP and stage 5 persist.");
+ console.log("PASS COMPLETE PYTHON",mobile?"mobile":"desktop","31/31 missions, five exams, real practical code, cumulative rewards and saved certificates.");
 }catch(error){await shot("failure").catch(()=>{});console.error("Page errors:",errors);throw error;}
 finally{await browser.close();}

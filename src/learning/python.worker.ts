@@ -3,6 +3,7 @@ type RunResponse = { ready: true } | { ok: true; output: string } | { ok: false;
 
 type PyodideRuntime = {
   runPythonAsync(code: string): Promise<unknown>;
+  loadPackage(name:string):Promise<void>;
 };
 type PyProxyValue = { toJs?: () => unknown; destroy?: () => void };
 
@@ -32,12 +33,15 @@ const workerScope = self as unknown as {
 workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
   try {
     const pyodide = await getRuntime();
+    if(/\bsqlite3\b/.test(event.data.code))await pyodide.loadPackage('sqlite3');
     workerScope.postMessage({ ready: true });
     const wrappedCode = [
-      "import io, contextlib",
+      "import io, contextlib, ast, inspect",
       "__cq_output = io.StringIO()",
       "with contextlib.redirect_stdout(__cq_output):",
-      "    exec("+JSON.stringify(event.data.code)+", {'__name__': '__main__'})",
+      "    __cq_compiled = compile("+JSON.stringify(event.data.code)+", '<esercizio>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)",
+      "    __cq_value = eval(__cq_compiled, {'__name__': '__main__'})",
+      "    if inspect.isawaitable(__cq_value): await __cq_value",
       "__cq_output.getvalue()"
     ].join("\n");
     const result = await pyodide.runPythonAsync(wrappedCode);

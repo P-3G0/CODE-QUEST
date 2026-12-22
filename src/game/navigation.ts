@@ -1,13 +1,15 @@
+import { TIER_IDS,TIER_NAMES,TIER_TOPICS,tierOf,type TierExamId } from "../learning/tierExamRules";
+import { readTierCertificate } from "../learning/tierExamLogic";
 import { CHARACTERS, CHARACTER_IDS, readCharacter, type CharacterId } from "./characters";
 import { canEnterFactory, canFightLevelBoss, careerSnapshot, readLevelBoss } from "./career";
 import { readProgress, missionStorageKey, missionDraftKey } from "../learning/VariablesMission";
-import { TOPIC_ORDER, EXTRA_TOPIC_IDS } from "../learning/pythonModules";
+import { ALL_TOPIC_ORDER as TOPIC_ORDER, ALL_EXTRA_TOPIC_IDS as EXTRA_TOPIC_IDS } from "../learning/pythonModules";
 import { TOPIC_NAMES, type Topic } from "../learning/conditions";
 import { readExamCertificate } from "../learning/finalExamLogic";
 import { SCENE_STORAGE_KEY, getUnlockedRouteIndex, restoreSceneIndex } from "./supermarketProgress";
 import { SUPERMARKET_ROUTE } from "./SupermarketEnvironment";
 
-export type Destination = {character:CharacterId;kind:"mission";topic:Topic}|{character:CharacterId;kind:"boss"|"exam"|"placement"|"courses"};
+export type Destination = {character:CharacterId;kind:"mission";topic:Topic}|{character:CharacterId;kind:"boss"|"exam"|"placement"|"courses"}|{character:CharacterId;kind:"tier-exam";tier:TierExamId};
 export const RESUME_KEY="code-quest:last-activity:v1";
 export const MOTION_KEY="code-quest:reduced-motion:v1";
 export const sceneKey=(id:CharacterId,topic:Topic)=>(topic==="variables"?SCENE_STORAGE_KEY:SCENE_STORAGE_KEY+":"+topic)+(id==="nerd"?"":":"+id);
@@ -15,12 +17,20 @@ export function stored(key:string){try{return localStorage.getItem(key);}catch{r
 export function saveDestination(d:Destination){try{localStorage.setItem(RESUME_KEY,JSON.stringify(d));}catch{/* storage unavailable */}}
 export function reducedMotion(){return stored(MOTION_KEY)==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 export function readCareer(id:CharacterId){
- return careerSnapshot(readProgress(id),readProgress(id,"conditions"),readProgress(id,"cycles"),readLevelBoss(id),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(id,t)])),Boolean(readExamCertificate(id)));
+ return careerSnapshot(readProgress(id),readProgress(id,"conditions"),readProgress(id,"cycles"),readLevelBoss(id),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(id,t)])),Boolean(readExamCertificate(id)),TIER_IDS.filter(t=>Boolean(readTierCertificate(id,t))));
 }
 export function topicUnlocked(id:CharacterId,t:Topic){
+ const tier=tierOf(t);
+ if(tier){if(!readCareer(id).examUnlocked||!readExamCertificate(id))return false;
+ const index=TIER_IDS.indexOf(tier);if(TIER_IDS.slice(0,index).some(x=>!readTierCertificate(id,x)))return false;}
  if(t==="variables")return true;
  if(t==="conditions")return readProgress(id).bossDone;
  return canEnterFactory(readProgress(id),readProgress(id,"conditions"),readLevelBoss(id))&&TOPIC_ORDER.slice(2,TOPIC_ORDER.indexOf(t)).every(topic=>readProgress(id,topic).bossDone);
+}
+export function tierExamUnlocked(id:CharacterId,t:TierExamId){
+ if(!readCareer(id).examUnlocked||!readExamCertificate(id))return false;
+ const i=TIER_IDS.indexOf(t);if(i<0||TIER_IDS.slice(0,i).some(k=>!readTierCertificate(id,k)))return false;
+ return (t==="general"?TOPIC_ORDER:[...TIER_IDS.slice(0,i).flatMap(k=>k==="general"?[]:TIER_TOPICS[k]),...TIER_TOPICS[t]]).every(k=>readProgress(id,k).bossDone);
 }
 export function validDestination(value:unknown):Destination|null{
  if(!value||typeof value!=="object")return null;
@@ -28,6 +38,7 @@ export function validDestination(value:unknown):Destination|null{
  if(!CHARACTER_IDS.includes(d.character))return null;
  if(d.kind==="mission")return TOPIC_ORDER.includes(d.topic)&&topicUnlocked(d.character,d.topic)?d:null;
  if(d.kind==="boss")return canFightLevelBoss(readProgress(d.character),readProgress(d.character,"conditions"))?d:null;
+ if(d.kind==="tier-exam")return TIER_IDS.includes(d.tier)&&tierExamUnlocked(d.character,d.tier)?d:null;
  if(d.kind==="exam")return readCareer(d.character).examUnlocked?d:null;
  return d.kind==="placement"||d.kind==="courses"?d:null;
 }
@@ -40,7 +51,8 @@ function legacyDestination(id:CharacterId):Destination|null{
   if(topic==="cycles"&&canFightLevelBoss(readProgress(id),readProgress(id,"conditions"))&&!readLevelBoss(id))return {character:id,kind:"boss"};
   if(topicUnlocked(id,topic)&&!readProgress(id,topic).bossDone)return {character:id,kind:"mission",topic};
  }
- if(readCareer(id).examUnlocked)return {character:id,kind:"exam"};
+ for(const tier of TIER_IDS)if(tierExamUnlocked(id,tier)&&!readTierCertificate(id,tier))return {character:id,kind:"tier-exam",tier};
+ if(readCareer(id).examUnlocked&&!readExamCertificate(id))return {character:id,kind:"exam"};
  return {character:id,kind:"courses"};
 }
 export function readDestination():Destination|null{
@@ -53,6 +65,7 @@ export function destinationLabel(d:Destination){
   const i=restoreSceneIndex(stored(sceneKey(d.character,d.topic)),getUnlockedRouteIndex(readProgress(d.character,d.topic)));
   return "Python · "+TOPIC_NAMES[d.topic]+" · "+SUPERMARKET_ROUTE[i].label;
  }
+ if(d.kind==="tier-exam")return "Python · "+TIER_NAMES[d.tier];
  return "Python · "+({boss:"Boss del Terminale Centrale",exam:"Esame finale",placement:"Test di livello",courses:"Scelta missione"}[d.kind]);
 }
 export function destinationHero(d:Destination|null){return d?CHARACTERS[d.character].name:"Nessuna partita salvata";}

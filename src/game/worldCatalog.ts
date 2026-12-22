@@ -1,4 +1,4 @@
-import { EXTRA_TOPICS } from "../learning/pythonModules";
+import { ALL_EXTRA_TOPICS } from "../learning/pythonModules";
 // Official world roadmap, approved 20/12/2026. A planned world has no art yet.
 // A completed world has five connected 16:9 rooms across six learning stages.
 export type WorldRoom = { name: string; file: string };
@@ -51,7 +51,7 @@ const ROADMAP: readonly WorldDefinition[] = [
 
 const roomFiles=["01-ingresso","02-verifica","03-laboratorio","04-scrittura","05-miniboss"];
 export const WORLD_CATALOG: readonly WorldDefinition[]=ROADMAP.map(world=>{
-  const names=EXTRA_TOPICS.find(m=>m.worldId===world.id)?.rooms ?? (world.id==="centro-estetico-x-manichini"?["Ingresso","Inventario ricambi","Trattamenti","Banco ordini","Controllo spedizioni"]:world.id==="vivaio-piante-finte"?["Ingresso","Smistamento piante","Lavorazione","Controllo lotti","Collaudo"]:undefined);
+  const names=ALL_EXTRA_TOPICS.find(m=>m.worldId===world.id)?.rooms ?? (world.id==="centro-estetico-x-manichini"?["Ingresso","Inventario ricambi","Trattamenti","Banco ordini","Controllo spedizioni"]:world.id==="vivaio-piante-finte"?["Ingresso","Smistamento piante","Lavorazione","Controllo lotti","Collaudo"]:undefined);
   return names?{...world,rooms:names.map((name,i)=>room(name,roomFiles[i]))}:world;
 });
 

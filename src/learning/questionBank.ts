@@ -1,3 +1,5 @@
+import { isAdvancedTopic, type AdvancedTopic } from "./advancedModules";
+import { advancedQuestions } from "./advancedQuiz";
 import type { QuizQuestion } from "./missionLogic";
 import type { Topic } from "./conditions";
 import { conditionsQuestions } from "./conditions";
@@ -10,7 +12,7 @@ export const QUIZ_BANK_VERSION=2;
 type Row=[stem:string,correct:string,a:string,b:string,c:string,explanation:string,code?:string];
 // Eight independent item templates per topic. Two templates at each difficulty.
 // Code snippets are intentionally short and run in ordinary Python.
-const ITEMS:Record<Topic,Row[]> = {
+const ITEMS:Record<Exclude<Topic,AdvancedTopic>,Row[]> = {
  variables:[
  ["Quale istruzione cambia il valore di scorta?","scorta = 8","scorta == 8","8 = scorta","print(scorta)","L’assegnazione aggiorna un nome.\nIl confronto non cambia il valore."],
  ["Quale valore è una stringa?","'12'","12","12.0","True","Le virgolette delimitano un testo.\nLe cifre senza virgolette sono numeri."],
@@ -168,12 +170,15 @@ const levels=["Base","Intermedio","Applicazione","Avanzato"] as const;
 function random(seed:number){let x=(seed>>>0)||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
 function shuffled<T>(a:readonly T[],seed:number):T[]{const r=random(seed),v=[...a];for(let i=v.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[v[i],v[j]]=[v[j],v[i]];}return v;}
 export function legacyQuestions(topic:Topic,run:number,attempt:number):QuizQuestion[]{
+ if(isAdvancedTopic(topic))return advancedQuestions(topic,run,attempt);
  return isExtraTopic(topic)?moduleQuestions(topic,run,attempt):topic==="conditions"?conditionsQuestions(run,attempt):topic==="cycles"?cyclesQuestions(run,attempt):questionsForRun(run,attempt);
 }
 export function addedQuestions(topic:Topic):QuizQuestion[]{
+ if(isAdvancedTopic(topic))return advancedQuestions(topic,0,0);
  return ITEMS[topic].map(([question,correct,a,b,c,explanation,code],i)=>({question,code,options:[correct,a,b,c],correctIndex:0,explanation,difficulty:levels[Math.floor(i/2)]}));
 }
 export function questionsForTopic(topic:Topic,run:number,attempt:number,version=QUIZ_BANK_VERSION):QuizQuestion[]{
+ if(isAdvancedTopic(topic))return advancedQuestions(topic,run,attempt);
  const old=legacyQuestions(topic,run,attempt);
  if(version===1)return old;
  const index=Object.keys(ITEMS).indexOf(topic)+1;

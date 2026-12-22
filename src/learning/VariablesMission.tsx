@@ -1,4 +1,5 @@
-import { getModule, practiceProgram, matchesPractice, TOPIC_ORDER, type Practice } from "./pythonModules";
+import { tierForCompletion,TIER_NAMES } from "./tierExamRules";
+import { getModule, practiceProgram, matchesPractice, ALL_TOPIC_ORDER as TOPIC_ORDER, type Practice } from "./pythonModules";
 import { questionsForTopic, QUIZ_BANK_VERSION } from "./questionBank";
 import { ExtraBriefing, ExtraLesson, ExtraMethod, ExtraExercise } from "./ExtraMissionContent";
 import QuizInteraction from "./QuizInteraction";
@@ -518,7 +519,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               {resultPanel(progress.bossOutput)}
             </> : <>
               <MissionVictory id={topic} characterName={characterName} character={characterId}>
-                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Affronta il Boss finale →" : topic==="project" ? "Affronta l’esame finale →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
+                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Affronta il Boss finale →" : topic==="project" ? "Affronta l’esame finale →" : tierForCompletion(topic) ? "Esame "+TIER_NAMES[tierForCompletion(topic)!]+" →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
               </MissionVictory>
               {resultPanel(progress.bossOutput)}
               <p>{extra ? "Missione completata! "+extra.reward.description+". Hai superato tutti i casi del mini-Boss." : looping ? "Hai automatizzato il conteggio dei lotti e completato tutte le prove." : conditional ? "Il magazzino applica correttamente gli sconti in tutti i sei casi! Hai dimostrato di saper usare confronti, condizioni e operatori logici." : "La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati."}</p>

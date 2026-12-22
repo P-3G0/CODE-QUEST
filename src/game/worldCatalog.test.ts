@@ -42,14 +42,14 @@ describe("official world roadmap", () => {
   "Mercatino Auto Scassate"
 ]);
     expect(new Set(WORLD_CATALOG.map(world=>world.id)).size).toBe(37);
-    expect(WORLD_CATALOG.filter(isWorldReady)).toHaveLength(15);
-    expect(WORLD_CATALOG.filter(world=>!isWorldReady(world))).toHaveLength(22);
+    expect(WORLD_CATALOG.filter(isWorldReady)).toHaveLength(31);
+    expect(WORLD_CATALOG.filter(world=>!isWorldReady(world))).toHaveLength(6);
     expect(WORLD_CATALOG.some(world=>LEGACY_MISSION_WORLDS.some(legacy=>legacy.id===world.id))).toBe(false);
     for(const world of WORLD_CATALOG.filter(world=>!isWorldReady(world)))expect(worldRoomUrl(world,0,"/")).toBeNull();
   });
-  it("keeps all fifteen active missions with five connected rooms across six educational stops", () => {
+  it("keeps all thirty-one active missions with five connected rooms across six educational stops", () => {
     expect(WORLD_STEPS.map(step => step.roomIndex)).toEqual([0, 0, 1, 2, 3, 4]);
-    expect(PLAYABLE_WORLDS).toHaveLength(15);
+    expect(PLAYABLE_WORLDS).toHaveLength(31);
     for (const world of PLAYABLE_WORLDS) {
       expect(world.rooms).toHaveLength(5);
       expect(new Set(world.rooms.map(room => room.file)).size).toBe(5);

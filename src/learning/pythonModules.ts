@@ -1,10 +1,11 @@
+import { ADVANCED_MODULES, ADVANCED_TOPIC_IDS, isAdvancedTopic, type AdvancedTopic } from "./advancedModules.ts";
 
 export const EXTRA_TOPIC_IDS = ["io","arithmetic","while-loops","strings","lists","collections","functions","exceptions","files","modules","objects","project"] as const;
 export type ExtraTopic = typeof EXTRA_TOPIC_IDS[number];
 export type PythonCase = { setup: string; expected: string };
 export type Practice = {
   title:string; objective:string; data:string[]; steps:string[]; output:string;
-  required:string[]; solution:string; cases:PythonCase[];
+  required:string[]; solution:string; cases:PythonCase[]; async?:boolean;
 };
 export type ModuleData = {
   name:string; worldId:string; mission:string; presenter:string; boss:string;
@@ -128,12 +129,16 @@ export const PYTHON_MODULES: Record<ExtraTopic,ModuleData> = {
 export const EXTRA_TOPICS = EXTRA_TOPIC_IDS.map(id=>({id,...PYTHON_MODULES[id]}));
 export function isExtraTopic(id:string):id is ExtraTopic {return Object.prototype.hasOwnProperty.call(PYTHON_MODULES,id);}
 export const TOPIC_ORDER = ["variables","conditions","cycles",...EXTRA_TOPIC_IDS] as const;
-export function getModule(id:string) { return isExtraTopic(id)?PYTHON_MODULES[id]:undefined; }
+export type AllExtraTopic=ExtraTopic|AdvancedTopic;
+export const ALL_EXTRA_TOPIC_IDS=[...EXTRA_TOPIC_IDS,...ADVANCED_TOPIC_IDS] as const;
+export const ALL_EXTRA_TOPICS=[...EXTRA_TOPICS,...ADVANCED_TOPIC_IDS.map(id=>({id,...ADVANCED_MODULES[id]}))];
+export const ALL_TOPIC_ORDER=[...TOPIC_ORDER,...ADVANCED_TOPIC_IDS] as const;
+export function getModule(id:string) { return isAdvancedTopic(id)?ADVANCED_MODULES[id]:isExtraTopic(id)?PYTHON_MODULES[id]:undefined; }
 export function requirementsText(required:string[]) {return required.map(x=>x.replace(/^node:|^call:|^attr:|^name:/,"")).join(", ");}
 export function practiceProgram(code:string,exercise:Practice):string {
   const cases=JSON.stringify(exercise.cases.map(c=>c.setup));
-  return [
-    "import ast, tempfile, os",
+  const lines = [
+    "import ast, tempfile, os, inspect",
     "__cq_src = "+JSON.stringify(code),
     "__cq_tree = ast.parse(__cq_src)",
     "__cq_nodes = list(ast.walk(__cq_tree))",
@@ -156,7 +161,14 @@ export function practiceProgram(code:string,exercise:Practice):string {
     "            exec(__cq_compiled, __cq_ns)",
     "        finally:",
     "            os.chdir(__cq_previous)"
-  ].join("\n");
+  ];
+  if(exercise.async){
+    const ci=lines.findIndex(x=>x.startsWith("__cq_compiled"));
+    lines[ci]="__cq_compiled = compile(__cq_tree, '<esercizio>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)";
+    const fi=lines.findIndex(x=>x.startsWith("for __cq_setup"));
+    return [...lines.slice(0,fi),"async def __cq_run():",...lines.slice(fi).flatMap(x=>x.includes("exec(__cq_compiled, __cq_ns)")?["                __cq_value=eval(__cq_compiled, __cq_ns)","                if inspect.isawaitable(__cq_value): await __cq_value"]:["    "+x]),"await __cq_run()"].join("\n");
+  }
+  return lines.join("\n");
 }
 export function expectedPracticeOutput(exercise:Practice){return exercise.cases.map(c=>c.expected).join("\n");}
 export function matchesPractice(output:string,exercise:Practice){return output.trim().replace(/\r/g,"")===expectedPracticeOutput(exercise).trim();}
