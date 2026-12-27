@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { WORLD_CATALOG, PLAYABLE_WORLDS, LEGACY_MISSION_WORLDS, WORLD_STEPS, worldRoomUrl, isWorldReady } from "./worldCatalog";
+import { WORLD_CATALOG, PLAYABLE_WORLDS, LEGACY_MISSION_WORLDS, WORLD_STEPS, worldRoomUrl, isWorldReady, hasWorldArt } from "./worldCatalog";
+import { FUTURE_WORLDS } from "./futureWorlds";
+import { MISSION_SCENARIOS } from "../learning/missionContract";
 describe("official world roadmap", () => {
-  it("uses the exact 37 replacement titles in the approved order",()=>{
+  it("preserves the approved 37 titles and appends the ten new ones",()=>{
     expect(WORLD_CATALOG.map(world=>world.title)).toEqual([
   "Acconciatore Di Parrucche E Toupet",
   "Allevamento Di Lumache E Lombrichi",
@@ -39,13 +41,33 @@ describe("official world roadmap", () => {
   "Officina Giostre Luna Park",
   "Magazzino Di Magazzini",
   "Distilleria Analcolici",
-  "Mercatino Auto Scassate"
+  "Mercatino Auto Scassate",
+  "Museo Dei Fossili Non Del Tutto Morti",
+  "Zoo Degli Umani Gestito Da Animali",
+  "Set Cinematografico",
+  "Far West",
+  "Macelleria Vegetariana",
+  "Boutique Cuccioli Pericolosi",
+  "Jurassic PORK",
+  "B-SQUAD",
+  "Andata Nel Passato",
+  "Medio-Dario"
 ]);
-    expect(new Set(WORLD_CATALOG.map(world=>world.id)).size).toBe(37);
+    expect(new Set(WORLD_CATALOG.map(world=>world.id)).size).toBe(47);
     expect(WORLD_CATALOG.filter(isWorldReady)).toHaveLength(31);
-    expect(WORLD_CATALOG.filter(world=>!isWorldReady(world))).toHaveLength(6);
+    expect(WORLD_CATALOG.filter(world=>!isWorldReady(world))).toHaveLength(16);
     expect(WORLD_CATALOG.some(world=>LEGACY_MISSION_WORLDS.some(legacy=>legacy.id===world.id))).toBe(false);
-    for(const world of WORLD_CATALOG.filter(world=>!isWorldReady(world)))expect(worldRoomUrl(world,0,"/")).toBeNull();
+    expect(WORLD_CATALOG.filter(hasWorldArt)).toHaveLength(47);
+    const activeActors=Object.values(MISSION_SCENARIOS).flatMap(s=>[s.presenter.atlas,s.miniBoss.atlas]);
+    const actors=FUTURE_WORLDS.flatMap(w=>[w.presenter.atlas,w.miniBoss.atlas]);
+    expect(new Set([...activeActors,...actors]).size).toBe(94);
+    expect(FUTURE_WORLDS).toHaveLength(16);
+    for(const world of WORLD_CATALOG.filter(world=>!isWorldReady(world))){
+      expect(world.unassigned).toBe(true);
+      expect(world.rooms).toHaveLength(5);
+      expect(worldRoomUrl(world,0,"/")).not.toBeNull();
+      expect(Object.values(MISSION_SCENARIOS).some(m=>m.worldId===world.id)).toBe(false);
+    }
   });
   it("keeps all thirty-one active missions with five connected rooms across six educational stops", () => {
     expect(WORLD_STEPS.map(step => step.roomIndex)).toEqual([0, 0, 1, 2, 3, 4]);

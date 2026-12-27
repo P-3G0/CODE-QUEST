@@ -1,8 +1,9 @@
+import { FUTURE_WORLDS, futureWorld } from "./futureWorlds";
 import { ALL_EXTRA_TOPICS } from "../learning/pythonModules";
-// Official world roadmap, approved 20/12/2026. A planned world has no art yet.
+// Official world roadmap (20/12/2026), extended 27/12/2026. Art-ready unassigned worlds are preview-only.
 // A completed world has five connected 16:9 rooms across six learning stages.
 export type WorldRoom = { name: string; file: string };
-export type WorldDefinition = { id: string; title: string; rooms: readonly WorldRoom[] };
+export type WorldDefinition = { id: string; title: string; rooms: readonly WorldRoom[]; unassigned?: boolean };
 const room = (name: string, file: string): WorldRoom => ({ name, file: file + ".webp" });
 const SUPERMARKET: WorldDefinition = { id: "supermarket", title: "Supermercato", rooms: [
     room("Ingresso", "01-ingresso"), room("Ortofrutta", "02-ortofrutta"), room("Scaffali", "03-scaffali"), room("Panetteria", "04-panetteria"), room("Cassa", "05-cassa")
@@ -50,7 +51,9 @@ const ROADMAP: readonly WorldDefinition[] = [
 ];
 
 const roomFiles=["01-ingresso","02-verifica","03-laboratorio","04-scrittura","05-miniboss"];
-export const WORLD_CATALOG: readonly WorldDefinition[]=ROADMAP.map(world=>{
+export const WORLD_CATALOG: readonly WorldDefinition[]=[...ROADMAP,...FUTURE_WORLDS.filter(w=>!ROADMAP.some(r=>r.id===w.id)).map(w=>({id:w.id,title:w.title,rooms:[]}))].map(world=>{
+  const future = futureWorld(world.id);
+  if (future) return {...world, unassigned:true, rooms:future.rooms.map((name,i)=>room(name,roomFiles[i]))};
   const names=ALL_EXTRA_TOPICS.find(m=>m.worldId===world.id)?.rooms ?? (world.id==="centro-estetico-x-manichini"?["Ingresso","Inventario ricambi","Trattamenti","Banco ordini","Controllo spedizioni"]:world.id==="vivaio-piante-finte"?["Ingresso","Smistamento piante","Lavorazione","Controllo lotti","Collaudo"]:undefined);
   return names?{...world,rooms:names.map((name,i)=>room(name,roomFiles[i]))}:world;
 });
@@ -65,8 +68,9 @@ export const LEGACY_MISSION_WORLDS: readonly WorldDefinition[] = [
     room("Ingresso", "01-ingresso-v2"), room("Inventario pezzi", "02-inventario"), room("Riparazioni", "03-riparazioni"), room("Imballaggio", "04-imballaggio"), room("Controllo spedizioni", "05-spedizioni")
   ] }
 ];
-export const PLAYABLE_WORLDS: readonly WorldDefinition[] = WORLD_CATALOG.filter(world=>world.rooms.length===5);
-export const isWorldReady = (world: WorldDefinition) => world.rooms.length===5;
+export const hasWorldArt = (world: WorldDefinition) => world.rooms.length===5;
+export const isWorldReady = (world: WorldDefinition) => hasWorldArt(world) && !world.unassigned;
+export const PLAYABLE_WORLDS: readonly WorldDefinition[] = WORLD_CATALOG.filter(isWorldReady);
 
 export const WORLD_STEPS = [
   { label: "Briefing", roomIndex: 0 },

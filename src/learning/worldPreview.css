@@ -50,3 +50,5 @@
 @media(max-width:720px){.world-route-path li{grid-row:auto!important;grid-column:auto!important;}}
 
 .world-encounter-name{font:700 .82rem/1.5 system-ui,sans-serif;color:#d4d9ff;margin:8px 12px 0;}
+
+.future-banner{margin:12px;padding:9px 12px;border:1px solid #d6a64f;border-radius:6px;color:#ffe1a3;background:#322849;font:700 .85rem/1.5 system-ui,sans-serif}.catalog-card.is-unassigned .world-state{color:#ffd58b}.future-poses{cursor:pointer;color:#a7e4ff;margin:8px 0}.future-poses img{display:block;width:100%;image-rendering:pixelated;margin-top:8px;background:#111b2c}

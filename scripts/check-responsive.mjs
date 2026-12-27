@@ -117,7 +117,7 @@ try {
       throw error;
     } finally {await page.close();}
   }
-  // The new official catalogue includes only the 37 replacement worlds.
+  // The new official catalogue includes 47 worlds, including 16 unassigned ones.
   const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   try {
     await page.goto(url);
@@ -125,14 +125,18 @@ try {
     await page.getByRole("button",{name:"Conferma e continua →"}).click();
     await page.getByRole("button",{name:"ESPLORA LE AMBIENTAZIONI"}).click();
     const catalogue=page.getByRole("combobox",{name:"Ambiente"});
-    assert.equal(await catalogue.locator("option").count(),37);
+    assert.equal(await catalogue.locator("option").count(),47);
     await page.locator(".world-stage img").waitFor();
     assert.equal(await catalogue.inputValue(),"supermarket");
-    assert.equal(await page.locator(".world-card.is-planned").count(),6);
+    assert.equal(await page.locator(".world-card.is-unassigned").count(),16);
     assert.equal(await page.locator(".world-card.is-ready").count(),31);
     await catalogue.selectOption("base-militare");
-    assert.match(await page.locator(".world-planned").innerText(),/Base Militare/);
-    assert.equal(await page.locator(".world-stage").count(),0);
+    await page.locator(".future-banner").waitFor();
+    assert.match(await page.locator(".game-heading h2").innerText(),/Base Militare/);
+    await page.getByRole("img",{name:"Iris · Addetta alla logistica",exact:true}).waitFor();
+    assert.equal(await page.getByRole("button",{name:"Entra nella missione →"}).count(),0);
+    await page.getByRole("button",{name:"Mini-Boss",exact:true}).click();
+    await page.getByRole("img",{name:"Il Generale Timbro",exact:true}).waitFor();
     await catalogue.selectOption("laboratorio-di-dentiere");
     await page.getByRole("img",{name:"Nora · Odontotecnica",exact:true}).waitFor();
     await page.getByRole("button",{name:"Mini-Boss",exact:true}).click();
@@ -146,6 +150,9 @@ try {
     await catalogue.selectOption("supermarket");
     await page.locator(".world-stage img").waitFor();
     await page.screenshot({path:output+"/new-world-catalog.png"});
-    console.log("PASS official 37-world roadmap, accurate availability, no missing planned artwork.");
+    console.log("PASS official 47-world roadmap, unassigned art preview, and no new playable mission.");
   } finally {await page.close();}
 } finally {await browser.close();}
+
+// The unassigned scene pack must remain preview-only and keep all 32 actors distinct.
+await import("./check-future-worlds.mjs");
