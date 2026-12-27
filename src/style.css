@@ -626,3 +626,5 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .motion-option input{width:22px;height:22px;accent-color:#00b5c5}
 @media(max-width:480px){.start-menu{padding:18px 12px}.start-brand{margin-bottom:20px}.start-brand img{max-height:108px}.start-action{min-height:68px;padding:10px 11px;gap:8px}.start-actions{gap:9px}.start-portrait{width:42px;height:42px}.start-icon{font-size:23px;flex-basis:26px}.start-action-copy small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.start-action,.start-backdrop img{transition:none}}
+
+.mission-shell .boss-taunt{border-left:3px solid #e875c9;padding:5px 10px;color:#ffd2ef;font-style:italic;line-height:1.55;}

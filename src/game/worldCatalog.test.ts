@@ -14,7 +14,7 @@ describe("official world roadmap", () => {
   "Centro Di Collaudo Di Materassi E Divani",
   "Centro Estetico X Manichini",
   "Centro Raccolta Rifiuti Con Oggetti Impossibili",
-  "Clinica Per La Riparazione Di Bambole",
+  "Clinica Per La Riparazione Di Bambole inquietanti",
   "Coffee Shop Marijuana",
   "Deposito Bagagli Di Una Stazione Ferroviaria",
   "Deposito Di Giostre E Autoscontri Smontati",

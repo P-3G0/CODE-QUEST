@@ -510,6 +510,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               <><h3>Step non ancora disponibile</h3><p>Prima devi superare la prova pratica autonoma.</p></>
             ) : !progress.bossDone ? <>
               <div className="boss-label">MINI-BOSS · {MISSION_SCENARIOS[topic].miniBoss.name.toUpperCase()}</div>
+              {MISSION_SCENARIOS[topic].miniBoss.taunt && <p className="boss-taunt">«{MISSION_SCENARIOS[topic].miniBoss.taunt}»</p>}
               {practical?<ExtraExercise exercise={practical.boss}/>:<MiniBossExercise topic={topic} run={progress.run} variant={variant}/>} 
               <textarea className="python-editor" value={bossCode} onChange={(event) => setBossCode(event.target.value)} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
               <div className="mission-actions">

@@ -3,6 +3,7 @@ import { ALL_EXTRA_TOPICS, EXTRA_TOPIC_IDS } from "./pythonModules";
 import type { Topic } from "./conditions";
 import { PLAYABLE_WORLDS, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
 import { QUIZ_LENGTH, QUIZ_PASS } from "./missionLogic";
+import { NPC_ART_REVISIONS } from "./encounterArt";
 
 type Actor = { name: string; atlas: string; frameSize: number; baseline: number };
 export type MissionScenario = {
@@ -13,17 +14,17 @@ export type MissionScenario = {
   objective: string;
   guidedLab: string;
   autonomousProblem: string;
-  miniBoss: Actor & { challenge: string; challengeFrame: number; victoryFrame: number };
+  miniBoss: Actor & { challenge: string; challengeFrame: number; victoryFrame: number; taunt?: string; frameBaselines?: readonly number[] };
 };
 
 // Every playable topic must declare a concrete scenario, including both encounter
 // sprites. The scenario and visual route are separate from progress/save state.
 const customer = {name: "Lucia · Cliente", atlas: "customer/lucia_sprite_atlas.png", frameSize: 320, baseline: 312, talkFrames: [0, 3] as const};
 const director = {name: "Il Direttore", atlas: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312, challengeFrame: 2, victoryFrame: 3};
-// Temporary encounter art for expansion: real animated legacy atlases, pending dedicated sprites.
+// Preserve existing encounter art unless Christian approved a dedicated replacement.
 const actorArtTopic=(topic:Topic)=>isAdvancedTopic(topic)?EXTRA_TOPIC_IDS[ADVANCED_TOPIC_IDS.indexOf(topic)%EXTRA_TOPIC_IDS.length]:topic;
-const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:"npc/"+actorArtTopic(topic)+"/presenter.webp"});
-const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:"npc/"+actorArtTopic(topic)+"/boss.webp",challenge});
+const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:NPC_ART_REVISIONS[topic]?.presenter ?? "npc/"+actorArtTopic(topic)+"/presenter.webp"});
+const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:NPC_ART_REVISIONS[topic]?.boss ?? "npc/"+actorArtTopic(topic)+"/boss.webp",challenge,taunt:NPC_ART_REVISIONS[topic]?.taunt,frameBaselines:NPC_ART_REVISIONS[topic]?.bossFrameBaselines});
 export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
   variables: {
     title: "Lo scontrino che non torna",
@@ -86,6 +87,7 @@ export function validateMissionScenario(scenario: MissionScenario): boolean {
   const actors = [scenario.presenter, scenario.miniBoss];
   if (actors.some(actor => !actor.atlas.trim() || actor.frameSize <= 0 || actor.baseline <= 0 || actor.baseline > actor.frameSize)) return false;
   if (scenario.presenter.atlas === scenario.miniBoss.atlas) return false;
+  if (scenario.miniBoss.frameBaselines?.some(b=>b<=0||b>scenario.miniBoss.frameSize)) return false;
   if (scenario.presenter.talkFrames[0] < 0 || scenario.presenter.talkFrames[1] < scenario.presenter.talkFrames[0] ||
       scenario.miniBoss.challengeFrame < 0 || scenario.miniBoss.victoryFrame < 0) return false;
   try {

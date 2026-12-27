@@ -21,7 +21,7 @@ const ROADMAP: readonly WorldDefinition[] = [
   { id: "centro-di-collaudo-di-materassi-e-divani", title: "Centro Di Collaudo Di Materassi E Divani", rooms: [] },
   { id: "centro-estetico-x-manichini", title: "Centro Estetico X Manichini", rooms: [] },
   { id: "centro-raccolta-rifiuti-con-oggetti-impossibili", title: "Centro Raccolta Rifiuti Con Oggetti Impossibili", rooms: [] },
-  { id: "clinica-per-la-riparazione-di-bambole", title: "Clinica Per La Riparazione Di Bambole", rooms: [] },
+  { id: "clinica-per-la-riparazione-di-bambole", title: "Clinica Per La Riparazione Di Bambole inquietanti", rooms: [] },
   { id: "coffee-shop-marijuana", title: "Coffee Shop Marijuana", rooms: [] },
   { id: "deposito-bagagli-di-una-stazione-ferroviaria", title: "Deposito Bagagli Di Una Stazione Ferroviaria", rooms: [] },
   { id: "deposito-di-giostre-e-autoscontri-smontati", title: "Deposito Di Giostre E Autoscontri Smontati", rooms: [] },

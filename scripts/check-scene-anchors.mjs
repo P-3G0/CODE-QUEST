@@ -16,8 +16,12 @@ try{
    for(let step=0;step<6;step++){
     if(step>0)await page.evaluate(()=>qa.move(1));
     const s=await page.evaluate(()=>qa.read());grounded(s);assert.equal(s.customer.visible,step===0);assert.equal(s.boss.visible,step===5);
-    if(step===5){assert.equal(s.boss.frame,0);assert.equal(s.boss.playing,false);}
-    if((topic==='testing'||topic==='variables')&&(step===0||step===5))await page.screenshot({path:`${out}/${device}-${topic}-${step}.png`});
+    if(step===5){assert.equal(s.boss.frame,0);assert.equal(s.boss.playing,false);
+      await page.evaluate(()=>qa.answer('loss'));assert.equal((await page.evaluate(()=>qa.read())).boss.frame,2);
+      await page.evaluate(()=>qa.encounter(true));const defeated=await page.evaluate(()=>qa.read());assert.equal(defeated.boss.frame,3);assert.equal(defeated.boss.playing,false);
+      if(topic==='decorators')assert.ok(Math.abs(defeated.boss.originY-296/320)<.0001);
+     }
+    if((['testing','variables','http-api','regex','async','decorators','objects','files'].includes(topic))&&(step===0||step===5))await page.screenshot({path:`${out}/${device}-${topic}-${step}.png`});
    }
   }
   await page.evaluate(()=>qa.open('variables',5));

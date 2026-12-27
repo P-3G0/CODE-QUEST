@@ -229,6 +229,10 @@ export class SupermarketScene extends Phaser.Scene {
     if(!this.director?.visible)return;
     const frame=bossPose(this.bossDone,this.challengeUntil,performance.now(),this.scenario.miniBoss.challengeFrame,this.scenario.miniBoss.victoryFrame);
     if(String(this.director.frame.name)!==String(frame))this.director.setFrame(frame);
+    // An ice cream prop can extend below the shoes in its defeat pose. Anchor
+    // the actual feet, not the lowest decorative pixel, so the boss never floats.
+    const actor=this.scenario.miniBoss;
+    this.director.setOrigin(.5,(actor.frameBaselines?.[frame]??actor.baseline)/actor.frameSize);
   }
 
   private setMaxUnlockedRoute(index: number): void {

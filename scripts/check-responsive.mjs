@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 
 const output = "responsive-artifacts";
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ headless:true, args:["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ headless:true, executablePath:process.env.CQ_CHROMIUM_PATH||undefined, args:["--enable-unsafe-swiftshader"] });
 const url = process.env.SMOKE_URL || "http://127.0.0.1:4173/";
 const rect = (el) => {const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
 async function visibleIn(loc, panel) {
@@ -133,6 +133,16 @@ try {
     await catalogue.selectOption("base-militare");
     assert.match(await page.locator(".world-planned").innerText(),/Base Militare/);
     assert.equal(await page.locator(".world-stage").count(),0);
+    await catalogue.selectOption("laboratorio-di-dentiere");
+    await page.getByRole("img",{name:"Nora · Odontotecnica",exact:true}).waitFor();
+    await page.getByRole("button",{name:"Mini-Boss",exact:true}).click();
+    await page.getByRole("img",{name:"Il Dentierone",exact:true}).waitFor();
+    assert.match(await page.locator(".game-heading h2").innerText(),/Laboratorio Di Dentiere/);
+    assert.match(await page.locator(".world-encounter").getAttribute("style"),/testing\/boss-v2.webp/);
+    await catalogue.selectOption("outlet-natale-estivo");
+    await page.getByRole("button",{name:"Mini-Boss",exact:true}).click();
+    await page.getByRole("img",{name:"Babbo Natale Meccanico",exact:true}).waitFor();
+    assert.equal(await page.locator(".world-encounter").count(),1);
     await catalogue.selectOption("supermarket");
     await page.locator(".world-stage img").waitFor();
     await page.screenshot({path:output+"/new-world-catalog.png"});

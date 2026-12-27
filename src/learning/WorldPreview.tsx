@@ -23,6 +23,12 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
   const placement=roomPlacement(world.id,step);
   const heroTop=100*(placement.floorY/SUPERMARKET_WORLD.height-SUPERMARKET_LAYOUT.playerHeight*heroBaseline(character,heroStage)/SUPERMARKET_SPRITES.nerd.frameSize);
   const heroUrl = import.meta.env.BASE_URL + "assets/characters/" + heroAtlasFile(character,heroStage);
+  // Preview actual encounter sprites even for locked missions; no progress is changed.
+  const scenario=Object.values(MISSION_SCENARIOS).find(m=>m.worldId===world.id);
+  const encounter=step===0?scenario?.presenter:step===5?scenario?.miniBoss:undefined;
+  const encounterHeight=step===5?SUPERMARKET_LAYOUT.directorHeight:SUPERMARKET_LAYOUT.customerHeight;
+  const encounterTop=encounter?100*(placement.floorY/SUPERMARKET_WORLD.height-encounterHeight*encounter.baseline/encounter.frameSize):0;
+  const encounterSize=world.id==="supermarket"?"200% 200%":"400% 100%";
   return (
     <main className="app-shell course-shell world-preview">
       <header className="course-top">
@@ -48,8 +54,10 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
           {url && failedUrl !== url ? <>
             <img key={url} className="world-background" src={url} alt={world.title + " — " + room.name} onError={() => setFailedUrl(url)} />
             <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")",backgroundSize:heroBackgroundSize(heroStage),left:`${placement.x/SUPERMARKET_WORLD.width*100}%`,top:`${heroTop}%` }} />
+            {encounter&&<span className="world-encounter" role="img" aria-label={encounter.name} style={{backgroundImage:`url(${import.meta.env.BASE_URL}assets/characters/${encounter.atlas})`,backgroundSize:encounterSize,left:`${placement.targetX/SUPERMARKET_WORLD.width*100}%`,top:`${encounterTop}%`,width:`${encounterHeight*SUPERMARKET_WORLD.height/SUPERMARKET_WORLD.width*100}%`}}/>}
           </> : <div className="game-overlay error">Fondale non disponibile</div>}
         </div>
+        {encounter&&<p className="world-encounter-name">{step===0?"Briefing":"Mini-Boss"} · {encounter.name}</p>}
         <div className="world-nav">{courseNodes.filter(n=>MISSION_SCENARIOS[n.topic].worldId===world.id&&n.unlocked).map(n=><button key={n.topic} className="mission-primary" onClick={()=>onPlayTopic?.(n.topic)}>Entra nella missione →</button>)}
           <button className="scene-back" disabled={step === 0} onClick={() => setStep(index => Math.max(0, index - 1))}>← Precedente</button>
           <button className="scene-back" disabled={step === WORLD_STEPS.length - 1 || !world.rooms[WORLD_STEPS[step + 1]?.roomIndex]} onClick={() => setStep(index => Math.min(WORLD_STEPS.length - 1, index + 1))}>Successiva →</button>

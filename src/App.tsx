@@ -146,7 +146,7 @@ export default function App() {
         <header className="mission-topbar">
           <div className="mission-title">
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
-            <h1>{world.id === "supermarket" ? "Il supermercato" : world.title}</h1>
+            <h1>{world.title}</h1>
             <div className="mission-stage" aria-live="polite">{sceneIndex}/{SUPERMARKET_ROUTE.length - 1} · {current.label} <span className="mission-xp">· {career.xp} XP</span></div>
           </div>
           <div className="mission-top-actions">
