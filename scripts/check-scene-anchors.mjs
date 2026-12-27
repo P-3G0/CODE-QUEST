@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+const url=process.env.SMOKE_URL||'http://127.0.0.1:4173/';
+const browser=await chromium.launch({headless:true,executablePath:process.env.CQ_CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']});
+const out='scene-anchor-artifacts';await mkdir(out,{recursive:true});
+function grounded(s){assert.ok(Math.abs(s.hero.y-s.placement.floorY)<.01);assert.ok(Math.abs(s.hero.x-s.placement.x)<.01);for(const n of [s.boss,s.customer]){assert.ok(Math.abs(n.y-s.placement.floorY)<.01);assert.ok(Math.abs(n.x-s.placement.targetX)<.01);}}
+try{
+ for(const [device,width,height] of [['desktop',1366,850],['mobile',390,720]]){
+  const page=await browser.newPage({viewport:{width,height},isMobile:device==='mobile',hasTouch:device==='mobile',deviceScaleFactor:1,reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(url+'scripts/scene-anchor-harness.html');await page.waitForFunction(()=>window.qa);
+  const topics=await page.evaluate(()=>qa.topics);assert.equal(topics.length,31);
+  for(const topic of topics){
+   await page.evaluate(topic=>qa.open(topic),topic);
+   for(let step=0;step<6;step++){
+    if(step>0)await page.evaluate(()=>qa.move(1));
+    const s=await page.evaluate(()=>qa.read());grounded(s);assert.equal(s.customer.visible,step===0);assert.equal(s.boss.visible,step===5);
+    if(step===5){assert.equal(s.boss.frame,0);assert.equal(s.boss.playing,false);}
+    if((topic==='testing'||topic==='variables')&&(step===0||step===5))await page.screenshot({path:`${out}/${device}-${topic}-${step}.png`});
+   }
+  }
+  await page.evaluate(()=>qa.open('variables',5));
+  await page.waitForTimeout(1400);assert.equal((await page.evaluate(()=>qa.read())).boss.frame,0);
+  await page.evaluate(()=>qa.answer('loss'));assert.equal((await page.evaluate(()=>qa.read())).boss.frame,2);
+  await page.waitForTimeout(1000);assert.equal((await page.evaluate(()=>qa.read())).boss.frame,0);
+  await page.evaluate(()=>qa.encounter(true));await page.waitForTimeout(1100);assert.equal((await page.evaluate(()=>qa.read())).boss.frame,3);
+  await page.evaluate(()=>qa.move(-1));assert.equal((await page.evaluate(()=>qa.read())).boss.visible,false);
+  await page.evaluate(()=>qa.move(1));assert.equal((await page.evaluate(()=>qa.read())).boss.frame,3);
+  await page.evaluate(()=>qa.open('variables',5));await page.evaluate(()=>qa.encounter(true));assert.equal((await page.evaluate(()=>qa.read())).boss.frame,3);
+  assert.deepEqual(errors,[]);await page.close();console.log(`PASS ${device}: 31 worlds, 186 steps, boss idle/challenge/defeated/re-entry with reduced motion`);
+ }
+ // Verify actual walking and reaction restoration with motion enabled, in both directions.
+ const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'no-preference'});
+ await page.goto(url+'scripts/scene-anchor-harness.html');await page.waitForFunction(()=>window.qa);
+ await page.evaluate(()=>qa.open('testing',0,'hacker',3));await page.evaluate(()=>qa.move(1));await page.evaluate(()=>qa.move(1));grounded(await page.evaluate(()=>qa.read()));await page.evaluate(()=>qa.move(-1));grounded(await page.evaluate(()=>qa.read()));
+ await page.evaluate(()=>qa.open('variables',5));await page.waitForTimeout(1500);assert.equal((await page.evaluate(()=>qa.read())).boss.frame,0);
+ await page.evaluate(()=>qa.answer('loss'));assert.equal((await page.evaluate(()=>qa.read())).boss.frame,2);await page.waitForTimeout(2500);let s=await page.evaluate(()=>qa.read());assert.equal(s.boss.frame,0);grounded(s);
+ await page.evaluate(()=>qa.encounter(true));await page.evaluate(()=>qa.answer('win'));await page.waitForTimeout(2500);s=await page.evaluate(()=>qa.read());assert.equal(s.boss.frame,3);grounded(s);
+ console.log('PASS normal animation: walking both directions, grounded reaction restoration, boss idle/loss/win');await page.close();
+ // Test the production React/Pyodide route rather than only synthetic scene events.
+ for(const [device,width,height] of [['desktop',1366,850],['mobile',390,720]]){
+  const ui=await browser.newPage({viewport:{width,height},isMobile:device==='mobile',hasTouch:device==='mobile',deviceScaleFactor:1,reducedMotion:'reduce'});
+  ui.setDefaultTimeout(45000);
+  await ui.addInitScript(()=>{
+   if(!localStorage.getItem('code-quest:variables-mission:v3')){
+    localStorage.setItem('code-quest:variables-mission:v3',JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,autonomousCodePassed:true,xp:80}));
+    localStorage.setItem('code-quest:supermarket:active-scene:v3','5');
+   }
+  });
+  await ui.goto(url);await ui.getByRole('button',{name:/^CONTINUA/}).click();
+  const editor=ui.getByRole('textbox',{name:'Codice Python per il mini-Boss'});
+  await editor.waitFor();const canvas=ui.locator('.game-host canvas');await canvas.waitFor();
+  await ui.waitForTimeout(1000);const idle=await canvas.screenshot();await ui.waitForTimeout(1400);assert.deepEqual(await canvas.screenshot(),idle,'Idle must stay still');
+  const wrong='prezzo1 = 2.50\nquantita1 = 3\nprezzo2 = 1.75\nquantita2 = 2\nparziale1 = prezzo1 * quantita1\nparziale2 = prezzo2 * quantita2\ntotale = parziale1 + parziale2\nprint(totale + 100)';
+  await editor.fill(wrong);await ui.getByRole('button',{name:'▶ Esegui mini-Boss',exact:true}).click();await ui.getByText('Il totale della spesa non è corretto.',{exact:false}).first().waitFor();
+  await ui.waitForTimeout(2500);assert.deepEqual(await canvas.screenshot(),idle,'Boss must return to the same idle');
+  await editor.fill(wrong.replace('print(totale + 100)','print(totale)'));await ui.getByRole('button',{name:'▶ Esegui mini-Boss',exact:true}).click();await ui.getByRole('heading',{name:'VITTORIA!',exact:true}).waitFor();
+  await ui.waitForTimeout(2500);const defeated=await canvas.screenshot();assert.notDeepEqual(defeated,idle,'Defeated pose must differ');await ui.waitForTimeout(1400);assert.deepEqual(await canvas.screenshot(),defeated,'Defeated pose must stay still');
+  await ui.screenshot({path:`${out}/${device}-supermarket-boss-victory.png`});
+  await ui.reload();await ui.getByRole('button',{name:/^CONTINUA/}).click();await ui.getByRole('heading',{name:'VITTORIA!',exact:true}).waitFor();await ui.waitForTimeout(1500);assert.deepEqual(await canvas.screenshot(),defeated,'Saved victory must restore defeated pose');
+  console.log(`PASS ${device}: real incorrect/correct Python boss code, stable idle/defeated frames and saved victory`);await ui.close();
+ }
+}finally{await browser.close()}

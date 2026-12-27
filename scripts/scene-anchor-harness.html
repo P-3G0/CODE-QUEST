@@ -1,0 +1,19 @@
+<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;background:#111}#game{width:100vw;height:100vh;overflow:hidden}</style><div id="game"></div><script type="module">
+import Phaser from "phaser";
+import {SupermarketScene} from "../src/game/SupermarketScene.ts";
+import {MISSION_SCENARIOS} from "../src/learning/missionContract.ts";
+import {roomPlacement} from "../src/game/roomPlacement.ts";
+const api={topics:Object.keys(MISSION_SCENARIOS),game:null};
+api.open=async(topic,step=0,character='nerd',stage=1)=>{
+ if(api.game){api.game.destroy(true);await new Promise(r=>setTimeout(r,60));}
+ const scene=new SupermarketScene(step,5,character,MISSION_SCENARIOS[topic],stage);
+ const game=new Phaser.Game({type:Phaser.CANVAS,parent:'game',width:1280,height:720,pixelArt:true,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[scene],input:{keyboard:false}});
+ api.game=game;api.scene=scene;api.topic=topic;api.step=step;
+ await new Promise((resolve,reject)=>{game.events.once('lesson-open',resolve);game.events.on('asset-error',key=>reject(Error(key)));setTimeout(()=>reject(Error('Scene not ready '+topic)),10000);});
+};
+api.read=()=>{const scene=api.scene;const snap=n=>{const s=scene.children.getByName(n);return {x:s.x,y:s.y,visible:s.visible,frame:Number(s.frame.name),originY:s.originY,playing:s.anims.isPlaying}};return {hero:snap('hero-player'),boss:snap('supermarket-director'),customer:snap('supermarket-customer'),placement:roomPlacement(MISSION_SCENARIOS[api.topic].worldId,api.step)};};
+api.move=async(direction)=>{const game=api.game;await new Promise((resolve,reject)=>{const on=(state)=>{if(!state){game.events.off('route-moving',on);resolve();}};game.events.on('route-moving',on);game.events.emit(direction===1?'route-advance':'route-previous');setTimeout(()=>reject(Error('Route timeout')),8000);});api.step+=direction;};
+api.encounter=(bossDone)=>api.game.events.emit('encounter-state',{briefingDone:true,bossDone});
+api.answer=outcome=>api.game.events.emit('answer-result',outcome);
+window.qa=api;
+</script></html>

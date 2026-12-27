@@ -1,3 +1,6 @@
+import { roomPlacement } from "../game/roomPlacement";
+import { heroBaseline } from "../game/actorBaselines";
+import { SUPERMARKET_LAYOUT, SUPERMARKET_WORLD, SUPERMARKET_SPRITES } from "../game/SupermarketEnvironment";
 import { heroAtlasFile, heroBackgroundSize, type EvolutionStage } from "../game/evolution";
 import type { CourseNode } from "./courseRoute";
 import { TOPIC_NAMES, type Topic } from "./conditions";
@@ -17,6 +20,8 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
   const ready = isWorldReady(world);
   const room = world.rooms[active.roomIndex];
   const url = worldRoomUrl(world, active.roomIndex, import.meta.env.BASE_URL);
+  const placement=roomPlacement(world.id,step);
+  const heroTop=100*(placement.floorY/SUPERMARKET_WORLD.height-SUPERMARKET_LAYOUT.playerHeight*heroBaseline(character,heroStage)/SUPERMARKET_SPRITES.nerd.frameSize);
   const heroUrl = import.meta.env.BASE_URL + "assets/characters/" + heroAtlasFile(character,heroStage);
   return (
     <main className="app-shell course-shell world-preview">
@@ -42,7 +47,7 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
         <div className="world-stage">
           {url && failedUrl !== url ? <>
             <img key={url} className="world-background" src={url} alt={world.title + " — " + room.name} onError={() => setFailedUrl(url)} />
-            <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")",backgroundSize:heroBackgroundSize(heroStage) }} />
+            <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")",backgroundSize:heroBackgroundSize(heroStage),left:`${placement.x/SUPERMARKET_WORLD.width*100}%`,top:`${heroTop}%` }} />
           </> : <div className="game-overlay error">Fondale non disponibile</div>}
         </div>
         <div className="world-nav">{courseNodes.filter(n=>MISSION_SCENARIOS[n.topic].worldId===world.id&&n.unlocked).map(n=><button key={n.topic} className="mission-primary" onClick={()=>onPlayTopic?.(n.topic)}>Entra nella missione →</button>)}

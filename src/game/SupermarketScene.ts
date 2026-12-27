@@ -1,3 +1,6 @@
+import { roomPlacement } from "./roomPlacement";
+import { heroBaseline, reactionBaseline } from "./actorBaselines";
+import { bossPose, BOSS_CHALLENGE_MS } from "./bossPose";
 import { reducedMotion } from "./navigation";
 import { heroAtlasFile, heroWalkFrames, EVOLUTION_COLORS, type EvolutionStage } from "./evolution";
 import Phaser from "phaser";
@@ -22,6 +25,7 @@ export class SupermarketScene extends Phaser.Scene {
   private director?: Phaser.GameObjects.Sprite;
   private customer?: Phaser.GameObjects.Sprite;
   private bossDone = false;
+  private challengeUntil = 0;
   private background?: Phaser.GameObjects.Image;
   private routeIndex: number;
   private maxUnlockedRoute: number;
@@ -54,7 +58,7 @@ export class SupermarketScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = SUPERMARKET_WORLD;
+    const { height } = SUPERMARKET_WORLD;
     if (!this.anims.exists("hero-walk")) {
       this.anims.create({
         key: "hero-walk",
@@ -65,24 +69,24 @@ export class SupermarketScene extends Phaser.Scene {
     }
 
     this.anims.create({key: "lucia-talk", frames: this.anims.generateFrameNumbers("customer", {start: this.scenario.presenter.talkFrames[0], end: this.scenario.presenter.talkFrames[1]}), frameRate: 4, repeat: -1, yoyo: true});
-    this.anims.create({key:"boss-challenge",frames:[0,1,2,1].map(frame=>({key:"director",frame})),frameRate:3,repeat:-1});
-    // The feet share a fixed baseline in every connected room.
-    this.player = this.add.sprite(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY, "hero", 0)
-      .setOrigin(0.5, SUPERMARKET_SPRITES.nerd.baseline / SUPERMARKET_SPRITES.nerd.frameSize)
+    // Each existing background has its own foreground contact line.
+    const placement=roomPlacement(this.scenario.worldId,this.routeIndex);
+    this.player = this.add.sprite(placement.x, placement.floorY, "hero", 0)
+      .setOrigin(0.5, heroBaseline(this.character,this.stage) / SUPERMARKET_SPRITES.nerd.frameSize)
       .setScale(height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize)
       .setDepth(600)
       .setName("hero-player");
 
     if(this.stage>1) this.rankBadge=this.add.text(this.player.x+44,this.player.y-150,"★",{fontFamily:"monospace",fontSize:"26px",color:EVOLUTION_COLORS[this.stage],stroke:"#39245a",strokeThickness:5}).setDepth(601).setOrigin(.5);
 
-    this.director = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "director", 0)
+    this.director = this.add.sprite(placement.targetX, placement.floorY, "director", 0)
       .setOrigin(0.5, this.scenario.miniBoss.baseline / this.scenario.miniBoss.frameSize)
       .setScale(height * SUPERMARKET_LAYOUT.directorHeight / this.scenario.miniBoss.frameSize)
       .setDepth(500)
       .setName("supermarket-director")
       .setVisible(false);
 
-    this.customer = this.add.sprite(width * SUPERMARKET_LAYOUT.targetX, height * SUPERMARKET_LAYOUT.floorY, "customer", 0)
+    this.customer = this.add.sprite(placement.targetX, placement.floorY, "customer", 0)
       .setOrigin(0.5, this.scenario.presenter.baseline / this.scenario.presenter.frameSize)
       .setScale(height * SUPERMARKET_LAYOUT.customerHeight / this.scenario.presenter.frameSize)
       .setDepth(500)
@@ -112,14 +116,18 @@ export class SupermarketScene extends Phaser.Scene {
   private clearReaction(): void {
     if (!this.reaction) return;
     this.reaction = undefined;
-    const { width, height } = SUPERMARKET_WORLD;
-    const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
-    this.player?.setTexture("hero",0).setPosition(width * SUPERMARKET_LAYOUT.playerX, height * SUPERMARKET_LAYOUT.floorY).setScale(scale).setAngle(0).setFlipX(false);
+    const { x, floorY }=roomPlacement(this.scenario.worldId,this.routeIndex);
+    const scale = SUPERMARKET_WORLD.height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
+    this.player?.setTexture("hero",0).setOrigin(.5,heroBaseline(this.character,this.stage)/SUPERMARKET_SPRITES.nerd.frameSize).setPosition(x,floorY).setScale(scale).setAngle(0).setFlipX(false);
   }
 
   private playReaction(outcome: ReactionOutcome): void {
     if (!this.player || this.isMoving) return;
     this.clearReaction();
+    if(outcome === "loss" && this.routeIndex === 5 && !this.bossDone){
+      this.challengeUntil=performance.now()+BOSS_CHALLENGE_MS;
+      this.updateBossPose();
+    }
     const config = reactionAt(this.character, outcome, this.reactionCounts[outcome]++);
     this.player.anims.stop();
     this.reaction = { config, outcome, startedAt: performance.now(), reduced: reducedMotion() };
@@ -154,13 +162,15 @@ export class SupermarketScene extends Phaser.Scene {
     }
     const active=this.reaction, player=this.player;
     if(player && this.rankBadge)this.rankBadge.setPosition(player.x+44,player.y-150);
+    this.updateBossPose();
     if(!active || !player) return;
     const elapsed = reactionElapsed(active.startedAt, performance.now());
     if(elapsed >= active.config.duration) { this.clearReaction(); return; }
     const pose=sampleReaction(active.config,elapsed,active.reduced);
-    const { width, height } = SUPERMARKET_WORLD;
-    const scale = height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
-    player.setPosition(width*SUPERMARKET_LAYOUT.playerX+pose.dx,height*SUPERMARKET_LAYOUT.floorY+pose.dy)
+    const { x, floorY }=roomPlacement(this.scenario.worldId,this.routeIndex);
+    const scale = SUPERMARKET_WORLD.height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
+    player.setOrigin(.5,reactionBaseline(this.character,active.outcome,active.config,pose.frame)/REACTION_FRAME_SIZE);
+    player.setPosition(x+pose.dx,floorY+pose.dy)
       .setScale(scale*pose.sx, scale*pose.sy).setAngle(pose.angle);
     if (String(player.frame.name) !== String(pose.frame)) player.setFrame(pose.frame);
   }
@@ -181,6 +191,12 @@ export class SupermarketScene extends Phaser.Scene {
     } else {
       this.background?.setVisible(false);
     }
+    const placement=roomPlacement(this.scenario.worldId,this.routeIndex);
+    this.player?.setY(placement.floorY);
+    if(!this.isMoving)this.player?.setX(placement.x);
+    this.customer?.setPosition(placement.targetX,placement.floorY);
+    this.director?.setPosition(placement.targetX,placement.floorY);
+    this.challengeUntil=0;
     this.updateDirector();
     this.game.events.emit("lesson-open", {
       stopId: stop.id,
@@ -191,6 +207,7 @@ export class SupermarketScene extends Phaser.Scene {
 
   private setEncounterState(state: { briefingDone: boolean; bossDone: boolean }): void {
     this.bossDone = state.bossDone;
+    if(this.bossDone)this.challengeUntil=0;
     this.updateDirector();
   }
 
@@ -203,11 +220,15 @@ export class SupermarketScene extends Phaser.Scene {
       if (visible && !reducedMotion()) { if (!this.customer.anims.isPlaying) this.customer.play("lucia-talk"); }
       else { this.customer.anims.stop(); this.customer.setFrame(0); }
     }
-    if (stop.id === "manager") {
-      this.director.setVisible(true);
-      if(this.bossDone||reducedMotion()){this.director.anims.stop();this.director.setFrame(this.bossDone?this.scenario.miniBoss.victoryFrame:this.scenario.miniBoss.challengeFrame);}
-      else if(!this.director.anims.isPlaying)this.director.play("boss-challenge");
-    } else {this.director.anims.stop();this.director.setVisible(false);}
+    this.director.setVisible(stop.id === "manager");
+    if(stop.id !== "manager") this.challengeUntil=0;
+    this.updateBossPose();
+  }
+
+  private updateBossPose(): void {
+    if(!this.director?.visible)return;
+    const frame=bossPose(this.bossDone,this.challengeUntil,performance.now(),this.scenario.miniBoss.challengeFrame,this.scenario.miniBoss.victoryFrame);
+    if(String(this.director.frame.name)!==String(frame))this.director.setFrame(frame);
   }
 
   private setMaxUnlockedRoute(index: number): void {
@@ -230,10 +251,11 @@ export class SupermarketScene extends Phaser.Scene {
     this.clearApproval();
     this.isMoving = true;
     this.game.events.emit("route-moving", true);
-    const travel = getRoomTravel(direction);
+    const nextPlacement=roomPlacement(this.scenario.worldId,target);
+    const travel = getRoomTravel(direction,player.x,nextPlacement.x);
     const finish = () => {
       player.anims.stop();
-      player.setFrame(0).setX(travel.anchor).setFlipX(false);
+      player.setFrame(0).setPosition(travel.anchor,nextPlacement.floorY).setFlipX(false);
       this.isMoving = false;
       this.game.events.emit("route-moving", false);
     };

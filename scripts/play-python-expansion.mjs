@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
 import {chromium} from "playwright";
-import {PYTHON_MODULES} from "../src/learning/pythonModules.ts";
+import {PYTHON_MODULES,ALL_TOPIC_ORDER} from "../src/learning/pythonModules.ts";
 const dir="responsive-artifacts";await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--enable-unsafe-swiftshader"]});
 for(const [width,height] of [[1366,850],[390,720]]){
@@ -20,10 +20,10 @@ for(const [width,height] of [[1366,850],[390,720]]){
   await page.goto(process.env.SMOKE_URL||"http://127.0.0.1:4173/");
   await page.getByRole("button",{name:/ESPLORA IL MONDO/}).click();
   const route=page.locator(".world-route-path");
-  assert.equal(await route.locator(".route-location").count(),15);
+  assert.equal(await route.locator(".route-location").count(),ALL_TOPIC_ORDER.length);
   assert.equal(await route.locator(".route-complete").count(),3);
   assert.equal(await route.locator(".route-open").count(),1);
-  assert.equal(await route.locator(".route-locked").count(),11);
+  assert.equal(await route.locator(".route-locked").count(),ALL_TOPIC_ORDER.length-4);
   await shot("map");
   await route.getByRole("button",{name:/4 · Input, output e tipi/}).click();
   await page.locator(".world-stage img").waitFor();
