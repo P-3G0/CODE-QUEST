@@ -28,7 +28,7 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
   const encounter=step===0?scenario?.presenter:step===5?scenario?.miniBoss:undefined;
   const encounterHeight=step===5?SUPERMARKET_LAYOUT.directorHeight:SUPERMARKET_LAYOUT.customerHeight;
   const encounterTop=encounter?100*(placement.floorY/SUPERMARKET_WORLD.height-encounterHeight*encounter.baseline/encounter.frameSize):0;
-  const encounterSize=world.id==="supermarket"?"200% 200%":"400% 100%";
+  const encounterSize=encounter?.atlas.endsWith(".png")?"200% 200%":"400% 100%";
   return (
     <main className="app-shell course-shell world-preview">
       <header className="course-top">

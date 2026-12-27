@@ -1,5 +1,4 @@
-import { ADVANCED_TOPIC_IDS,isAdvancedTopic } from "./advancedModules";
-import { ALL_EXTRA_TOPICS, EXTRA_TOPIC_IDS } from "./pythonModules";
+import { ALL_EXTRA_TOPICS } from "./pythonModules";
 import type { Topic } from "./conditions";
 import { PLAYABLE_WORLDS, WORLD_STEPS, worldRoomUrl } from "../game/worldCatalog";
 import { QUIZ_LENGTH, QUIZ_PASS } from "./missionLogic";
@@ -20,11 +19,10 @@ export type MissionScenario = {
 // Every playable topic must declare a concrete scenario, including both encounter
 // sprites. The scenario and visual route are separate from progress/save state.
 const customer = {name: "Lucia · Cliente", atlas: "customer/lucia_sprite_atlas.png", frameSize: 320, baseline: 312, talkFrames: [0, 3] as const};
-const director = {name: "Il Direttore", atlas: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312, challengeFrame: 2, victoryFrame: 3};
-// Preserve existing encounter art unless Christian approved a dedicated replacement.
-const actorArtTopic=(topic:Topic)=>isAdvancedTopic(topic)?EXTRA_TOPIC_IDS[ADVANCED_TOPIC_IDS.indexOf(topic)%EXTRA_TOPIC_IDS.length]:topic;
-const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:NPC_ART_REVISIONS[topic]?.presenter ?? "npc/"+actorArtTopic(topic)+"/presenter.webp"});
-const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:NPC_ART_REVISIONS[topic]?.boss ?? "npc/"+actorArtTopic(topic)+"/boss.webp",challenge,taunt:NPC_ART_REVISIONS[topic]?.taunt,frameBaselines:NPC_ART_REVISIONS[topic]?.bossFrameBaselines});
+const director = {name: "Il Direttore", frameSize: 320, baseline: 312, challengeFrame: 2, victoryFrame: 3};
+// A dedicated role is required for every mission; no modulo-based reuse.
+const presenterFor=(topic:Topic,name:string)=>({...customer,name,atlas:NPC_ART_REVISIONS[topic].presenter});
+const bossFor=(topic:Topic,name:string,challenge:string)=>({...director,name,atlas:NPC_ART_REVISIONS[topic].boss,challenge,taunt:NPC_ART_REVISIONS[topic].taunt,frameBaselines:NPC_ART_REVISIONS[topic].bossFrameBaselines});
 export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
   variables: {
     title: "Lo scontrino che non torna",
@@ -34,7 +32,7 @@ export const MISSION_SCENARIOS: Record<Topic, MissionScenario> = {
     objective: "Memorizzare prodotto, prezzo e quantità, eseguire calcoli e stampare il risultato.",
     guidedLab: "Calcolare prezzo per quantità osservando il codice e il risultato.",
     autonomousProblem: "Riparare il calcolo di una nuova spesa scrivendo il programma in autonomia.",
-    miniBoss: {...director, challenge: "Calcolare e sommare i subtotali di due prodotti su un nuovo scontrino."},
+    miniBoss: bossFor("variables", "Il Direttore", "Calcolare e sommare i subtotali di due prodotti su un nuovo scontrino."),
   },
   conditions: {
     title: "Il centro estetico dei manichini senza testa",

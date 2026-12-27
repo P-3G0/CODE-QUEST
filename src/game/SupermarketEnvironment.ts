@@ -15,7 +15,7 @@ export const SUPERMARKET_LAYOUT = {
 
 export const SUPERMARKET_SPRITES = {
   nerd: { file: "nerd/nerd_sprite_atlas_v3.png", frameSize: 320, baseline: 312 },
-  director: { file: "director/director_sprite_atlas.png", frameSize: 320, baseline: 312 },
+  director: { file: "npc/variables/boss-v3.webp", frameSize: 320, baseline: 312 },
   customer: { file: "customer/lucia_sprite_atlas.png", frameSize: 320, baseline: 312 }
 } as const;
 

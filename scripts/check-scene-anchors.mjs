@@ -11,6 +11,19 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(url+'scripts/scene-anchor-harness.html');await page.waitForFunction(()=>window.qa);
   const topics=await page.evaluate(()=>qa.topics);assert.equal(topics.length,31);
+  // Check decoded idle-frame pixels as well as file paths, so renaming a reused
+  // sprite cannot bypass the unique character regression.
+  const unique=await page.evaluate(async()=>{
+   const {MISSION_SCENARIOS}=await import('/src/learning/missionContract.ts');
+   const actors=Object.values(MISSION_SCENARIOS).flatMap(s=>[s.presenter,s.miniBoss]);
+   const paths=new Set(),hashes=new Set(),idleHashes=new Set();
+   const hex=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+   for(const a of actors){
+    paths.add(a.atlas);const response=await fetch('/assets/characters/'+a.atlas);if(!response.ok)throw Error('Missing '+a.atlas);const data=await response.arrayBuffer();hashes.add(await hex(data));
+    const im=await createImageBitmap(new Blob([data]));if(im.width*im.height!==4*a.frameSize*a.frameSize)throw Error('Invalid atlas '+a.atlas);
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=a.frameSize;const c=canvas.getContext('2d');c.drawImage(im,0,0,a.frameSize,a.frameSize,0,0,a.frameSize,a.frameSize);idleHashes.add(await hex(c.getImageData(0,0,a.frameSize,a.frameSize).data));im.close();
+   }return [actors.length,paths.size,hashes.size,idleHashes.size];
+  });assert.deepEqual(unique,[62,62,62,62]);console.log(`PASS ${device}: 62 unique character files and decoded idle poses`);
   for(const topic of topics){
    await page.evaluate(topic=>qa.open(topic),topic);
    for(let step=0;step<6;step++){
