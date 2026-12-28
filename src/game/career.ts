@@ -11,7 +11,7 @@ export type TrophyId=Topic|"supermarket"|"python-final"|`exam-${TierExamId}`|`lo
 export const TROPHIES:Record<TrophyId,{symbol:string;name:string;description:string}> = {
  variables:{symbol:"VAR",name:"Chip delle variabili",description:"Conserva i dati e calcola i totali"},
  conditions:{symbol:"IF",name:"Chiave delle condizioni",description:"Sblocca le decisioni e le regole"},
- supermarket:{symbol:"★",name:"Medaglia di Lord Python",description:"Boss finale del corso Python sconfitto"},
+ supermarket:{symbol:"★",name:"Medaglia del Terminale Centrale",description:"Lord Python · Boss finale del corso sconfitto"},
  "python-final":{symbol:"PY",name:"Sigillo del Maestro Python",description:"Esame conclusivo: teoria e prova pratica superate"},
  "exam-intermediate":{symbol:"M",name:"Medaglia Modalità provvisoria",description:"Esame intermedio superato"},
  "exam-advanced":{symbol:"OC",name:"Medaglia Overclock",description:"Esame avanzato superato"},
