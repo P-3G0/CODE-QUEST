@@ -52,17 +52,18 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
   const [confirmed, setConfirmed] = useState(initialDraft?.confirmed??false);
   const [mediumScore, setMediumScore] = useState<number | null>(initialDraft?.mediumScore??null);
   const [regressing, setRegressing] = useState(initialDraft?.regressing??false);
+  const [failedBasic,setFailedBasic]=useState(false);
   const questions = PLACEMENT_QUESTIONS[tier];
   const index = answers.length;
   const question = questions[index];
 
   useEffect(()=>{
-    if(testing)try{localStorage.setItem(draftKey(characterId),JSON.stringify({tier,answers,selected,confirmed,mediumScore,regressing}));}catch{/* storage unavailable */}
-  },[testing,characterId,tier,answers,selected,confirmed,mediumScore,regressing]);
+    if(testing&&!failedBasic)try{localStorage.setItem(draftKey(characterId),JSON.stringify({tier,answers,selected,confirmed,mediumScore,regressing}));}catch{/* storage unavailable */}
+  },[testing,characterId,tier,answers,selected,confirmed,mediumScore,regressing,failedBasic]);
   function start() {
     onPlacementChanged?.("placement");
     setReaction(null); reactionCounts.current = {win: 0, loss: 0}; answered.current = false;
-    setTesting(true); setTier("medium"); setAnswers([]); setSelected(null); setConfirmed(false); setMediumScore(null); setRegressing(false);
+    setTesting(true); setTier("medium"); setAnswers([]); setSelected(null); setConfirmed(false); setMediumScore(null); setRegressing(false); setFailedBasic(false);
   }
   function chooseAnswer(i: number) {
     if (confirmed || answered.current || !question) return;
@@ -78,11 +79,17 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     if (updated.length < questions.length) { setAnswers(updated); return; }
     const score = placementScore(tier, updated);
     if (tier === "medium" && score < PLACEMENT_PASS) {
+      setReaction({outcome:"loss", count:reactionCounts.current.loss++});
       setMediumScore(score); setRegressing(true); return;
     }
     const assessed = placementResult(tier === "medium" ? score : mediumScore!, tier === "basic" ? score : null);
     if (!assessed) return;
-    setResult(assessed); setTesting(false);onPlacementChanged?.("courses");
+    setResult(assessed);
+    if(tier==="basic"&&score<PLACEMENT_PASS){
+      setReaction({outcome:"loss",count:reactionCounts.current.loss++});
+      setFailedBasic(true);
+    }else setTesting(false);
+    onPlacementChanged?.("courses");
     try{localStorage.removeItem(draftKey(characterId));}catch{/* storage unavailable */}
     try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(assessed)); } catch { /* storage unavailable */ }
   }
@@ -97,10 +104,14 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         <div className="placement-layout">
         <PlacementCharacter key={characterId} stage={career.evolution} character={characterId} reaction={reaction} />
         <div className="mission-content placement-activity" role="region" aria-label="Domande del test" tabIndex={0}>
-        {regressing ? <>
+        {failedBasic ? <>
+          <div className="quiz-status is-incorrect" role="status"><strong>TEST NON SUPERATO · {result?.basicScore}/10</strong></div>
+          <p>La soglia è 9/10. Inizia dalle lezioni di base e riprova quando ti senti pronto. Il risultato è registrato.</p>
+          <button className="mission-primary" onClick={()=>{setFailedBasic(false);setReaction(null);setTesting(false);}}>Torna al menu corsi</button>
+        </> : regressing ? <>
           <h3>{mediumScore}/10 · Valutiamo le basi</h3>
           <p>La soglia per Modalità provvisoria è 9/10. Passiamo a 10 domande di base per individuare il punto di partenza più adatto. Non perdi alcun progresso.</p>
-          <button className="mission-primary" onClick={() => { setTier("basic"); setAnswers([]); setRegressing(false); }}>Continua con Spegni e riavvia</button>
+          <button className="mission-primary" onClick={() => { setTier("basic"); setAnswers([]); setRegressing(false); setReaction(null); }}>Continua con Spegni e riavvia</button>
         </> : <>
           <QuizInteraction question={question.question} code={question.code} options={question.options}
             correctIndex={question.correct} selectedIndex={confirmed ? selected : null} explanation={question.explanation}
@@ -163,3 +174,4 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     </main>
   );
 }
+

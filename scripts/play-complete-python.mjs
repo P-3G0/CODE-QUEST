@@ -38,6 +38,18 @@ try{
   assert.equal(await page.locator(".game-host").getAttribute("data-world"),m.world);
   await click("Ho capito, iniziamo");await click("Vai alla lezione");await stage("1/5");
   await click("Ho imparato la lezione");await click("Vai alla verifica");await stage("2/5");
+  if(index===0){
+   // A correct last answer must still trigger a loss at the failed overall score.
+   for(const [i,q] of m.questions.entries()){
+    await page.locator(".quiz-option").nth(i<3?(q.correctIndex+1)%4:q.correctIndex).click();
+    await page.locator(".quiz-next").click();
+   }
+   await page.getByText("VERIFICA NON SUPERATA · 17/20",{exact:true}).waitFor();
+   await page.locator('.game-host canvas[data-reaction="loss"]').waitFor();
+   await shot("failed-quiz");
+   await click("Ripeti con 20 esercizi differenti");
+   m.questions=await page.evaluate(async()=>{const {questionsForTopic}=await import("/src/learning/questionBank.ts");return questionsForTopic("variables",0,1);});
+  }
   for(const q of m.questions){
    await page.locator(".quiz-option").nth(q.correctIndex).click();
    await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
@@ -80,6 +92,8 @@ try{
   }
   if(attempt===0){
    await page.getByText("TEORIA DA RIPETERE · 26/30",{exact:true}).waitFor();
+   await page.locator('.failure-character canvas[data-reaction="loss"]').waitFor();
+   await shot("failed-theory");
    assert.equal(await page.getByRole("textbox",{name:"Codice per l’esame finale"}).count(),0);
    await click("Consulta correzioni e spiegazioni");
    assert.equal(await page.locator(".exam-review .teaching-block").count(),30);
@@ -91,6 +105,8 @@ try{
  // Deliberately fail code once, then submit actual solution against ten CSV cases.
  await finalEditor.fill("print('ERRATO')");await click("▶ Verifica esame finale");
  await page.getByRole("alert").filter({hasText:"Controlla il codice"}).waitFor();
+ await page.locator('.failure-character canvas[data-reaction="loss"]').waitFor();
+ await shot("failed-practice");
  assert.equal(await page.evaluate(()=>localStorage.getItem("code-quest:python-final:v1:nerd")),null);
  const solution=await page.evaluate(async()=>{const {finalPractice}=await import("/src/learning/finalExamLogic.ts");return finalPractice(1).solution;});
  await finalEditor.fill(solution);await click("▶ Verifica esame finale");
@@ -163,3 +179,4 @@ try{
  console.log("PASS COMPLETE PYTHON",mobile?"mobile":"desktop","31/31 missions, five exams, real practical code, cumulative rewards and saved certificates.");
 }catch(error){await shot("failure").catch(()=>{});console.error("Page errors:",errors);throw error;}
 finally{await browser.close();}
+

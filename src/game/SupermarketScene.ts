@@ -116,6 +116,7 @@ export class SupermarketScene extends Phaser.Scene {
   private clearReaction(): void {
     if (!this.reaction) return;
     this.reaction = undefined;
+    delete this.game.canvas.dataset.reaction;
     const { x, floorY }=roomPlacement(this.scenario.worldId,this.routeIndex);
     const scale = SUPERMARKET_WORLD.height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
     this.player?.setTexture("hero",0).setOrigin(.5,heroBaseline(this.character,this.stage)/SUPERMARKET_SPRITES.nerd.frameSize).setPosition(x,floorY).setScale(scale).setAngle(0).setFlipX(false);
@@ -131,6 +132,7 @@ export class SupermarketScene extends Phaser.Scene {
     const config = reactionAt(this.character, outcome, this.reactionCounts[outcome]++);
     this.player.anims.stop();
     this.reaction = { config, outcome, startedAt: performance.now(), reduced: reducedMotion() };
+    this.game.canvas.dataset.reaction=outcome;
     this.player.setTexture(reactionTexture(outcome), sampleReaction(config,0,this.reaction.reduced).frame);
     this.update(0,0);
   }
@@ -293,3 +295,4 @@ export class SupermarketScene extends Phaser.Scene {
     });
   }
 }
+

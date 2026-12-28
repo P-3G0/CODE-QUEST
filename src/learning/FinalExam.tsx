@@ -1,6 +1,7 @@
 import { TIER_NAMES,TIER_LENGTH,TIER_PASS,TIER_XP,type TierExamId } from "./tierExamRules";
 import { readTierCertificate,readTierDraft,saveTierDraft,saveTierCertificate,tierQuestions,tierPractice } from "./tierExamLogic";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { EvolutionStage } from "../game/evolution";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import { TOPIC_NAMES } from "./conditions";
 import { EXTRA_TOPIC_IDS } from "./pythonModules";
@@ -9,9 +10,10 @@ import { ExtraExercise } from "./ExtraMissionContent";
 import { ExerciseError, ExplanationText, QuestionText } from "./TeachingContent";
 import { Trophy } from "./CareerCard";
 import PlacementCharacter from "./PlacementCharacter";
+import FailureReaction from "./FailureReaction";
 import { EXAM_LENGTH, EXAM_PASS, EXAM_XP, examQuestions, examScore, finalPractice, emptyExamDraft, readExamDraft, saveExamDraft, readExamCertificate, saveExamCertificate } from "./finalExamLogic";
 
-export default function FinalExam({character,onBack,onVictory,tier}:{character:CharacterId;onBack:()=>void;onVictory:()=>void;tier?:TierExamId}){
+export default function FinalExam({character,onBack,onVictory,tier,stage=1}:{character:CharacterId;onBack:()=>void;onVictory:()=>void;tier?:TierExamId;stage?:EvolutionStage}){
  const length=tier?TIER_LENGTH(tier):EXAM_LENGTH,pass=tier?TIER_PASS(tier):EXAM_PASS,xp=tier?TIER_XP(tier):EXAM_XP;
  const [draft,setDraft]=useState(()=>tier?readTierDraft(character,tier):readExamDraft(character));
  const [certificate,setCertificate]=useState(()=>tier?readTierCertificate(character,tier):readExamCertificate(character));
@@ -20,9 +22,12 @@ export default function FinalExam({character,onBack,onVictory,tier}:{character:C
  const [error,setError]=useState("");
  const [output,setOutput]=useState("");
  const [running,setRunning]=useState(false);
+ const [practiceLoss,setPracticeLoss]=useState(0);
+ const [showPracticeLoss,setShowPracticeLoss]=useState(false);
  const [storageFailed,setStorageFailed]=useState(false);
  const worker=useRef<Worker|null>(null),timer=useRef<number|undefined>(undefined),busy=useRef(false);
  const lastAnswer=useRef(-1),questionRef=useRef<HTMLHeadingElement>(null);
+ const resultRef=useRef<HTMLDivElement>(null),practiceFailureRef=useRef<HTMLDivElement>(null);
  const questions=useMemo(()=>tier?tierQuestions(tier,draft.attempt):examQuestions(draft.attempt),[draft.attempt,tier]);
  const practice=useMemo(()=>tier?tierPractice(tier,draft.attempt):finalPractice(draft.attempt),[draft.attempt,tier]);
  const score=examScore(draft.answers,questions);
@@ -32,27 +37,29 @@ export default function FinalExam({character,onBack,onVictory,tier}:{character:C
  useEffect(()=>{setStorageFailed(!(tier?saveTierDraft(character,tier,draft):saveExamDraft(character,draft)));},[character,draft,tier]);
  useEffect(()=>()=>{worker.current?.terminate();window.clearTimeout(timer.current);},[]);
  useEffect(()=>{if(started&&!theoryDone)questionRef.current?.focus({preventScroll:true});},[started,theoryDone,draft.answers.length]);
+ useEffect(()=>{if(started&&theoryDone&&!theoryPassed&&!certificate)resultRef.current?.scrollIntoView({block:"start",behavior:"auto"});},[started,theoryDone,theoryPassed,certificate]);
+ useEffect(()=>{if(showPracticeLoss&&error&&!running)practiceFailureRef.current?.scrollIntoView({block:"start",behavior:"auto"});},[practiceLoss,showPracticeLoss,error,running]);
  function answer(i:number){
   const index=draft.answers.length;
   if(theoryDone||lastAnswer.current===index||i<0||i>3)return;
   lastAnswer.current=index;
   setDraft(d=>({...d,answers:[...d.answers,i]}));
  }
- function retry(){lastAnswer.current=-1;setDraft(emptyExamDraft(draft.attempt+1));setReview(false);setError("");setOutput("");setStarted(true);}
+ function retry(){lastAnswer.current=-1;setDraft(emptyExamDraft(draft.attempt+1));setReview(false);setError("");setOutput("");setPracticeLoss(0);setShowPracticeLoss(false);setStarted(true);}
  function run(){
   if(!theoryPassed||busy.current||certificate)return;
-  busy.current=true;setRunning(true);setError("");setOutput("");
+  busy.current=true;setRunning(true);setError("");setOutput("");setShowPracticeLoss(false);
   const w=new Worker(new URL("./python.worker.ts",import.meta.url),{type:"module"});worker.current=w;
   const finish=()=>{window.clearTimeout(timer.current);w.terminate();worker.current=null;busy.current=false;setRunning(false);};
   const fail=(message:string)=>{finish();setError(message);};
   timer.current=window.setTimeout(()=>fail("Caricamento del motore Python scaduto."),30000);
   w.onmessage=(event:MessageEvent<{ready:true}|{ok:true;output:string}|{ok:false;error:string}>)=>{
    const data=event.data;
-   if("ready" in data){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>fail("Tempo di esecuzione superato. Controlla i cicli."),10000);return;}
+   if("ready" in data){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{setShowPracticeLoss(true);setPracticeLoss(n=>n+1);fail("Tempo di esecuzione superato. Controlla i cicli.");},10000);return;}
    finish();
-   if(!data.ok){setError(data.error);return;}
+   if(!data.ok){setShowPracticeLoss(true);setPracticeLoss(n=>n+1);setError(data.error);return;}
    setOutput(data.output);
-   if(!matchesPractice(data.output,practice)){setError(tier?"Non tutti i casi producono il risultato richiesto. Rileggi obiettivo e formato del risultato.":"Non tutti i dieci casi producono il risultato richiesto.\n- Controlla i valori negativi e i testi non numerici.\n- Verifica il file vuoto e le parità tra reparti.\n- Stampa una riga di quattro campi per ogni caso.");return;}
+   if(!matchesPractice(data.output,practice)){setShowPracticeLoss(true);setPracticeLoss(n=>n+1);setError(tier?"Non tutti i casi producono il risultato richiesto. Rileggi obiettivo e formato del risultato.":"Non tutti i dieci casi producono il risultato richiesto.\n- Controlla i valori negativi e i testi non numerici.\n- Verifica il file vuoto e le parità tra reparti.\n- Stampa una riga di quattro campi per ogni caso.");return;}
    const saved=tier?saveTierCertificate(character,tier,score):saveExamCertificate(character,score);
    if(!saved){setError("Esame superato ma il salvataggio non è disponibile. Riprova dopo aver ripristinato la memoria locale.");return;}
    setCertificate(saved);onVictory();
@@ -77,12 +84,14 @@ export default function FinalExam({character,onBack,onVictory,tier}:{character:C
    <div className="quiz-options">{q.options.map((option,i)=><button type="button" className="quiz-option" key={i} onClick={()=>answer(i)}><span className="quiz-option-letter">{String.fromCharCode(65+i)}</span><span>{option}</span></button>)}</div>
    <p className="runtime-note">La risposta viene registrata al tocco. Vedrai la correzione a fine test.</p>
   </div></section>:<section className="mission-card" aria-label="Risultato esame e prova pratica"><div className="mission-content">
-   <div className={"quiz-status "+(theoryPassed?"is-correct":"is-incorrect")} role="status"><strong>{theoryPassed?"TEORIA SUPERATA":"TEORIA DA RIPETERE"} · {score}/{length}</strong></div>
+   <div ref={resultRef} className={"quiz-status "+(theoryPassed?"is-correct":"is-incorrect")} role="status"><strong>{theoryPassed?"TEORIA SUPERATA":"TEORIA DA RIPETERE"} · {score}/{length}</strong></div>
+   {!theoryPassed&&<FailureReaction character={character} stage={stage} count={draft.attempt}/>}
    <p>{theoryPassed?"Ora dimostra la competenza pratica. La teoria è salvata.":"Servono almeno "+pass+" risposte corrette. Rileggi le spiegazioni e riprova."}</p>
    <button className="scene-back" onClick={()=>setReview(v=>!v)}>{review?"Nascondi correzioni":"Consulta correzioni e spiegazioni"}</button>
    {review&&<div className="exam-review">{questions.map((item,i)=><section className="teaching-block" key={i}><p className="eyebrow">{i+1} · {TOPIC_NAMES[item.topic]}</p><h4>{item.question}</h4>{item.code&&<pre className="lesson-code">{item.code}</pre>}<p className={draft.answers[i]===item.correctIndex?"exam-correct":"exam-incorrect"}>{draft.answers[i]===item.correctIndex?"✓ Corretta":"✗ La tua risposta: "+item.options[draft.answers[i]]}</p><strong>Risposta corretta: {item.options[item.correctIndex]}</strong><ExplanationText text={item.explanation}/></section>)}</div>}
-   {theoryPassed?<><ExtraExercise exercise={practice}/><textarea className="python-editor" value={draft.code} onChange={e=>setDraft(d=>({...d,code:e.target.value}))} disabled={running} spellCheck={false} aria-label="Codice per l’esame finale" placeholder="# Scrivi il programma da zero"/><button className="mission-primary" onClick={run} disabled={running}>{running?"Verifica del codice…":"▶ Verifica esame finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{error&&<ExerciseError message={error}/>}</>:<button className="mission-primary" onClick={retry}>Riprova l'esame con nuove domande →</button>}
+   {theoryPassed?<><ExtraExercise exercise={practice}/><textarea className="python-editor" value={draft.code} onChange={e=>setDraft(d=>({...d,code:e.target.value}))} disabled={running} spellCheck={false} aria-label="Codice per l’esame finale" placeholder="# Scrivi il programma da zero"/><button className="mission-primary" onClick={run} disabled={running}>{running?"Verifica del codice…":"▶ Verifica esame finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{error&&<>{showPracticeLoss&&<div ref={practiceFailureRef}><FailureReaction character={character} stage={stage} count={practiceLoss-1}/></div>}<ExerciseError message={error}/></>}</>:<button className="mission-primary" onClick={retry}>Riprova l'esame con nuove domande →</button>}
   </div></section>}
  </main>;
 }
+
 

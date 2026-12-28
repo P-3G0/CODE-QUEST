@@ -7,6 +7,7 @@ import { LEVEL_BOSS_XP, saveLevelBoss } from "../game/career";
 import { conditionCaseProgram, matchesCaseOutput } from "./conditions";
 import { levelBossCases, levelBossStructure } from "./levelBossLogic";
 import PlacementCharacter from "./PlacementCharacter";
+import FailureReaction from "./FailureReaction";
 import { Trophy } from "./CareerCard";
 import "./worldPreview.css";
 
@@ -14,25 +15,29 @@ export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1
  const [code,setCode]=useState(()=>{try{return localStorage.getItem("code-quest:level-boss:draft:"+character)??"";}catch{return "";}});
  const [running,setRunning]=useState(false),[error,setError]=useState(""),[output,setOutput]=useState("");
  const rewardRef=useRef<HTMLDivElement>(null);
+ const failureRef=useRef<HTMLDivElement>(null);
+ const [lossCount,setLossCount]=useState(0),[showLoss,setShowLoss]=useState(false);
+ const markLoss=()=>{setLossCount(n=>n+1);setShowLoss(true);};
+ useEffect(()=>{if(showLoss&&error&&!running)failureRef.current?.scrollIntoView({block:"start",behavior:"auto"});},[lossCount,showLoss,error,running]);
  const reaction=useMemo(()=>({outcome:"win" as const,count:0}),[]);
  useEffect(()=>{if(won)rewardRef.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},[won]);
  const worker=useRef<Worker|null>(null),timer=useRef<number|undefined>(undefined),busy=useRef(false);
  useEffect(()=>()=>{worker.current?.terminate();window.clearTimeout(timer.current);},[]);
  const run=()=>{
   if(busy.current||won)return;
-  if(!levelBossStructure(code)){setError("Mancano alcune istruzioni richieste.\n- Usa la moltiplicazione.\n- Usa if ed else.\n- Combina le condizioni con and.\n- Stampa con print().");return;}
-  busy.current=true;setRunning(true);setError("");setOutput("");
+  if(!levelBossStructure(code)){markLoss();setError("Mancano alcune istruzioni richieste.\n- Usa la moltiplicazione.\n- Usa if ed else.\n- Combina le condizioni con and.\n- Stampa con print().");return;}
+  busy.current=true;setRunning(true);setError("");setOutput("");setShowLoss(false);
   const w=new Worker(new URL("./python.worker.ts",import.meta.url),{type:"module"});worker.current=w;
   const finish=()=>{window.clearTimeout(timer.current);w.terminate();worker.current=null;busy.current=false;setRunning(false);};
   const fail=(message:string)=>{finish();setError(message);};
   timer.current=window.setTimeout(()=>fail("Caricamento del motore Python scaduto."),30000);
   w.onmessage=(event:MessageEvent<{ready:true}|{ok:true;output:string}|{ok:false;error:string}>)=>{
    const data=event.data;
-   if("ready" in data){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>fail("Tempo di esecuzione superato."),10000);return;}
+   if("ready" in data){window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{markLoss();fail("Tempo di esecuzione superato.");},10000);return;}
    finish();
-   if(!data.ok){setError(data.error);return;}
+   if(!data.ok){markLoss();setError(data.error);return;}
    setOutput(data.output);
-   if(!matchesCaseOutput(data.output,levelBossCases)){setError("Una o più delle otto prove non sono corrette.\n- Controlla quantità non valide e prezzo zero.\n- Verifica la soglia inclusiva.\n- Controlla l'uso della tessera.");return;}
+   if(!matchesCaseOutput(data.output,levelBossCases)){markLoss();setError("Una o più delle otto prove non sono corrette.\n- Controlla quantità non valide e prezzo zero.\n- Verifica la soglia inclusiva.\n- Controlla l'uso della tessera.");return;}
    if(!saveLevelBoss(character)){setError("Vittoria non salvata: memoria locale non disponibile. Riprova.");return;}
    onVictory();
   };
@@ -48,7 +53,8 @@ export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1
   <section className="mission-card"><div className="mission-content">{won?<><div ref={rewardRef} className="victory-banner" role="status"><p className="eyebrow">LIVELLO 1 COMPLETATO</p><h2>BOSS SCONFITTO!</h2><div className="victory-character"><PlacementCharacter character={character} stage={stage} reaction={reaction}/></div><Trophy id="supermarket"/><strong className="career-xp">+{LEVEL_BOSS_XP} XP · Livello 2 sbloccato</strong><p>Hai ottenuto la medaglia e il nuovo distintivo del personaggio.</p></div><button className="mission-primary" onClick={onNext}>Entra nel vivaio di piante finte →</button></>:<>
    <FinalBossExercise/>
    <textarea className="python-editor" value={code} disabled={running} onChange={e=>{setCode(e.target.value);try{localStorage.setItem("code-quest:level-boss:draft:"+character,e.target.value);}catch{/* no storage */}}} aria-label="Codice per il Boss finale" spellCheck={false} placeholder="# Scrivi il programma da zero"/>
-   <button className="mission-primary" disabled={running} onClick={run}>{running?"Verifica del Boss…":"▶ Affronta il Boss finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{error&&<ExerciseError message={error}/>}
+   <button className="mission-primary" disabled={running} onClick={run}>{running?"Verifica del Boss…":"▶ Affronta il Boss finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{error&&<>{showLoss&&<div ref={failureRef}><FailureReaction character={character} count={lossCount-1} stage={stage}/></div>}<ExerciseError message={error}/></>}
   </>}</div></section>
  </main>;
 }
+

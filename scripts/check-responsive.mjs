@@ -80,6 +80,25 @@ try {
       await assessment.evaluate(el=>{el.scrollTop=el.scrollHeight;});
       await visibleIn(page.getByRole("button",{name:"Prossima domanda"}),assessment);
       await page.screenshot({path:output+"/"+width+"-placement.png"});
+      // Finish with a correct last answer but an insufficient overall score.
+      const placement=await page.evaluate(async()=>{const {PLACEMENT_QUESTIONS}=await import("/src/learning/placement.ts");return PLACEMENT_QUESTIONS;});
+      await page.locator(".quiz-next").click();
+      for(const [i,q] of placement.medium.entries()){
+        if(i===0)continue;
+        await page.locator(".quiz-option").nth(i<=3?(q.correct+1)%3:q.correct).click();
+        await page.locator(".quiz-next").click();
+      }
+      await page.getByRole("heading",{name:"7/10 · Valutiamo le basi"}).waitFor();
+      await page.locator('.placement-character canvas[data-reaction="loss"]').waitFor();
+      await page.getByRole("button",{name:"Continua con Spegni e riavvia"}).click();
+      for(const [i,q] of placement.basic.entries()){
+        await page.locator(".quiz-option").nth(i<2?(q.correct+1)%3:q.correct).click();
+        await page.locator(".quiz-next").click();
+      }
+      await page.getByText("TEST NON SUPERATO · 8/10",{exact:true}).waitFor();
+      await page.locator('.placement-character canvas[data-reaction="loss"]').waitFor();
+      await page.screenshot({path:output+"/"+width+"-placement-defeat.png"});
+      await page.getByRole("button",{name:"Torna al menu corsi",exact:true}).click();
       console.log("PASS responsive placement "+width+"×"+height);
     } catch(error) {
       await page.screenshot({path:output+"/"+width+"-failure.png"}).catch(()=>{});
@@ -156,3 +175,4 @@ try {
 
 // The unassigned scene pack must remain preview-only and keep all 32 actors distinct.
 await import("./check-future-worlds.mjs");
+

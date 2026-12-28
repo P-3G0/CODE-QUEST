@@ -278,6 +278,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
         setProgress((current) => ({
           ...current, exercisePassed: true, quizScore: score, xp: Math.max(current.xp, 50)
         }));
+      } else {
+        // The last answer's reaction is not the final result of the whole test.
+        onAnswerResult?.("loss");
       }
       return;
     }
@@ -463,7 +466,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
                 </details>}
                 onAnswer={submitAnswer} onNext={continueQuiz} nextLabel={quizIndex === questions.length - 1 ? "Vedi risultato" : "Prossimo esercizio"} />
             </> : <>
-              <h3>{quizScore}/{QUIZ_LENGTH} risposte corrette</h3>
+              <div className="quiz-status is-incorrect" role="status"><strong>VERIFICA NON SUPERATA · {quizScore}/{QUIZ_LENGTH}</strong></div>
               <p>{quizScore >= QUIZ_PASS ? "Verifica superata! Hai dimostrato di aver compreso la lezione." : "Non hai ancora raggiunto 18/20. Ripassa i punti indicati e riprova con un set differente. Non perdi XP o progressi."}</p>
               <button className="mission-primary" onClick={quizScore >= QUIZ_PASS ? onAdvance : retryQuiz}>
                 {quizScore >= QUIZ_PASS ? "Vai al laboratorio" : "Ripeti con 20 esercizi differenti"}
@@ -533,3 +536,4 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     </section>
   );
 }
+

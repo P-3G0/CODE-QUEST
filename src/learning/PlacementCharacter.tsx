@@ -81,7 +81,8 @@ export default function PlacementCharacter({ character, reaction,stage=1 }: { ch
   }, [character, reaction,stage]);
 
   return <aside className="placement-character" aria-label={"Personaggio: " + CHARACTERS[character].name}>
-    <canvas ref={canvas} width={width} height={height} role="img" aria-label={CHARACTERS[character].name} />
+    <canvas ref={canvas} width={width} height={height} role="img" aria-label={CHARACTERS[character].name} data-reaction={reaction?.outcome??"idle"} />
     <strong>{CHARACTERS[character].name}</strong>
   </aside>;
 }
+

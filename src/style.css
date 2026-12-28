@@ -636,3 +636,9 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .quiz-question-context { color:#e7edf9; font-size:.88em; font-weight:500; line-height:1.55; margin-bottom:.65em; }
 .quiz-question-request { color:#fff1c8; font-weight:750; line-height:1.45; padding-top:.45em; border-top:1px solid #87734f; }
 .mission-play .mission-quiz-card .quiz-question.quiz-question-multiline { position:static; box-shadow:none; }
+
+
+/* Failed assessment: keep the actual protagonist and its existing loss atlas visible. */
+.failure-character { width:min(100%,260px); margin:8px auto 12px; }
+.failure-character .placement-character { background:radial-gradient(ellipse at 50% 65%,#4b2941,#101a35 72%); border-color:#9c4a60; padding:4px; }
+.failure-character canvas { width:100%; height:auto; }
