@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { ExplanationText } from "./TeachingContent";
+import { ExplanationText, QuestionText } from "./TeachingContent";
 import type { QuizExample } from "./missionLogic";
 
 type Props = {
@@ -50,7 +50,7 @@ export default function QuizInteraction({ question, code, options, correctIndex,
       </div>
     </div>
     <progress className="quiz-progress-bar" max={total} value={index + Number(answered)} aria-label="Risposte registrate" />
-    <h3 className="quiz-question" ref={questionRef} tabIndex={-1}>{question}</h3>
+    <h3 className={"quiz-question"+(question.includes("\n")?" quiz-question-multiline":"")} ref={questionRef} tabIndex={-1}><QuestionText text={question}/></h3>
     {code && <pre className="lesson-code quiz-question-code"><code>{code}</code></pre>}
     {selectedIndex === null ? <div className={"quiz-options" + (options.every(option => option.length <= 30) ? " quiz-options-short" : "")}>
       {options.map((option, i) => <button key={i} type="button" className="quiz-option" onClick={() => onAnswer(i)}>
@@ -76,3 +76,4 @@ export default function QuizInteraction({ question, code, options, correctIndex,
     </>}
   </div>;
 }
+

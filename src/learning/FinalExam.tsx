@@ -6,7 +6,7 @@ import { TOPIC_NAMES } from "./conditions";
 import { EXTRA_TOPIC_IDS } from "./pythonModules";
 import { practiceProgram, matchesPractice } from "./pythonModules";
 import { ExtraExercise } from "./ExtraMissionContent";
-import { ExerciseError, ExplanationText } from "./TeachingContent";
+import { ExerciseError, ExplanationText, QuestionText } from "./TeachingContent";
 import { Trophy } from "./CareerCard";
 import PlacementCharacter from "./PlacementCharacter";
 import { EXAM_LENGTH, EXAM_PASS, EXAM_XP, examQuestions, examScore, finalPractice, emptyExamDraft, readExamDraft, saveExamDraft, readExamCertificate, saveExamCertificate } from "./finalExamLogic";
@@ -73,7 +73,7 @@ export default function FinalExam({character,onBack,onVictory,tier}:{character:C
   </div></section>:!theoryDone&&q?<section className="mission-card exam-question-card" aria-label="Test finale Python"><div className="mission-content">
    <div className="quiz-progress-header"><span>DOMANDA {draft.answers.length+1} / {length}</span><span>{TOPIC_NAMES[q.topic]} · Tentativo {draft.attempt+1}</span></div>
    <progress className="quiz-progress-bar" max={length} value={draft.answers.length} aria-label="Risposte registrate"/>
-   <h3 ref={questionRef} tabIndex={-1} className="quiz-question">{q.question}</h3>{q.code&&<pre className="lesson-code"><code>{q.code}</code></pre>}
+   <h3 ref={questionRef} tabIndex={-1} className={"quiz-question"+(q.question.includes("\n")?" quiz-question-multiline":"")}><QuestionText text={q.question}/></h3>{q.code&&<pre className="lesson-code"><code>{q.code}</code></pre>}
    <div className="quiz-options">{q.options.map((option,i)=><button type="button" className="quiz-option" key={i} onClick={()=>answer(i)}><span className="quiz-option-letter">{String.fromCharCode(65+i)}</span><span>{option}</span></button>)}</div>
    <p className="runtime-note">La risposta viene registrata al tocco. Vedrai la correzione a fine test.</p>
   </div></section>:<section className="mission-card" aria-label="Risultato esame e prova pratica"><div className="mission-content">
@@ -85,3 +85,4 @@ export default function FinalExam({character,onBack,onVictory,tier}:{character:C
   </div></section>}
  </main>;
 }
+

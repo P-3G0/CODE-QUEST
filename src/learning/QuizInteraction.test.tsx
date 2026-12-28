@@ -49,3 +49,15 @@ it("renders multiline feedback as individual points and highlights type names",(
   expect(html).toContain('class="concept-code type-decimal">float</code>');
   expect(html).toContain("In Python si usa il punto.");
 });
+
+
+it("separates the data, rule and final question, preserving code and line breaks",()=>{
+  const question="Dati del cliente:\n`tessera = True`\n`totale = 3`\n\nRegola: tessera valida E totale almeno 5.\n\nIl cliente ha diritto allo sconto?";
+  const html=renderToStaticMarkup(<QuizInteraction {...base} question={question} code={undefined} options={["No","Sì","Sempre","Errore"]} correctIndex={0} selectedIndex={null}/>);
+  expect(html).toContain('class="quiz-question quiz-question-multiline"');
+  expect(html.match(/class="quiz-question-context"/g)).toHaveLength(2);
+  expect(html).toContain('tessera = True</code>\n<code');
+  expect(html).toContain('totale = 3</code>');
+  expect(html).toContain('class="quiz-question-request">Il cliente ha diritto allo sconto?');
+  expect(html).not.toContain('quiz-feedback');
+});

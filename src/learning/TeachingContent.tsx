@@ -10,6 +10,13 @@ export function InlineConcepts({text}:{text:string}) {
   return <>{text.split(/(`[^`\n]+`)/g).map((part,i)=>part.startsWith("`") && part.endsWith("`")
     ? <ConceptCode key={i}>{part.slice(1,-1)}</ConceptCode> : part)}</>;
 }
+/** Preserve authored line breaks, with the final paragraph as the actual request. */
+export function QuestionText({text}:{text:string}) {
+  const parts=text.split(/\r?\n[ \t]*\r?\n/);
+  if(parts.length===1) return <InlineConcepts text={text}/>;
+  return <>{parts.slice(0,-1).map((part,i)=><span className="quiz-question-context" key={i}><InlineConcepts text={part}/></span>)}
+    <span className="quiz-question-request"><InlineConcepts text={parts[parts.length-1]}/></span></>;
+}
 export function ExplanationText({text}:{text:string}) {
   const points=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   return points.length>1 ? <ul className="explanation-points">{points.map((point,i)=><li key={i}><InlineConcepts text={point}/></li>)}</ul>
@@ -52,3 +59,4 @@ export function ExerciseError({message}:{message:string}) {
       : <pre className="python-output error">{message}</pre>}
   </div>;
 }
+

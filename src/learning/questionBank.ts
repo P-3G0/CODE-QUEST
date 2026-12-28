@@ -25,19 +25,19 @@ const ITEMS:Record<Exclude<Topic,AdvancedTopic>,Row[]> = {
  ],
  conditions:[
  ["Quale valore di tipo bool fa eseguire il blocco if?","True","False","None","'False'","True è il valore booleano vero.\nUna stringa non vuota come 'False' è invece di tipo str, anche se la sua conversione in bool restituisce True."],
- ["Quale confronto esclude esattamente il limite?","x > limite","x >= limite","x == limite","x <= limite","Il simbolo > significa strettamente maggiore.\nIl valore uguale viene escluso."],
+ ["Devi accettare solo valori di x strettamente superiori al limite, escludendo l’uguaglianza.\n\nQuale confronto è corretto?","x > limite","x >= limite","x == limite","x <= limite","Il simbolo > significa strettamente maggiore.\nIl valore uguale viene escluso."],
  ["Qual è l'output di questo programma?","OK","KO","True","Errore","5 è uguale alla soglia.\nIl confronto >= include l’uguaglianza.","x = 5\nif x >= 5:\n    print('OK')\nelse:\n    print('KO')"],
- ["Serve almeno una delle due autorizzazioni. Quale operatore?","or","and","not","=","or è vero quando almeno una condizione è vera.\nand richiede entrambe."],
+ ["Per accedere basta almeno una di due autorizzazioni, anche se sono entrambe valide.\n\nQuale operatore logico collega le due condizioni?","or","and","not","=","or è vero quando almeno una condizione è vera.\nand richiede entrambe."],
  ["Qual è l'output di questo programma?","B","A","C","A B","x non raggiunge 10.\nIl primo elif vero intercetta x = 5.","x = 5\nif x >= 10:\n    print('A')\nelif x >= 3:\n    print('B')\nelse:\n    print('C')"],
- ["Il prezzo negativo deve produrre ERRORE prima dello sconto. Dove va il controllo?","Nel primo if","Nel ramo else finale","Fuori dalle condizioni dopo il print","Solo se la tessera è vera","Gestisci prima gli input non validi.\nPoi valuta le regole commerciali."],
+ ["Un prezzo negativo non è valido: il programma deve restituire ERRORE senza calcolare lo sconto.\n\nDove deve essere collocato il controllo sul prezzo negativo?","Nel primo if","Nel ramo else finale","Fuori dalle condizioni dopo il print","Solo se la tessera è vera","Gestisci prima gli input non validi.\nPoi valuta le regole commerciali."],
  ["Qual è l'output di questo programma?","False","True","None","Errore","Tessera è vera ma totale non raggiunge 20.\nand richiede entrambe le condizioni.","tessera = True\ntotale = 19\nprint(tessera and totale >= 20)"],
  ["Qual è l'output di questo programma?","B","A","C","A B","not inverte False in True.\nIl ramo if iniziale scatta soltanto se x è vero.","x = False\nif x:\n    print('A')\nelif not x:\n    print('B')\nelse:\n    print('C')"]
  ],
  cycles:[
- ["Quale oggetto produce una sequenza numerica per for?","range()","print()","if","else","range definisce i valori da visitare.\nIl limite finale non è incluso."],
+ ["Quale funzione permette di generare una sequenza di interi da percorrere con un ciclo for?","range()","print()","if","else","range definisce i valori da visitare.\nIl limite finale non è incluso."],
  ["Quante iterazioni esegue range(1, 1)?","0","1","2","Infinite","Inizio e fine coincidono.\nL’intervallo è vuoto."],
  ["Qual è l'output di questo programma?","3","4","2","Errore","Il contatore parte da zero.\nrange(3) esegue tre iterazioni.","c = 0\nfor i in range(3):\n    c += 1\nprint(c)"],
- ["Quale range genera 2, 4, 6?","range(2, 7, 2)","range(2, 6, 2)","range(2, 7)","range(0, 7, 2)","Il terzo argomento è il passo.\nPer includere 6 il limite deve essere superiore."],
+ ["Quale espressione range genera esattamente i numeri 2, 4 e 6, nell’ordine?","range(2, 7, 2)","range(2, 6, 2)","range(2, 7)","range(0, 7, 2)","Il terzo argomento è il passo.\nPer includere 6 il limite deve essere superiore."],
  ["Qual è l'output di questo programma?","12","10","6","Errore","Le iterazioni visitano 2, 4 e 6.\nLa somma è 12.","s = 0\nfor i in range(2, 7, 2):\n    s += i\nprint(s)"],
  ["Un programma stampa il totale parziale cinque volte. Come stamparlo una volta sola?","Sposta print fuori dal for","Azzera totale nel for","Aggiungi un secondo for","Togli il print finale","L’indentazione stabilisce se la stampa fa parte del ciclo.\nSpostandola fuori, avviene solo alla fine."],
  ["Qual è l'output di questo programma?","2","3","6","Errore","Solo 3 e 6 hanno resto zero.\nIl contatore aumenta due volte.","c = 0\nfor i in range(1, 7):\n    if i % 3 == 0:\n        c += 1\nprint(c)"],
@@ -49,15 +49,15 @@ const ITEMS:Record<Exclude<Topic,AdvancedTopic>,Row[]> = {
  ["Qual è l'output di questo programma?","12","57","5 7","Errore","int converte entrambi i testi in interi.\nLa somma è numerica.","print(int('5') + int('7'))"],
  ["Come mostri il valore di nome dentro una f-string?","f'Ciao {nome}'","'Ciao {nome}'","f'Ciao nome'","'Ciao' nome","Il prefisso f abilita le espressioni nelle parentesi graffe."],
  ["Qual è l'output di questo programma?","2.50","2.5","2","Errore","Il formato .2f forza due cifre dopo il punto.\nIl valore resta un numero prima della formattazione.","prezzo = 2.5\nprint(f'{prezzo:.2f}')"],
- ["Un input vale '3.5'. Quale conversione è adatta?","float(testo)","int(testo)","bool(testo)","str(testo)","float accetta il punto decimale.\nint non converte direttamente '3.5'."],
+ ["L’utente inserisce il testo '3.5'.\n\nQuale conversione permette di ottenere un numero decimale?","float(testo)","int(testo)","bool(testo)","str(testo)","float accetta il punto decimale.\nint non converte direttamente '3.5'."],
  ["Qual è l'output di questo programma?","True","False","0","Errore","La stringa '0' contiene un carattere.\nUna stringa non vuota ha valore logico True.","print(bool('0'))"],
  ["Qual è l'output di questo programma?","AB:6","AB:33","AB6","Errore","int trasforma '3' in numero.\nLa f-string inserisce il doppio e il separatore.","nome = 'AB'\nq = int('3')\nprint(f'{nome}:{q*2}')"]
  ],
  arithmetic:[
  ["Quale operatore calcola una potenza?","**","^","//","%","In Python ** eleva a potenza.\n^ è un operatore bitwise, non una potenza."],
- ["Quale operatore calcola il resto?","%","/","//","**","Il resto di 17 diviso 5 è 2."],
+ ["Quale operatore restituisce il resto di una divisione?","%","/","//","**","Il resto di 17 diviso 5 è 2."],
  ["Qual è l'output di questo programma?","20","14","40","Errore","Le parentesi fanno eseguire prima l’addizione.\n5 × 4 = 20.","print((2 + 3) * 4)"],
- ["Per contare scatole intere da 4 con 19 pezzi, quale calcolo?","19 // 4","19 % 4","19 / 4","19 ** 4","// produce il quoziente intero.\nIl risultato è quattro scatole complete."],
+ ["Dati:\nPezzi disponibili: 19\nCapienza di ogni scatola: 4 pezzi\n\nQuale espressione calcola il numero di scatole completamente riempite?","19 // 4","19 % 4","19 / 4","19 ** 4","// produce il quoziente intero.\nIl risultato è quattro scatole complete."],
  ["Qual è l'output di questo programma?","3 2","3 0","2 3","3.4 2","Dividendo 17 per 5 ottieni tre gruppi e due restanti.","print(17 // 5, 17 % 5)"],
  ["Come conservi importi monetari esatti in centesimi?","Come interi","Come testo non convertito","Come bool","Come risultati arrotondati a ogni passaggio","Un intero rappresenta esattamente ogni centesimo.\nConverti il formato solo quando visualizzi."],
  ["Qual è l'output di questo programma?","25","49","10","Errore","La somma nelle parentesi viene elevata al quadrato.","print((2 + 3) ** 2)"],
@@ -89,7 +89,7 @@ const ITEMS:Record<Exclude<Topic,AdvancedTopic>,Row[]> = {
  ["Qual è l'output di questo programma?","[1, 2, 3]","[3, 2, 1]","[1, 3, 2]","Errore","sorted restituisce una lista ordinata.\nI valori originali rimangono tutti presenti.","print(sorted([3,1,2]))"],
  ["Quale indice seleziona il primo elemento della lista?","0","1","-1","len(lista)","Gli indici Python iniziano da zero."],
  ["Qual è l'output di questo programma?","3","2","4","Errore","append aggiunge un terzo elemento.\nlen conta gli elementi.","a = [1,2]\na.append(2)\nprint(len(a))"],
- ["Vuoi contare quanti bagagli pesano 5. Quale metodo?","pesi.count(5)","pesi.index(5)","pesi.append(5)","len(pesi)","count restituisce il numero di occorrenze di un valore."],
+ ["Hai una lista contenente il peso di ciascun bagaglio.\n\nQuale metodo conta quante volte compare il valore 5?","pesi.count(5)","pesi.index(5)","pesi.append(5)","len(pesi)","count restituisce il numero di occorrenze di un valore."],
  ["Qual è l'output di questo programma?","[2, 3]","[1, 2]","[2, 3, 4]","Errore","Lo slicing usa inizio incluso e fine esclusa.","print([1,2,3,4][1:3])"],
  ["Qual è l'output di questo programma?","8","3","12","Errore","pop rimuove l’ultimo valore (4).\nRestano 2 e 6, la somma è 8.","a = [2,6,4]\na.pop()\nprint(sum(a))"]
  ],
@@ -109,7 +109,7 @@ const ITEMS:Record<Exclude<Topic,AdvancedTopic>,Row[]> = {
  ["Qual è l'output di questo programma?","8","4","6","Errore","La funzione raddoppia l’argomento 4.","def doppio(x):\n    return x*2\nprint(doppio(4))"],
  ["Dove puoi usare una variabile definita solo dentro una funzione?","Nel corpo di quella funzione","In qualunque file","In ogni funzione senza passarla","Solo in print","Le variabili locali hanno visibilità limitata alla chiamata."],
  ["Qual è l'output di questo programma?","7","5","2","Errore","Il secondo parametro ha valore predefinito 2.\nLa chiamata passa 5 come primo argomento.","def somma(a,b=2):\n    return a+b\nprint(somma(5))"],
- ["Una funzione deve poter essere riutilizzata per qualunque prezzo. Cosa passi?","Il prezzo come parametro","Il valore fisso 10 dentro la funzione","Solo un commento","Il nome della funzione come stringa","Un parametro riceve il dato a ogni chiamata.\nEvita valori fissi che rendono la funzione inutile."],
+ ["Una funzione calcola un risultato a partire da un prezzo e deve essere riutilizzabile per prezzi diversi.\n\nCome fornisci il prezzo alla funzione?","Il prezzo come parametro","Il valore fisso 10 dentro la funzione","Solo un commento","Il nome della funzione come stringa","Un parametro riceve il dato a ogni chiamata.\nEvita valori fissi che rendono la funzione inutile."],
  ["Qual è l'output di questo programma?","None","1","0","Errore","La funzione non contiene return.\nIl valore restituito implicitamente è None.","def f():\n    x = 1\nprint(f())"],
  ["Qual è l'output di questo programma?","14","8","6","Errore","f(3) vale 6, f(4) vale 8.\nSomma i due risultati.","def f(x):\n    return x*2\nprint(f(3)+f(4))"]
  ],
@@ -119,7 +119,7 @@ const ITEMS:Record<Exclude<Topic,AdvancedTopic>,Row[]> = {
  ["Qual è l'output di questo programma?","KO","OK","None","Errore","La conversione fallisce.\nIl ramo except stampa KO.","try:\n    print(int('x'))\nexcept ValueError:\n    print('KO')"],
  ["Quale blocco si esegue anche quando compare un’eccezione?","finally","else","if","return","finally è utile per le operazioni di pulizia.\nSi esegue alla fine del try."],
  ["Qual è l'output di questo programma?","OK","KO","Errore","None","La conversione di '4' riesce.\nIl ramo else si esegue solo senza eccezione.","try:\n    n = int('4')\nexcept ValueError:\n    print('KO')\nelse:\n    print('OK')"],
- ["Un input potrebbe essere non numerico. Quale except è più preciso?","except ValueError:","except:","except KeyError:","except ZeroDivisionError:","Cattura solo l’eccezione attesa dalla conversione.\nGli altri errori non vanno nascosti."],
+ ["Stai convertendo un testo inserito dall’utente in un numero. Il testo potrebbe non essere numerico.\n\nQuale eccezione devi intercettare in modo specifico?","except ValueError:","except:","except KeyError:","except ZeroDivisionError:","Cattura solo l’eccezione attesa dalla conversione.\nGli altri errori non vanno nascosti."],
  ["Qual è l'output di questo programma?","7","5","2","Errore","Il valore x non è convertibile e viene saltato.\nGli altri due interi sono sommati.","s = 0\nfor t in ['5','x','2']:\n    try:\n        s += int(t)\n    except ValueError:\n        continue\nprint(s)"],
  ["Qual è l'output di questo programma?","KO\nFINE","FINE","KO","Errore","La divisione per zero attiva except.\nfinally stampa FINE in ogni caso.","try:\n    x = 1/0\nexcept ZeroDivisionError:\n    print('KO')\nfinally:\n    print('FINE')"]
  ],
@@ -199,3 +199,4 @@ export function questionsForTopic(topic:Topic,run:number,attempt:number,version=
   });
  });
 }
+

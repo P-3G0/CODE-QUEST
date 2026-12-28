@@ -628,3 +628,11 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 @media(prefers-reduced-motion:reduce){.start-action,.start-backdrop img{transition:none}}
 
 .mission-shell .boss-taunt{border-left:3px solid #e875c9;padding:5px 10px;color:#ffd2ef;font-style:italic;line-height:1.55;}
+
+
+/* Structured quiz prompts: data and rules are lighter, the actual request stays prominent. */
+.quiz-question { white-space:pre-wrap; overflow-wrap:anywhere; }
+.quiz-question-context, .quiz-question-request { display:block; min-width:0; }
+.quiz-question-context { color:#e7edf9; font-size:.88em; font-weight:500; line-height:1.55; margin-bottom:.65em; }
+.quiz-question-request { color:#fff1c8; font-weight:750; line-height:1.45; padding-top:.45em; border-top:1px solid #87734f; }
+.mission-play .mission-quiz-card .quiz-question.quiz-question-multiline { position:static; box-shadow:none; }
