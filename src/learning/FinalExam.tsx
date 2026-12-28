@@ -1,3 +1,4 @@
+import PythonEditor from "./PythonEditor";
 import { TIER_NAMES,TIER_LENGTH,TIER_PASS,TIER_XP,type TierExamId } from "./tierExamRules";
 import { readTierCertificate,readTierDraft,saveTierDraft,saveTierCertificate,tierQuestions,tierPractice } from "./tierExamLogic";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -96,10 +97,11 @@ export default function FinalExam({character,onBack,onVictory,tier,stage=1,onFin
    <p>{theoryPassed?"Ora dimostra la competenza pratica. La teoria è salvata.":"Servono almeno "+pass+" risposte corrette. Rileggi le spiegazioni e riprova."}</p>
    <button className="scene-back" onClick={()=>setReview(v=>!v)}>{review?"Nascondi correzioni":"Consulta correzioni e spiegazioni"}</button>
    {review&&<div className="exam-review">{questions.map((item,i)=><section className="teaching-block" key={i}><p className="eyebrow">{i+1} · {TOPIC_NAMES[item.topic]}</p><h4>{item.question}</h4>{item.code&&<pre className="lesson-code">{item.code}</pre>}<p className={draft.answers[i]===item.correctIndex?"exam-correct":"exam-incorrect"}>{draft.answers[i]===item.correctIndex?"✓ Corretta":"✗ La tua risposta: "+item.options[draft.answers[i]]}</p><strong>Risposta corretta: {item.options[item.correctIndex]}</strong><ExplanationText text={item.explanation}/></section>)}</div>}
-   {theoryPassed?<><ExtraExercise exercise={practice}/><textarea className="python-editor" value={draft.code} onChange={e=>{setDraft(d=>({...d,code:e.target.value}));setReports([]);setError("");setOutput("");setShowPracticeLoss(false);}} disabled={running} spellCheck={false} aria-label="Codice per l’esame finale" placeholder="# Scrivi il programma da zero"/><button className="mission-primary" onClick={run} disabled={running}>{running?"Verifica del codice…":"▶ Verifica esame finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{!running&&<CaseResults reports={reports}/>} {error&&<>{showPracticeLoss&&<div ref={practiceFailureRef}><FailureReaction character={character} stage={stage} count={practiceLoss-1}/></div>}<ExerciseError message={error}/></>}</>:<button className="mission-primary" onClick={retry}>Riprova l'esame con nuove domande →</button>}
+   {theoryPassed?<><ExtraExercise exercise={practice}/><PythonEditor value={draft.code} onChange={text=>{setDraft(d=>({...d,code:text}));setReports([]);setError("");setOutput("");setShowPracticeLoss(false);}} disabled={running} label="Codice per l’esame finale" placeholder="# Scrivi il programma da zero"/><button className="mission-primary" onClick={run} disabled={running}>{running?"Verifica del codice…":"▶ Verifica esame finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{!running&&<CaseResults reports={reports}/>} {error&&<>{showPracticeLoss&&<div ref={practiceFailureRef}><FailureReaction character={character} stage={stage} count={practiceLoss-1}/></div>}<ExerciseError message={error}/></>}</>:<button className="mission-primary" onClick={retry}>Riprova l'esame con nuove domande →</button>}
   </div></section>}
  </main>;
 }
+
 
 
 

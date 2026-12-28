@@ -1,3 +1,4 @@
+import PythonEditor from "./PythonEditor";
 import { heroAtlasFile, heroBackgroundSize, type EvolutionStage } from "../game/evolution";
 import { FinalBossExercise } from "./ExerciseBriefs";
 import { ExerciseError } from "./TeachingContent";
@@ -59,10 +60,11 @@ export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1
   <div className={"central-boss"+(won?" central-boss-won":"")} aria-label="Terminale centrale delle spedizioni"><div className="central-boss-screen"><strong>{won?"✓":"!"}</strong><span>{won?"SISTEMA OK":"ERRORE"}</span></div><div className="central-boss-controls"><i/><i/><i/></div></div></div></div>
   <section className="mission-card"><div className="mission-content">{won?<><div ref={rewardRef} className="victory-banner" role="status"><p className="eyebrow">CORSO PYTHON COMPLETATO</p><h2>BOSS SCONFITTO!</h2><div className="victory-character"><PlacementCharacter character={character} stage={stage} reaction={reaction}/></div><Trophy id="supermarket"/><strong className="career-xp">+{LEVEL_BOSS_XP} XP · Corso completato</strong><p>Hai ottenuto la medaglia e il nuovo distintivo del personaggio.</p></div><button className="mission-primary" onClick={onNext}>Torna al menu corsi</button></>:<>
    <FinalBossExercise/>
-   <textarea className="python-editor" value={code} disabled={running} onChange={e=>{setCode(e.target.value);setReports([]);setError("");setOutput("");setShowLoss(false);try{localStorage.setItem("code-quest:level-boss:draft:"+character,e.target.value);}catch{/* no storage */}}} aria-label="Codice per il Boss finale" spellCheck={false} placeholder="# Scrivi il programma da zero"/>
+   <PythonEditor value={code} disabled={running} onChange={text=>{setCode(text);setReports([]);setError("");setOutput("");setShowLoss(false);try{localStorage.setItem("code-quest:level-boss:draft:"+character,text);}catch{/* no storage */}}} label="Codice per il Boss finale" placeholder="# Scrivi il programma da zero"/>
    <button className="mission-primary" disabled={running} onClick={run}>{running?"Verifica del Boss…":"▶ Affronta il Boss finale"}</button>{output&&<pre className="python-output" role="status">{output}</pre>}{!running&&<CaseResults reports={reports}/>} {error&&<>{showLoss&&<div ref={failureRef}><FailureReaction character={character} count={lossCount-1} stage={stage}/></div>}<ExerciseError message={error}/></>}
   </>}</div></section>
  </main>;
 }
+
 
 

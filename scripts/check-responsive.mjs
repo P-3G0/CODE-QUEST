@@ -124,6 +124,20 @@ try {
       await editor.scrollIntoViewIfNeeded();
       await visibleIn(editor,page.locator(".scene-activity"));
       assert.equal(await editor.inputValue(),"");
+      await editor.fill("if quantita < 4:");
+      await editor.evaluate(el=>el.setSelectionRange(el.value.length,el.value.length));
+      await page.getByRole("button",{name:"Nuova riga con rientro automatico"}).click();
+      assert.equal(await editor.inputValue(),"if quantita < 4:\n    ");
+      await page.getByRole("button",{name:"Riduci rientro di 4 spazi"}).click();
+      assert.equal(await editor.inputValue(),"if quantita < 4:\n");
+      await page.getByRole("button",{name:"Aumenta rientro di 4 spazi"}).click();
+      assert.equal(await editor.inputValue(),"if quantita < 4:\n    ");
+      if(width>=600){
+        await editor.press("Shift+Tab");
+        assert.equal(await editor.inputValue(),"if quantita < 4:\n");
+        await editor.press("Tab");
+        assert.equal(await editor.inputValue(),"if quantita < 4:\n    ");
+      }
       await editor.fill("bozza = 42");
       await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
       await editor.waitFor();assert.equal(await editor.inputValue(),"bozza = 42");
@@ -175,4 +189,5 @@ try {
 
 // The unassigned scene pack must remain preview-only and keep all 32 actors distinct.
 await import("./check-future-worlds.mjs");
+
 

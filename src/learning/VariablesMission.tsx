@@ -1,3 +1,4 @@
+import PythonEditor from "./PythonEditor";
 import { tierForCompletion,TIER_NAMES } from "./tierExamRules";
 import { getModule, ALL_TOPIC_ORDER as TOPIC_ORDER, type Practice } from "./pythonModules";
 import { questionsForTopic, QUIZ_BANK_VERSION } from "./questionBank";
@@ -481,7 +482,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           <div className="mission-content">
             {method}
             {practical?<ExtraExercise exercise={practical.guided} guided/>:<GuidedExercise topic={topic} run={progress.run} variant={variant}/>} 
-            <textarea className="python-editor" value={guidedCode} onChange={(event) => { setGuidedCode(event.target.value); clearFeedback(); }} disabled={running} spellCheck={false} aria-label="Laboratorio guidato Python" />
+            <PythonEditor value={guidedCode} onChange={(text) => { setGuidedCode(text); clearFeedback(); }} disabled={running} label="Laboratorio guidato Python"/>
             <div className="mission-actions">
               <button className="mission-primary" onClick={runGuidedLab} disabled={running}>{running ? "Avvio Python…" : "▶ Esegui e verifica codice"}</button>
               <span className="runtime-note">Python nel browser · limite 10 secondi</span>
@@ -494,7 +495,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
             <>
               <div className="quiz-meta">PROVA PRATICA AUTONOMA · EDITOR VUOTO</div>
               {practical?<ExtraExercise exercise={practical.autonomous}/>:<AutonomousExercise topic={topic} run={progress.run} variant={variant}/>} 
-              <textarea className="python-editor" value={autonomousCode} onChange={(event) => {setAutonomousCode(event.target.value);clearFeedback();}} disabled={running} spellCheck={false} aria-label="Scrivi autonomamente il programma Python" placeholder="# Scrivi qui il tuo programma da zero" />
+              <PythonEditor value={autonomousCode} onChange={(text) => {setAutonomousCode(text);clearFeedback();}} disabled={running} label="Scrivi autonomamente il programma Python" placeholder="# Scrivi qui il tuo programma da zero"/>
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runAutonomousChallenge} disabled={running}>{running ? "Verifica del programma…" : "▶ Esegui e verifica"}</button>
                 <span className="runtime-note">Editor vuoto · Python nel browser · limite 10 secondi</span>
@@ -515,7 +516,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               <div className="boss-label">MINI-BOSS · {MISSION_SCENARIOS[topic].miniBoss.name.toUpperCase()}</div>
               {MISSION_SCENARIOS[topic].miniBoss.taunt && <p className="boss-taunt">«{MISSION_SCENARIOS[topic].miniBoss.taunt}»</p>}
               {practical?<ExtraExercise exercise={practical.boss}/>:<MiniBossExercise topic={topic} run={progress.run} variant={variant}/>} 
-              <textarea className="python-editor" value={bossCode} onChange={(event) => {setBossCode(event.target.value);clearFeedback();}} disabled={running} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
+              <PythonEditor value={bossCode} onChange={(text) => {setBossCode(text);clearFeedback();}} disabled={running} label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato"/>
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runBoss} disabled={running}>{running ? "Verifica della sfida…" : "▶ Esegui mini-Boss"}</button>
                 <span className="runtime-note">Problema nuovo · codice autonomo · test oggettivo</span>
@@ -536,5 +537,6 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     </section>
   );
 }
+
 
 
