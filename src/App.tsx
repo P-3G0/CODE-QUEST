@@ -14,10 +14,12 @@ import { getUnlockedRouteIndex, restoreSceneIndex } from "./game/supermarketProg
 import VariablesMission, { readProgress, resetMission } from "./learning/VariablesMission";
 import { careerSnapshot, readLevelBoss } from "./game/career";
 import LevelBoss from "./learning/LevelBoss";
+import LordPythonChallenge from "./learning/LordPythonChallenge";
+import { LORD_ENCOUNTERS, type LordEncounterId } from "./game/lordPython";
 import CourseMenu from "./learning/CourseMenu";
 import CharacterSelect from "./learning/CharacterSelect";
 import { CHARACTERS, readCharacter, saveCharacter, type CharacterId } from "./game/characters";
-import { readDestination, saveDestination, sceneKey, topicUnlocked, tierExamUnlocked, readCareer, type Destination } from "./game/navigation";
+import { readDestination, saveDestination, sceneKey, topicUnlocked, tierExamUnlocked, readCareer, lordAvailable, type Destination } from "./game/navigation";
 import { StartMenu, Achievements, Settings, type MenuView } from "./learning/StartMenu";
 import WorldPreview from "./learning/WorldPreview";
 type ActiveRoom = { stopId: StopId; index: number };
@@ -33,6 +35,7 @@ export default function App() {
   const [resumePlacement,setResumePlacement]=useState(false);
   const [inGame, setInGame] = useState(false);
   const [bossOpen,setBossOpen]=useState(false);
+  const [lordOpen,setLordOpen]=useState<LordEncounterId|null>(null);
   const [examOpen,setExamOpen]=useState(false);
   const [tierExam,setTierExam]=useState<TierExamId|null>(null);
   const [,refreshCareer]=useState(0);
@@ -102,16 +105,19 @@ export default function App() {
 
   const isTopicUnlocked=topicUnlocked;
   const selectHero=(id:CharacterId)=>{saveCharacter(id);setCharacter(id);};
-  const goHome=()=>{setInGame(false);setBossOpen(false);setExamOpen(false);setResumePlacement(false);setView("home");};
+  const goHome=()=>{setLordOpen(null);setInGame(false);setBossOpen(false);setExamOpen(false);setResumePlacement(false);setView("home");};
   const openBossFor=(id:CharacterId)=>{
     if(!readCareer(id).bossUnlocked)return;
+    setLordOpen(null);
     selectHero(id);saveDestination({character:id,kind:"boss"});setView("courses");setResumePlacement(false);setInGame(false);setExamOpen(false);setBossOpen(true);
   };
   const openBoss=()=>{if(character)openBossFor(character);};
+  const openLordFor=(id:CharacterId,encounter:LordEncounterId)=>{if(!lordAvailable(id,encounter))return;selectHero(id);saveDestination({character:id,kind:"lord-python",encounter});setView("courses");setResumePlacement(false);setInGame(false);setBossOpen(false);setExamOpen(false);setLordOpen(encounter);};
+  const closeLord=()=>{setLordOpen(null);if(character)saveDestination({character,kind:"courses"});};
   const openGameFor = (id:CharacterId,nextTopic:Topic) => {
     if (!validateMissionScenario(MISSION_SCENARIOS[nextTopic]) || !isTopicUnlocked(id,nextTopic)) return;
     selectHero(id);saveDestination({character:id,kind:"mission",topic:nextTopic});setView("courses");setResumePlacement(false);
-    setBossOpen(false);setExamOpen(false);
+    setLordOpen(null);setBossOpen(false);setExamOpen(false);
     setTopic(nextTopic); setGameState("loading"); setActiveRoom(null); setMoving(false); setWorking(false); setShelfTotal("—"); setInGame(true);
   };
   const openGame=(nextTopic:Topic="variables")=>{if(character)openGameFor(character,nextTopic);};
@@ -122,7 +128,7 @@ export default function App() {
   const scenario = MISSION_SCENARIOS[topic];
   const world = missionWorld(scenario);
   const career=character?readCareer(character):careerSnapshot();
-  const openExamFor=(id:CharacterId,tier?:TierExamId)=>{if(tier?!tierExamUnlocked(id,tier):!readCareer(id).examUnlocked)return;selectHero(id);setTierExam(tier??null);saveDestination(tier?{character:id,kind:"tier-exam",tier}:{character:id,kind:"exam"});setView("courses");setResumePlacement(false);setInGame(false);setBossOpen(false);setExamOpen(true);};
+  const openExamFor=(id:CharacterId,tier?:TierExamId)=>{if(tier?!tierExamUnlocked(id,tier):!readCareer(id).examUnlocked)return;setLordOpen(null);selectHero(id);setTierExam(tier??null);saveDestination(tier?{character:id,kind:"tier-exam",tier}:{character:id,kind:"exam"});setView("courses");setResumePlacement(false);setInGame(false);setBossOpen(false);setExamOpen(true);};
   const openExam=()=>{if(character)openExamFor(character);};
   const resume=readDestination();
   const menuHero=character??resume?.character??readCharacter();
@@ -131,6 +137,7 @@ export default function App() {
     if(!d)return;
     if(d.kind==="mission")openGameFor(d.character,d.topic);
     else if(d.kind==="boss")openBossFor(d.character);
+    else if(d.kind==="lord-python")openLordFor(d.character,d.encounter);
     else if(d.kind==="exam")openExamFor(d.character);
     else if(d.kind==="tier-exam")openExamFor(d.character,d.tier);
     else {selectHero(d.character);setResumePlacement(d.kind==="placement");setView("courses");}
@@ -142,7 +149,7 @@ export default function App() {
         <img src={`${import.meta.env.BASE_URL}lucideas.png`} alt="LUCIDEAS Solutions" />
         <p>PREPARATI ALL’AVVENTURA</p>
       </div>
-      {view==="home" ? <div inert={showIntro}><StartMenu resume={resume} onContinue={()=>continueGame(resume)} onNavigate={navigate}/></div> : view==="choose" ? <CharacterSelect onBack={goHome} onChoose={id=>{selectHero(id);setResumePlacement(false);setView("courses");}}/> : view==="worlds" ? <WorldPreview character={menuHero} stage={readCareer(menuHero).evolution} examUnlocked={readCareer(menuHero).examUnlocked} certified={readCareer(menuHero).certified} courseNodes={courseNodes} onBack={goHome} backLabel="← Menu principale" onPlayTopic={t=>openGameFor(menuHero,t)} onPlayExam={()=>openExamFor(menuHero)}/> : view==="achievements" ? <Achievements character={menuHero} onBack={goHome} onExam={openExamFor}/> : view==="settings" ? <Settings onBack={goHome} onSaves={()=>{selectHero(menuHero);setView("courses");}}/> : !character ? <CharacterSelect onBack={goHome} onChoose={id=>{selectHero(id);setView("courses");}}/> : examOpen ? <FinalExam key={character+":"+tierExam} stage={career.evolution} tier={tierExam??undefined} character={character} onBack={()=>setExamOpen(false)} onVictory={updateCareer} onFinalBoss={tierExam==="general"&&career.bossUnlocked?openBoss:undefined}/> : bossOpen ? <LevelBoss key={character} stage={career.evolution} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>{setBossOpen(false);saveDestination({character,kind:"courses"});}}/> : !inGame ? <div inert={showIntro}><CourseMenu key={character} resumePlacement={resumePlacement} onPlacementChanged={kind=>{saveDestination({character,kind});setResumePlacement(false);}} onHome={goHome} onPlayExam={openExam} onPlayTierExam={t=>openExamFor(character,t)} tierExamState={Object.fromEntries(TIER_IDS.map(t=>[t,{unlocked:tierExamUnlocked(character,t),passed:Boolean(readTierCertificate(character,t))}]))} courseNodes={courseNodes} onPlayTopic={openGame} onRestartTopic={restartGame} characterId={character} career={career} onPlayBoss={openBoss} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setView("choose")} /></div> : <main className="app-shell mission-shell mission-play">
+      {view==="home" ? <div inert={showIntro}><StartMenu resume={resume} onContinue={()=>continueGame(resume)} onNavigate={navigate}/></div> : view==="choose" ? <CharacterSelect onBack={goHome} onChoose={id=>{selectHero(id);setResumePlacement(false);setView("courses");}}/> : view==="worlds" ? <WorldPreview character={menuHero} stage={readCareer(menuHero).evolution} examUnlocked={readCareer(menuHero).examUnlocked} certified={readCareer(menuHero).certified} courseNodes={courseNodes} onBack={goHome} backLabel="← Menu principale" onPlayTopic={t=>openGameFor(menuHero,t)} onPlayExam={()=>openExamFor(menuHero)}/> : view==="achievements" ? <Achievements character={menuHero} onBack={goHome} onExam={openExamFor}/> : view==="settings" ? <Settings onBack={goHome} onSaves={()=>{selectHero(menuHero);setView("courses");}}/> : !character ? <CharacterSelect onBack={goHome} onChoose={id=>{selectHero(id);setView("courses");}}/> : lordOpen!==null ? <LordPythonChallenge key={character+":"+lordOpen} id={lordOpen} character={character} stage={career.evolution} won={career.lordAwards.includes(lordOpen)} onBack={closeLord} onVictory={updateCareer}/> : examOpen ? <FinalExam key={character+":"+tierExam} stage={career.evolution} tier={tierExam??undefined} character={character} onBack={()=>setExamOpen(false)} onVictory={updateCareer} onFinalBoss={tierExam==="general"&&career.bossUnlocked?openBoss:undefined}/> : bossOpen ? <LevelBoss key={character} stage={career.evolution} character={character} won={readLevelBoss(character)} onBack={()=>setBossOpen(false)} onVictory={updateCareer} onNext={()=>{setBossOpen(false);saveDestination({character,kind:"courses"});}}/> : !inGame ? <div inert={showIntro}><CourseMenu key={character} resumePlacement={resumePlacement} onPlacementChanged={kind=>{saveDestination({character,kind});setResumePlacement(false);}} onHome={goHome} onPlayExam={openExam} onPlayTierExam={t=>openExamFor(character,t)} tierExamState={Object.fromEntries(TIER_IDS.map(t=>[t,{unlocked:tierExamUnlocked(character,t),passed:Boolean(readTierCertificate(character,t))}]))} courseNodes={courseNodes} onPlayTopic={openGame} onRestartTopic={restartGame} characterId={character} career={career} onPlayBoss={openBoss} onPlayLord={id=>openLordFor(character,id)} onPlayCycles={()=>openGame("cycles")} cycleProgress={readProgress(character,"cycles")} onRestartCycles={()=>restartGame("cycles")} onPlay={() => openGame("variables")} hasProgress={readProgress(character).briefingDone} onRestart={() => restartGame("variables")} variablesComplete={readProgress(character).bossDone} conditionProgress={readProgress(character,"conditions")} onPlayConditions={() => openGame("conditions")} onRestartConditions={() => restartGame("conditions")} characterName={CHARACTERS[character].name} onSelectCharacter={() => setView("choose")} /></div> : <main className="app-shell mission-shell mission-play">
         <header className="mission-topbar">
           <div className="mission-title">
             <p className="eyebrow">PYTHON · {TOPIC_NAMES[topic].toUpperCase()}</p>
@@ -173,10 +180,12 @@ export default function App() {
             <div ref={activityHost} className="scene-activity" role="region" aria-label="Attività didattica" tabIndex={0}>
               {moving && <div className="route-status" role="status">{CHARACTERS[character].name} sta raggiungendo la prossima scena…</div>}
               <div inert={moving} aria-busy={moving}>
+              
               {activeRoom && gameState === "ready" && (
                 <VariablesMission
                   key={topic}
                   topic={topic}
+                  lordInvitation={activeRoom && gameState==="ready"&&sceneIndex===5&&readProgress(character,topic).bossDone&&LORD_ENCOUNTERS.filter(e=>!career.lordAwards.includes(e.id)&&career.missionXP>=e.threshold&&lordAvailable(character,e.id)).slice(0,1).map(e=><section className="placement-summary" key={e.id} aria-label="Nuova sfida Lord Python"><strong>Lord Python ti sfida!</strong><p>{e.threshold} XP missioni raggiunti. Sfida facoltativa · +{e.reward} XP bonus.</p><button className="mission-primary" onClick={()=>openLordFor(character,e.id)}>Affronta Lord Python →</button></section>)}
                   onNextMission={() => topic==="conditions" ? openGame("cycles") : topic==="project" ? openExam() : tierForCompletion(topic) ? openExamFor(character,tierForCompletion(topic)) : openGame(TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1])}
                   stopId={activeRoom.stopId}
                   characterId={character}

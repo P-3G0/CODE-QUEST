@@ -9,7 +9,7 @@ import { compareTests, conditionTests, practiceTests, singleTest, type TestProgr
 import { GuidedExercise, AutonomousExercise, MiniBossExercise } from "./ExerciseBriefs";
 import { ExerciseError } from "./TeachingContent";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CharacterId } from "../game/characters";
 import type { ReactionOutcome } from "../game/characterReactions";
 import { getUnlockedRouteIndex } from "../game/supermarketProgress";
@@ -46,6 +46,7 @@ type Props = {
   stopId: StopId;
   topic?: Topic;
   onNextMission?: () => void;
+  lordInvitation?: ReactNode;
   characterId?: CharacterId;
   characterName?: string;
   onAdvance: () => void;
@@ -117,7 +118,7 @@ export function readProgress(characterId = "nerd", topic: Topic = "variables"): 
   }
 }
 
-export default function VariablesMission({ stopId, topic = "variables", onNextMission, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd" }: Props) {
+export default function VariablesMission({ stopId, topic = "variables", onNextMission, lordInvitation, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd" }: Props) {
   const [progress, setProgress] = useState<Progress>(() => readProgress(characterId,topic));
   const conditional = topic==="conditions";
   const looping = topic==="cycles";
@@ -524,6 +525,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               {resultPanel(progress.bossOutput)}
             </> : <>
               <MissionVictory id={topic} characterName={characterName} character={characterId}>
+                {lordInvitation}
                 {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Prossima missione: Cicli →" : topic==="project" ? "Affronta l’esame finale →" : tierForCompletion(topic) ? "Esame "+TIER_NAMES[tierForCompletion(topic)!]+" →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
               </MissionVictory>
               {resultPanel(progress.bossOutput)}
