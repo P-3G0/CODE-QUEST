@@ -54,6 +54,7 @@ jobs:
           node scripts/check-scene-anchors.mjs
           node scripts/check-start-menu.mjs
           node scripts/check-responsive.mjs
+          node scripts/check-future-worlds.mjs
           node scripts/play-first-mission.mjs
           node --experimental-strip-types scripts/play-python-expansion.mjs
       - name: Save responsive screenshots
@@ -103,3 +104,4 @@ jobs:
           name: full-python-${{ matrix.device }}
           path: full-course-artifacts
           if-no-files-found: warn
+

@@ -240,7 +240,7 @@ export const FUTURE_WORLDS = [
     "briefing": "Il colonnello ha fatto confusione tra equipaggiamenti e incarichi. I gadget della squadra partono senza destinazione: serve un piano vero.",
     "miniBoss": {
       "name": "Il Colonnello Disastro",
-      "atlas": "npc/b-squad/boss-v3.webp",
+      "atlas": "npc/b-squad/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
@@ -259,8 +259,8 @@ export const FUTURE_WORLDS = [
       "Reattore del paradosso"
     ],
     "presenter": {
-      "name": "Ticca · Inventrice temporale",
-      "atlas": "npc/andata-nel-passato/presenter-v3.webp",
+      "name": "Ticco · Viaggiatore del tempo",
+      "atlas": "npc/andata-nel-passato/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "talkFrames": [
@@ -268,30 +268,30 @@ export const FUTURE_WORLDS = [
         1
       ]
     },
-    "briefing": "La macchina del tempo mette gli eventi nell'ordine sbagliato. Tra cinque minuti potremmo essere già stati licenziati ieri!",
+    "briefing": "La macchina del tempo mette gli eventi nell’ordine sbagliato. Tra cinque minuti potrei essere già sparito ieri!",
     "miniBoss": {
       "name": "Il Professor Paradosso",
-      "atlas": "npc/andata-nel-passato/boss-v3.webp",
+      "atlas": "npc/andata-nel-passato/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
       "victoryFrame": 3,
-      "taunt": "Ti farò correggere l'errore PRIMA di commetterlo! E poi ti farò sbagliare di nuovo!"
+      "taunt": "Ti farò correggere l’errore PRIMA di commetterlo! E poi ti farò sbagliare di nuovo!"
     }
   },
   {
     "id": "medio-dario",
     "title": "Medio-Dario",
     "rooms": [
-      "Cortile dei muratori",
-      "Impalcature medievali",
-      "Officina delle molle",
-      "Controllo del ponte",
-      "Fortezza dei mattoni"
+      "Ingresso centrale",
+      "Galleria dei tubi",
+      "Officina elettrica",
+      "Sala dei quadri",
+      "Arena di Medio Dario"
     ],
     "presenter": {
-      "name": "Dario · Muratore",
-      "atlas": "npc/medio-dario/presenter-v3.webp",
+      "name": "Gigio · Elettricista",
+      "atlas": "npc/medio-dario/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "talkFrames": [
@@ -299,15 +299,19 @@ export const FUTURE_WORLDS = [
         1
       ]
     },
-    "briefing": "Le piattaforme e le molle hanno perso il loro ordine. Il Barone ha bloccato il ponte della fortezza: aiutami a ricostruire il percorso.",
+    "briefing": "I cavi sono tutti scollegati, i quadri indicano tensioni impossibili e i tubi sono in confusione. Aiutami a ripristinare il sistema!",
     "miniBoss": {
-      "name": "Il Barone dei Mattoni",
-      "atlas": "npc/medio-dario/boss-v3.webp",
+      "name": "Medio Dario · Elettricista furioso",
+      "atlas": "npc/medio-dario/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
       "victoryFrame": 3,
-      "taunt": "MURERÒ I TUOI ERRORI NELLA MIA FORTEZZA! Nessun mattone sfugge al Barone!"
+      "taunt": "FARÒ SALTARE TUTTI I TUOI CIRCUITI! Dimostrami che il tuo codice non va in cortocircuito!"
+    },
+    "extraRoom": {
+      "name": "Magazzino cavi",
+      "file": "06-magazzino-cavi"
     }
   },
   {
@@ -352,8 +356,8 @@ export const FUTURE_WORLDS = [
       "Retro del barone"
     ],
     "presenter": {
-      "name": "Menta · Barista",
-      "atlas": "npc/coffee-shop-marijuana/presenter-v3.webp",
+      "name": "Menta · Cliente in tilt",
+      "atlas": "npc/coffee-shop-marijuana/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "talkFrames": [
@@ -361,15 +365,15 @@ export const FUTURE_WORLDS = [
         1
       ]
     },
-    "briefing": "Gli ordini del caffè sono entrati nel registro sbagliato e il locale è in confusione. Serve rimettere ordine nel sistema delle comande.",
+    "briefing": "Avevo ordinato qualcosa… ma non ricordo più cosa! E la cassa ha scambiato il mio ordine con quello di tutti gli altri.",
     "miniBoss": {
       "name": "Il Barone della Nebbia",
-      "atlas": "npc/coffee-shop-marijuana/boss-v3.webp",
+      "atlas": "npc/coffee-shop-marijuana/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
       "victoryFrame": 3,
-      "taunt": "La mia nebbia avvolgerà ogni dato! Vediamo se ritrovi i tuoi risultati!"
+      "taunt": "La mia confusione avvolgerà ogni dato! Vediamo se ritrovi i tuoi risultati!"
     }
   },
   {
@@ -383,8 +387,8 @@ export const FUTURE_WORLDS = [
       "Sala gonfiaggio"
     ],
     "presenter": {
-      "name": "Aria · Tecnica dei distributori",
-      "atlas": "npc/distributore-automatico-bambole-gonfiabili/presenter-v3.webp",
+      "name": "Gino · Cliente impaziente",
+      "atlas": "npc/distributore-automatico-bambole-gonfiabili/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "talkFrames": [
@@ -392,15 +396,15 @@ export const FUTURE_WORLDS = [
         1
       ]
     },
-    "briefing": "Il distributore confonde confezioni, disponibilità e pagamenti. Ha già gonfiato tre mascotte di prova senza alcun ordine!",
+    "briefing": "QUESTO distributore mi ha divorato il gettone! Continua a stampare ricevute e non consegna quello che ho ordinato.",
     "miniBoss": {
-      "name": "Il Gonfiatore Supremo",
-      "atlas": "npc/distributore-automatico-bambole-gonfiabili/boss-v3.webp",
+      "name": "La Gonfiabile Suprema",
+      "atlas": "npc/distributore-automatico-bambole-gonfiabili/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
       "victoryFrame": 3,
-      "taunt": "GONFIERÒ I TUOI ERRORI FINO A FARLI SCOPPIARE! La pressione sale, programmatore!"
+      "taunt": "Nessuna consegna prima che il tuo codice superi la mia prova!"
     }
   },
   {
@@ -446,7 +450,7 @@ export const FUTURE_WORLDS = [
     ],
     "presenter": {
       "name": "Lola · Curatrice delle curiosità",
-      "atlas": "npc/museo-sex-toys-divertenti/presenter-v3.webp",
+      "atlas": "npc/museo-sex-toys-divertenti/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "talkFrames": [
@@ -454,15 +458,15 @@ export const FUTURE_WORLDS = [
         1
       ]
     },
-    "briefing": "Le etichette delle strane invenzioni sono state scambiate. Ogni visitatore legge la descrizione del reperto sbagliato.",
+    "briefing": "Le trovate comiche della collezione sono finite nei registri sbagliati: ora la visita guidata è diventata una farsa!",
     "miniBoss": {
       "name": "Il Curatore del Ridicolo",
-      "atlas": "npc/museo-sex-toys-divertenti/boss-v3.webp",
+      "atlas": "npc/museo-sex-toys-divertenti/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
       "victoryFrame": 3,
-      "taunt": "AH AH! Ogni etichetta sbagliata sarà una mia opera d'arte! Nessun catalogo mi fermerà!"
+      "taunt": "La mia collezione è un capolavoro del nonsenso! Vediamo se il tuo codice sa distinguere una curiosità dall’altra!"
     }
   },
   {
@@ -476,8 +480,8 @@ export const FUTURE_WORLDS = [
       "Sala di Conte Cofano"
     ],
     "presenter": {
-      "name": "Nero · Addetto ai noleggi",
-      "atlas": "npc/vendita-noleggio-bare/presenter-v3.webp",
+      "name": "Nero · Becchino",
+      "atlas": "npc/vendita-noleggio-bare/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "talkFrames": [
@@ -485,16 +489,17 @@ export const FUTURE_WORLDS = [
         1
       ]
     },
-    "briefing": "I registri di vendita e noleggio non coincidono più. Conte Cofano vuole addebitare un giorno di ritardo a un cliente che non ha mai ritirato nulla.",
+    "briefing": "Il registro dei noleggi ha perso il conto dei cofani. Il Conte pretende una consegna da secoli: aiutami a rimettere in ordine il magazzino!",
     "miniBoss": {
       "name": "Conte Cofano",
-      "atlas": "npc/vendita-noleggio-bare/boss-v3.webp",
+      "atlas": "npc/vendita-noleggio-bare/boss-v4.webp",
       "frameSize": 320,
       "baseline": 312,
       "challengeFrame": 2,
       "victoryFrame": 3,
-      "taunt": "Il mio contratto è ETERNO! Nemmeno i tuoi errori avranno diritto alla restituzione!"
+      "taunt": "La notte è lunga, ma la pazienza è CORTA! Nessun errore esce dal mio catalogo funebre!"
     }
   }
 ] as const;
 export const futureWorld = (id: string) => FUTURE_WORLDS.find(world => world.id === id);
+

@@ -6,7 +6,7 @@ import type { CourseNode } from "./courseRoute";
 import { TOPIC_NAMES, type Topic } from "./conditions";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { useRef, useState } from "react";
-import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, isWorldReady, hasWorldArt } from "../game/worldCatalog";
+import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, worldExtraRoomUrl, isWorldReady, hasWorldArt } from "../game/worldCatalog";
 import { futureWorld } from "../game/futureWorlds";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import "./worldPreview.css";
@@ -22,7 +22,8 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
   const future = futureWorld(world.id);
   const room = world.rooms[active.roomIndex];
   const url = worldRoomUrl(world, active.roomIndex, import.meta.env.BASE_URL);
-  const placement=future ? {...roomPlacement(world.id,step),floorY:SUPERMARKET_WORLD.height*(world.id==="medio-dario"&&step===5?.90:.93)} : roomPlacement(world.id,step);
+  const placement=roomPlacement(world.id,step);
+  const extraUrl=worldExtraRoomUrl(world,import.meta.env.BASE_URL);
   const heroTop=100*(placement.floorY/SUPERMARKET_WORLD.height-SUPERMARKET_LAYOUT.playerHeight*heroBaseline(character,heroStage)/SUPERMARKET_SPRITES.nerd.frameSize);
   const heroUrl = import.meta.env.BASE_URL + "assets/characters/" + heroAtlasFile(character,heroStage);
   // Preview actual encounter sprites even for locked missions; no progress is changed.
@@ -61,6 +62,7 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
           </> : <div className="game-overlay error">Fondale non disponibile</div>}
         </div>
         {encounter&&<div className="world-encounter-name"><p>{step===0?"Briefing":"Mini-Boss"} · {encounter.name}</p>{future&&<><p>{step===0?future.briefing:future.miniBoss.taunt}</p><details className="future-poses"><summary>Visualizza le quattro pose</summary><img src={import.meta.env.BASE_URL+"assets/characters/"+encounter.atlas} alt={"Quattro pose di "+encounter.name}/></details></>}</div>}
+        {extraUrl&&world.extraRoom&&<details className="future-extra-room" key={world.id}><summary>Scena extra · {world.extraRoom.name}</summary><img src={extraUrl} alt={world.title+" — "+world.extraRoom.name}/></details>}
         <div className="world-nav">{courseNodes.filter(n=>MISSION_SCENARIOS[n.topic].worldId===world.id&&n.unlocked).map(n=><button key={n.topic} className="mission-primary" onClick={()=>onPlayTopic?.(n.topic)}>Entra nella missione →</button>)}
           <button className="scene-back" disabled={step === 0} onClick={() => setStep(index => Math.max(0, index - 1))}>← Precedente</button>
           <button className="scene-back" disabled={step === WORLD_STEPS.length - 1 || !world.rooms[WORLD_STEPS[step + 1]?.roomIndex]} onClick={() => setStep(index => Math.min(WORLD_STEPS.length - 1, index + 1))}>Successiva →</button>
@@ -76,3 +78,4 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
     </main>
   );
 }
+

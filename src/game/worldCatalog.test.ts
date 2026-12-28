@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WORLD_CATALOG, PLAYABLE_WORLDS, LEGACY_MISSION_WORLDS, WORLD_STEPS, worldRoomUrl, isWorldReady, hasWorldArt } from "./worldCatalog";
+import { WORLD_CATALOG, PLAYABLE_WORLDS, LEGACY_MISSION_WORLDS, WORLD_STEPS, worldRoomUrl, worldExtraRoomUrl, isWorldReady, hasWorldArt } from "./worldCatalog";
 import { FUTURE_WORLDS } from "./futureWorlds";
 import { MISSION_SCENARIOS } from "../learning/missionContract";
 describe("official world roadmap", () => {
@@ -68,6 +68,17 @@ describe("official world roadmap", () => {
       expect(worldRoomUrl(world,0,"/")).not.toBeNull();
       expect(Object.values(MISSION_SCENARIOS).some(m=>m.worldId===world.id)).toBe(false);
     }
+  });
+  it("integrates the approved revision without assigning new missions",()=>{
+    const revised=FUTURE_WORLDS.flatMap(w=>[w.presenter.atlas,w.miniBoss.atlas]).filter(a=>a.endsWith("-v4.webp"));
+    expect(revised).toHaveLength(13);
+    expect(new Set(revised).size).toBe(13);
+    const electric=WORLD_CATALOG.find(w=>w.id==="medio-dario")!;
+    expect(electric.rooms.map(r=>r.name)).toEqual(["Ingresso centrale","Galleria dei tubi","Officina elettrica","Sala dei quadri","Arena di Medio Dario"]);
+    expect(worldExtraRoomUrl(electric,"/CODE-QUEST/")).toBe("/CODE-QUEST/assets/worlds/medio-dario/06-magazzino-cavi.webp");
+    expect(WORLD_CATALOG.filter(w=>worldExtraRoomUrl(w,"/")!==null)).toHaveLength(1);
+    expect(isWorldReady(electric)).toBe(false);
+    expect(worldRoomUrl(electric,5,"/")).toBeNull();
   });
   it("keeps all thirty-one active missions with five connected rooms across six educational stops", () => {
     expect(WORLD_STEPS.map(step => step.roomIndex)).toEqual([0, 0, 1, 2, 3, 4]);

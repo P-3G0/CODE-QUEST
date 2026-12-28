@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {PLAYABLE_WORLDS} from "./worldCatalog";
-import {ROOM_FLOORS,roomPlacement} from "./roomPlacement";
+import {FUTURE_WORLDS} from "./futureWorlds";
+import {ROOM_FLOORS,FUTURE_ROOM_FLOORS,roomPlacement} from "./roomPlacement";
 import {getRoomTravel,SUPERMARKET_WORLD} from "./SupermarketEnvironment";
 import {bossPose,BOSS_CHALLENGE_MS} from "./bossPose";
 import {CHARACTER_REACTIONS} from "./characterReactions";
@@ -25,6 +26,21 @@ describe("foreground anchors",()=>{
     }
     expect(roomPlacement("laboratorio-di-dentiere",0).floorY).toBeGreaterThan(roomPlacement("supermarket",0).floorY);
   });
+  it("uses five individual preview floor anchors for every unassigned environment",()=>{
+    expect(Object.keys(FUTURE_ROOM_FLOORS).sort()).toEqual(FUTURE_WORLDS.map(w=>w.id).sort());
+    for(const world of FUTURE_WORLDS){
+      expect(FUTURE_ROOM_FLOORS[world.id]).toHaveLength(5);
+      expect(roomPlacement(world.id,0)).toEqual(roomPlacement(world.id,1));
+      for(let step=0;step<6;step++){
+        const p=roomPlacement(world.id,step);
+        expect(p.floorY).toBeGreaterThan(SUPERMARKET_WORLD.height*.81);
+        expect(p.floorY).toBeLessThan(SUPERMARKET_WORLD.height);
+        expect(p.x).toBeLessThan(SUPERMARKET_WORLD.width*.5);
+        expect(p.targetX).toBeGreaterThan(SUPERMARKET_WORLD.width*.5);
+      }
+    }
+    expect(roomPlacement("medio-dario",0).floorY/SUPERMARKET_WORLD.height).toBeCloseTo(.916,3);
+  });
   it("uses measured foot pivots on reaction frames and preserves aerial poses",()=>{
     for(const hero of CHARACTER_IDS){
       expect(heroBaseline(hero,1)).toBeGreaterThanOrEqual(309);
@@ -48,3 +64,4 @@ describe("mini-boss pose",()=>{
     expect(bossPose(true,0,99_000,2,3)).toBe(3);
   });
 });
+
