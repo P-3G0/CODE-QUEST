@@ -1,5 +1,6 @@
-type RunRequest = { code: string };
-type RunResponse = { ready: true } | { ok: true; output: string } | { ok: false; error: string };
+type RunRequest = { code: string; programs?: string[] };
+type CaseExecution = {ok:true;output:string}|{ok:false;error:string};
+type RunResponse = { ready: true } | { ok: true; output: string; caseResults?: CaseExecution[] } | { ok: false; error: string };
 
 type PyodideRuntime = {
   runPythonAsync(code: string): Promise<unknown>;
@@ -33,13 +34,14 @@ const workerScope = self as unknown as {
 workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
   try {
     const pyodide = await getRuntime();
-    if(/\bsqlite3\b/.test(event.data.code))await pyodide.loadPackage('sqlite3');
+    if(/\bsqlite3\b/.test([event.data.code,...(event.data.programs??[])].join("\n")))await pyodide.loadPackage('sqlite3');
     workerScope.postMessage({ ready: true });
+    const execute=async(code:string):Promise<string>=>{
     const wrappedCode = [
       "import io, contextlib, ast, inspect",
       "__cq_output = io.StringIO()",
       "with contextlib.redirect_stdout(__cq_output):",
-      "    __cq_compiled = compile("+JSON.stringify(event.data.code)+", '<esercizio>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)",
+      "    __cq_compiled = compile("+JSON.stringify(code)+", '<esercizio>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)",
       "    __cq_value = eval(__cq_compiled, {'__name__': '__main__'})",
       "    if inspect.isawaitable(__cq_value): await __cq_value",
       "__cq_output.getvalue()"
@@ -49,7 +51,18 @@ workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
     const converted = typeof result === "string" ? result : proxy?.toJs?.();
     const output = typeof converted === "string" ? converted : String(converted ?? "");
     if (typeof result !== "string") proxy?.destroy?.();
-    workerScope.postMessage({ ok: true, output } satisfies RunResponse);
+    return output;
+    };
+    if(event.data.programs){
+      const caseResults:CaseExecution[]=[];
+      for(const program of event.data.programs){
+        try{caseResults.push({ok:true,output:await execute(program)});}
+        catch(error){caseResults.push({ok:false,error:error instanceof Error?error.message:String(error)});}
+      }
+      workerScope.postMessage({ok:true,output:caseResults.map(r=>r.ok?r.output:"").join(""),caseResults});
+    }else{
+      workerScope.postMessage({ ok: true, output:await execute(event.data.code) } satisfies RunResponse);
+    }
   } catch (error) {
     workerScope.postMessage({
       ok: false,
@@ -59,3 +72,4 @@ workerScope.onmessage = async (event: MessageEvent<RunRequest>) => {
 };
 
 export {};
+

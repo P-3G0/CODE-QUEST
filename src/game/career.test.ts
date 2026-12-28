@@ -1,14 +1,20 @@
 import {describe,expect,it} from "vitest";
 import {careerSnapshot,canEnterFactory,canFightLevelBoss,LEVEL_BOSS_XP,readLevelBoss,saveLevelBoss} from "./career";
+import { ALL_EXTRA_TOPIC_IDS } from "../learning/pythonModules";
 const no={bossDone:false,xp:0}, partial={bossDone:false,xp:65}, won={bossDone:true,xp:100};
 describe("career progression",()=>{
  it("recognizes previously saved mission rewards without a separate migration",()=>{
   expect(careerSnapshot(won,no,no,false)).toMatchObject({xp:100,trophies:["variables"],level:1,bossUnlocked:false,factoryUnlocked:false});
   expect(careerSnapshot(won,partial,no,false).xp).toBe(165);
  });
- it("requires both mission mini-bosses and the distinct final boss",()=>{
+ it("unlocks the next mission without the boss, and the final boss only after the whole course",()=>{
   expect(canFightLevelBoss(won,partial)).toBe(false);
-  expect(canEnterFactory(won,won,false)).toBe(false);
+  expect(canEnterFactory(won,won,false)).toBe(true);
+  const all=Object.fromEntries(ALL_EXTRA_TOPIC_IDS.map(id=>[id,won]));
+  expect(canFightLevelBoss(won,won,won,all,false)).toBe(false);
+  expect(canFightLevelBoss(won,won,won,all,true)).toBe(true);
+  expect(careerSnapshot(won,won,won,false,all,true,["intermediate","advanced","expert","general"]).bossUnlocked).toBe(true);
+  expect(careerSnapshot(won,won,won,false,all,true,["intermediate","advanced","expert"]).bossUnlocked).toBe(false);
   expect(canEnterFactory(won,won,true)).toBe(true);
   expect(careerSnapshot(won,won,no,true)).toMatchObject({xp:200+LEVEL_BOSS_XP,level:2,trophies:["variables","conditions","supermarket"],factoryUnlocked:true});
  });
@@ -28,3 +34,4 @@ describe("career progression",()=>{
   }finally{Object.defineProperty(globalThis,"localStorage",{configurable:true,value:original});}
  });
 });
+

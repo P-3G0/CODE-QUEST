@@ -1,7 +1,7 @@
 import { TIER_IDS,TIER_NAMES,TIER_TOPICS,tierOf,type TierExamId } from "../learning/tierExamRules";
 import { readTierCertificate } from "../learning/tierExamLogic";
 import { CHARACTERS, CHARACTER_IDS, readCharacter, type CharacterId } from "./characters";
-import { canEnterFactory, canFightLevelBoss, careerSnapshot, readLevelBoss } from "./career";
+import { canEnterFactory, careerSnapshot, readLevelBoss } from "./career";
 import { readProgress, missionStorageKey, missionDraftKey } from "../learning/VariablesMission";
 import { ALL_TOPIC_ORDER as TOPIC_ORDER, ALL_EXTRA_TOPIC_IDS as EXTRA_TOPIC_IDS } from "../learning/pythonModules";
 import { TOPIC_NAMES, type Topic } from "../learning/conditions";
@@ -37,7 +37,7 @@ export function validDestination(value:unknown):Destination|null{
  const d=value as Destination;
  if(!CHARACTER_IDS.includes(d.character))return null;
  if(d.kind==="mission")return TOPIC_ORDER.includes(d.topic)&&topicUnlocked(d.character,d.topic)?d:null;
- if(d.kind==="boss")return canFightLevelBoss(readProgress(d.character),readProgress(d.character,"conditions"))?d:null;
+ if(d.kind==="boss")return readCareer(d.character).bossUnlocked?d:null;
  if(d.kind==="tier-exam")return TIER_IDS.includes(d.tier)&&tierExamUnlocked(d.character,d.tier)?d:null;
  if(d.kind==="exam")return readCareer(d.character).examUnlocked?d:null;
  return d.kind==="placement"||d.kind==="courses"?d:null;
@@ -48,11 +48,11 @@ function legacyDestination(id:CharacterId):Destination|null{
  const hasData=TOPIC_ORDER.some(t=>stored(missionStorageKey(id,t))!==null||stored(missionDraftKey(id,t))!==null||stored(sceneKey(id,t))!==null||readProgress(id,t).briefingDone);
  if(!hasData&&!readLevelBoss(id)&&!readExamCertificate(id))return null;
  for(const topic of TOPIC_ORDER){
-  if(topic==="cycles"&&canFightLevelBoss(readProgress(id),readProgress(id,"conditions"))&&!readLevelBoss(id))return {character:id,kind:"boss"};
   if(topicUnlocked(id,topic)&&!readProgress(id,topic).bossDone)return {character:id,kind:"mission",topic};
  }
  for(const tier of TIER_IDS)if(tierExamUnlocked(id,tier)&&!readTierCertificate(id,tier))return {character:id,kind:"tier-exam",tier};
  if(readCareer(id).examUnlocked&&!readExamCertificate(id))return {character:id,kind:"exam"};
+ if(readCareer(id).bossUnlocked&&!readLevelBoss(id))return {character:id,kind:"boss"};
  return {character:id,kind:"courses"};
 }
 export function readDestination():Destination|null{
@@ -69,3 +69,4 @@ export function destinationLabel(d:Destination){
  return "Python · "+({boss:"Boss del Terminale Centrale",exam:"Esame finale",placement:"Test di livello",courses:"Scelta missione"}[d.kind]);
 }
 export function destinationHero(d:Destination|null){return d?CHARACTERS[d.character].name:"Nessuna partita salvata";}
+

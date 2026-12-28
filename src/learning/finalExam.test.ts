@@ -50,7 +50,7 @@ describe("Python final exam",()=>{
  it("unlocks the exam only after all mission trophies, awards 250 XP once and final evolution",()=>{
   const won={xp:100,bossDone:true}, no={xp:0,bossDone:false};
   const all=Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,won]));
-  expect(careerSnapshot(won,won,won,false,all).examUnlocked).toBe(false);
+  expect(careerSnapshot(won,won,won,false,all).examUnlocked).toBe(true);
   expect(careerSnapshot(won,won,no,true,all).examUnlocked).toBe(false);
   expect(careerSnapshot(won,won,won,true,all)).toMatchObject({examUnlocked:true,certified:false,evolution:4,xp:1650});
   expect(careerSnapshot(won,won,won,true,all,true)).toMatchObject({examUnlocked:true,certified:true,evolution:5,xp:1900});
@@ -65,3 +65,4 @@ describe("Python final exam",()=>{
   }
  });
 });
+

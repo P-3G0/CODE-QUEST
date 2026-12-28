@@ -1,8 +1,10 @@
 import { tierForCompletion,TIER_NAMES } from "./tierExamRules";
-import { getModule, practiceProgram, matchesPractice, ALL_TOPIC_ORDER as TOPIC_ORDER, type Practice } from "./pythonModules";
+import { getModule, ALL_TOPIC_ORDER as TOPIC_ORDER, type Practice } from "./pythonModules";
 import { questionsForTopic, QUIZ_BANK_VERSION } from "./questionBank";
 import { ExtraBriefing, ExtraLesson, ExtraMethod, ExtraExercise } from "./ExtraMissionContent";
 import QuizInteraction from "./QuizInteraction";
+import CaseResults from "./CaseResults";
+import { compareTests, conditionTests, practiceTests, singleTest, type TestProgram, type CaseExecution, type CaseReport } from "./codeVerification";
 import { GuidedExercise, AutonomousExercise, MiniBossExercise } from "./ExerciseBriefs";
 import { ExerciseError } from "./TeachingContent";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
@@ -18,7 +20,7 @@ import { MissionVictory } from "./CareerCard";
 import { TOPIC_NAMES } from "./conditions";
 import { WORLD_STEPS } from "../game/worldCatalog";
 import { ConditionsBriefing, ConditionsLesson, ConditionsMethod } from "./ConditionsLessons";
-import { conditionGuidedCode, stockCases, checkoutCases, conditionCaseProgram, matchesCaseOutput, type Topic } from "./conditions";
+import { conditionGuidedCode, conditionThreshold, discountThreshold, stockCases, checkoutCases, type Topic } from "./conditions";
 import { getMissionVariant, productTotal, bossTotal, guidedProgram, matchesMoneyOutput, safeRun } from "./missionVariants";
 import {
   hasRequiredCodeStructure,
@@ -55,7 +57,7 @@ type Props = {
   onEncounterUpdated: (state: { briefingDone: boolean; bossDone: boolean }) => void;
 };
 
-type PythonResult = { ok: true; output: string } | { ok: false; error: string };
+type PythonResult = { ok: true; output: string; caseResults?:CaseExecution[]; allPassed?:boolean } | { ok: false; error: string };
 type PythonWorkerMessage = PythonResult | { ready: true };
 
 const STORAGE_KEY = "code-quest:variables-mission:v3";
@@ -127,6 +129,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const [autonomousCode, setAutonomousCode] = useState(draft?.autonomousCode??"");
   const [bossCode, setBossCode] = useState(draft?.bossCode??"");
   const [output, setOutput] = useState("");
+  const [reports,setReports]=useState<CaseReport[]>([]);
   const [runtimeError, setRuntimeError] = useState("");
   const [running, setRunning] = useState(false);
   const [acknowledging,setAcknowledging]=useState(false);
@@ -143,6 +146,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const [answerFeedback, setAnswerFeedback] = useState<string | null>(draft?.feedback?questions[draft.quizIndex].explanation:null);
   const workerRef = useRef<Worker | null>(null);
   const timeoutRef = useRef<number | undefined>(undefined);
+  const busyRef=useRef(false);
 
   useEffect(() => {
     try { localStorage.setItem(missionStorageKey(characterId,topic), JSON.stringify(progress)); } catch { /* storage unavailable */ }
@@ -157,7 +161,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
   },[progress.run,characterId,topic,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
   useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
-  useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); }, [stopId]);
+  useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); setReports([]); }, [stopId]);
 
   useEffect(() => () => {
     if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
@@ -166,55 +170,46 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     workerRef.current = null;
   }, []);
 
-  const runPython = (code: string): Promise<PythonResult> => new Promise((resolve) => {
-    if (!workerRef.current) {
-      workerRef.current = new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" });
-    }
-    const worker = workerRef.current;
-    if (!worker) {
-      resolve({ ok: false, error: "Non è stato possibile avviare il motore Python." });
-      return;
-    }
-    setRunning(true);
-    setRuntimeError("");
-    setOutput("");
-    worker.onmessage = (event: MessageEvent<PythonWorkerMessage>) => {
-      if ("ready" in event.data) {
-        if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
-        timeoutRef.current = window.setTimeout(() => {
-          worker.terminate();
-          workerRef.current = null;
-          setRunning(false);
-          const error = "Il codice ha superato il limite di 10 secondi. Controlla eventuali cicli che non terminano.";
-          setRuntimeError(error);
-          resolve({ ok: false, error });
-        }, 10000);
-        return;
-      }
-      if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
+  const clearFeedback=()=>{setRuntimeError("");setOutput("");setReports([]);};
+  const runPython = (code:string,tests?:TestProgram[]):Promise<PythonResult> => new Promise(resolve=>{
+    if(busyRef.current){resolve({ok:false,error:"Una verifica è già in corso."});return;}
+    busyRef.current=true;
+    setRunning(true);clearFeedback();
+    let worker:Worker;
+    let finished=false;
+    const finish=(result:PythonResult)=>{
+      if(finished)return;
+      finished=true;
+      window.clearTimeout(timeoutRef.current);
+      workerRef.current?.terminate();
+      workerRef.current=null;
+      busyRef.current=false;
       setRunning(false);
-      const result = event.data;
-      if (!result.ok) setRuntimeError(result.error);
-      else setOutput(result.output || "(nessun output)");
+      if(!result.ok){setRuntimeError(result.error);resolve(result);return;}
+      if(tests){
+        const report=compareTests(tests,result.caseResults??[]);
+        setReports(report);
+        result.allPassed=report.every(c=>c.passed);
+      }
+      setOutput(result.output||"(nessun output)");
       resolve(result);
     };
-    worker.onerror = (event) => {
-      if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
-      setRunning(false);
-      setRuntimeError(event.message || "Errore nel motore Python.");
-      worker.terminate();
-      workerRef.current = null;
-      resolve({ ok: false, error: event.message || "Errore nel motore Python." });
-    };
-    timeoutRef.current = window.setTimeout(() => {
-      worker.terminate();
-      workerRef.current = null;
-      setRunning(false);
-      const error = "Il motore Python non ha completato il caricamento entro 30 secondi.";
-      setRuntimeError(error);
-      resolve({ ok: false, error });
-    }, 30000);
-    worker.postMessage({ code });
+    try{
+      worker=new Worker(new URL("./python.worker.ts",import.meta.url),{type:"module"});
+      workerRef.current=worker;
+      worker.onmessage=(event:MessageEvent<PythonWorkerMessage>)=>{
+        if(finished)return;
+        if("ready" in event.data){
+          window.clearTimeout(timeoutRef.current);
+          timeoutRef.current=window.setTimeout(()=>finish({ok:false,error:"Il codice ha superato il limite di 10 secondi. Controlla eventuali cicli che non terminano."}),10000);
+          return;
+        }
+        finish(event.data);
+      };
+      worker.onerror=event=>finish({ok:false,error:event.message||"Errore nel motore Python. Riprova."});
+      timeoutRef.current=window.setTimeout(()=>finish({ok:false,error:"Il motore Python non ha completato il caricamento entro 30 secondi. Riprova."}),30000);
+      worker.postMessage({code,programs:tests?.map(t=>t.code)});
+    }catch(error){finish({ok:false,error:error instanceof Error?error.message:"Impossibile avviare Python. Riprova."});}
   });
 
   const completeBriefing = () => {
@@ -222,9 +217,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   };
 
   const runExtra=async(code:string,exercise:Practice,phase:"guided"|"autonomous"|"boss")=>{
-    const result=await runPython(practiceProgram(code,exercise));
+    const result=await runPython(code,practiceTests(code,exercise));
     if(!result.ok)return;
-    if(!matchesPractice(result.output,exercise)){
+    if(!result.allPassed){
       setRuntimeError("Il programma non produce tutti i risultati richiesti.\n- Controlla i dati di ingresso e i casi limite.\n- Segui i passaggi della consegna.\n- Stampa soltanto il risultato richiesto.");
       return;
     }
@@ -232,7 +227,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   };
   const runGuidedLab = async () => {
     if(practical){await runExtra(guidedCode,practical.guided,"guided");return;}
-    const result = await runPython(guidedCode);
+    const expected=looping?String(cycleBatch(progress.run)):conditional?"RIORDINA":String(productTotal(variant.guided));
+    const data=looping?"lotto = "+cycleBatch(progress.run):conditional?"scorta = "+(conditionThreshold(progress.run)-1)+"\nsoglia = "+conditionThreshold(progress.run):"prezzo = "+variant.guided.price+"\nquantita = "+variant.guided.qty;
+    const result = await runPython(guidedCode,singleTest(guidedCode,data,expected,!looping&&!conditional));
     if(looping){
       if(result.ok && usesLoop(guidedCode) && result.output.trim()===String(cycleBatch(progress.run))) setProgress(current=>({...current,guidedLabDone:true,guidedOutput:result.output,shelfTotal:result.output.trim(),xp:Math.max(current.xp,65)}));
       else if(result.ok)setRuntimeError("Il conteggio non è quello atteso.\n- Ripristina il lotto iniziale.\n- Conta ogni pezzo con il ciclo for.");
@@ -315,21 +312,22 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   };
 
   const runAutonomousChallenge = async () => {
+    if(busyRef.current)return;clearFeedback();
     if(practical){await runExtra(autonomousCode,practical.autonomous,"autonomous");return;}
     if(looping){
       if(!usesLoop(autonomousCode)){setRuntimeError("Il programma non usa tutte le istruzioni richieste.\n- Usa for e range.\n- Stampa la somma finale con print().");return;}
       const cases=cycleSumCases(progress.run);
-      const result=await runPython(conditionCaseProgram(autonomousCode,cases));
-      if(result.ok && matchesCaseOutput(result.output,cases))setProgress(current=>({...current,autonomousCodePassed:true,autonomousOutput:result.output,shelfTotal:"Somme OK",xp:Math.max(current.xp,75)}));
+      const result=await runPython(autonomousCode,conditionTests(autonomousCode,cases,conditional?{soglia:conditionThreshold(progress.run)}:{}));
+      if(result.ok && result.allPassed)setProgress(current=>({...current,autonomousCodePassed:true,autonomousOutput:result.output,shelfTotal:"Somme OK",xp:Math.max(current.xp,75)}));
       else if(result.ok)setRuntimeError("Almeno una somma non è corretta.\n- Parti da 1 e includi lotto.\n- Verifica che il lotto vuoto produca 0.\n- Non assegnare lotto nel codice.");
       return;
     }
     if (conditional) {
       if (!/\bif\s/.test(autonomousCode) || !/\belse\s*:/.test(autonomousCode)) {setRuntimeError("Mancano le due alternative.\n- Usa if per verificare la condizione.\n- Usa else per il caso alternativo.");setOutput("");return;}
       const cases=stockCases(progress.run);
-      const result=await runPython(conditionCaseProgram(autonomousCode,cases));
-      if(result.ok && matchesCaseOutput(result.output,cases)) setProgress(current=>({...current,autonomousCodePassed:true,autonomousOutput:result.output,shelfTotal:"Regole OK",xp:Math.max(current.xp,75)}));
-      else if(result.ok) setRuntimeError("Almeno un caso non è corretto.\n- Verifica il confronto con la soglia.\n- Prova il caso esattamente uguale.\n- Non assegnare quantita nel codice.");
+      const result=await runPython(autonomousCode,conditionTests(autonomousCode,cases,conditional?{soglia:conditionThreshold(progress.run)}:{}));
+      if(result.ok && result.allPassed) setProgress(current=>({...current,autonomousCodePassed:true,autonomousOutput:result.output,shelfTotal:"Regole OK",xp:Math.max(current.xp,75)}));
+      else if(result.ok) setRuntimeError("Almeno un caso non è corretto.\n- Il valore di quantita cambia a ogni test. Confronta quantita con la soglia, non la soglia con sé stessa.\n- Prova il caso esattamente uguale.\n- Non assegnare quantita nel codice.");
       return;
     }
     if (!hasRequiredCodeStructure(autonomousCode, 3, ["*"])) {
@@ -337,7 +335,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
       setRuntimeError("Mancano elementi richiesti nel programma.\n- Assegna i dati e il totale a variabili.\n- Usa * per il calcolo.\n- Stampa con print().");
       return;
     }
-    const result = await runPython(autonomousCode);
+    const result = await runPython(autonomousCode,singleTest(autonomousCode,"prezzo = "+variant.bakery.price+"\nquantita = "+variant.bakery.qty,String(productTotal(variant.bakery)),true));
     if (result.ok) {
       if (matchesMoneyOutput(result.output, productTotal(variant.bakery))) {
         setProgress((current) => ({
@@ -351,20 +349,21 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   };
 
   const runBoss = async () => {
+    if(busyRef.current)return;clearFeedback();
     if(practical){await runExtra(bossCode,practical.boss,"boss");return;}
     if(looping){
       if(!usesLoop(bossCode) || !/\bif\s/.test(bossCode) || !bossCode.includes("%")){setRuntimeError("Mancano alcune istruzioni richieste.\n- Usa for con range.\n- Usa if e % per riconoscere i multipli.\n- Stampa il conteggio con print().");return;}
       const cases=cycleDefectCases(progress.run);
-      const result=await runPython(conditionCaseProgram(bossCode,cases));
-      if(result.ok&&matchesCaseOutput(result.output,cases))setProgress(current=>({...current,bossDone:true,bossOutput:result.output,xp:100,shelfTotal:"Lotto verificato"}));
+      const result=await runPython(bossCode,conditionTests(bossCode,cases,conditional?{soglia:discountThreshold(progress.run)}:{}));
+      if(result.ok&&result.allPassed)setProgress(current=>({...current,bossDone:true,bossOutput:result.output,xp:100,shelfTotal:"Lotto verificato"}));
       else if(result.ok)setRuntimeError("Almeno un conteggio non corrisponde.\n- Inizia dalla posizione 1.\n- Includi l'ultimo pezzo.\n- Conta solo i multipli di passo.");
       return;
     }
     if (conditional) {
       if (!/\bif\s/.test(bossCode) || !/\belif\s/.test(bossCode) || !/\belse\s*:/.test(bossCode) || !/\band\b/.test(bossCode)) {setRuntimeError("Mancano le istruzioni richieste.\n- Usa if, elif ed else per i tre casi.\n- Usa and per combinare soglia e tessera.");setOutput("");return;}
       const cases=checkoutCases(progress.run);
-      const result=await runPython(conditionCaseProgram(bossCode,cases));
-      if(result.ok && matchesCaseOutput(result.output,cases)) setProgress(current=>({...current,bossDone:true,bossOutput:result.output,xp:100,shelfTotal:"Spedizioni verificate"}));
+      const result=await runPython(bossCode,conditionTests(bossCode,cases,conditional?{soglia:discountThreshold(progress.run)}:{}));
+      if(result.ok && result.allPassed) setProgress(current=>({...current,bossDone:true,bossOutput:result.output,xp:100,shelfTotal:"Spedizioni verificate"}));
       else if(result.ok) setRuntimeError("Almeno uno dei sei casi non è corretto.\n- Controlla prima i totali negativi.\n- Verifica che la soglia sia inclusiva.\n- Controlla anche la tessera.");
       return;
     }
@@ -373,7 +372,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
       setRuntimeError("Mancano gli elementi richiesti.\n- Definisci le variabili per entrambi i prodotti.\n- Calcola i due subtotali.\n- Sommali e stampa con print().");
       return;
     }
-    const result = await runPython(bossCode);
+    const result = await runPython(bossCode,singleTest(bossCode,variant.boss.map((p,i)=>"prezzo"+(i+1)+" = "+p.price+"\nquantita"+(i+1)+" = "+p.qty).join("\n"),String(bossTotal(variant)),true));
     if (result.ok) {
       if (matchesMoneyOutput(result.output, bossTotal(variant))) {
         setProgress((current) => ({ ...current, bossDone: true, bossOutput: result.output, xp: 100, shelfTotal: bossTotal(variant).toFixed(2) }));
@@ -414,7 +413,8 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   },[running,output,runtimeError,progress.bossDone,onAnswerResult]);
   const resultPanel = (saved: string) => <div ref={resultRef} className="code-result">
     {!running && (output || (!runtimeError && saved)) && <div role="status"><h3>Risultato del codice</h3><pre className="python-output">{output || saved}</pre></div>}
-    {runtimeError && <ExerciseError message={runtimeError}/>}
+    {runtimeError && <><ExerciseError message={runtimeError}/><button type="button" className="scene-back" disabled={running} onClick={()=>missionRef.current?.querySelector<HTMLTextAreaElement>(".python-editor")?.focus()}>Torna a modificare il codice</button><button type="button" className="mission-primary" disabled={running} onClick={stopId==="shelves"?runGuidedLab:stopId==="bakery"?runAutonomousChallenge:runBoss}>Riprova il codice</button></>}
+    {!running&&<CaseResults reports={reports}/>}
   </div>;
 
   return (
@@ -481,7 +481,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           <div className="mission-content">
             {method}
             {practical?<ExtraExercise exercise={practical.guided} guided/>:<GuidedExercise topic={topic} run={progress.run} variant={variant}/>} 
-            <textarea className="python-editor" value={guidedCode} onChange={(event) => { setGuidedCode(event.target.value); setRuntimeError(""); setOutput(""); }} spellCheck={false} aria-label="Laboratorio guidato Python" />
+            <textarea className="python-editor" value={guidedCode} onChange={(event) => { setGuidedCode(event.target.value); clearFeedback(); }} disabled={running} spellCheck={false} aria-label="Laboratorio guidato Python" />
             <div className="mission-actions">
               <button className="mission-primary" onClick={runGuidedLab} disabled={running}>{running ? "Avvio Python…" : "▶ Esegui e verifica codice"}</button>
               <span className="runtime-note">Python nel browser · limite 10 secondi</span>
@@ -494,7 +494,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
             <>
               <div className="quiz-meta">PROVA PRATICA AUTONOMA · EDITOR VUOTO</div>
               {practical?<ExtraExercise exercise={practical.autonomous}/>:<AutonomousExercise topic={topic} run={progress.run} variant={variant}/>} 
-              <textarea className="python-editor" value={autonomousCode} onChange={(event) => setAutonomousCode(event.target.value)} spellCheck={false} aria-label="Scrivi autonomamente il programma Python" placeholder="# Scrivi qui il tuo programma da zero" />
+              <textarea className="python-editor" value={autonomousCode} onChange={(event) => {setAutonomousCode(event.target.value);clearFeedback();}} disabled={running} spellCheck={false} aria-label="Scrivi autonomamente il programma Python" placeholder="# Scrivi qui il tuo programma da zero" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runAutonomousChallenge} disabled={running}>{running ? "Verifica del programma…" : "▶ Esegui e verifica"}</button>
                 <span className="runtime-note">Editor vuoto · Python nel browser · limite 10 secondi</span>
@@ -515,7 +515,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               <div className="boss-label">MINI-BOSS · {MISSION_SCENARIOS[topic].miniBoss.name.toUpperCase()}</div>
               {MISSION_SCENARIOS[topic].miniBoss.taunt && <p className="boss-taunt">«{MISSION_SCENARIOS[topic].miniBoss.taunt}»</p>}
               {practical?<ExtraExercise exercise={practical.boss}/>:<MiniBossExercise topic={topic} run={progress.run} variant={variant}/>} 
-              <textarea className="python-editor" value={bossCode} onChange={(event) => setBossCode(event.target.value)} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
+              <textarea className="python-editor" value={bossCode} onChange={(event) => {setBossCode(event.target.value);clearFeedback();}} disabled={running} spellCheck={false} aria-label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato" />
               <div className="mission-actions">
                 <button className="mission-primary" onClick={runBoss} disabled={running}>{running ? "Verifica della sfida…" : "▶ Esegui mini-Boss"}</button>
                 <span className="runtime-note">Problema nuovo · codice autonomo · test oggettivo</span>
@@ -523,7 +523,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               {resultPanel(progress.bossOutput)}
             </> : <>
               <MissionVictory id={topic} characterName={characterName} character={characterId}>
-                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Affronta il Boss finale →" : topic==="project" ? "Affronta l’esame finale →" : tierForCompletion(topic) ? "Esame "+TIER_NAMES[tierForCompletion(topic)!]+" →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
+                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Prossima missione: Cicli →" : topic==="project" ? "Affronta l’esame finale →" : tierForCompletion(topic) ? "Esame "+TIER_NAMES[tierForCompletion(topic)!]+" →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
               </MissionVictory>
               {resultPanel(progress.bossOutput)}
               <p>{extra ? "Missione completata! "+extra.reward.description+". Hai superato tutti i casi del mini-Boss." : looping ? "Hai automatizzato il conteggio dei lotti e completato tutte le prove." : conditional ? "Il magazzino applica correttamente gli sconti in tutti i sei casi! Hai dimostrato di saper usare confronti, condizioni e operatori logici." : "La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati."}</p>
@@ -536,4 +536,5 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     </section>
   );
 }
+
 

@@ -37,16 +37,24 @@ export function DataTypes() {
   </li>)}</ul>;
 }
 
+type VariableSpec={name:string;description:string;source:"system"|"create"|"fixed"};
+export function VariableGuide({variables}:{variables:readonly VariableSpec[]}){
+  return <section className="variable-guide" aria-label="Variabili dell'esercizio">
+    <h4>Variabili dell'esercizio</h4>
+    <ul>{variables.map(v=><li key={v.name}><div><ConceptCode>{v.name}</ConceptCode><span className={"variable-source "+v.source}>{v.source==="system"?"GIÀ FORNITA":v.source==="create"?"DA CREARE (nome suggerito)":"VALORE DELLA REGOLA"}</span></div><p>{v.description}</p></li>)}</ul>
+  </section>;
+}
 type ExerciseProps={
   title:string; objective:string; data:ReactNode[];
-  steps:ReactNode[]; output:ReactNode; checks:ReactNode[];
+  steps:ReactNode[]; output:ReactNode; checks:ReactNode[]; variables?:VariableSpec[];
 };
 /** Same hierarchy in every guided lab, autonomous challenge and boss. */
-export function ExerciseBrief({title,objective,data,steps,output,checks}:ExerciseProps) {
+export function ExerciseBrief({title,objective,data,steps,output,checks,variables}:ExerciseProps) {
   return <div className="exercise-brief">
     <h3>{title}</h3>
     <p className="exercise-objective">{objective}</p>
     <TeachingBlock title="Dati disponibili" variant="data"><ul className="teaching-points">{data.map((item,i)=><li key={i}>{item}</li>)}</ul></TeachingBlock>
+    {variables?.length ? <VariableGuide variables={variables}/>:null}
     <TeachingBlock title="Cosa devi fare" variant="task"><ol className="teaching-points">{steps.map((item,i)=><li key={i}>{item}</li>)}</ol></TeachingBlock>
     <TeachingBlock title="Output richiesto" variant="output"><p>{output}</p></TeachingBlock>
     <TeachingBlock title="Verifica e vincoli" variant="check"><ul className="teaching-points">{checks.map((item,i)=><li key={i}>{item}</li>)}</ul></TeachingBlock>
@@ -59,4 +67,5 @@ export function ExerciseError({message}:{message:string}) {
       : <pre className="python-output error">{message}</pre>}
   </div>;
 }
+
 

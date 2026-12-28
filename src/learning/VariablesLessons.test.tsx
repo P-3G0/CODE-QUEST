@@ -61,12 +61,13 @@ it("renders answer buttons without an extra confirmation step",()=>{
   } finally {vi.unstubAllGlobals();}
 });
 
-it("shows legacy rewards and locked factory, then the unlocked destination after the final boss",()=>{
+it("preserves legacy rewards and unlocks Cycles without the final boss",()=>{
  const won={bossDone:true,xp:100};
  const menu=(boss:boolean)=>renderToStaticMarkup(<CourseMenu {...menuProps} career={careerSnapshot(won,won,undefined,boss)} onPlay={()=>{}} hasProgress variablesComplete conditionProgress={{...won,briefingDone:true}}/>);
  expect(menu(false)).toContain("Chip delle variabili");
  expect(menu(false)).toContain("200 XP");
- expect(menu(false)).toContain("Sconfiggi il Terminale Centrale per accedere");
+ expect(menu(false)).toContain("Entra nel vivaio");
+ expect(menu(false)).not.toContain("Affronta il Boss finale");
  expect(menu(true)).toContain("350 XP");
  expect(menu(true)).toContain("Medaglia del Terminale Centrale");
  expect(menu(true)).toContain("Entra nel vivaio");
@@ -76,7 +77,7 @@ it("renders a separate real-code level boss and victory with next world",()=>{
  expect(renderToStaticMarkup(<LevelBoss {...props} won={false}/>)).toContain("Codice per il Boss finale");
  const victory=renderToStaticMarkup(<LevelBoss {...props} won/>);
  expect(victory).toContain("BOSS SCONFITTO!");
- expect(victory).toContain("Entra nel vivaio di piante finte");
+ expect(victory).toContain("Torna al menu corsi");
 });
 
 it("restores selected answer and prominent feedback from a saved conditions quiz",()=>{
@@ -158,3 +159,4 @@ it("puts the earned reward and the next distinct world together on the victory s
   expect(html).not.toContain("Codice Python per il mini-Boss");
  }finally{vi.unstubAllGlobals();}
 });
+

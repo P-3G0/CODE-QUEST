@@ -61,8 +61,20 @@ try{
   await click("Ho imparato il codice →");await stage("4/5");
   const editor=page.getByRole("textbox",{name:"Scrivi autonomamente il programma Python"});
   assert.equal(await editor.inputValue(),"");
-  await editor.fill(m.practice?m.practice.autonomous.solution:legacy[m.topic].autonomous);
-  await click("▶ Esegui e verifica");await click("Vai al Mini-Boss");await stage("5/5");
+  if(m.topic==="conditions"){
+   await editor.fill("soglia = 4\nif soglia < 4:\n    print('RIORDINA')\nelse:\n    print('OK')");
+   await click("▶ Esegui e verifica");
+   await page.getByText("Test eseguiti: 2/4 superati",{exact:true}).waitFor();
+   await page.getByText("Caso 1 · Non superato",{exact:false}).waitFor();
+   await editor.fill("if quantita < 4:\n    print('RIORDINA'\nelse:\n    print('OK')");
+   await click("▶ Esegui e verifica");
+   await page.getByText("Test eseguiti: 0/4 superati",{exact:true}).waitFor();
+   await page.getByText("SyntaxError",{exact:false}).first().waitFor();
+   await editor.fill(legacy.conditions.autonomous);
+   await click("▶ Esegui e verifica");
+   await page.getByText("Test eseguiti: 4/4 superati",{exact:true}).waitFor();
+  }else await editor.fill(m.practice?m.practice.autonomous.solution:legacy[m.topic].autonomous);
+  if(m.topic!=="conditions")await click("▶ Esegui e verifica");await click("Vai al Mini-Boss");await stage("5/5");
   await page.getByRole("textbox",{name:"Codice Python per il mini-Boss"}).fill(m.practice?m.practice.boss.solution:legacy[m.topic].boss);
   await click("▶ Esegui mini-Boss");await page.getByRole("heading",{name:"VITTORIA!",exact:true}).waitFor();
   assert.match(await page.getByRole("region",{name:"Ricompensa missione"}).innerText(),/100 XP/);
@@ -71,13 +83,7 @@ try{
   await shot(String(index+1).padStart(2,"0")+"-"+m.topic);
   console.log("PASS full mission",index+1,m.topic,m.world,"20/20, lab, autonomous code, mini-Boss, saved reward");
   if(m.topic==="conditions"){
-   await click("Affronta il Boss finale →");
-   await page.getByRole("textbox",{name:"Codice per il Boss finale"}).fill(terminal);
-   await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
-   assert.equal(await page.getByRole("textbox",{name:"Codice per il Boss finale"}).inputValue(),terminal);
-   await click("▶ Affronta il Boss finale");
-   await page.getByRole("heading",{name:"BOSS SCONFITTO!",exact:true}).waitFor();
-   await click("Entra nel vivaio di piante finte →");
+   await click("Prossima missione: Cicli →");
   }else if(m.topic==="project")await click("Affronta l’esame finale →");
   else await page.locator(".reward-next").click();
  }
@@ -114,9 +120,9 @@ try{
  await shot("certificate");
  await click("Torna al menu corsi");
  const inv=page.getByRole("region",{name:"Progressi e inventario"});
- assert.match(await inv.innerText(),/1900 XP/);assert.match(await inv.innerText(),/5\/5/);assert.match(await inv.innerText(),/17 oggetti/);
+ assert.match(await inv.innerText(),/1750 XP/);assert.match(await inv.innerText(),/5\/5/);assert.match(await inv.innerText(),/16 oggetti/);
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();await click("Torna al menu corsi");
- assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/1900 XP/);
+ assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/1750 XP/);
  await click("Rivedi attestato");await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
 
  await click("Torna al menu corsi");
@@ -173,10 +179,17 @@ try{
  await page.locator(".tier-exam-entry").filter({hasText:"Esame generale Python"}).getByRole("button",{name:"Inizia esame →"}).click();
  await passTier("general");
  assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/Maestro Matrix/);
+ await click("Affronta il Boss finale →");
+ await page.getByRole("textbox",{name:"Codice per il Boss finale"}).fill(terminal);
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
- await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
+ assert.equal(await page.getByRole("textbox",{name:"Codice per il Boss finale"}).inputValue(),terminal);
+ await click("▶ Affronta il Boss finale");
+ await page.getByRole("heading",{name:"BOSS SCONFITTO!",exact:true}).waitFor();
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+ await page.getByRole("heading",{name:"BOSS SCONFITTO!",exact:true}).waitFor();
  assert.equal(errors.length,0,errors.join("\n"));
  console.log("PASS COMPLETE PYTHON",mobile?"mobile":"desktop","31/31 missions, five exams, real practical code, cumulative rewards and saved certificates.");
 }catch(error){await shot("failure").catch(()=>{});console.error("Page errors:",errors);throw error;}
 finally{await browser.close();}
+
 
