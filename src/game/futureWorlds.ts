@@ -356,7 +356,7 @@ export const FUTURE_WORLDS = [
       "Retro del barone"
     ],
     "presenter": {
-      "name": "Menta · Cliente in tilt",
+      "name": "Mauro · Cliente in tilt",
       "atlas": "npc/coffee-shop-marijuana/presenter-v4.webp",
       "frameSize": 320,
       "baseline": 312,

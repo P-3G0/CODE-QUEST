@@ -25,7 +25,7 @@ export const NPC_ART_REVISIONS:Record<Topic,ArtRevision>={
  project:art("project","VIETATO DORMIRE! Il mio collaudo infinito terrà sveglio persino il tuo codice!"),
  comprehensions:art("comprehensions","Testa lucida, mente malvagia! Raderò al suolo ogni lista di prenotazioni sbagliata!"),
  functional:art("functional","Il mio frizzante non invecchia: ESPLODE! Filtra le bollicine prima che io invada la cantina!"),
- json:approved("json","Dottor Porcellana in servizio! Ogni cartella sbagliata finirà nella mia inquietante collezione!","presenter-v3"),
+ json:approved("json","Dottoressa Porcellana in servizio! Ogni cartella sbagliata finirà nella mia inquietante collezione!","presenter-v3"),
  regex:approved("regex","Il mio ombelico produce lanuggine infinita! Ti avvolgerò in un groviglio di filamenti e errori!","presenter-v3"),
  datetime:approved("datetime","CHECK-OUT PROIBITO! Trasformerò il tuo calendario in vacanze eterne a pagamento!","presenter-v3"),
  "oop-advanced":art("oop-advanced","Il mio trono è intoccabile! Ogni mobile del catalogo obbedisce alle mie classi malvagie!"),

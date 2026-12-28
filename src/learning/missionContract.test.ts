@@ -2,6 +2,7 @@ import { TOPIC_ORDER, ALL_TOPIC_ORDER } from "./pythonModules";
 import { describe, expect, it } from "vitest";
 import { MISSION_SCENARIOS, MISSION_REQUIREMENTS, validateMissionScenario, missionBackground } from "./missionContract";
 import { TOPIC_NAMES } from "./conditions";
+import { FUTURE_WORLDS } from "../game/futureWorlds";
 import { SUPERMARKET_ROUTE } from "../game/SupermarketEnvironment";
 
 describe("mandatory mission scenario", () => {
@@ -34,4 +35,17 @@ describe("mandatory mission scenario", () => {
     expect(missionBackground(another,0,"/")).toBe("/assets/worlds/vivaio-piante-finte/01-ingresso.webp");
     expect(missionBackground(another,5,"/")).toBe("/assets/worlds/vivaio-piante-finte/05-miniboss.webp");
   });
+});
+
+// Names and roles verified against the actual sprite atlas, not inferred from filenames.
+// A future art replacement must recheck the character label and dialogue together.
+it("preserves the reviewed sprite-to-name pairings", () => {
+  expect(MISSION_SCENARIOS.cycles.presenter).toMatchObject({name:"Oreste · Vivaista",atlas:"npc/cycles/presenter.webp"});
+  expect(MISSION_SCENARIOS.io.presenter).toMatchObject({name:"Marco · Addetto allo sportello",atlas:"npc/io/presenter.webp"});
+  expect(MISSION_SCENARIOS.lists.presenter).toMatchObject({name:"Ivo · Addetto al deposito",atlas:"npc/lists/presenter.webp"});
+  expect(MISSION_SCENARIOS["http-api"].presenter).toMatchObject({name:"Noelia · Responsabile e-commerce",atlas:"npc/http-api/presenter-v3.webp"});
+  expect(MISSION_SCENARIOS.conditions.miniBoss).toMatchObject({name:"La Supervisora senza testa",atlas:"npc/conditions/boss-v3.webp"});
+  expect(MISSION_SCENARIOS.json.miniBoss).toMatchObject({name:"Dottoressa Porcellana",atlas:"npc/json/boss-v2.webp"});
+  expect(MISSION_SCENARIOS.json.miniBoss.taunt).toContain("Dottoressa Porcellana");
+  expect(FUTURE_WORLDS.find(w=>w.id==="coffee-shop-marijuana")?.presenter).toMatchObject({name:"Mauro · Cliente in tilt",atlas:"npc/coffee-shop-marijuana/presenter-v4.webp"});
 });
