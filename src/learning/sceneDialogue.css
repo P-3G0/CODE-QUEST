@@ -1,0 +1,22 @@
+/* Comic panel sits over the background, not over the didactic exercises.
+   All text remains HTML (zoomable, selectable and readable by screen readers). */
+.scene-dialogue{position:absolute;z-index:20;top:3%;left:4%;width:92%;max-height:69%;display:flex;flex-direction:column;gap:3px;box-sizing:border-box;padding:7px 10px 5px;color:#192034;background:#fff9e6;border:2px solid #25203b;border-radius:12px;box-shadow:3px 4px 0 #11192dbb;font:600 clamp(12px,1.35vw,16px)/1.35 system-ui,sans-serif;touch-action:pan-y;pointer-events:auto}
+.scene-dialogue::after{content:"";position:absolute;top:100%;left:var(--dialogue-tail,78%);width:15px;height:15px;background:#fff9e6;border-right:2px solid #25203b;border-bottom:2px solid #25203b;transform:translate(-50%,-6px) rotate(45deg);z-index:0}
+.dialogue-boss{background:#ffe5bd;border-color:#672343}
+.dialogue-boss::after{background:#ffe5bd;border-color:#672343}
+.dialogue-hero{background:#e2f5ff;border-color:#285c84}
+.dialogue-hero::after{background:#e2f5ff;border-color:#285c84}
+.dialogue-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}
+.dialogue-header strong{font:800 clamp(10px,1.25vw,14px)/1.25 system-ui,sans-serif;color:#553667;overflow-wrap:anywhere}
+.dialogue-boss .dialogue-header strong{color:#8e2635}.dialogue-hero .dialogue-header strong{color:#215481}
+.scene-dialogue .dialogue-text{margin:0;color:#192034;font:inherit;min-height:0;overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+.dialogue-nav{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-shrink:0;color:#5a5364;font:700 11px/1 system-ui,sans-serif}
+.scene-dialogue button,.dialogue-reopen{appearance:none;cursor:pointer;background:#eee3cf;border:1px solid #aca0ad;border-radius:5px;color:#28233d;font:800 16px/1 system-ui,sans-serif;min-height:26px;min-width:30px;padding:3px 7px;touch-action:manipulation;position:relative;z-index:1}
+.scene-dialogue button:disabled{opacity:.35;cursor:default}
+.scene-dialogue button:focus-visible,.dialogue-reopen:focus-visible{outline:2px solid #0877b8;outline-offset:2px}
+.dialogue-reopen{position:absolute;top:4%;left:4%;z-index:20;background:#fff9e6;box-shadow:2px 3px #11192d9c;font-size:12px;min-height:31px}
+@media(max-width:650px){.scene-dialogue{top:2%;left:4%;width:92%;padding:5px 8px;gap:2px;max-height:73%;font:600 13px/1.26 system-ui,sans-serif}.dialogue-header strong{font:800 11px/1.15 system-ui,sans-serif}.scene-dialogue button{min-height:24px;min-width:31px;padding:2px 7px}.dialogue-nav{gap:4px}.scene-dialogue::after{width:12px;height:12px;transform:translate(-50%,-5px) rotate(45deg)}}
+@media(max-height:480px) and (orientation:landscape){.scene-dialogue{font-size:11px;max-height:78%;gap:1px;padding:3px 6px}.dialogue-header strong{font-size:10px}.scene-dialogue button{min-height:20px}}
+
+.game-frame:has(.scene-dialogue){touch-action:pan-y}.game-host canvas{touch-action:none}
+@keyframes comic-talk-frames{0%,100%{background-position:0 0}50%{background-position:33.333333% 0}}

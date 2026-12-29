@@ -8,6 +8,7 @@ import { runSql,type SqlRun } from "./sqlRunner";
 import CareerCard from "./CareerCard";
 import PlacementCharacter,{type PlacementReaction} from "./PlacementCharacter";
 import QuizInteraction from "./QuizInteraction";
+import SceneDialogue,{useSpeaking} from "./SceneDialogue";
 import "./sqlCourse.css";
 const base=import.meta.env.BASE_URL;
 function DataTable({columns,rows}:{columns:string[];rows:(string|number|null)[][]}){
@@ -17,6 +18,7 @@ function DataPanel({mission,variant}:{mission:SqlMission;variant:number}){
  return <section className="sql-data" aria-label="Dati disponibili"><h3>Dati disponibili</h3><p>Tabella <code>{mission.table}</code> · <strong>id</strong> chiave primaria; <code>categoria_id</code> si collega a <code>categorie.id</code>.</p><DataTable columns={["id","nome","categoria_id","quantita","valore","stato"]} rows={sqlRows(mission,variant).map(r=>[r.id,r.nome,r.categoria_id,r.quantita,r.valore,r.stato])}/><details><summary>Tabella <code>categorie</code></summary><DataTable columns={["id","nome"]} rows={CATEGORIES.map(c=>[c.id,c.nome])}/></details></section>;
 }
 export default function SqlCourse({character,onHome,onCourses,onProgress}:{character:CharacterId;onHome:()=>void;onCourses:()=>void;onProgress:()=>void}){
+ const {speaking,speak}=useSpeaking();
  const [p,setP]=useState(()=>readSqlProgress(character));
  const [dashboard,setDashboard]=useState(true);
  const [reaction,setReaction]=useState<PlacementReaction|null>(null);
@@ -76,10 +78,10 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  return <main className="app-shell sql-shell sql-play">
   <header className="mission-topbar"><div className="mission-title"><p className="eyebrow">SQL · {exam||boss||complete?"ARCHIVIO CENTRALE":mission.topic.toUpperCase()}</p><h1>{exam||boss||complete?stageTitle:world.title}</h1><p className="mission-stage">{exam||boss||complete?stageTitle:p.stage+"/5 · "+stageTitle} · {academy.xp} XP</p></div><button className="scene-back" disabled={busy} onClick={()=>{setDashboard(true);setResult(null);}}>Menu corsi</button></header>
   <div className="sql-layout">
-   <div className="sql-visual" style={!exam&&!boss&&!complete?{backgroundImage:"url("+sqlBackground(mission,p.stage,base)+")"}:undefined}><PlacementCharacter character={character} stage={academy.evolution} reaction={reaction}/>{npc&&<div className="sql-npc" role="img" aria-label={npc.name} style={{backgroundImage:"url("+base+"assets/characters/"+npc.atlas+")",backgroundPosition:p.stage===5?(p.passed?"100% 0":"66.6667% 0"):"0 0"}}/>}{(exam||boss||complete)&&<div className="sql-terminal"><span>SQL</span><strong>{exam?"ESAME":complete?"VITTORIA":"BARONE QUERY"}</strong></div>}</div>
+   <div className="sql-visual" style={!exam&&!boss&&!complete?{backgroundImage:"url("+sqlBackground(mission,p.stage,base)+")"}:undefined}><PlacementCharacter character={character} stage={academy.evolution} reaction={reaction}/>{npc&&<div className={"sql-npc"+(!p.passed&&!busy&&speaking===(p.stage===0?"presenter":"boss")?" sql-npc-speaking":"")} role="img" aria-label={npc.name} style={{backgroundImage:"url("+base+"assets/characters/"+npc.atlas+")",backgroundPosition:p.stage===5&&p.passed?"100% 0":p.stage===5&&reaction?.outcome==="loss"?"66.6667% 0":"0 0"}}/>}{(exam||boss||complete)&&<div className={"sql-terminal"+(boss&&speaking==="boss"&&!busy?" sql-terminal-speaking":"")}><span>SQL</span><strong>{exam?"ESAME":complete?"VITTORIA":"BARONE QUERY"}</strong></div>}{(npc&&!(p.stage===5&&p.passed)||boss)&&<SceneDialogue key={boss?"sql-final":mission.id+":"+p.stage} lines={[boss?{name:"Barone Query",text:"I miei archivi custodiscono ogni record! Dimostra che sai unire le tabelle e non perdere nessuna categoria.",actor:"boss",x:72}:p.stage===0?{name:world.presenter.name,text:world.briefing,actor:"presenter",x:75}:{name:world.miniBoss.name,text:world.miniBoss.taunt,actor:"boss",x:75}]} onSpeak={speak}/>}</div>
    <section className="mission-card sql-activity" aria-label="Attività SQL"><div className="mission-content">
    {complete?<div className="victory-banner"><h2>BOSS SCONFITTO!</h2><p>{CHARACTERS[character].name} ha conquistato il Sigillo del Barone Query. +150 XP.</p><button className="mission-primary" onClick={()=>setDashboard(true)}>Torna al percorso</button></div>
-   :!exam&&!boss&&p.stage===0?<><p className="eyebrow">BRIEFING · {world.presenter.name}</p><h2>{mission.topic}</h2><p>{world.briefing}</p><p><strong>Obiettivo:</strong> risolvi il problema consultando il database con SQL.</p><button className="mission-primary" onClick={()=>nextStage(1)}>Ho capito, iniziamo →</button></>
+   :!exam&&!boss&&p.stage===0?<><p className="eyebrow">BRIEFING · {world.presenter.name}</p><h2>{mission.topic}</h2><p><strong>Obiettivo:</strong> risolvi il problema consultando il database con SQL.</p><button className="mission-primary" onClick={()=>nextStage(1)}>Ho capito, iniziamo →</button></>
    :!exam&&!boss&&p.stage===1?<><h2>Lezione · {mission.topic}</h2><p>{mission.lesson}</p><DataPanel mission={mission} variant={0}/><h3>Esempio di query</h3><pre className="lesson-code"><code>{mission.tasks[0].query}</code></pre><p>{mission.tasks[0].prompt}</p><button className="mission-primary" onClick={()=>nextStage(2)}>Ho imparato la lezione →</button></>
    :(exam&&p.stage<4||!exam&&!boss&&p.stage===2)?<>
     <h2>{exam?"Esame finale SQL · Teoria":"Verifica · "+mission.topic}</h2><p>Soglia: {pass}/{quizTotal} risposte corrette.</p>
@@ -88,7 +90,7 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
     {!exam&&<><button className="scene-back" onClick={()=>setReview(!review)}>Ripassa la lezione</button>{review&&<div className="placement-summary">{mission.lesson}<pre className="lesson-code">{mission.tasks[0].query}</pre></div>}</>}
    </>:<>
     <h2>{exam?"Esame SQL · Prova pratica":boss?"Barone Query · Sfida finale":p.stage===3?"Laboratorio guidato":p.stage===4?"Scrittura autonoma":"Mini-Boss · "+world.miniBoss.name}</h2>
-    {!exam&&!boss&&p.stage===5&&<p>{world.miniBoss.taunt}</p>}
+    
     <div className="exercise-brief"><h3>Obiettivo</h3><p>{task.prompt}</p><p>Restituisci esattamente le colonne richieste{task.ordered?", nell’ordine richiesto":""}. Il database è in sola lettura.</p></div>
     <DataPanel mission={dataMission} variant={variant}/>
     {p.passed&&!exam&&!boss&&p.stage===5?<div className="victory-banner"><h2>VITTORIA!</h2><p>{mission.award} · +100 XP</p><button className="mission-primary" onClick={progressNext}>{p.completed===SQL_MISSIONS.length-1?"Vai all’esame SQL →":"Prossima missione →"}</button></div>:<>

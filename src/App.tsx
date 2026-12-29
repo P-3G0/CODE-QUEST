@@ -16,6 +16,9 @@ import LevelBoss from "./learning/LevelBoss";
 import LordPythonChallenge from "./learning/LordPythonChallenge";
 import { LORD_ENCOUNTERS, type LordEncounterId } from "./game/lordPython";
 import CourseMenu from "./learning/CourseMenu";
+import SceneDialogue,{type Speak} from "./learning/SceneDialogue";
+import { briefingSpeech,type DialogueLine } from "./learning/sceneDialogue";
+import { roomPlacement } from "./game/roomPlacement";
 import CourseHub from "./learning/CourseHub";
 import SqlCourse from "./learning/SqlCourse";
 import { readAcademy } from "./game/academy";
@@ -53,6 +56,7 @@ export default function App() {
     gameRef.current?.events.emit("route-unlock", index);
   }, []);
 
+  const speak=useCallback<Speak>((actor,duration)=>gameRef.current?.events.emit("encounter-speaking",actor,duration),[]);
   const answerResult = useCallback((outcome: ReactionOutcome) => { gameRef.current?.events.emit("answer-result", outcome); }, []);
   const learningApproved = useCallback(() => gameRef.current?.events.emit("learning-approved"), []);
   const advance = useCallback(() => gameRef.current?.events.emit("route-advance"), []);
@@ -130,6 +134,9 @@ export default function App() {
   useEffect(() => { if (activityHost.current) activityHost.current.scrollTop = 0; }, [sceneIndex, topic]);
   const scenario = MISSION_SCENARIOS[topic];
   const world = missionWorld(scenario);
+  const placement=roomPlacement(scenario.worldId,sceneIndex);
+  const speakerX=placement.targetX/SUPERMARKET_WORLD.width*100;
+  const dialogue:DialogueLine[]=character&&activeRoom&&gameState==="ready"&&!moving?(sceneIndex===0?briefingSpeech(topic,readProgress(character,topic).run,CHARACTERS[character].name,speakerX,placement.x/SUPERMARKET_WORLD.width*100):sceneIndex===5&&!readProgress(character,topic).bossDone?[{name:scenario.miniBoss.name,text:scenario.miniBoss.taunt??scenario.miniBoss.challenge,actor:"boss",x:speakerX}]:[]):[];
   const career=character?readCareer(character):careerSnapshot();
   const openExamFor=(id:CharacterId,tier?:TierExamId)=>{if(tier?!tierExamUnlocked(id,tier):!readCareer(id).examUnlocked)return;setLordOpen(null);selectHero(id);setTierExam(tier??null);saveDestination(tier?{character:id,kind:"tier-exam",tier}:{character:id,kind:"exam"});setView("courses");setResumePlacement(false);setInGame(false);setBossOpen(false);setExamOpen(true);};
   const openExam=()=>{if(character)openExamFor(character);};
@@ -173,6 +180,7 @@ export default function App() {
             <div className="scene-visual">
               <div className="game-frame">
                 <div ref={gameHost} className="game-host" data-world={world.id} />
+                {dialogue.length>0&&<SceneDialogue key={topic+":"+sceneIndex} lines={dialogue} onSpeak={speak}/>}
                 {!missionBackground(scenario, activeRoom?.index ?? 0, import.meta.env.BASE_URL) && gameState === "ready" && <span className="art-pending">Fondale definitivo da integrare</span>}
                 {gameState === "loading" && <div className="game-overlay">Caricamento del mondo…</div>}
                 {gameState === "error" && <div className="game-overlay error">Impossibile caricare gli asset del gioco.</div>}
@@ -189,6 +197,7 @@ export default function App() {
               {activeRoom && gameState === "ready" && (
                 <VariablesMission
                   key={topic}
+                  inSceneDialogue
                   topic={topic}
                   lordInvitation={activeRoom && gameState==="ready"&&sceneIndex===5&&readProgress(character,topic).bossDone&&LORD_ENCOUNTERS.filter(e=>!career.lordAwards.includes(e.id)&&career.missionXP>=e.threshold&&lordAvailable(character,e.id)).slice(0,1).map(e=><section className="placement-summary" key={e.id} aria-label="Nuova sfida Lord Python"><strong>Lord Python ti sfida!</strong><p>{e.threshold} XP missioni raggiunti. Sfida facoltativa · +{e.reward} XP bonus.</p><button className="mission-primary" onClick={()=>openLordFor(character,e.id)}>Affronta Lord Python →</button></section>)}
                   onNextMission={() => topic==="conditions" ? openGame("cycles") : topic==="project" ? openExam() : tierForCompletion(topic) ? openExamFor(character,tierForCompletion(topic)) : openGame(TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1])}

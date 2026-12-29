@@ -13,3 +13,5 @@
 @keyframes lord-defeat{0%,100%{transform:scale(1)}20%,60%{transform:rotate(-2deg)}40%,80%{transform:rotate(2deg)}}
 @media(max-width:600px){.lord-form-label{font-size:.65rem}.lord-arena .lord-hero{width:26%}.lord-sprite{width:37%;right:7%}}
 @media(prefers-reduced-motion:reduce){.lord-sprite{animation:none!important}}
+
+.lord-speaking{animation:comic-talk-frames .62s steps(1,end) infinite}

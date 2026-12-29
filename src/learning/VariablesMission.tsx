@@ -44,6 +44,7 @@ type Progress = {
 
 type Props = {
   stopId: StopId;
+  inSceneDialogue?:boolean;
   topic?: Topic;
   onNextMission?: () => void;
   lordInvitation?: ReactNode;
@@ -118,7 +119,7 @@ export function readProgress(characterId = "nerd", topic: Topic = "variables"): 
   }
 }
 
-export default function VariablesMission({ stopId, topic = "variables", onNextMission, lordInvitation, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd" }: Props) {
+export default function VariablesMission({ stopId, topic = "variables", onNextMission, lordInvitation, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd", inSceneDialogue=false }: Props) {
   const [progress, setProgress] = useState<Progress>(() => readProgress(characterId,topic));
   const conditional = topic==="conditions";
   const looping = topic==="cycles";
@@ -444,7 +445,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           </div>
         ) : stopId === "entrance" ? (
           <div className="mission-content">
-            {briefing}
+            {inSceneDialogue?<><div className="boss-label">BRIEFING · {topic==="variables"?"INGRESSO":world.title.toUpperCase()}</div><h3>{MISSION_SCENARIOS[topic].title}</h3><div className="mission-callout"><strong>Missione:</strong> {MISSION_SCENARIOS[topic].objective}</div></>:briefing}
             <button className="mission-primary" onClick={progress.briefingDone ? onAdvance : completeBriefing}>{progress.briefingDone ? "Vai alla lezione" : "Ho capito, iniziamo"}</button>
           </div>
         ) : stopId === "lesson" ? (
@@ -515,7 +516,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               <><h3>Step non ancora disponibile</h3><p>Prima devi superare la prova pratica autonoma.</p></>
             ) : !progress.bossDone ? <>
               <div className="boss-label">MINI-BOSS · {MISSION_SCENARIOS[topic].miniBoss.name.toUpperCase()}</div>
-              {MISSION_SCENARIOS[topic].miniBoss.taunt && <p className="boss-taunt">«{MISSION_SCENARIOS[topic].miniBoss.taunt}»</p>}
+              {!inSceneDialogue&&MISSION_SCENARIOS[topic].miniBoss.taunt && <p className="boss-taunt">«{MISSION_SCENARIOS[topic].miniBoss.taunt}»</p>}
               {practical?<ExtraExercise exercise={practical.boss}/>:<MiniBossExercise topic={topic} run={progress.run} variant={variant}/>} 
               <PythonEditor value={bossCode} onChange={(text) => {setBossCode(text);clearFeedback();}} disabled={running} label="Codice Python per il mini-Boss" placeholder="# Risolvi la sfida senza codice precompilato"/>
               <div className="mission-actions">

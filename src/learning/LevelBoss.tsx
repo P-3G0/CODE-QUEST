@@ -55,7 +55,7 @@ export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1
  };
  return <main className="app-shell level-boss-shell">
   <header className="topbar"><div><p className="eyebrow">PYTHON · SFIDA CONCLUSIVA DEL CORSO</p><h1>Lord Python · Il Terminale Centrale</h1></div><button className="scene-back menu-return" disabled={running} onClick={onBack}>← Menu corsi</button></header>
-  <LordPythonArena character={character} stage={stage} form={5} pose={lordFinalPose(won,showLoss,running)} animationKey={lossCount}/>
+  <LordPythonArena character={character} stage={stage} form={5} pose={lordFinalPose(won,showLoss,running)} animationKey={lossCount} dialogue="Hai superato i miei complici, ma il Terminale Centrale è ancora mio! Correggi gli ordini e gli sconti: vediamo se sai davvero programmare!"/>
 
   <section className="mission-card"><div className="mission-content">{won?<><div ref={rewardRef} className="victory-banner" role="status"><p className="eyebrow">CORSO PYTHON COMPLETATO</p><h2>BOSS SCONFITTO!</h2><div className="victory-character"><PlacementCharacter character={character} stage={stage} reaction={reaction}/></div><Trophy id="supermarket"/><strong className="career-xp">+{LEVEL_BOSS_XP} XP · Corso completato</strong><p>Hai ottenuto la medaglia e il nuovo distintivo del personaggio.</p></div><button className="mission-primary" onClick={onNext}>Torna al menu corsi</button></>:<>
    <FinalBossExercise/>

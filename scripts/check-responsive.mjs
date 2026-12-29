@@ -178,6 +178,10 @@ try {
       assert.equal(await sprite.getAttribute("data-pose"),"triumph");
       await lordPage.locator(".quiz-next").click();
       assert.equal(await sprite.getAttribute("data-pose"),"idle");
+      await lordPage.locator(".lord-arena .scene-dialogue").waitFor();
+      assert.equal(await lordPage.locator(".dialogue-header strong").innerText(),"Lord Python");
+      await lordPage.getByRole("button",{name:"Nascondi dialogo"}).click();
+      await lordPage.getByRole("button",{name:/Riapri dialogo/}).click();
       const hero=await lordPage.locator(".lord-hero").boundingBox(),boss=await sprite.boundingBox();
       assert.ok(hero&&boss&&Math.abs(hero.y+hero.height-boss.y-boss.height)<2,"Characters stand on the same floor baseline");
       assert.ok(await lordPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),"No horizontal overflow in Lord Python arena");
@@ -185,7 +189,7 @@ try {
       console.log("PASS Lord Python sprites and responsive arena "+width+"×"+height);
     }finally{await lordPage.close();}
   }
-  // The new official catalogue includes 47 worlds, including 16 unassigned ones.
+  // The new official catalogue includes 47 worlds, including 12 SQL and 4 unassigned worlds.
   const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   try {
     await page.goto(url);
@@ -196,7 +200,8 @@ try {
     assert.equal(await catalogue.locator("option").count(),47);
     await page.locator(".world-stage img").waitFor();
     assert.equal(await catalogue.inputValue(),"supermarket");
-    assert.equal(await page.locator(".world-card.is-unassigned").count(),16);
+    assert.equal(await page.locator(".world-card.is-unassigned").count(),4);
+    assert.equal(await page.locator(".world-card.is-sql").count(),12);
     assert.equal(await page.locator(".world-card.is-ready").count(),31);
     await catalogue.selectOption("base-militare");
     await page.locator(".future-banner").waitFor();

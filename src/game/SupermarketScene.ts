@@ -1,5 +1,6 @@
 import { roomPlacement } from "./roomPlacement";
 import { heroBaseline, reactionBaseline } from "./actorBaselines";
+import type { DialogueActor } from "../learning/sceneDialogue";
 import { bossPose, BOSS_CHALLENGE_MS } from "./bossPose";
 import { reducedMotion } from "./navigation";
 import { heroAtlasFile, heroWalkFrames, EVOLUTION_COLORS, type EvolutionStage } from "./evolution";
@@ -26,6 +27,7 @@ export class SupermarketScene extends Phaser.Scene {
   private customer?: Phaser.GameObjects.Sprite;
   private bossDone = false;
   private challengeUntil = 0;
+  private speech: {actor:DialogueActor;start:number;until:number}|null=null;
   private background?: Phaser.GameObjects.Image;
   private routeIndex: number;
   private maxUnlockedRoute: number;
@@ -68,7 +70,6 @@ export class SupermarketScene extends Phaser.Scene {
       });
     }
 
-    this.anims.create({key: "lucia-talk", frames: this.anims.generateFrameNumbers("customer", {start: this.scenario.presenter.talkFrames[0], end: this.scenario.presenter.talkFrames[1]}), frameRate: 4, repeat: -1, yoyo: true});
     // Each existing background has its own foreground contact line.
     const placement=roomPlacement(this.scenario.worldId,this.routeIndex);
     this.player = this.add.sprite(placement.x, placement.floorY, "hero", 0)
@@ -96,6 +97,7 @@ export class SupermarketScene extends Phaser.Scene {
     this.game.events.on("answer-result", this.playReaction, this);
     this.game.events.on("learning-approved", this.playApproval, this);
     this.game.events.on("encounter-state", this.setEncounterState, this);
+    this.game.events.on("encounter-speaking",this.setSpeech,this);
     this.game.events.on("route-unlock", this.setMaxUnlockedRoute, this);
     this.game.events.on("route-advance", this.advance, this);
     this.game.events.on("route-previous", this.previous, this);
@@ -104,6 +106,7 @@ export class SupermarketScene extends Phaser.Scene {
       this.game.events.off("learning-approved", this.playApproval, this);
       this.reaction = undefined;
       this.game.events.off("encounter-state", this.setEncounterState, this);
+      this.game.events.off("encounter-speaking",this.setSpeech,this);
       this.game.events.off("route-unlock", this.setMaxUnlockedRoute, this);
       this.game.events.off("route-advance", this.advance, this);
       this.game.events.off("route-previous", this.previous, this);
@@ -125,6 +128,7 @@ export class SupermarketScene extends Phaser.Scene {
   private playReaction(outcome: ReactionOutcome): void {
     if (!this.player || this.isMoving) return;
     this.clearReaction();
+    this.speech=null;
     if(outcome === "loss" && this.routeIndex === 5 && !this.bossDone){
       this.challengeUntil=performance.now()+BOSS_CHALLENGE_MS;
       this.updateBossPose();
@@ -164,6 +168,7 @@ export class SupermarketScene extends Phaser.Scene {
     }
     const active=this.reaction, player=this.player;
     if(player && this.rankBadge)this.rankBadge.setPosition(player.x+44,player.y-150);
+    this.updateSpeech();
     this.updateBossPose();
     if(!active || !player) return;
     const elapsed = reactionElapsed(active.startedAt, performance.now());
@@ -199,6 +204,7 @@ export class SupermarketScene extends Phaser.Scene {
     this.customer?.setPosition(placement.targetX,placement.floorY);
     this.director?.setPosition(placement.targetX,placement.floorY);
     this.challengeUntil=0;
+    this.speech=null;
     this.updateDirector();
     this.game.events.emit("lesson-open", {
       stopId: stop.id,
@@ -219,17 +225,30 @@ export class SupermarketScene extends Phaser.Scene {
     if (this.customer) {
       const visible = stop.id === "entrance";
       this.customer.setVisible(visible);
-      if (visible && !reducedMotion()) { if (!this.customer.anims.isPlaying) this.customer.play("lucia-talk"); }
-      else { this.customer.anims.stop(); this.customer.setFrame(0); }
+      this.customer.anims.stop();this.updateSpeech();
     }
     this.director.setVisible(stop.id === "manager");
     if(stop.id !== "manager") this.challengeUntil=0;
     this.updateBossPose();
   }
 
+  private setSpeech(actor:DialogueActor|null,duration:number):void{
+    const now=performance.now();
+    this.speech=actor&&duration>0&&!reducedMotion()?{actor,start:now,until:now+duration}:null;
+    this.updateSpeech();this.updateBossPose();
+  }
+  private updateSpeech():void{
+    if(this.speech&&performance.now()>=this.speech.until)this.speech=null;
+    if(this.customer?.visible){const actor=this.scenario.presenter;const talking=this.speech?.actor==="presenter"&&!this.isMoving;
+      const frame=talking?(actor.talkFrames[0]+Math.floor((performance.now()-this.speech!.start)/235)%(actor.talkFrames[1]-actor.talkFrames[0]+1)):0;
+      if(String(this.customer.frame.name)!==String(frame))this.customer.setFrame(frame);
+    }
+  }
   private updateBossPose(): void {
     if(!this.director?.visible)return;
-    const frame=bossPose(this.bossDone,this.challengeUntil,performance.now(),this.scenario.miniBoss.challengeFrame,this.scenario.miniBoss.victoryFrame);
+    const now=performance.now();
+    const talking=!this.bossDone&&now>=this.challengeUntil&&!this.isMoving&&this.speech?.actor==="boss"&&now<this.speech.until;
+    const frame=talking?Math.floor((now-this.speech!.start)/235)%2:bossPose(this.bossDone,this.challengeUntil,now,this.scenario.miniBoss.challengeFrame,this.scenario.miniBoss.victoryFrame);
     if(String(this.director.frame.name)!==String(frame))this.director.setFrame(frame);
     // An ice cream prop can extend below the shoes in its defeat pose. Anchor
     // the actual feet, not the lowest decorative pixel, so the boss never floats.
