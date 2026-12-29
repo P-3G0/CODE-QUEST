@@ -20,11 +20,11 @@ export default function CareerCard({career,character,compact=false,academy}:{car
   {compact&&awards.length>1&&<details className="dashboard-details"><summary>Mostra gli altri traguardi ({awards.length-1})</summary><div className="trophy-grid">{awards.slice(0,-1).map(award=><Award award={award} key={award.id}/>)}</div></details>}
  </section>;
 }
-export function MissionVictory({id,characterName,children}:{id:TrophyId;characterName:string;character:CharacterId;children?:ReactNode}){
+export function MissionVictory({id,characterName,children,practice=false}:{id:TrophyId;characterName:string;character:CharacterId;children?:ReactNode;practice?:boolean}){
  const ref=useRef<HTMLElement>(null);
  useEffect(()=>{ref.current?.focus({preventScroll:true});ref.current?.scrollIntoView({block:"start",behavior:"auto"});},[]);
  return <section ref={ref} tabIndex={-1} className="victory-banner mission-reward" aria-label="Ricompensa missione">
-  <div role="status"><h2>VITTORIA!</h2><p>{characterName} ha completato la missione.</p><p className="reward-unlocked">OGGETTO CONQUISTATO · AGGIUNTO ALL'INVENTARIO</p><Trophy id={id}/><strong className="career-xp">100 XP complessivi</strong></div>
+  <div role="status"><h2>VITTORIA!</h2><p>{characterName} ha completato la missione.</p>{practice?<strong className="career-xp">Allenamento completato · nessun XP aggiuntivo</strong>:<><p className="reward-unlocked">OGGETTO CONQUISTATO · AGGIUNTO ALL’INVENTARIO</p><Trophy id={id}/><strong className="career-xp">100 XP complessivi</strong></>}</div>
   {children}
  </section>;
 }

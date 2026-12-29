@@ -1,6 +1,6 @@
 import "./lordPython.css";
 import { LORD_ENCOUNTERS, lordUnlocked, type LordEncounterId } from "../game/lordPython";
-import { TIER_IDS,TIER_NAMES as EXAM_TIER_NAMES,TIER_TOPICS,TIER_LENGTH,TIER_PASS,type TierExamId } from "./tierExamRules";
+import { TIER_IDS,TIER_NAMES as EXAM_TIER_NAMES,TIER_LENGTH,TIER_PASS,type TierExamId } from "./tierExamRules";
 import { checkpointImage, checkpointWorld, destinationLabel, type Destination } from "../game/navigation";
 import type { CourseNode } from "./courseRoute";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter";
 import type { ReactionOutcome } from "../game/characterReactions";
 import WorldPreview from "./WorldPreview";
+import MissionActions from "./MissionActions";
 import CareerCard from "./CareerCard";
 import type { AcademyProfile } from "../game/academy";
 import { COURSE_CATALOG } from "../game/courseCatalog";
@@ -30,13 +31,8 @@ function placementDraft(id:CharacterId):PlacementDraft|null{
   return d;
  }catch{return null;}
 }
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayLord, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam, onPlayTierExam, tierExamState={}, onHome, resumePlacement=false, onPlacementChanged, checkpoint, last, onCheckpoint, onLast, academy, onCourses }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayLord?:(id:LordEncounterId)=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void;onPlayTierExam?:(tier:TierExamId)=>void;tierExamState?:Partial<Record<TierExamId,{unlocked:boolean;passed:boolean}>>;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void;checkpoint?:Destination|null;last?:Destination|null;onCheckpoint?:()=>void;onLast?:()=>void;academy?:AcademyProfile;onCourses?:()=>void }) {
-  const [resetTopic,setResetTopic]=useState<Topic|null>(null);
+export default function CourseMenu({ onPlay, hasProgress, onSelectCharacter, characterName, career, onPlayBoss, onPlayLord, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPracticeTopic, onPlayExam, onPlayTierExam, tierExamState={}, onHome, resumePlacement=false, onPlacementChanged, checkpoint, last, onCheckpoint, onLast, academy, onCourses }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayLord?:(id:LordEncounterId)=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean;onPracticeTopic?:(topic:Topic)=>void; onPlayExam?:()=>void;onPlayTierExam?:(tier:TierExamId)=>void;tierExamState?:Partial<Record<TierExamId,{unlocked:boolean;passed:boolean}>>;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void;checkpoint?:Destination|null;last?:Destination|null;onCheckpoint?:()=>void;onLast?:()=>void;academy?:AcademyProfile;onCourses?:()=>void }) {
   const [showWorlds, setShowWorlds] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [confirmConditionReset, setConfirmConditionReset] = useState(false);
-  const [confirmCycleReset,setConfirmCycleReset]=useState(false);
-  const [resetError, setResetError] = useState(false);
   const [result, setResult] = useState<PlacementResult | null>(readPlacement);
   const [initialDraft]=useState(()=>resumePlacement?placementDraft(characterId):null);
   const [testing, setTesting] = useState(resumePlacement);
@@ -130,12 +126,13 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
             {checkpoint?<><p className="eyebrow">PUNTO IN CUI SEI ARRIVATO</p><h2>{checkpointWorld(checkpoint)??destinationLabel(checkpoint).replace("Python · ","")}</h2><p className="dashboard-stage">{destinationLabel(checkpoint)}</p>
             {image&&<img className="dashboard-world" src={image} alt={checkpointWorld(checkpoint)??""}/>}
             <button className="mission-primary dashboard-resume" onClick={onCheckpoint}>{checkpoint.kind==="mission"&&checkpoint.topic==="variables"&&!hasProgress?"Inizia senza test →":"Prosegui il percorso →"}</button></>:<><h2>{courseNodes.length&&completed===courseNodes.length?"Percorso completato":"Comincia il percorso"}</h2>{!onCheckpoint&&<button className="mission-primary dashboard-resume" onClick={onPlay}>Inizia senza test →</button>}</>}
+            {checkpoint?.kind==="mission"&&courseNodes.some(n=>n.topic===checkpoint.topic&&n.unlocked&&!n.progress.bossDone&&n.progress.xp>0)&&<MissionActions onRestart={()=>onRestartTopic?.(checkpoint.topic)??false}/>}
             {showLast&&<button className="scene-back dashboard-last" onClick={onLast}>Rivedi ultima attività · {destinationLabel(last)}</button>}
           </section>
         </div>
         {nextLord&&checkpoint?.kind!=="lord-python"&&<section className="dashboard-boss"><div><p className="eyebrow">SFIDA FACOLTATIVA</p><strong>{nextLord.title}</strong><p>+{nextLord.reward} XP bonus</p></div><button className="scene-back" onClick={()=>onPlayLord?.(nextLord.id)}>Sfida Lord Python →</button></section>}
         <div className="dashboard-actions">{onCourses&&<button className="scene-back" onClick={onCourses}>I miei corsi</button>}<button className="scene-back" onClick={start}>{result?"Ripeti test di livello":"Fai il test di livello"}</button><button className="scene-back" onClick={()=>setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
-        <details className="dashboard-details dashboard-management"><summary>Gestisci missioni Python</summary>
+        <details className="dashboard-details dashboard-management"><summary>Gestisci missioni</summary>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
             <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + python.icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · {courseNodes.length||15} missioni</span></div></div>
@@ -149,32 +146,16 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
               <button className="mission-primary" onClick={onPlay}>{hasProgress ? "Riprendi la missione" : "Apri Variabili →"}</button>
             </div>
             <section className="placement-summary lord-campaign"><h3>Lord Python · Sfide ricorrenti</h3><p>XP missioni: {career.missionXP}. Queste sfide sono facoltative: i premi bonus non accelerano lo sblocco.</p>{LORD_ENCOUNTERS.map(e=>{const won=career.lordAwards.includes(e.id),available=lordUnlocked(e.id,courseNodes.map(n=>n.progress.bossDone));return <div className="course-mission-row" key={e.id}><div><strong>{e.title} · {e.threshold} XP</strong><small>{won?"✓ Superata":available?"Disponibile":"🔒 Da sbloccare"} · +{e.reward} XP bonus</small></div>{(won||available)&&<button className="scene-back" onClick={()=>onPlayLord?.(e.id)}>{won?"Rivedi vittoria":"Sfida Lord Python"} →</button>}</div>})}</section>
-            <div className="placement-summary">
-              <strong>1 · Variabili {variablesComplete ? "✓ Completata" : ""}</strong>
-              <p>2 · Condizioni · Centro estetico per manichini (if, elif, else) {conditionProgress?.bossDone ? "✓ Completata" : ""}</p>
-              {variablesComplete ? <><div className="course-actions"><button className="mission-primary" onClick={onPlayConditions}>{conditionProgress?.bossDone?"Rivedi Condizioni":conditionProgress?.briefingDone?"Riprendi Condizioni":"Inizia Condizioni →"}</button></div><p>XP Condizioni: {conditionProgress?.xp??0}/100</p>
-              {onRestartConditions && <><button className="scene-back" onClick={()=>{setConfirmConditionReset(true);setResetError(false);}}>Ricomincia Condizioni</button>{confirmConditionReset && <div className="reset-confirm"><p>Azzerare solo Condizioni e iniziare con nuove soglie? Variabili, il Boss e gli altri personaggi non vengono modificati; l’accesso a Cicli richiederà di nuovo Condizioni.</p><div className="course-actions"><button className="mission-primary" onClick={()=>{if(!onRestartConditions())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmConditionReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile.</p>}</div>}</>}
-              </> : <p>🔒 Completa il mini-Boss di Variabili per sbloccare Condizioni.</p>}
-            </div>
-            <div className="placement-summary next-world">
-              <img src={import.meta.env.BASE_URL+"assets/worlds/vivaio-piante-finte/01-ingresso.webp"} alt="Vivaio di piante finte"/>
-              <strong>Livello 2 · Vivaio di piante finte</strong><p>3 · Cicli for e range {cycleProgress.bossDone?"✓ Completata":""}</p>
-              {career.factoryUnlocked?<><button className="mission-primary" onClick={onPlayCycles}>{cycleProgress.bossDone?"Rivedi Cicli":cycleProgress.briefingDone?"Riprendi Cicli":"Entra nel vivaio →"}</button><button className="scene-back" onClick={()=>{setConfirmCycleReset(true);setResetError(false);}}>Ricomincia Cicli</button>{confirmCycleReset&&<div className="reset-confirm"><p>Azzerare solo Cicli? I premi e gli XP delle altre missioni rimangono.</p><button className="mission-primary" onClick={()=>{if(!onRestartCycles())setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setConfirmCycleReset(false)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</>:<p>🔒 Completa Variabili e Condizioni per accedere.</p>}
-            </div>
-            {courseNodes.length>3&&<section className="placement-summary course-extra"><h3>Prosegui il percorso Python</h3><p>{courseNodes.filter(n=>n.progress.bossDone).length}/{courseNodes.length} argomenti completati</p>
-              {courseNodes.slice(3,15).map((node,i)=><div className="course-mission-row" key={node.topic}><div><strong>{i+4} · {TOPIC_NAMES[node.topic]}</strong><p>{missionWorld(MISSION_SCENARIOS[node.topic]).title}</p><small>{node.progress.bossDone?"✓ Completata":node.unlocked?"Disponibile":"🔒 Da sbloccare"} · {node.progress.xp}/100 XP</small></div>
-              {node.unlocked&&<div className="course-actions"><button className="mission-primary" onClick={()=>onPlayTopic?.(node.topic)}>{node.progress.bossDone?"Rivedi":node.progress.briefingDone?"Riprendi":"Inizia"} →</button><button className="scene-back" onClick={()=>{setResetTopic(node.topic);setResetError(false);}}>Ricomincia</button></div>}
-              {resetTopic===node.topic&&<div className="reset-confirm"><p>Azzerare solo questa missione con nuovi esercizi? Gli altri salvataggi restano intatti. Le missioni successive richiedono nuovamente questo prerequisito.</p><button className="mission-primary" onClick={()=>{if(!onRestartTopic?.(node.topic))setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setResetTopic(null)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}
-              </div>)}
-            </section>}
-            
+            <section className="placement-summary course-extra"><h3>Missioni Python</h3><p>{completed}/{courseNodes.length} argomenti completati</p>
+              {courseNodes.map((node,i)=><div className="course-mission-row" key={node.topic}><div><strong>{i+1} · {TOPIC_NAMES[node.topic]}</strong><p>{missionWorld(MISSION_SCENARIOS[node.topic]).title}</p><small>{node.progress.bossDone?"✓ Completata":node.unlocked?"Disponibile":"🔒 Da sbloccare"} · {node.progress.xp}/100 XP</small></div>
+              {node.progress.bossDone?<MissionActions onPractice={()=>onPracticeTopic?.(node.topic)}/>:node.unlocked&&<div className="course-actions"><button className="mission-primary" onClick={()=>onPlayTopic?.(node.topic)}>{node.progress.briefingDone?"Riprendi":"Inizia"} →</button><MissionActions onRestart={()=>onRestartTopic?.(node.topic)??false}/></div>}</div>)}
+            </section>
             <div className="placement-summary exam-entry"><strong>ESAME FONDAMENTI PYTHON {career.certified?"✓ Superato":""}</strong><p>30 domande cumulative · soglia 27/30 · prova pratica con dieci casi.</p>{career.examUnlocked?<button className="mission-primary" onClick={onPlayExam}>{career.certified?"Rivedi attestato":"Affronta l’esame finale →"}</button>:<p>🔒 Completa tutte le 15 missioni dei fondamenti.</p>}</div>
             {TIER_IDS.map(t=><section className="placement-summary course-extra" key={t}><h3>{EXAM_TIER_NAMES[t]}</h3>
-             {t!=="general"&&courseNodes.filter(n=>TIER_TOPICS[t].some(k=>k===n.topic)).map(node=><div className="course-mission-row" key={node.topic}><div><strong>{TOPIC_NAMES[node.topic]}</strong><p>{missionWorld(MISSION_SCENARIOS[node.topic]).title}</p><small>{node.progress.bossDone?"✓ Completata":node.unlocked?"Disponibile":"🔒 Da sbloccare"} · {node.progress.xp}/100 XP</small></div>{node.unlocked&&<div className="course-actions"><button className="mission-primary" onClick={()=>onPlayTopic?.(node.topic)}>{node.progress.bossDone?"Rivedi":node.progress.briefingDone?"Riprendi":"Inizia"} →</button><button className="scene-back" onClick={()=>{setResetTopic(node.topic);setResetError(false);}}>Ricomincia</button></div>}{resetTopic===node.topic&&<div className="reset-confirm"><p>Ricominciare questa missione con nuovi esercizi?</p><button className="mission-primary" onClick={()=>{if(!onRestartTopic?.(node.topic))setResetError(true);}}>Conferma</button><button className="scene-back" onClick={()=>setResetTopic(null)}>Annulla</button>{resetError&&<p role="alert">Salvataggio non disponibile.</p>}</div>}</div>)}
              <div className="tier-exam-entry"><strong>Esame {EXAM_TIER_NAMES[t]} {tierExamState[t]?.passed?"✓ Superato":""}</strong><p>{TIER_LENGTH(t)} domande · soglia {TIER_PASS(t)}/{TIER_LENGTH(t)} · prova pratica</p>{tierExamState[t]?.unlocked?<button className="mission-primary" onClick={()=>onPlayTierExam?.(t)}>{tierExamState[t]?.passed?"Rivedi attestato":"Inizia esame →"}</button>:<p>🔒 Completa i prerequisiti e le missioni del livello.</p>}</div>
             </section>)}
             {career.bossUnlocked&&<section className="placement-summary"><strong>Boss finale del corso Python · Lord Python {career.trophies.includes("supermarket")?"✓ Sconfitto":""}</strong><p>Hai completato tutti gli argomenti e gli esami. Ora affronta l’ultima sfida.</p><button className="mission-primary" onClick={onPlayBoss}>{career.trophies.includes("supermarket")?"Rivedi vittoria":"Affronta il Boss finale →"}</button></section>}
-            {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni, il Boss e Cicli resteranno salvati; l’accesso richiederà di nuovo i prerequisiti. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
+
           </article>
         </section>
         </details>

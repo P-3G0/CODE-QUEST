@@ -8,6 +8,7 @@ import { runSql,type SqlRun } from "./sqlRunner";
 import CareerCard from "./CareerCard";
 import PlacementCharacter,{type PlacementReaction} from "./PlacementCharacter";
 import QuizInteraction from "./QuizInteraction";
+import MissionActions from "./MissionActions";
 import SceneDialogue,{useSpeaking} from "./SceneDialogue";
 import "./sqlCourse.css";
 const base=import.meta.env.BASE_URL;
@@ -22,7 +23,6 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const [mainProgress,setMainProgress]=useState(()=>readSqlProgress(character));
  const [practice,setPractice]=useState<SqlProgress|null>(null);
  const p=practice??mainProgress;
- const [restartPending,setRestartPending]=useState(false);
  const practiceRun=useRef(mainProgress.attempt+1);
  const [dashboard,setDashboard]=useState(true);
  const [reaction,setReaction]=useState<PlacementReaction|null>(null);
@@ -32,9 +32,9 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const worker=useRef<Worker|null>(null),count=useRef(0),running=useRef(false),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;worker.current?.terminate();};},[]);
  const commit=(next:SqlProgress)=>{if(practice){setPractice(next);return;}setMainProgress(next);setSaveError(!writeSqlProgress(character,next));if(sqlXp(next)!==sqlXp(mainProgress)||next.started!==mainProgress.started)onProgress();};
- const clearActivity=()=>{setReaction(null);setResult(null);setReview(false);setRestartPending(false);};
+ const clearActivity=()=>{setReaction(null);setResult(null);setReview(false);};
  const leavePractice=()=>{setPractice(null);clearActivity();setDashboard(true);};
- const restart=()=>{const next=restartSqlMission(p);if(!next)return;if(practice)setPractice(next);else{if(!writeSqlProgress(character,next)){setSaveError(true);return;}setSaveError(false);setMainProgress(next);}clearActivity();setDashboard(false);};
+ const restart=()=>{const next=restartSqlMission(p);if(!next)return false;if(practice)setPractice(next);else{if(!writeSqlProgress(character,next)){setSaveError(true);return false;}setSaveError(false);setMainProgress(next);}clearActivity();setDashboard(false);return true;};
  const startPractice=(index:number)=>{const next=sqlPractice(mainProgress,index,practiceRun.current++);if(!next)return;setPractice(next);clearActivity();setDashboard(false);};
  const react=(ok:boolean)=>setReaction({outcome:ok?"win":"loss",count:count.current++});
  const exam=p.completed===SQL_MISSIONS.length&&!p.certified,boss=p.certified&&!p.bossWon,complete=p.bossWon;
@@ -79,12 +79,12 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  };
  const stageTitle=complete?"Boss sconfitto":boss?"Barone Query · Boss finale":exam?"Esame SQL":SQL_STAGES[Math.min(p.stage,5)];
  const canRestart=!exam&&!boss&&!complete&&!(p.stage===5&&p.passed)&&p.started;
- const restartControl=canRestart?<div className="sql-restart"><button className="scene-back" disabled={busy} onClick={()=>setRestartPending(v=>!v)}>↻ Ricomincia livello</button>{restartPending&&<div className="reset-confirm" role="group" aria-label="Conferma riavvio SQL"><p>Ripartirai dal briefing con nuove domande. Le risposte e la bozza di questa missione verranno azzerate. Le missioni completate e gli XP già ottenuti restano.</p><div className="course-actions"><button className="mission-primary" disabled={busy} onClick={restart}>Conferma riavvio</button><button className="scene-back" onClick={()=>setRestartPending(false)}>Annulla</button></div></div>}</div>:null;
+ const restartControl=canRestart?<MissionActions key={p.completed+":"+p.attempt} onRestart={restart} disabled={busy} practice={!!practice}/>:null;
  const npc=!exam&&!boss&&!complete?(p.stage===0?world.presenter:p.stage===5?world.miniBoss:null):null;
  if(dashboard)return <main className="app-shell course-shell sql-shell"><header className="course-top"><img className="game-logo" src={base+"assets/branding/codequest-logo.png"} alt="CODEQUEST"/><div className="course-actions"><button className="scene-back" onClick={onCourses}>I miei corsi</button><button className="scene-back" onClick={onHome}>← Menu principale</button></div></header>
   <div className="dashboard-heading"><div><p className="eyebrow">SQL · INTERROGAZIONI CON SQLITE</p><h1>Il tuo percorso</h1></div><img src={base+"sql-logo.svg"} alt="SQL"/></div>
   <div className="dashboard-grid"><CareerCard career={career} character={character} academy={academy} compact/><section className="dashboard-current"><div className="dashboard-progress"><strong>{sqlCompleted(p)}/{SQL_MISSIONS.length} missioni · {sqlXp(p)} XP SQL</strong><progress value={sqlCompleted(p)} max={SQL_MISSIONS.length}/></div><h2>{sqlCheckpointLabel(p)}</h2>{!exam&&!boss&&!complete&&<><p>{world.title}</p><img className="dashboard-world" src={sqlBackground(mission,p.stage,base)} alt={world.title}/></>}{p.certified&&<p>✓ Attestato SQL conquistato</p>}{p.bossWon?<p>✓ Barone Query sconfitto. Percorso concluso.</p>:<button className="mission-primary sql-resume" onClick={begin}>{!p.started?"Inizia SQL →":exam?"Affronta l’esame SQL →":boss?"Affronta il Boss finale →":"Prosegui il percorso →"}</button>}{restartControl}</section></div>
-  <details className="dashboard-details"><summary>Programma SQL e ambientazioni</summary>{SQL_MISSIONS.map((m,i)=><div className="course-mission-row" key={m.id}><div><strong>{i+1} · {m.topic}</strong><p>{sqlWorld(m).title}</p><small>{i<sqlCompleted(p)?"✓ Completata":i===p.completed?"Disponibile":"🔒 Da sbloccare"}</small></div>{i<sqlCompleted(mainProgress)&&<button className="scene-back" onClick={()=>startPractice(i)}>Ripeti per allenamento</button>}</div>)}</details>
+  <details className="dashboard-details"><summary>Gestisci missioni</summary>{SQL_MISSIONS.map((m,i)=><div className="course-mission-row" key={m.id}><div><strong>{i+1} · {m.topic}</strong><p>{sqlWorld(m).title}</p><small>{i<sqlCompleted(p)?"✓ Completata":i===p.completed?"Disponibile":"🔒 Da sbloccare"}</small></div>{i<sqlCompleted(mainProgress)&&<MissionActions onPractice={()=>startPractice(i)}/>}</div>)}</details>
   {saveError&&<p role="alert">Salvataggio non disponibile sul dispositivo.</p>}
  </main>;
  return <main className="app-shell sql-shell sql-play">

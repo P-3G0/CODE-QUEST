@@ -29,7 +29,7 @@ import {
   scoreQuiz, QUIZ_LENGTH, QUIZ_PASS
 } from "./missionLogic";
 
-type Progress = {
+export type Progress = {
   run: number;
   briefingDone: boolean;
   lessonDone: boolean;
@@ -45,6 +45,8 @@ type Progress = {
 type Props = {
   stopId: StopId;
   inSceneDialogue?:boolean;
+  practiceRun?:number;
+  onPracticeProgress?:(progress:Progress)=>void;
   topic?: Topic;
   onNextMission?: () => void;
   lordInvitation?: ReactNode;
@@ -119,15 +121,15 @@ export function readProgress(characterId = "nerd", topic: Topic = "variables"): 
   }
 }
 
-export default function VariablesMission({ stopId, topic = "variables", onNextMission, lordInvitation, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd", inSceneDialogue=false }: Props) {
-  const [progress, setProgress] = useState<Progress>(() => readProgress(characterId,topic));
+export default function VariablesMission({ stopId, topic = "variables", onNextMission, lordInvitation, onAdvance, onAnswerResult, onLearningApproved, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onWorkingChanged, onProgressUpdated, characterId = "nerd", characterName = "Il Nerd", inSceneDialogue=false, practiceRun, onPracticeProgress }: Props) {
+  const [progress, setProgress] = useState<Progress>(() => practiceRun===undefined?readProgress(characterId,topic):{...DEFAULT_PROGRESS,run:practiceRun});
   const conditional = topic==="conditions";
   const looping = topic==="cycles";
   const extra=getModule(topic);
   const practical=extra?.practices(progress.run);
   const world = missionWorld(MISSION_SCENARIOS[topic]);
   const variant = getMissionVariant(progress.run);
-  const [draft] = useState(()=>readDraft(characterId,topic,progress.run));
+  const [draft] = useState(()=>practiceRun===undefined?readDraft(characterId,topic,progress.run):null);
   const [guidedCode, setGuidedCode] = useState(() => draft?.guidedCode ?? (practical ? practical.guided.solution : looping ? cyclesGuidedCode(progress.run) : conditional ? conditionGuidedCode(progress.run) : guidedProgram(variant.guided)));
   const [autonomousCode, setAutonomousCode] = useState(draft?.autonomousCode??"");
   const [bossCode, setBossCode] = useState(draft?.bossCode??"");
@@ -152,17 +154,18 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const busyRef=useRef(false);
 
   useEffect(() => {
-    try { localStorage.setItem(missionStorageKey(characterId,topic), JSON.stringify(progress)); } catch { /* storage unavailable */ }
-    onProgressUpdated?.();
+    if(practiceRun===undefined){try { localStorage.setItem(missionStorageKey(characterId,topic), JSON.stringify(progress)); } catch { /* storage unavailable */ }
+    onProgressUpdated?.();}else onPracticeProgress?.(progress);
     onUnlockRoute(getUnlockedRouteIndex(progress));
     onPriceUpdated(progress.shelfTotal);
     onEncounterUpdated({ briefingDone: progress.briefingDone, bossDone: progress.bossDone });
-  }, [progress, characterId, topic, onUnlockRoute, onPriceUpdated, onEncounterUpdated, onProgressUpdated]);
+  }, [progress, characterId, topic, practiceRun,onPracticeProgress,onUnlockRoute, onPriceUpdated, onEncounterUpdated, onProgressUpdated]);
 
   useEffect(()=>{
+    if(practiceRun!==undefined)return;
     const saved:MissionDraft={run:progress.run,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
-  },[progress.run,characterId,topic,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
+  },[progress.run,characterId,topic,practiceRun,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
   useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); setReports([]); }, [stopId]);
 
@@ -525,9 +528,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
               </div>
               {resultPanel(progress.bossOutput)}
             </> : <>
-              <MissionVictory id={topic} characterName={characterName} character={characterId}>
+              <MissionVictory id={topic} characterName={characterName} character={characterId} practice={practiceRun!==undefined}>
                 {lordInvitation}
-                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{conditional ? "Prossima missione: Cicli →" : topic==="project" ? "Affronta l’esame finale →" : tierForCompletion(topic) ? "Esame "+TIER_NAMES[tierForCompletion(topic)!]+" →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
+                {onNextMission && <button className="mission-primary reward-next" onClick={onNextMission}>{practiceRun!==undefined?"Torna al percorso":conditional ? "Prossima missione: Cicli →" : topic==="project" ? "Affronta l’esame finale →" : tierForCompletion(topic) ? "Esame "+TIER_NAMES[tierForCompletion(topic)!]+" →" : "Prossima missione: "+TOPIC_NAMES[TOPIC_ORDER[TOPIC_ORDER.indexOf(topic)+1]]+" →"}</button>}
               </MissionVictory>
               {resultPanel(progress.bossOutput)}
               <p>{extra ? "Missione completata! "+extra.reward.description+". Hai superato tutti i casi del mini-Boss." : looping ? "Hai automatizzato il conteggio dei lotti e completato tutte le prove." : conditional ? "Il magazzino applica correttamente gli sconti in tutti i sei casi! Hai dimostrato di saper usare confronti, condizioni e operatori logici." : "La cassa calcola di nuovo il totale corretto! Lucia può finalmente fidarsi dello scontrino. Hai integrato variabili, assegnazioni, calcoli e stampa dei risultati."}</p>
