@@ -6,7 +6,7 @@ import CharacterSelect from "./CharacterSelect";
 import CourseMenu from "./CourseMenu";
 import { careerSnapshot } from "../game/career";
 import LevelBoss from "./LevelBoss";
-const menuProps={career:careerSnapshot(),onPlayBoss:()=>{},onPlayCycles:()=>{},cycleProgress:{briefingDone:false,bossDone:false,xp:0},onRestartCycles:()=>true};
+const menuProps={courseNodes:[{topic:"variables" as const,unlocked:true,progress:{briefingDone:true,bossDone:false,xp:10}}],onRestartTopic:()=>true,onPracticeTopic:()=>{},career:careerSnapshot(),onPlayBoss:()=>{},onPlayCycles:()=>{},cycleProgress:{briefingDone:false,bossDone:false,xp:0},onRestartCycles:()=>true};
 import { MissionBriefing, VariablesLesson, MethodLesson } from "./VariablesLessons";
 import { ConditionsLesson } from "./ConditionsLessons";
 import { CyclesLesson } from "./CyclesLessons";
@@ -22,7 +22,7 @@ describe("optional placement and mission review content", () => {
     expect(markup).toContain("Fai il test di livello");
     expect(markup).toContain("facoltativo");
   });
-  it("renders all four heroes and restart controls", () => { const selection = renderToStaticMarkup(<CharacterSelect onChoose={() => {}} />); for (const name of ["Il Nerd","La Secchiona","Impiegato","Hacker"]) expect(selection).toContain(name); expect(renderToStaticMarkup(<CourseMenu {...menuProps} onPlay={()=>{}} hasProgress onRestart={()=>true}/>)).toContain("RICOMINCIA MISSIONI"); });
+  it("renders all four heroes and restart controls", () => { const selection = renderToStaticMarkup(<CharacterSelect onChoose={() => {}} />); for (const name of ["Il Nerd","La Secchiona","Impiegato","Hacker"]) expect(selection).toContain(name); expect(renderToStaticMarkup(<CourseMenu {...menuProps} onPlay={()=>{}} hasProgress onRestart={()=>true}/>)).toContain("RICOMINCIA MISSIONE"); });
   it("offers resume without a placement result", () => {
     expect(renderToStaticMarkup(<CourseMenu {...menuProps} onPlay={() => {}} hasProgress />)).toContain("Riprendi la missione");
   });
@@ -63,14 +63,17 @@ it("renders answer buttons without an extra confirmation step",()=>{
 
 it("preserves legacy rewards and unlocks Cycles without the final boss",()=>{
  const won={bossDone:true,xp:100};
- const menu=(boss:boolean)=>renderToStaticMarkup(<CourseMenu {...menuProps} career={careerSnapshot(won,won,undefined,boss)} onPlay={()=>{}} hasProgress variablesComplete conditionProgress={{...won,briefingDone:true}}/>);
+ const menu=(boss:boolean)=>renderToStaticMarkup(<CourseMenu {...menuProps} career={careerSnapshot(won,won,undefined,boss)} courseNodes={[{topic:"variables",unlocked:true,progress:{...won,briefingDone:true}},{topic:"conditions",unlocked:true,progress:{...won,briefingDone:true}},{topic:"cycles",unlocked:true,progress:{briefingDone:false,bossDone:false,xp:0}}]} onPlay={()=>{}} hasProgress variablesComplete conditionProgress={{...won,briefingDone:true}}/>);
  expect(menu(false)).toContain("Chip delle variabili");
  expect(menu(false)).toContain("200 XP");
- expect(menu(false)).toContain("Entra nel vivaio");
+ expect(menu(false)).toContain("ALLENATI");
+ expect(menu(false).match(/>ALLENATI</g)).toHaveLength(2);
+ expect(menu(false).match(/>RICOMINCIA MISSIONE</g)).toHaveLength(1);
+ expect(menu(false)).toContain("Cicli");
  expect(menu(false)).not.toContain("Affronta il Boss finale");
  expect(menu(true)).toContain("350 XP");
  expect(menu(true)).toContain("Medaglia del Terminale Centrale");
- expect(menu(true)).toContain("Entra nel vivaio");
+ expect(menu(true)).toContain("ALLENATI");
 });
 it("renders a separate real-code level boss and victory with next world",()=>{
  const props={character:"impiegato" as const,onBack:()=>{},onVictory:()=>{},onNext:()=>{}};
@@ -160,3 +163,8 @@ it("puts the earned reward and the next distinct world together on the victory s
  }finally{vi.unstubAllGlobals();}
 });
 
+
+it("starts practice at the briefing instead of restoring the earned victory",()=>{
+ vi.stubGlobal("localStorage",{getItem:()=>JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,autonomousCodePassed:true,bossDone:true,xp:100})});
+ try{const html=renderToStaticMarkup(<VariablesMission stopId="entrance" practiceRun={1} onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}}/>);expect(html).toContain("Ho capito, iniziamo");expect(html).not.toContain("Vai alla lezione");}finally{vi.unstubAllGlobals();}
+});
