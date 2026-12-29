@@ -5,7 +5,7 @@ const url=process.env.SMOKE_URL||'http://127.0.0.1:4173/';
 try{for(const viewport of [{width:1280,height:800},{width:390,height:720}]){
   const page=await browser.newPage({viewport,deviceScaleFactor:1,isMobile:viewport.width<600,hasTouch:viewport.width<600});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(url);await page.getByRole('button',{name:/NUOVA MISSIONE/}).click();await page.getByRole('button',{name:'Conferma e continua →'}).click();await page.getByRole('button',{name:'ESPLORA LE AMBIENTAZIONI'}).click();
+  await page.goto(url);await page.getByRole('button',{name:/NUOVA MISSIONE/}).click();await page.getByRole('button',{name:/Il Nerd/}).click();await page.getByRole('button',{name:'ESPLORA LE AMBIENTAZIONI'}).click();
   const cards=page.locator('.world-card.is-unassigned'),select=page.getByRole('combobox',{name:'Ambiente'});assert.equal(await select.locator('option').count(),47);assert.equal(await page.locator('.world-card.is-ready').count(),31);assert.equal(await cards.count(),16);
   const names=await cards.locator('span').allTextContents(); const saved=await page.evaluate(()=>JSON.stringify(localStorage));const actorUrls=new Set(),roomUrls=new Set(),extraUrls=new Set();
   for(const name of names){await select.selectOption({label:name});await page.locator('.future-banner').waitFor();assert.equal(await page.getByRole('button',{name:'Entra nella missione →'}).count(),0);

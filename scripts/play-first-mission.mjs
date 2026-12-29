@@ -15,7 +15,7 @@ const shot=async(name)=>page.screenshot({path:output+"/playthrough-"+name+".png"
 try{
   await page.goto(url);
   await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();
-  await click("Conferma e continua →");
+  await page.getByRole("button",{name:/Il Nerd/}).click();
   await click("Inizia senza test →");
   await stage("0/5");
   assert.equal(await page.locator(".game-host").getAttribute("data-world"),"supermarket");
@@ -80,6 +80,7 @@ try{
   await page.getByRole("region",{name:"Progressi e inventario"}).getByText("Chip delle variabili",{exact:true}).waitFor();
   await page.reload();
   await page.getByRole("button",{name:/^CONTINUA/}).click();
+  await page.getByRole("region",{name:"Punto del percorso"}).getByRole("heading",{name:/Centro estetico/i}).waitFor();assert.equal(await page.locator(".dashboard-management").getAttribute("open"),null);assert.ok(!(await page.locator(".dashboard-world").getAttribute("src")).includes("supermarket"));await page.locator(".dashboard-resume").click();
   await stage("0/5");
   assert.equal(await page.locator(".game-host").getAttribute("data-world"),"centro-estetico-x-manichini");
   await click("Menu corsi");

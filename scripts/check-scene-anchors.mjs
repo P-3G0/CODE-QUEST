@@ -65,7 +65,7 @@ try{
     localStorage.setItem('code-quest:supermarket:active-scene:v3','5');
    }
   });
-  await ui.goto(url);await ui.getByRole('button',{name:/^CONTINUA/}).click();
+  await ui.goto(url);await ui.getByRole('button',{name:/^CONTINUA/}).click();await ui.locator(".dashboard-resume").click();
   const editor=ui.getByRole('textbox',{name:'Codice Python per il mini-Boss'});
   await editor.waitFor();const canvas=ui.locator('.game-host canvas');await canvas.waitFor();
   await ui.waitForTimeout(1000);const idle=await canvas.screenshot();await ui.waitForTimeout(1400);assert.deepEqual(await canvas.screenshot(),idle,'Idle must stay still');
@@ -75,7 +75,7 @@ try{
   await editor.fill(wrong.replace('print(totale + 100)','print(totale)'));await ui.getByRole('button',{name:'▶ Esegui mini-Boss',exact:true}).click();await ui.getByRole('heading',{name:'VITTORIA!',exact:true}).waitFor();
   await ui.waitForTimeout(2500);const defeated=await canvas.screenshot();assert.notDeepEqual(defeated,idle,'Defeated pose must differ');await ui.waitForTimeout(1400);assert.deepEqual(await canvas.screenshot(),defeated,'Defeated pose must stay still');
   await ui.screenshot({path:`${out}/${device}-supermarket-boss-victory.png`});
-  await ui.reload();await ui.getByRole('button',{name:/^CONTINUA/}).click();await ui.getByRole('heading',{name:'VITTORIA!',exact:true}).waitFor();await ui.waitForTimeout(1500);assert.deepEqual(await canvas.screenshot(),defeated,'Saved victory must restore defeated pose');
+  await ui.reload();await ui.getByRole('button',{name:/^CONTINUA/}).click();await ui.locator(".dashboard-last").click();await ui.getByRole('heading',{name:'VITTORIA!',exact:true}).waitFor();await ui.waitForTimeout(1500);assert.deepEqual(await canvas.screenshot(),defeated,'Saved victory must restore defeated pose');
   console.log(`PASS ${device}: real incorrect/correct Python boss code, stable idle/defeated frames and saved victory`);await ui.close();
  }
 }finally{await browser.close()}

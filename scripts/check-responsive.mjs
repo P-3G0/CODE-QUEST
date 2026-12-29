@@ -23,7 +23,7 @@ try {
     });
     try {
       await page.goto(url);
-      await page.getByRole("button",{name:/^CONTINUA/}).click();
+      await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-resume").click();
       const panel=page.locator(".scene-activity");
       const scene=page.locator(".scene-visual");
       const question=page.locator(".quiz-question");
@@ -113,7 +113,7 @@ try {
     });
     try {
       await page.goto(url);
-      await page.getByRole("button",{name:/^CONTINUA/}).click();
+      await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-resume").click();
       const brief=page.locator(".exercise-brief");
       await brief.waitFor({timeout:30000});
       for(const title of ["Dati disponibili","Cosa devi fare","Output richiesto","Verifica e vincoli"])assert.ok((await brief.innerText()).includes(title));
@@ -139,7 +139,7 @@ try {
         assert.equal(await editor.inputValue(),"if quantita < 4:\n    ");
       }
       await editor.fill("bozza = 42");
-      await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+      await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-resume").click();
       await editor.waitFor();assert.equal(await editor.inputValue(),"bozza = 42");
       const after=await scene.evaluate(rect);
       assert.ok(Math.abs(before.top-after.top)<2 && Math.abs(before.bottom-after.bottom)<2,"Scene fixed beside editor");
@@ -163,7 +163,7 @@ try {
         saveDestination({character:"nerd",kind:"lord-python",encounter:1});
       });
       await lordPage.reload();
-      await lordPage.getByRole("button",{name:/^CONTINUA/}).click();
+      await lordPage.getByRole("button",{name:/^CONTINUA/}).click();await lordPage.locator(".dashboard-resume").click();
       const sprite=lordPage.locator(".lord-sprite");
       await sprite.waitFor();
       assert.equal(await sprite.getAttribute("data-form"),"1");
@@ -190,7 +190,7 @@ try {
   try {
     await page.goto(url);
     await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();
-    await page.getByRole("button",{name:"Conferma e continua →"}).click();
+    await page.getByRole("button",{name:/Il Nerd/}).click();
     await page.getByRole("button",{name:"ESPLORA LE AMBIENTAZIONI"}).click();
     const catalogue=page.getByRole("combobox",{name:"Ambiente"});
     assert.equal(await catalogue.locator("option").count(),47);

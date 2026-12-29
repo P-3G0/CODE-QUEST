@@ -8,6 +8,7 @@ import { ALL_TOPIC_ORDER as TOPIC_ORDER, ALL_EXTRA_TOPIC_IDS as EXTRA_TOPIC_IDS 
 import { TOPIC_NAMES, type Topic } from "../learning/conditions";
 import { readExamCertificate } from "../learning/finalExamLogic";
 import { SCENE_STORAGE_KEY, getUnlockedRouteIndex, restoreSceneIndex } from "./supermarketProgress";
+import { MISSION_SCENARIOS, missionBackground, missionWorld } from "../learning/missionContract";
 import { SUPERMARKET_ROUTE } from "./SupermarketEnvironment";
 
 export type Destination = {character:CharacterId;kind:"mission";topic:Topic}|{character:CharacterId;kind:"boss"|"exam"|"placement"|"courses"}|{character:CharacterId;kind:"tier-exam";tier:TierExamId}|{character:CharacterId;kind:"lord-python";encounter:LordEncounterId};
@@ -15,7 +16,7 @@ export const RESUME_KEY="code-quest:last-activity:v1";
 export const MOTION_KEY="code-quest:reduced-motion:v1";
 export const sceneKey=(id:CharacterId,topic:Topic)=>(topic==="variables"?SCENE_STORAGE_KEY:SCENE_STORAGE_KEY+":"+topic)+(id==="nerd"?"":":"+id);
 export function stored(key:string){try{return localStorage.getItem(key);}catch{return null;}}
-export function saveDestination(d:Destination){try{localStorage.setItem(RESUME_KEY,JSON.stringify(d));}catch{/* storage unavailable */}}
+export function saveDestination(d:Destination){try{localStorage.setItem(RESUME_KEY,JSON.stringify(d));if(d.kind!=="courses")localStorage.setItem(RESUME_KEY+":"+d.character,JSON.stringify(d));}catch{/* storage unavailable */}}
 export function reducedMotion(){return stored(MOTION_KEY)==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 export function readCareer(id:CharacterId){
  return careerSnapshot(readProgress(id),readProgress(id,"conditions"),readProgress(id,"cycles"),readLevelBoss(id),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(id,t)])),Boolean(readExamCertificate(id)),TIER_IDS.filter(t=>Boolean(readTierCertificate(id,t))),readLordWins(id));
@@ -70,7 +71,39 @@ export function destinationLabel(d:Destination){
  }
  if(d.kind==="tier-exam")return "Python · "+TIER_NAMES[d.tier];
  if(d.kind==="lord-python")return "Python · Lord Python · Incontro "+d.encounter;
- return "Python · "+({boss:"Lord Python · Boss finale",exam:"Esame finale",placement:"Test di livello",courses:"Scelta missione"}[d.kind]);
+ return "Python · "+({boss:"Lord Python · Boss finale",exam:"Esame finale",placement:"Test di livello",courses:"Il tuo percorso"}[d.kind]);
 }
 export function destinationHero(d:Destination|null){return d?CHARACTERS[d.character].name:"Nessuna partita salvata";}
 
+
+/** A per-character checkpoint, with migration from the old global save. */
+export function lastActivity(id:CharacterId):Destination|null{
+ for(const key of [RESUME_KEY,RESUME_KEY+":"+id]){
+  try{const d=validDestination(JSON.parse(stored(key)??"null"));if(d?.character===id&&d.kind!=="courses")return d;}catch{/* corrupt checkpoint */}
+ }
+ return null;
+}
+export function courseCheckpoint(id:CharacterId):Destination|null{
+ const last=lastActivity(id);
+ if(last?.kind==="mission"&&!readProgress(id,last.topic).bossDone)return last;
+ if(last?.kind==="exam"&&!readExamCertificate(id))return last;
+ if(last?.kind==="tier-exam"&&!readTierCertificate(id,last.tier))return last;
+ if(last?.kind==="boss"&&!readLevelBoss(id))return last;
+ if(last?.kind==="lord-python"&&!readLordWins(id).includes(last.encounter)&&stored(RESUME_KEY)!==null){
+  // Optional encounters are resumed only when they were the active activity.
+  try{const active=JSON.parse(stored(RESUME_KEY)??"null");if(active?.kind==="lord-python"&&active.character===id)return last;}catch{/* invalid save */}
+ }
+ for(const topic of TOPIC_ORDER)if(topicUnlocked(id,topic)&&!readProgress(id,topic).bossDone)return {character:id,kind:"mission",topic};
+ if(readCareer(id).examUnlocked&&!readExamCertificate(id))return {character:id,kind:"exam"};
+ for(const tier of TIER_IDS)if(tierExamUnlocked(id,tier)&&!readTierCertificate(id,tier))return {character:id,kind:"tier-exam",tier};
+ if(readCareer(id).bossUnlocked&&!readLevelBoss(id))return {character:id,kind:"boss"};
+ return null;
+}
+export function checkpointWorld(d:Destination|null){
+ return d?.kind==="mission"?missionWorld(MISSION_SCENARIOS[d.topic]).title:null;
+}
+export function checkpointImage(d:Destination|null,base:string){
+ if(d?.kind!=="mission")return null;
+ const i=restoreSceneIndex(stored(sceneKey(d.character,d.topic)),getUnlockedRouteIndex(readProgress(d.character,d.topic)));
+ return missionBackground(MISSION_SCENARIOS[d.topic],i,base);
+}

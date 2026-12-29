@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CHARACTERS, CHARACTER_IDS, type CharacterId } from "../game/characters";
-import { destinationLabel, destinationHero, readCareer, reducedMotion, MOTION_KEY, stored, type Destination } from "../game/navigation";
+import { destinationLabel, destinationHero, courseCheckpoint, checkpointImage, readCareer, reducedMotion, MOTION_KEY, stored, type Destination } from "../game/navigation";
 import { heroPortraitFile } from "../game/evolution";
 import CareerCard from "./CareerCard";
 
@@ -9,7 +9,9 @@ const scenes=["supermarket","centro-estetico-x-manichini","vivaio-piante-finte",
 const base=import.meta.env.BASE_URL;
 export function StartMenu({resume,onContinue,onNavigate}:{resume:Destination|null;onContinue:()=>void;onNavigate:(view:MenuView)=>void}){
  const [frame,setFrame]=useState(0);
- useEffect(()=>{if(reducedMotion())return;const t=window.setInterval(()=>setFrame(n=>(n+1)%scenes.length),6500);return()=>window.clearInterval(t);},[]);
+ const checkpoint=resume?courseCheckpoint(resume.character):null;
+ const backdrop=checkpointImage(checkpoint,base);
+ useEffect(()=>{if(resume||reducedMotion())return;const t=window.setInterval(()=>setFrame(n=>(n+1)%scenes.length),6500);return()=>window.clearInterval(t);},[resume?.character]);
  const actions:[string,string,string,MenuView][]=[
   ["＋","NUOVA MISSIONE","Scegli il protagonista e il corso","choose"],
   ["◇","ESPLORA IL MONDO","Mappa delle ambientazioni","worlds"],
@@ -17,11 +19,11 @@ export function StartMenu({resume,onContinue,onNavigate}:{resume:Destination|nul
   ["⚙","IMPOSTAZIONI","Animazioni e salvataggi","settings"]
  ];
  return <main className="start-menu" aria-label="Menu principale">
-  <div className="start-backdrop" aria-hidden="true">{scenes.map((scene,i)=><img key={scene} className={i===frame?"active":""} src={base+"assets/worlds/"+scene+"/01-ingresso.webp"} alt=""/>)}</div>
+  <div className="start-backdrop" aria-hidden="true">{resume?(backdrop&&<img className="active" src={backdrop} alt=""/>):scenes.map((scene,i)=><img key={scene} className={i===frame?"active":""} src={base+"assets/worlds/"+scene+"/01-ingresso.webp"} alt=""/>)}</div>
   <div className="start-content">
    <header className="start-brand"><img src={base+"assets/branding/codequest-logo.png"} alt="CODEQUEST"/><p>TURNO ZERO</p></header>
    <div className="start-actions">
-    <button className="start-action start-continue" disabled={!resume} onClick={onContinue}><span className="start-icon" aria-hidden="true">▶</span><span className="start-action-copy"><strong>CONTINUA</strong><small>{resume?destinationHero(resume)+" · "+destinationLabel(resume):"Nessuna partita salvata"}</small></span>{resume&&<img className="start-portrait" src={base+"assets/characters/"+heroPortraitFile(resume.character,readCareer(resume.character).evolution)} alt=""/>}<span aria-hidden="true">›</span></button>
+    <button className="start-action start-continue" disabled={!resume} onClick={onContinue}><span className="start-icon" aria-hidden="true">▶</span><span className="start-action-copy"><strong>CONTINUA</strong><small>{resume?destinationHero(resume)+" · "+destinationLabel(resume.kind==="placement"?resume:checkpoint??resume):"Nessuna partita salvata"}</small></span>{resume&&<img className="start-portrait" src={base+"assets/characters/"+heroPortraitFile(resume.character,readCareer(resume.character).evolution)} alt=""/>}<span aria-hidden="true">›</span></button>
     {actions.map(([icon,title,description,view])=><button key={view} className="start-action" onClick={()=>onNavigate(view)}><span className="start-icon" aria-hidden="true">{icon}</span><span className="start-action-copy"><strong>{title}</strong><small>{description}</small></span><span aria-hidden="true">›</span></button>)}
    </div>
   </div>

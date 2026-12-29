@@ -23,7 +23,7 @@ const legacy={
 const terminal="if prezzo < 0 or quantita <= 0:\n    print('ERRORE')\nelse:\n    totale=prezzo*quantita\n    if totale>=20 and tessera:\n        totale-=3\n    else:\n        totale=totale\n    print(totale)";
 try{
  await page.goto(process.env.SMOKE_URL||"http://127.0.0.1:4173/");
- await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();await click("Conferma e continua →");
+ await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();await page.getByRole("button",{name:/Il Nerd/}).click();
  assert.match(await page.locator(".exam-entry").innerText(),/Completa tutte le 15/);
  const data=await page.evaluate(async()=>{
   const {TOPIC_ORDER,PYTHON_MODULES}=await import("/src/learning/pythonModules.ts");
@@ -121,9 +121,9 @@ try{
  await click("Torna al menu corsi");
  const inv=page.getByRole("region",{name:"Progressi e inventario"});
  assert.match(await inv.innerText(),/1750 XP/);assert.match(await inv.innerText(),/5\/5/);assert.match(await inv.innerText(),/16 oggetti/);
- await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();await click("Torna al menu corsi");
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-last").click();await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();await click("Torna al menu corsi");
  assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/1750 XP/);
- await click("Rivedi attestato");await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
+ await page.locator(".dashboard-management>summary").click();await click("Rivedi attestato");await page.getByRole("heading",{name:"ESAME SUPERATO!",exact:true}).waitFor();
 
  await click("Torna al menu corsi");
  const extension=await page.evaluate(async()=>{
@@ -150,7 +150,7 @@ try{
  }
  for(const [index,m] of extension.entries()){
   if(index===0||extension[index-1].tier){
-   await page.locator(".course-mission-row").filter({has:page.getByText(m.name,{exact:true})}).getByRole("button",{name:"Inizia →",exact:true}).click();
+   await page.locator(".dashboard-management>summary").click();await page.locator(".course-mission-row").filter({has:page.getByText(m.name,{exact:true})}).getByRole("button",{name:"Inizia →",exact:true}).click();
   }
   await stage("0/5");
   assert.equal(await page.locator(".game-host").getAttribute("data-world"),m.world);
@@ -176,16 +176,16 @@ try{
   await page.locator(".reward-next").click();
   if(m.tier)await passTier(m.tier);
  }
- await page.locator(".tier-exam-entry").filter({hasText:"Esame generale Python"}).getByRole("button",{name:"Inizia esame →"}).click();
+ await page.locator(".dashboard-management>summary").click();await page.locator(".tier-exam-entry").filter({hasText:"Esame generale Python"}).getByRole("button",{name:"Inizia esame →"}).click();
  await passTier("general");
  assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/Maestro Matrix/);
- await click("Affronta il Boss finale →");
+ await page.locator(".dashboard-resume").click();
  await page.getByRole("textbox",{name:"Codice per il Boss finale"}).fill(terminal);
- await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-resume").click();
  assert.equal(await page.getByRole("textbox",{name:"Codice per il Boss finale"}).inputValue(),terminal);
  await click("▶ Affronta il Boss finale");
  await page.getByRole("heading",{name:"BOSS SCONFITTO!",exact:true}).waitFor();
- await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-last").click();
  await page.getByRole("heading",{name:"BOSS SCONFITTO!",exact:true}).waitFor();
  assert.equal(errors.length,0,errors.join("\n"));
  console.log("PASS COMPLETE PYTHON",mobile?"mobile":"desktop","31/31 missions, five exams, real practical code, cumulative rewards and saved certificates.");

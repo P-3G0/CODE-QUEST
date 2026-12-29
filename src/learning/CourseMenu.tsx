@@ -1,6 +1,7 @@
 import "./lordPython.css";
 import { LORD_ENCOUNTERS, lordUnlocked, type LordEncounterId } from "../game/lordPython";
 import { TIER_IDS,TIER_NAMES as EXAM_TIER_NAMES,TIER_TOPICS,TIER_LENGTH,TIER_PASS,type TierExamId } from "./tierExamRules";
+import { checkpointImage, checkpointWorld, destinationLabel, type Destination } from "../game/navigation";
 import type { CourseNode } from "./courseRoute";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { TOPIC_NAMES, type Topic } from "./conditions";
@@ -35,7 +36,7 @@ function placementDraft(id:CharacterId):PlacementDraft|null{
   return d;
  }catch{return null;}
 }
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayLord, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam, onPlayTierExam, tierExamState={}, onHome, resumePlacement=false, onPlacementChanged }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayLord?:(id:LordEncounterId)=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void;onPlayTierExam?:(tier:TierExamId)=>void;tierExamState?:Partial<Record<TierExamId,{unlocked:boolean;passed:boolean}>>;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayLord, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam, onPlayTierExam, tierExamState={}, onHome, resumePlacement=false, onPlacementChanged, checkpoint, last, onCheckpoint, onLast }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayLord?:(id:LordEncounterId)=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void;onPlayTierExam?:(tier:TierExamId)=>void;tierExamState?:Partial<Record<TierExamId,{unlocked:boolean;passed:boolean}>>;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void;checkpoint?:Destination|null;last?:Destination|null;onCheckpoint?:()=>void;onLast?:()=>void }) {
   const [resetTopic,setResetTopic]=useState<Topic|null>(null);
   const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -96,6 +97,10 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
     try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(assessed)); } catch { /* storage unavailable */ }
   }
 
+  const completed=courseNodes.filter(n=>n.progress.bossDone).length;
+  const nextLord=LORD_ENCOUNTERS.find(e=>!career.lordAwards.includes(e.id)&&lordUnlocked(e.id,courseNodes.map(n=>n.progress.bossDone)));
+  const image=checkpointImage(checkpoint??null,import.meta.env.BASE_URL);
+  const showLast=last&&last.kind!=="placement"&&JSON.stringify(last)!==JSON.stringify(checkpoint);
   if (showWorlds) return <WorldPreview stage={career.evolution} examUnlocked={career.examUnlocked} certified={career.certified} onPlayExam={onPlayExam} courseNodes={courseNodes} onPlayTopic={onPlayTopic} character={characterId} onBack={() => setShowWorlds(false)} />;
 
   return (
@@ -123,23 +128,31 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         </div>
         </div>
       </section> : <>
-        <CareerCard career={career} character={characterId}/>
-        <section className="course-hero">
-          <div className="course-hero-copy"><p className="eyebrow">TURNO ZERO</p><h1>Impara. Risolvi. Evolvi.</h1><p>Entra in un’avventura dove il codice è il tuo superpotere. Affronta missioni reali, impara attraverso lezioni e laboratori, supera le verifiche e sfida i Boss per far crescere il tuo personaggio.</p><div className="course-loop">Briefing → Lezione → Verifica → Laboratorio → Codice → Mini-Boss</div><button className="mission-primary" onClick={() => setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
-          <img src={import.meta.env.BASE_URL + "assets/worlds/supermarket/01-ingresso.webp"} alt="Il supermercato pixel art, prima missione di Python" />
-        </section>
-        <div className="course-section-heading"><h2>Scegli il tuo corso</h2><p>Il test di ingresso è facoltativo: aiuta a scegliere il livello, senza assegnare XP o sbloccare prove.</p></div>
+        <div className="dashboard-heading"><div><p className="eyebrow">PYTHON</p><h1>Il tuo percorso</h1></div><img src={import.meta.env.BASE_URL+courses[0].icon} alt="Python"/></div>
+        <div className="dashboard-grid">
+          <CareerCard career={career} character={characterId} compact/>
+          <section className="dashboard-current" aria-label="Punto del percorso">
+            <div className="dashboard-progress"><strong>{completed} / {courseNodes.length} missioni completate</strong><progress value={completed} max={Math.max(1,courseNodes.length)} aria-label="Avanzamento Python"/></div>
+            {checkpoint?<><p className="eyebrow">PUNTO IN CUI SEI ARRIVATO</p><h2>{checkpointWorld(checkpoint)??destinationLabel(checkpoint).replace("Python · ","")}</h2><p className="dashboard-stage">{destinationLabel(checkpoint)}</p>
+            {image&&<img className="dashboard-world" src={image} alt={checkpointWorld(checkpoint)??""}/>}
+            <button className="mission-primary dashboard-resume" onClick={onCheckpoint}>{checkpoint.kind==="mission"&&checkpoint.topic==="variables"&&!hasProgress?"Inizia senza test →":"Prosegui il percorso →"}</button></>:<><h2>{courseNodes.length&&completed===courseNodes.length?"Percorso completato":"Comincia il percorso"}</h2>{!onCheckpoint&&<button className="mission-primary dashboard-resume" onClick={onPlay}>Inizia senza test →</button>}</>}
+            {showLast&&<button className="scene-back dashboard-last" onClick={onLast}>Rivedi ultima attività · {destinationLabel(last)}</button>}
+          </section>
+        </div>
+        {nextLord&&checkpoint?.kind!=="lord-python"&&<section className="dashboard-boss"><div><p className="eyebrow">SFIDA FACOLTATIVA</p><strong>{nextLord.title}</strong><p>+{nextLord.reward} XP bonus</p></div><button className="scene-back" onClick={()=>onPlayLord?.(nextLord.id)}>Sfida Lord Python →</button></section>}
+        <div className="dashboard-actions"><button className="scene-back" onClick={start}>{result?"Ripeti test di livello":"Fai il test di livello"}</button><button className="scene-back" onClick={()=>setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
+        <details className="dashboard-details dashboard-management"><summary>Gestisci missioni e corsi</summary>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
-            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · 15 missioni</span></div></div>
-            <p>Dalle variabili alla programmazione a oggetti. 15 missioni, 20 esercizi per argomento, codice reale e un progetto conclusivo.</p>
+            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · {courseNodes.length||15} missioni</span></div></div>
+            <p>Dalle variabili alla programmazione a oggetti. 20 esercizi per argomento, codice reale ed esami.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
               <span>Medio: {result.mediumScore}/10{result.basicScore !== null ? " · Base: " + result.basicScore + "/10" : ""}</span>
-              {result.recommended === "medium" ? <p>Il percorso medio non è ancora giocabile. Puoi provare la missione base senza perdere il risultato del test.</p> : result.basicScore !== null && result.basicScore < PLACEMENT_PASS ? <p>Ti consigliamo di iniziare dalle basi con lezioni e laboratorio guidato.</p> : <p>Inizia dalla missione disponibile per dimostrare la competenza pratica.</p>}
+              {result.recommended === "medium" ? <p>Puoi proseguire dalla missione disponibile senza perdere il risultato del test.</p> : result.basicScore !== null && result.basicScore < PLACEMENT_PASS ? <p>Ti consigliamo di iniziare dalle basi con lezioni e laboratorio guidato.</p> : <p>Inizia dalla missione disponibile per dimostrare la competenza pratica.</p>}
             </div> : <p className="placement-summary">Test facoltativo: 10 domande per prova, soglia 9/10. Puoi anche entrare direttamente nella missione base.</p>}
             <div className="course-actions">
-              <button className="mission-primary" onClick={onPlay}>{hasProgress ? "Riprendi la missione" : result ? "Inizia la missione" : "Inizia senza test →"}</button><button className="scene-back" onClick={start}>{result ? "Ripeti test di livello" : "Fai il test di livello"}</button>
+              <button className="mission-primary" onClick={onPlay}>{hasProgress ? "Riprendi la missione" : "Apri Variabili →"}</button>
             </div>
             <section className="placement-summary lord-campaign"><h3>Lord Python · Sfide ricorrenti</h3><p>XP missioni: {career.missionXP}. Queste sfide sono facoltative: i premi bonus non accelerano lo sblocco.</p>{LORD_ENCOUNTERS.map(e=>{const won=career.lordAwards.includes(e.id),available=lordUnlocked(e.id,courseNodes.map(n=>n.progress.bossDone));return <div className="course-mission-row" key={e.id}><div><strong>{e.title} · {e.threshold} XP</strong><small>{won?"✓ Superata":available?"Disponibile":"🔒 Da sbloccare"} · +{e.reward} XP bonus</small></div>{(won||available)&&<button className="scene-back" onClick={()=>onPlayLord?.(e.id)}>{won?"Rivedi vittoria":"Sfida Lord Python"} →</button>}</div>})}</section>
             <div className="placement-summary">
@@ -171,6 +184,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
           </article>
           {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + course.icon} alt="" /><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}
         </section>
+        </details>
       </>}
     </main>
   );
