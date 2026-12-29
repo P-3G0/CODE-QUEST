@@ -188,7 +188,6 @@ export default function App() {
           </div>
         </header>
 
-        {!(practiceRun!==undefined?practiceProgress?.bossDone:readProgress(character,topic).bossDone)&&<MissionActions key={missionSession} onRestart={restartCurrent} disabled={moving||working||gameState!=="ready"} practice={practiceRun!==undefined}/>}
         <section className="game-panel" aria-label={"Ambiente " + world.title}>
           <div className="scene-layout">
             <div className="scene-visual">
@@ -230,6 +229,7 @@ export default function App() {
                   onProgressUpdated={updateCareer}
                 />
               )}
+              {!(practiceRun!==undefined?practiceProgress?.bossDone:readProgress(character,topic).bossDone)&&<MissionActions key={missionSession} onRestart={restartCurrent} disabled={moving||working||gameState!=="ready"} practice={practiceRun!==undefined}/>}
               </div>
             </div>
           </div>

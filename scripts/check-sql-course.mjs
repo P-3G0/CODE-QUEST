@@ -10,6 +10,9 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await page.getByRole("button",{name:/I MIEI CORSI/}).click();await click("SQL · Inizia corso");await click("Inizia SQL →");
  await page.getByRole("heading",{name:"Museo Dei Fossili Non Del Tutto Morti"}).waitFor();
  await page.locator(".sql-visual .scene-dialogue.dialogue-presenter").waitFor();
+ assert.equal(await page.locator(".sql-visual .placement-character strong").count(),0,"No redundant label below hero");
+ assert.equal(await page.locator(".sql-npc").evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).a),-1,"Presenter faces left toward the hero");
+ assert.equal(await page.locator(".dialogue-header strong").innerText(),"Ambra · Paleontologa");
  const bubble=await page.locator(".scene-dialogue").boundingBox(),scene=await page.locator(".sql-visual").boundingBox();assert.ok(bubble&&scene&&bubble.y>=scene.y&&bubble.y+bubble.height<=scene.y+scene.height);
  await page.getByRole("button",{name:"Nascondi dialogo"}).click();await page.getByRole("button",{name:/Riapri dialogo/}).click();
  await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");
@@ -20,7 +23,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  for(const q of questions){await page.locator(".quiz-option").nth(q.correctIndex).click();await page.locator(".quiz-next").click();}
  await page.getByText("VERIFICA SUPERATA · 20/20",{exact:true}).waitFor();await click("Vai al laboratorio →");await click("▶ Esegui e verifica query");await page.getByText("QUERY CORRETTA",{exact:true}).waitFor();await click("Ho imparato la query →");
  const editor=page.getByRole("textbox",{name:"Query SQL"});await editor.fill("SELECT id FROM reperti");await click("▶ Esegui e verifica query");await page.getByText("0/4 casi superati",{exact:true}).waitFor();
- await editor.fill("SELECT nome,quantita FROM reperti");await click("▶ Esegui e verifica query");await page.getByText("QUERY CORRETTA",{exact:true}).waitFor();await click("Vai al Mini-Boss →");await page.locator(".sql-visual .scene-dialogue.dialogue-boss").waitFor();
+ await editor.fill("SELECT nome,quantita FROM reperti");await click("▶ Esegui e verifica query");await page.getByText("QUERY CORRETTA",{exact:true}).waitFor();await click("Vai al Mini-Boss →");await page.locator(".sql-visual .scene-dialogue.dialogue-boss").waitFor();assert.equal(await page.locator(".sql-npc").evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).a),-1);
  await editor.fill("SELECT id,nome,valore FROM reperti");await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
  assert.equal(await editor.inputValue(),"SELECT id,nome,valore FROM reperti");await click("▶ Esegui e verifica query");await page.getByRole("heading",{name:"VITTORIA!"}).waitFor();assert.equal(await page.locator(".scene-dialogue").count(),0);
  await click("Prossima missione →");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();await page.screenshot({path:"responsive-artifacts/sql-"+viewport.width+".png"});

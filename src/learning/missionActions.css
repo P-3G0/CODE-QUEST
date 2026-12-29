@@ -1,1 +1,3 @@
-.mission-actions{display:grid;gap:6px;min-width:0;margin:6px 0}.mission-action{min-height:44px;white-space:normal;max-width:100%;font-size:clamp(10px,1.3vw,13px)}.mission-actions .reset-confirm{max-width:100%;box-sizing:border-box}.mission-play>.mission-actions,.sql-play>.mission-actions{margin:0 0 8px}.course-mission-row .mission-actions{max-width:100%}.course-mission-row{flex-wrap:wrap}
+.mission-management-actions{display:grid;gap:6px;min-width:0;margin:6px 0}.mission-action{min-height:44px;white-space:normal;max-width:100%;font-size:clamp(10px,1.3vw,13px)}.mission-management-actions .reset-confirm{max-width:100%;box-sizing:border-box}.mission-play>.mission-management-actions,.sql-play>.mission-management-actions{margin:0 0 8px}.course-mission-row .mission-management-actions{max-width:100%}.course-mission-row{flex-wrap:wrap}
+
+.mission-play .scene-activity .mission-management-actions{padding:0 10px 10px}

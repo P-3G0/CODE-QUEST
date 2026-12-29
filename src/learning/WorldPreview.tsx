@@ -8,7 +8,7 @@ import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { useRef, useState } from "react";
 import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, worldExtraRoomUrl, isWorldReady, hasWorldArt } from "../game/worldCatalog";
 import { SQL_MISSIONS } from "./sqlCurriculum";
-import { futureWorld } from "../game/futureWorlds";
+import { futureWorld,futureEncounterFlip } from "../game/futureWorlds";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import "./worldPreview.css";
 
@@ -60,7 +60,7 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
           {url && failedUrl !== url ? <>
             <img key={url} className="world-background" src={url} alt={world.title + " — " + room.name} onError={() => setFailedUrl(url)} />
             <span className="world-hero" role="img" aria-label={CHARACTERS[character].name} style={{ backgroundImage: "url(" + heroUrl + ")",backgroundSize:heroBackgroundSize(heroStage),left:`${placement.x/SUPERMARKET_WORLD.width*100}%`,top:`${heroTop}%` }} />
-            {encounter&&<span className="world-encounter" role="img" aria-label={encounter.name} style={{backgroundImage:`url(${import.meta.env.BASE_URL}assets/characters/${encounter.atlas})`,backgroundSize:encounterSize,left:`${placement.targetX/SUPERMARKET_WORLD.width*100}%`,top:`${encounterTop}%`,width:`${encounterHeight*SUPERMARKET_WORLD.height/SUPERMARKET_WORLD.width*100}%`}}/>}
+            {encounter&&<span className={"world-encounter"+(future&&futureEncounterFlip(world.id,step===0?"presenter":"boss")?" npc-flipped":"")} role="img" aria-label={encounter.name} style={{backgroundImage:`url(${import.meta.env.BASE_URL}assets/characters/${encounter.atlas})`,backgroundSize:encounterSize,left:`${placement.targetX/SUPERMARKET_WORLD.width*100}%`,top:`${encounterTop}%`,width:`${encounterHeight*SUPERMARKET_WORLD.height/SUPERMARKET_WORLD.width*100}%`}}/>}
           </> : <div className="game-overlay error">Fondale non disponibile</div>}
         </div>
         {encounter&&<div className="world-encounter-name"><p>{step===0?"Briefing":"Mini-Boss"} · {encounter.name}</p>{future&&<><p>{step===0?future.briefing:future.miniBoss.taunt}</p><details className="future-poses"><summary>Visualizza le quattro pose</summary><img src={import.meta.env.BASE_URL+"assets/characters/"+encounter.atlas} alt={"Quattro pose di "+encounter.name}/></details></>}</div>}

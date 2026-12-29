@@ -21,7 +21,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 // Preload only the selected protagonist; reuse the exact mission atlas and clock.
-export default function PlacementCharacter({ character, reaction,stage=1 }: { character: CharacterId; reaction: PlacementReaction | null;stage?:EvolutionStage }) {
+export default function PlacementCharacter({ character, reaction,stage=1,showName=true }: { character: CharacterId; reaction: PlacementReaction | null;stage?:EvolutionStage;showName?:boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const atlases = useRef<Atlases | null>(null);
   useEffect(() => {
@@ -82,7 +82,7 @@ export default function PlacementCharacter({ character, reaction,stage=1 }: { ch
 
   return <aside className="placement-character" aria-label={"Personaggio: " + CHARACTERS[character].name}>
     <canvas ref={canvas} width={width} height={height} role="img" aria-label={CHARACTERS[character].name} data-reaction={reaction?.outcome??"idle"} />
-    <strong>{CHARACTERS[character].name}</strong>
+    {showName&&<strong>{CHARACTERS[character].name}</strong>}
   </aside>;
 }
 

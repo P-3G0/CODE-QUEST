@@ -55,3 +55,5 @@
 
 
 .future-extra-room{margin:12px;padding:8px 12px;border:1px solid #5545a8;border-radius:6px;color:#a7e4ff;font:700 .85rem/1.5 system-ui,sans-serif}.future-extra-room summary{cursor:pointer}.future-extra-room img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated;margin-top:8px}
+
+.world-encounter.npc-flipped{transform:translateX(-50%) scaleX(-1)}

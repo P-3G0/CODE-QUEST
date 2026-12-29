@@ -503,3 +503,11 @@ export const FUTURE_WORLDS = [
 ] as const;
 export const futureWorld = (id: string) => FUTURE_WORLDS.find(world => world.id === id);
 
+
+/** The reserved/SQL atlases gesture toward screen-right, but their encounter
+ * position is to the hero's right. Mirror those poses toward the hero.
+ * Jurassic PORK's boss already faces left in its idle and defeated frames. */
+export function futureEncounterFlip(worldId:string,role:"presenter"|"boss",frame=0):boolean{
+ if(!futureWorld(worldId))return false;
+ return !(worldId==="jurassic-pork"&&role==="boss"&&(frame===0||frame===3));
+}
