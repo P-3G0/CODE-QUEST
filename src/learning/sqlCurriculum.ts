@@ -76,7 +76,60 @@ const probe=(m:SqlMission,i:number,attempt:number):SqlQuestion=>{
  const opts=[String(answer),String(answer+1),String(answer===0?2:answer-1)];const rotate=(n+i)%3;const options=[...opts.slice(rotate),...opts.slice(0,rotate)];
  return {question,code,options,correctIndex:options.indexOf(String(answer)),explanation};
 };
-export function sqlQuestions(mission:SqlMission,attempt=0):SqlQuestion[]{return [...mission.concepts.map((q,i)=>concept(q,i+attempt)),...Array.from({length:15},(_,i)=>probe(mission,i,attempt))];}
-export function sqlExamQuestions(attempt=0){return Array.from({length:30},(_,i)=>{const mission=SQL_MISSIONS[i%SQL_MISSIONS.length];return sqlQuestions(mission,attempt)[(i*7+attempt)%20];});}
+// Four independent skill banks: choose five different exercises from each.
+function selectQuestions(attempt:number):SqlQuestion[]{
+ const a=3+attempt%4,b=7+attempt%5,c=2+attempt%3;
+ const data="Dati disponibili (tre righe):\nid | nome | quantita\n1 | Teschio | "+a+"\n2 | Ammonite | "+b+"\n3 | Dente | "+c;
+ type Entry=[string,string,string,string,string,string?];
+ const banks:Entry[][]=[
+ [
+ ["Quale istruzione indica le colonne da leggere?","SELECT","FROM","TABLE","SELECT elenca le colonne richieste."],
+ ["Nel database, che cosa rappresenta una colonna?","Un attributo del record","Un record intero","Un database distinto","Ogni colonna contiene un tipo di informazione, ad esempio nome."],
+ ["Che cosa rappresenta un singolo reperto nella tabella?","Una riga","Una colonna","Una query","Una riga rappresenta un record."],
+ ["Quale simbolo richiede tutte le colonne?","*","#","%","L'asterisco dopo SELECT seleziona tutte le colonne."],
+ ["Da quale parte della query capisci dove sono memorizzati i dati?","FROM reperti","SELECT nome","SELECT *","FROM indica la tabella sorgente."],
+ ["Una query SELECT corretta modifica i reperti salvati?","No, legge i dati","Sì, elimina le righe","Sì, rinomina le colonne","SELECT è una lettura: non modifica i dati memorizzati."],
+ ["Se servono soltanto i nomi, perché evitare SELECT *?","Per leggere solo i dati necessari","Per eliminare i nomi duplicati","Per ordinare automaticamente","Specificare nome evita di restituire colonne inutili."],
+ ["In una query SELECT, come separi più colonne?","Con una virgola","Con AND","Con due punti","La virgola separa le espressioni nell'elenco SELECT."]
+ ],
+ [
+ ["Quale query restituisce soltanto nome e quantita dei reperti?","SELECT nome, quantita FROM reperti","SELECT * FROM reperti","SELECT nome FROM reperti","Occorre indicare entrambe le colonne, nell'ordine richiesto."],
+ ["Il direttore vuole tutti i dati disponibili. Quale query scegli?","SELECT * FROM reperti","SELECT nome FROM reperti","SELECT id FROM reperti","SELECT * restituisce tutte le colonne."],
+ ["Mostra prima valore, poi nome. Quale query rispetta l'ordine?","SELECT valore, nome FROM reperti","SELECT nome, valore FROM reperti","SELECT valore FROM reperti","L'ordine delle colonne dipende dall'elenco dopo SELECT."],
+ ["Quale query legge unicamente gli identificativi?","SELECT id FROM reperti","SELECT nome FROM reperti","SELECT id, nome FROM reperti","id è l'unica colonna richiesta."],
+ ["Vuoi un elenco con stato e quantita. Quale query è corretta?","SELECT stato, quantita FROM reperti","SELECT stato, quantita","SELECT stato, nome FROM reperti","Servono entrambe le colonne e la tabella sorgente."],
+ ["Quale parte manca per indicare la tabella?","FROM reperti","SELECT reperti","nome, reperti","La clausola FROM deve indicare la tabella.","SELECT nome\n_____"],
+ ["Questa query legge quale tabella?","reperti","categorie","nome","La tabella è quella dopo FROM.","SELECT nome FROM reperti"],
+ ["Qual è l'intestazione del risultato?","quantita | nome","nome | quantita","id | nome","Le colonne compaiono nell'ordine specificato.","SELECT quantita, nome FROM reperti"]
+ ],
+ [
+ ["Vuoi due colonne distinte, id e nome. Correggi la query che invece usa nome come alias di id.","SELECT id, nome FROM reperti","SELECT id AND nome FROM reperti","SELECT id; nome FROM reperti","Inserisci la virgola fra id e nome.","SELECT id nome FROM reperti"],
+ ["Quale versione mette SELECT e FROM nell'ordine corretto?","SELECT nome FROM reperti","FROM reperti SELECT nome","SELECT reperti FROM nome","Prima SELECT con le colonne, poi FROM con la tabella."],
+ ["Perché questa query non legge il database atteso?","Manca FROM reperti","Manca un asterisco","Manca una seconda colonna","Senza FROM non è indicata la tabella.","SELECT nome"],
+ ["La tabella contiene id, nome, quantita, valore, stato e categoria_id. Quale nome di colonna è errato?","prezzo","valore","quantita","prezzo non è tra le colonne disponibili."],
+ ["Il museo chiede nome e valore, ma la query mostra anche id. Come la correggi?","SELECT nome, valore FROM reperti","SELECT id, nome FROM reperti","SELECT * FROM reperti","Rimuovi id dall'elenco SELECT.","SELECT id, nome, valore FROM reperti"],
+ ["Quale query usa il nome della tabella al posto di una colonna?","SELECT reperti FROM reperti","SELECT nome FROM reperti","SELECT id FROM reperti","reperti è il nome della tabella, non una sua colonna."],
+ ["L'operatore ha scritto FROM nome. Qual è la correzione?","FROM reperti","FROM id","FROM quantita","nome è una colonna; reperti è la tabella.","SELECT nome FROM nome"],
+ ["Voglio leggere e non modificare i dati. Quale azione è appropriata?","Eseguire SELECT nome FROM reperti","Eliminare i record","Aggiornare tutti i nomi","SELECT legge senza scrivere nel database."]
+ ],
+ [
+ [data+"\nQuali valori restituisce la colonna nome?","Teschio, Ammonite, Dente","1, 2, 3",a+", "+b+", "+c,"SELECT nome restituisce i nomi, senza altre colonne.","SELECT nome FROM reperti"],
+ [data+"\nQuali valori restituisce quantita?",a+", "+b+", "+c,"1, 2, 3","Teschio, Ammonite, Dente","Leggi la colonna quantita in tutte e tre le righe.","SELECT quantita FROM reperti"],
+ [data+"\nQuante celle (valori) complessive contiene il risultato?", "6","3","9","Tre righe per due colonne fanno sei valori.","SELECT id, nome FROM reperti"],
+ [data+"\nQuale coppia compare nel record con id 2?","Ammonite | "+b,"Ammonite | "+a,"Teschio | "+b,"Nel record 2 il nome è Ammonite e la quantità è "+b+".","SELECT nome, quantita FROM reperti"],
+ [data+"\nQuali colonne sono escluse dal risultato?","id e quantita","nome e id","Nessuna","La query restituisce solo nome.","SELECT nome FROM reperti"],
+ [data+"\nQuante righe restituisce la query?","3","1","2","Senza filtri la query include tutti e tre i record.","SELECT id FROM reperti"],
+ [data+"\nQuale coppia compare per il reperto Dente?",c+" | Dente",b+" | Dente","Dente | "+c,"La query restituisce prima quantita, poi nome.","SELECT quantita, nome FROM reperti"],
+ [data+"\nQuante colonne restituisce questa query?","3","1","2","id, nome e quantita sono tre colonne.","SELECT id, nome, quantita FROM reperti"]
+ ]
+ ];
+ return banks.flatMap((bank,k)=>Array.from({length:5},(_,i)=>{
+ const [question,correct,wrong1,wrong2,explanation,code]=bank[(i+attempt*5+k*2)%bank.length];
+ const raw=[correct,wrong1,wrong2],rotate=(i+k+attempt)%3,options=[...raw.slice(rotate),...raw.slice(0,rotate)];
+ return {question,options,correctIndex:options.indexOf(correct),explanation,code};
+ }));
+}
+export function sqlQuestions(mission:SqlMission,attempt=0,legacy=false):SqlQuestion[]{if(mission.id==="select"&&!legacy)return selectQuestions(attempt);return [...mission.concepts.map((q,i)=>concept(q,i+attempt)),...Array.from({length:15},(_,i)=>probe(mission,i,attempt))];}
+export function sqlExamQuestions(attempt=0,legacy=false){return Array.from({length:30},(_,i)=>{const mission=SQL_MISSIONS[i%SQL_MISSIONS.length];return sqlQuestions(mission,attempt,legacy)[(i*7+attempt)%20];});}
 export const SQL_EXAM_TASK=task("Mostra nome categoria e somma del totale (quantita * valore) per gli ordini attivi con categoria esistente. Mantieni solo gruppi con totale >= 30.","SELECT c.nome,SUM(t.quantita*t.valore) FROM ordini t JOIN categorie c ON t.categoria_id=c.id WHERE t.stato='attivo' GROUP BY c.id,c.nome HAVING SUM(t.quantita*t.valore)>=30");
 export const SQL_BOSS_TASK=task("Per ogni categoria presente, anche senza ordini attivi, mostra nome categoria e totale (quantita * valore) degli ordini attivi. Usa 0 quando mancano ordini. Ordina per totale decrescente, poi nome categoria crescente.","SELECT c.nome,COALESCE(SUM(t.quantita*t.valore),0) AS totale FROM categorie c LEFT JOIN ordini t ON t.categoria_id=c.id AND t.stato='attivo' GROUP BY c.id,c.nome ORDER BY totale DESC,c.nome ASC",true);

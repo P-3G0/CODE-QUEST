@@ -13,7 +13,10 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  const bubble=await page.locator(".scene-dialogue").boundingBox(),scene=await page.locator(".sql-visual").boundingBox();assert.ok(bubble&&scene&&bubble.y>=scene.y&&bubble.y+bubble.height<=scene.y+scene.height);
  await page.getByRole("button",{name:"Nascondi dialogo"}).click();await page.getByRole("button",{name:/Riapri dialogo/}).click();
  await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");
- const questions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[0]);});
+ const first=await page.locator(".quiz-question").innerText();await page.locator(".quiz-option").first().click();await page.locator(".quiz-next").click();
+ await click("↻ Ricomincia livello");await click("Annulla");await page.locator(".quiz-question").waitFor();
+ await click("↻ Ricomincia livello");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);
+ const questions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[0],1);});
  for(const q of questions){await page.locator(".quiz-option").nth(q.correctIndex).click();await page.locator(".quiz-next").click();}
  await page.getByText("VERIFICA SUPERATA · 20/20",{exact:true}).waitFor();await click("Vai al laboratorio →");await click("▶ Esegui e verifica query");await page.getByText("QUERY CORRETTA",{exact:true}).waitFor();await click("Ho imparato la query →");
  const editor=page.getByRole("textbox",{name:"Query SQL"});await editor.fill("SELECT id FROM reperti");await click("▶ Esegui e verifica query");await page.getByText("0/4 casi superati",{exact:true}).waitFor();
@@ -21,6 +24,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await editor.fill("SELECT id,nome,valore FROM reperti");await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
  assert.equal(await editor.inputValue(),"SELECT id,nome,valore FROM reperti");await click("▶ Esegui e verifica query");await page.getByRole("heading",{name:"VITTORIA!"}).waitFor();assert.equal(await page.locator(".scene-dialogue").count(),0);
  await click("Prossima missione →");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();await page.screenshot({path:"responsive-artifacts/sql-"+viewport.width+".png"});
+ await page.getByText("Programma SQL e ambientazioni",{exact:true}).click();await click("Ripeti per allenamento");await page.getByText(/ALLENAMENTO/).waitFor();await click("Ho capito, iniziamo →");await click("Torna al percorso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();
  await click("I miei corsi");await click("Python · Inizia corso");await page.getByRole("heading",{name:"Il tuo percorso"}).waitFor();assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/100 XP/);
  await click("I miei corsi");await click("SQL · Prosegui corso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.close();
  console.log("PASS SQL real SQLite, incorrect/retry, exact draft, global XP and independent course",viewport.width);
