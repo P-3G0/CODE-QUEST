@@ -4,7 +4,7 @@ import type { CharacterId } from "./characters";
  * playable only when its curriculum and its navigation adapter are implemented. */
 export const COURSE_CATALOG = [
  {id:"python",title:"Python",icon:"assets/course-logos/python.svg",description:"Programmazione, logica e automazione",antagonist:"Lord Python",available:true},
- {id:"sql",title:"SQL",icon:"sql-logo.svg",description:"Database, interrogazioni e relazione tra dati",antagonist:"Barone Query",available:false},
+ {id:"sql",title:"SQL",icon:"sql-logo.svg",description:"Database, interrogazioni e relazione tra dati",antagonist:"Barone Query",available:true},
  {id:"excel",title:"Excel",icon:"assets/course-logos/excel.svg",description:"Formule, tabelle e automazione",antagonist:"Professor X-Cell",available:false},
  {id:"power-bi",title:"Power BI",icon:"assets/course-logos/power-bi.svg",description:"Dashboard e visualizzazione dei dati",antagonist:"Dottor Visual",available:false},
  {id:"statistics",title:"Statistica",icon:"assets/course-logos/statistics.svg",description:"Probabilità, dispersione e interpretazione",antagonist:"Conte Caos",available:false},

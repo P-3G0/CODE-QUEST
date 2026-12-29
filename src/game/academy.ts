@@ -4,6 +4,8 @@ import { ALL_TOPIC_ORDER } from "../learning/pythonModules";
 import { readProgress } from "../learning/VariablesMission";
 import { readLevelBoss, TROPHIES, type Career } from "./career";
 import { evolutionStage, EVOLUTION_NAMES, type EvolutionStage } from "./evolution";
+import { readSqlProgress,sqlCompleted,sqlXp,sqlCheckpointLabel } from "./sqlProgress";
+import { SQL_MISSIONS } from "../learning/sqlCurriculum";
 import type { CharacterId } from "./characters";
 
 export type AcademyAward={id:string;course:CourseId;symbol:string;name:string;description:string};
@@ -24,7 +26,14 @@ export function pythonCourse(id:CharacterId,career=readCareer(id)):CourseProgres
  const checkpoint=courseCheckpoint(id);
  return {course:"python",xp:career.xp,completed,total:ALL_TOPIC_ORDER.length,level:career.level,rank:career.rank,certified:career.certified,bossWon:readLevelBoss(id),started:career.xp>0||ALL_TOPIC_ORDER.some(t=>readProgress(id,t).briefingDone),checkpoint:checkpoint?destinationLabel(checkpoint).replace(/^Python · /,""):null,awards:career.trophies.map(t=>({id:"python:"+t,course:"python",...TROPHIES[t]}))};
 }
-const readers:Partial<Record<CourseId,CourseReader>>={python:pythonCourse};
+export function sqlCourse(id:CharacterId):CourseProgress{
+ const p=readSqlProgress(id),completed=sqlCompleted(p);
+ const awards:AcademyAward[]=SQL_MISSIONS.slice(0,completed).map(m=>({course:"sql",id:"sql:"+m.id,symbol:"SQL",name:m.award,description:m.topic}));
+ if(p.certified)awards.push({course:"sql",id:"sql:certificate",symbol:"SQL+",name:"Attestato SQL",description:"Esame SQL superato"});
+ if(p.bossWon)awards.push({course:"sql",id:"sql:barone",symbol:"★",name:"Sigillo del Barone Query",description:"Boss finale SQL sconfitto"});
+ return {course:"sql",xp:sqlXp(p),completed,total:SQL_MISSIONS.length,level:p.certified?4:completed>=7?3:completed>=3?2:1,rank:p.bossWon?"Maestro SQL":p.certified?"Specialista SQL":completed>=3?"Apprendista SQL":"Principiante",certified:p.certified,bossWon:p.bossWon,awards,checkpoint:sqlCheckpointLabel(p),started:p.started};
+}
+const readers:Partial<Record<CourseId,CourseReader>>={python:pythonCourse,sql:sqlCourse};
 /** Aggregate independent course snapshots. Duplicate course IDs or award IDs
  * never award extra XP. Course prerequisites remain the adapter's responsibility. */
 export function aggregateAcademy(input:readonly CourseProgress[]):AcademyProfile{

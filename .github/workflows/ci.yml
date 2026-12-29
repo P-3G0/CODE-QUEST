@@ -43,7 +43,9 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Prepare local Python runtime for real-code browser tests
-        run: mkdir -p public/test-python && cp -R node_modules/pyodide/. public/test-python/
+        run: |
+          mkdir -p public/test-python && cp -R node_modules/pyodide/. public/test-python/
+          node scripts/prepare-pyodide-packages.mjs
       - name: Validate mobile and desktop game viewport
         run: |
           VITE_PYODIDE_BASE=/test-python/ npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/codequest-vite.log 2>&1 &
@@ -53,6 +55,7 @@ jobs:
           done
           node scripts/check-scene-anchors.mjs
           node scripts/check-start-menu.mjs
+          node scripts/check-sql-course.mjs
           node scripts/check-responsive.mjs
           node scripts/check-future-worlds.mjs
           node scripts/play-first-mission.mjs

@@ -5,12 +5,12 @@ import { readAcademy } from "../game/academy";
 import { heroPortraitFile } from "../game/evolution";
 import CareerCard from "./CareerCard";
 
-export type MenuView="home"|"choose"|"academy"|"courses"|"worlds"|"achievements"|"settings";
+export type MenuView="home"|"choose"|"academy"|"courses"|"sql"|"worlds"|"achievements"|"settings";
 const scenes=["supermarket","centro-estetico-x-manichini","vivaio-piante-finte","ufficio","banca"];
 const base=import.meta.env.BASE_URL;
 export function StartMenu({resume,onContinue,onNavigate}:{resume:Destination|null;onContinue:()=>void;onNavigate:(view:MenuView)=>void}){
  const [frame,setFrame]=useState(0);
- const checkpoint=resume?courseCheckpoint(resume.character):null;
+ const checkpoint=resume?.kind==="sql"?resume:resume?courseCheckpoint(resume.character):null;
  const backdrop=checkpointImage(checkpoint,base);
  useEffect(()=>{if(resume||reducedMotion())return;const t=window.setInterval(()=>setFrame(n=>(n+1)%scenes.length),6500);return()=>window.clearInterval(t);},[resume?.character]);
  const actions:[string,string,string,MenuView][]=[

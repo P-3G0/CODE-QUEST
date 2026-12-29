@@ -7,6 +7,7 @@ import { TOPIC_NAMES, type Topic } from "./conditions";
 import { MISSION_SCENARIOS, missionWorld } from "./missionContract";
 import { useRef, useState } from "react";
 import { WORLD_CATALOG, WORLD_STEPS, worldRoomUrl, worldExtraRoomUrl, isWorldReady, hasWorldArt } from "../game/worldCatalog";
+import { SQL_MISSIONS } from "./sqlCurriculum";
 import { futureWorld } from "../game/futureWorlds";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import "./worldPreview.css";
@@ -20,6 +21,7 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
   const active = WORLD_STEPS[step];
   const ready = hasWorldArt(world);
   const future = futureWorld(world.id);
+  const sqlIndex=SQL_MISSIONS.findIndex(m=>m.worldId===world.id);
   const room = world.rooms[active.roomIndex];
   const url = worldRoomUrl(world, active.roomIndex, import.meta.env.BASE_URL);
   const placement=roomPlacement(world.id,step);
@@ -49,7 +51,7 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
       </label>
       <section ref={stageRef} className="game-panel" aria-label="Anteprima ambiente">
         {!ready ? <div className="world-planned"><h2>{world.title}</h2><p className="world-state">DA REALIZZARE</p><p>Fondali e missione didattica non ancora disponibili.</p></div> : <>
-        {future&&<div className="future-banner" role="status">Da associare · ambientazione e personaggi pronti</div>}
+        {future&&<div className="future-banner" role="status">{sqlIndex>=0?"SQL · Missione "+(sqlIndex+1)+" · "+SQL_MISSIONS[sqlIndex].topic:"Da associare · ambientazione e personaggi pronti"}</div>}
         <div className="game-heading"><h2>{world.title} · {room?.name ?? active.label}</h2><span>{step + 1}/{WORLD_STEPS.length}</span></div>
         <nav className="world-stops" aria-label="Tappe dell'ambiente">
           {WORLD_STEPS.map((item, index) => <button key={item.label} className="scene-back" aria-current={index === step ? "step" : undefined} onClick={() => setStep(index)} disabled={!world.rooms[item.roomIndex]}>{item.label}</button>)}
@@ -70,9 +72,9 @@ export default function WorldPreview({ character, onBack, backLabel="← Menu co
         </>}
       </section>
       <h2>Catalogo completo</h2><div className="world-cards catalog-cards" aria-label="Catalogo ambientazioni">
-        {WORLD_CATALOG.map(item => <button className={"world-card catalog-card"+(isWorldReady(item)?" is-ready":hasWorldArt(item)?" is-unassigned":" is-planned")} key={item.id} aria-pressed={item.id === world.id} onClick={() => {setWorldId(item.id);setStep(0);setFailedUrl(null);stageRef.current?.scrollIntoView({ block: "start" });}}>
+        {WORLD_CATALOG.map(item => <button className={"world-card catalog-card"+(isWorldReady(item)?" is-ready":SQL_MISSIONS.some(m=>m.worldId===item.id)?" is-sql":hasWorldArt(item)?" is-unassigned":" is-planned")} key={item.id} aria-pressed={item.id === world.id} onClick={() => {setWorldId(item.id);setStep(0);setFailedUrl(null);stageRef.current?.scrollIntoView({ block: "start" });}}>
           <span>{item.title}</span>
-          <small className="world-state">{isWorldReady(item)?"Disponibile":hasWorldArt(item)?"Da associare":"Da realizzare"}</small>
+          <small className="world-state">{isWorldReady(item)?"Disponibile · Python":SQL_MISSIONS.some(m=>m.worldId===item.id)?"SQL":hasWorldArt(item)?"Da associare":"Da realizzare"}</small>
         </button>)}
       </div>
     </main>
