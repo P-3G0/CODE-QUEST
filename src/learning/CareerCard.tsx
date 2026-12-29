@@ -2,13 +2,18 @@ import { heroPortraitFile, EVOLUTION_COLORS } from "../game/evolution";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import type { AcademyProfile, AcademyAward } from "../game/academy";
+import {REWARD_ART_FILE,REWARD_ART_COLUMNS,REWARD_ART_ROWS,rewardArtPosition} from "../game/rewardArt";
 import { TROPHIES, type Career, type TrophyId } from "../game/career";
+function RewardIcon({id,symbol}:{id:string;symbol:string}){
+ const position=rewardArtPosition(id);
+ return position===null?<span className="trophy-icon" aria-hidden="true">{symbol}</span>:<span className="trophy-icon reward-art" aria-hidden="true" data-reward-art={id} style={{backgroundImage:`url(${import.meta.env.BASE_URL}${REWARD_ART_FILE})`,backgroundPosition:position,backgroundSize:`${REWARD_ART_COLUMNS*100}% ${REWARD_ART_ROWS*100}%`}}/>;
+}
 export function Trophy({id}:{id:TrophyId}){
  const item=TROPHIES[id];
- return <div className={"quest-trophy trophy-"+id}><span className="trophy-icon" aria-hidden="true">{item.symbol}</span><div><strong>{item.name}</strong><small>{item.description}</small></div></div>;
+ return <div className={"quest-trophy trophy-"+id}><RewardIcon id={"python:"+id} symbol={item.symbol}/><div><strong>{item.name}</strong><small>{item.description}</small></div></div>;
 }
-function Award({award}:{award:AcademyAward}){
- return <div className={"quest-trophy trophy-"+award.id.split(":").slice(-1)[0]}><span className="trophy-icon" aria-hidden="true">{award.symbol}</span><div><strong>{award.name}</strong><small>{award.description}</small></div></div>;
+export function Award({award}:{award:AcademyAward}){
+ return <div className={"quest-trophy trophy-"+award.id.split(":").slice(-1)[0]}><RewardIcon id={award.id} symbol={award.symbol}/><div><strong>{award.name}</strong><small>{award.description}</small></div></div>;
 }
 export default function CareerCard({career,character,compact=false,academy}:{career:Career;character:CharacterId;compact?:boolean;academy?:AcademyProfile}){
  const profile=academy??career;

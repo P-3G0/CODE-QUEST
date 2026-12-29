@@ -723,3 +723,9 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 
 .dashboard-actions button{min-width:120px}
 @media(max-width:480px){.start-brand{margin-bottom:13px}.start-action{min-height:60px;padding:8px 11px}.start-actions{gap:7px}.dashboard-actions button{flex:1 1 43%}}
+
+/* Pixel-art inventory: the transparent sprite is the object, not a letter in a box. */
+.quest-trophy .trophy-icon.reward-art{width:64px;height:64px;flex-shrink:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat;clip-path:none;outline:none;box-shadow:none;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #070c18a0)}
+.mission-reward .quest-trophy .trophy-icon.reward-art,.victory-banner .quest-trophy .trophy-icon.reward-art{width:80px;height:80px}
+.victory-banner .quest-trophy{margin:8px 0;text-align:left}
+@media(max-width:650px){.quest-trophy .trophy-icon.reward-art{width:56px;height:56px}.mission-reward .quest-trophy .trophy-icon.reward-art,.victory-banner .quest-trophy .trophy-icon.reward-art{width:72px;height:72px}}
