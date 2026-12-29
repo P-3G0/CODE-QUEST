@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
-import { SQL_MISSIONS,SQL_STAGES,SQL_EXAM_TASK,SQL_BOSS_TASK,sqlWorld,sqlBackground,sqlRows,CATEGORIES,sqlQuestions,sqlExamQuestions,type SqlMission,type SqlTask } from "./sqlCurriculum";
-import { readSqlProgress,writeSqlProgress,sqlCheckpointLabel,sqlXp,sqlCompleted,restartSqlMission,sqlPractice,type SqlProgress } from "../game/sqlProgress";
+import { SQL_MISSIONS,SQL_STAGES,SQL_EXAM_TASK,SQL_BOSS_TASK,SQL_QUIZ_VERSION,sqlWorld,sqlBackground,sqlRows,CATEGORIES,sqlQuestions,sqlExamQuestions,type SqlMission,type SqlTask } from "./sqlCurriculum";
+import { readSqlProgress,writeSqlProgress,sqlCheckpointLabel,sqlXp,sqlCompleted,restartSqlMission,sqlPractice,activeSqlQuizVersion,type SqlProgress } from "../game/sqlProgress";
 import { readAcademy } from "../game/academy";
 import { readCareer,saveDestination } from "../game/navigation";
 import { CHARACTERS,type CharacterId } from "../game/characters";
@@ -42,8 +42,8 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const exam=p.completed===SQL_MISSIONS.length&&!p.certified,boss=p.certified&&!p.bossWon,complete=p.bossWon;
  const mission=SQL_MISSIONS[Math.min(p.completed,SQL_MISSIONS.length-1)];
  const world=sqlWorld(mission), career=readCareer(character),academy=readAcademy(character,career);
- const legacyQuiz=p.quizVersion!==2&&(p.answers.length>0||p.selected!==null);
- const questions=exam?sqlExamQuestions(p.attempt,legacyQuiz):sqlQuestions(mission,p.attempt,legacyQuiz);
+ const quizVersion=activeSqlQuizVersion(p),legacyQuiz=quizVersion!==SQL_QUIZ_VERSION;
+ const questions=exam?sqlExamQuestions(p.attempt,quizVersion):sqlQuestions(mission,p.attempt,quizVersion);
  const quizTotal=exam?30:20,pass=Math.ceil(quizTotal*.9);
  const score=p.answers.reduce((n,a,i)=>n+Number(a===questions[i]?.correctIndex),0);
  const quizFinished=p.answers.length===quizTotal;
@@ -54,11 +54,11 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const guidedPuzzle=inGuided&&!p.passed?(p.guidedPuzzle===null?null:Array.isArray(p.guidedPuzzle)?p.guidedPuzzle:p.draft===task.query?[]:null):null;
  const dataMission=exam||boss?SQL_MISSIONS[3]:mission;
  const variant=exam?6:boss?9:p.stage===3?0:p.stage===4?1:4;
- const nextStage=(stage:number)=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:2 as const}:{}),draft:"",guidedPuzzle:stage===3?[]:undefined});};
+ const nextStage=(stage:number)=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:SQL_QUIZ_VERSION}:{}),draft:"",guidedPuzzle:stage===3?[]:undefined});};
  const begin=()=>{saveDestination({character,kind:"sql",course:"sql"});if(!p.started)commit({...p,started:true});setDashboard(false);};
- const answer=(i:number)=>{if(p.selected!==null||quizFinished)return;react(i===questions[p.answers.length].correctIndex);commit({...p,selected:i,...(!legacyQuiz?{quizVersion:2 as const}:{})});};
+ const answer=(i:number)=>{if(p.selected!==null||quizFinished)return;react(i===questions[p.answers.length].correctIndex);commit({...p,selected:i,quizVersion});};
  const nextAnswer=()=>{if(p.selected===null)return;const answers=[...p.answers,p.selected];if(answers.length===quizTotal)react(answers.reduce((n,a,i)=>n+Number(a===questions[i].correctIndex),0)>=pass);else setReaction(null);commit({...p,answers,selected:null});};
- const retry=()=>{setReaction(null);commit({...p,answers:[],selected:null,attempt:p.attempt+1,passed:false,quizVersion:2});};
+ const retry=()=>{setReaction(null);commit({...p,answers:[],selected:null,attempt:p.attempt+1,passed:false,quizVersion:SQL_QUIZ_VERSION});};
  const verify=async()=>{
   if(running.current||p.passed||guidedPuzzle!==null||!p.draft.trim())return;
   running.current=true;setBusy(true);setResult(null);
@@ -81,7 +81,7 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const progressNext=()=>{
   if(practice){leavePractice();return;}
   const completed=p.completed+1;
-  commit({...p,completed,stage:0,attempt:0,quizVersion:2,answers:[],selected:null,draft:"",passed:false});setReaction(null);setResult(null);setReview(false);setDashboard(true);
+  commit({...p,completed,stage:0,attempt:0,quizVersion:SQL_QUIZ_VERSION,answers:[],selected:null,draft:"",passed:false});setReaction(null);setResult(null);setReview(false);setDashboard(true);
  };
  const stageTitle=complete?"Boss sconfitto":boss?"Barone Query · Boss finale":exam?"Esame SQL":SQL_STAGES[Math.min(p.stage,5)];
  const canRestart=!exam&&!boss&&!complete&&!(p.stage===5&&p.passed)&&p.started;
@@ -108,7 +108,7 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
    :!exam&&!boss&&p.stage===0?<><p className="eyebrow">BRIEFING · {world.presenter.name}</p><h2>{mission.topic}</h2><p><strong>Obiettivo:</strong> risolvi il problema consultando il database con SQL.</p><button className="mission-primary" onClick={()=>nextStage(1)}>Ho capito, iniziamo →</button></>
    :!exam&&!boss&&p.stage===1?<><h2>Lezione · {mission.topic}</h2><p>{mission.lesson}</p><DataPanel mission={mission} variant={0}/><h3>Esempio di query</h3><pre className="lesson-code"><code>{mission.tasks[0].query}</code></pre><p>{mission.tasks[0].prompt}</p><button className="mission-primary" onClick={()=>nextStage(2)}>Ho imparato la lezione →</button></>
    :(exam&&p.stage<4||!exam&&!boss&&p.stage===2)?<>
-    <h2>{exam?"Esame finale SQL · Teoria":"Verifica · "+mission.topic}</h2><p>Soglia: {pass}/{quizTotal} risposte corrette.</p>{legacyQuiz&&mission.id==="select"&&!exam&&<p className="placement-summary">Questa verifica era già iniziata prima dell’aggiornamento. Puoi finirla senza perdere le risposte o ricominciare il livello per usare le nuove domande.</p>}
+    <h2>{exam?"Esame finale SQL · Teoria":"Verifica · "+mission.topic}</h2><p>Soglia: {pass}/{quizTotal} risposte corrette.</p>{legacyQuiz&&<div className="placement-summary"><strong>Nuove domande disponibili</strong><p>Puoi finire questa verifica con le risposte già date oppure ricominciare solo la verifica con gli esercizi diversificati. Le missioni completate, i tuoi XP e le ricompense non cambiano.</p><button type="button" className="scene-back" onClick={retry}>Ricomincia solo la verifica</button></div>}
     {quizFinished?<><div className={"quiz-status "+(score>=pass?"is-correct":"is-incorrect")} role="status">{score>=pass?"VERIFICA SUPERATA":"VERIFICA NON SUPERATA"} · {score}/{quizTotal}</div><button className="mission-primary" onClick={score>=pass?()=>nextStage(exam?4:3):retry}>{score>=pass?(exam?"Vai alla prova pratica →":"Vai al laboratorio →"):"Ripeti la verifica →"}</button></>
     :<QuizInteraction {...questions[p.answers.length]} selectedIndex={p.selected} index={p.answers.length} total={quizTotal} label="ESERCIZIO" onAnswer={answer} onNext={nextAnswer} nextLabel={p.answers.length===quizTotal-1?"Vedi risultato":"Prossimo esercizio"}/>}
     {!exam&&<><button className="scene-back" onClick={()=>setReview(!review)}>Ripassa la lezione</button>{review&&<div className="placement-summary">{mission.lesson}<pre className="lesson-code">{mission.tasks[0].query}</pre></div>}</>}

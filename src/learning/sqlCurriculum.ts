@@ -1,4 +1,5 @@
 import { futureWorld } from "../game/futureWorlds";
+import {diverseSqlQuestions,type SqlQuestionKind} from "./sqlQuestionBank";
 
 export type SqlTask={prompt:string;query:string;ordered?:boolean};
 export type SqlMission={id:string;topic:string;worldId:string;table:string;names:readonly string[];lesson:string;concepts:readonly [string,string,string,string][];tasks:readonly [SqlTask,SqlTask,SqlTask];award:string};
@@ -50,7 +51,9 @@ export function sqlRows(mission:SqlMission,variant:number):SqlRow[]{
 }
 export function sqlWorld(mission:SqlMission){return futureWorld(mission.worldId)!;}
 export function sqlBackground(mission:SqlMission,stage:number,base:string){return base+"assets/worlds/"+mission.worldId+"/"+["01-ingresso","01-ingresso","02-verifica","03-laboratorio","04-scrittura","05-miniboss"][Math.min(5,stage)]+".webp";}
-export type SqlQuestion={question:string;options:string[];correctIndex:number;explanation:string;code?:string};
+export type SqlQuestion={question:string;options:string[];correctIndex:number;explanation:string;code?:string;kind?:SqlQuestionKind};
+export const SQL_QUIZ_VERSION=3 as const;
+export type SqlQuizVersion=1|2|3;
 const concept=(q:readonly [string,string,string,string],seed:number):SqlQuestion=>{
  const options=[q[1],q[2],q[3]],n=seed%3;const rotated=[...options.slice(n),...options.slice(0,n)];
  return {question:q[0],options:rotated,correctIndex:rotated.indexOf(q[1]),explanation:"Risposta: "+q[1]+". "+(q[0].includes("NULL")?"Controlla il trattamento dei valori mancanti.":"Riprendi la regola vista nella lezione.")};
@@ -129,7 +132,24 @@ function selectQuestions(attempt:number):SqlQuestion[]{
  return {question,options,correctIndex:options.indexOf(correct),explanation,code};
  }));
 }
-export function sqlQuestions(mission:SqlMission,attempt=0,legacy=false):SqlQuestion[]{if(mission.id==="select"&&!legacy)return selectQuestions(attempt);return [...mission.concepts.map((q,i)=>concept(q,i+attempt)),...Array.from({length:15},(_,i)=>probe(mission,i,attempt))];}
-export function sqlExamQuestions(attempt=0,legacy=false){return Array.from({length:30},(_,i)=>{const mission=SQL_MISSIONS[i%SQL_MISSIONS.length];return sqlQuestions(mission,attempt,legacy)[(i*7+attempt)%20];});}
+// Versions 1 and 2 remain reproducible for quizzes already underway.
+const quizVersion=(version:SqlQuizVersion|boolean):SqlQuizVersion=>version===true?1:version===false?2:version;
+export function sqlQuestions(mission:SqlMission,attempt=0,version:SqlQuizVersion|boolean=SQL_QUIZ_VERSION):SqlQuestion[]{
+ const v=quizVersion(version);
+ if(v===3){
+  if(mission.id!=="select")return diverseSqlQuestions(mission,attempt);
+  const old=selectQuestions(attempt),kinds:SqlQuestionKind[]=["concept","choose","debug","read"];
+  return Array.from({length:20},(_,i)=>{const round=Math.floor(i/4),group=(i%4+round+attempt)%4;return {...old[group*5+round],kind:kinds[group]};});
+ }
+ if(mission.id==="select"&&v===2)return selectQuestions(attempt);
+ return [...mission.concepts.map((q,i)=>concept(q,i+attempt)),...Array.from({length:15},(_,i)=>probe(mission,i,attempt))];
+}
+export function sqlExamQuestions(attempt=0,version:SqlQuizVersion|boolean=SQL_QUIZ_VERSION){
+ const v=quizVersion(version);
+ return Array.from({length:30},(_,i)=>{const mission=SQL_MISSIONS[i%SQL_MISSIONS.length];
+  const index=v===3?(Math.floor(i/SQL_MISSIONS.length)*7+i%SQL_MISSIONS.length+attempt)%20:(i*7+attempt)%20;
+  return sqlQuestions(mission,attempt,v)[index];
+ });
+}
 export const SQL_EXAM_TASK=task("Mostra nome categoria e somma del totale (quantita * valore) per gli ordini attivi con categoria esistente. Mantieni solo gruppi con totale >= 30.","SELECT c.nome,SUM(t.quantita*t.valore) FROM ordini t JOIN categorie c ON t.categoria_id=c.id WHERE t.stato='attivo' GROUP BY c.id,c.nome HAVING SUM(t.quantita*t.valore)>=30");
 export const SQL_BOSS_TASK=task("Per ogni categoria presente, anche senza ordini attivi, mostra nome categoria e totale (quantita * valore) degli ordini attivi. Usa 0 quando mancano ordini. Ordina per totale decrescente, poi nome categoria crescente.","SELECT c.nome,COALESCE(SUM(t.quantita*t.valore),0) AS totale FROM categorie c LEFT JOIN ordini t ON t.categoria_id=c.id AND t.stato='attivo' GROUP BY c.id,c.nome ORDER BY totale DESC,c.nome ASC",true);
