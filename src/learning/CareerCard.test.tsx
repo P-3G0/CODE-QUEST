@@ -13,7 +13,7 @@ describe("character dossier",()=>{
   expect(summary).toContain('aria-label="Apri scheda personaggio"');
   const html=renderToStaticMarkup(<CharacterProfile character="impiegato" career={career} academy={academy} awards={academy.awards} onClose={()=>{}}/>);
   expect(html).toContain("impiegato/evolution-2-portrait.webp");
-  expect(html).toContain("300 XP");expect(html).toContain("Evoluzione 2/5");
+  expect(html).toContain("Rivedi evoluzione");expect(html).toContain("300 XP");expect(html).toContain("Evoluzione 2/5");
   expect(html).toContain('aria-label="Oggetti Python"');expect(html).toContain('aria-label="Oggetti SQL"');
   expect(html.match(/data-reward-art=/g)).toHaveLength(3);
   expect(html).toContain('aria-label="Avanzamento Python"');expect(html).toContain('aria-label="Avanzamento SQL"');
@@ -21,6 +21,6 @@ describe("character dossier",()=>{
  it("shows meaningful empty states for a new character",()=>{
   const academy=aggregateAcademy([]),career=careerSnapshot();
   const html=renderToStaticMarkup(<CharacterProfile character="hacker" career={career} academy={academy} awards={[]} onClose={()=>{}}/>);
-  expect(html).toContain("hacker/portrait.png");expect(html).toContain("Non hai ancora iniziato un corso.");expect(html).toContain("Non hai ancora conquistato oggetti.");
+  expect(html).not.toContain("Rivedi evoluzione");expect(html).toContain("hacker/portrait.png");expect(html).toContain("Non hai ancora iniziato un corso.");expect(html).toContain("Non hai ancora conquistato oggetti.");
  });
 });

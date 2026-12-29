@@ -22,6 +22,7 @@ export function getNextRouteIndex(current: number, direction: -1 | 1): number {
 
 export class SupermarketScene extends Phaser.Scene {
   private player?: Phaser.GameObjects.Sprite;
+  private heroTexture="hero";
   private rankBadge?:Phaser.GameObjects.Text;
   private director?: Phaser.GameObjects.Sprite;
   private customer?: Phaser.GameObjects.Sprite;
@@ -51,6 +52,9 @@ export class SupermarketScene extends Phaser.Scene {
       if (background) this.load.image(`supermarket-${stop.id}`, background);
     });
     this.load.spritesheet("hero", CHARACTER_DIR + heroAtlasFile(this.character,this.stage), {frameWidth: 320, frameHeight: 320});
+    // Only the next mission milestone can be unlocked while a mission is
+    // running; preload it so the actual player changes instantly after victory.
+    if(this.stage<5){const next=(this.stage+1) as EvolutionStage;this.load.spritesheet("hero-evolution-"+next,CHARACTER_DIR+heroAtlasFile(this.character,next),{frameWidth:320,frameHeight:320});}
     for (const outcome of ["win","loss"] as const) {
       this.load.spritesheet(reactionTexture(outcome), CHARACTER_DIR + reactionFile(this.character, outcome), {frameWidth: REACTION_FRAME_SIZE, frameHeight: REACTION_FRAME_SIZE});
     }
@@ -64,7 +68,7 @@ export class SupermarketScene extends Phaser.Scene {
     if (!this.anims.exists("hero-walk")) {
       this.anims.create({
         key: "hero-walk",
-        frames: heroWalkFrames(this.stage).map(frame=>({key:"hero",frame})),
+        frames: heroWalkFrames(this.stage).map(frame=>({key:this.heroTexture,frame})),
         frameRate: 11,
         repeat: -1
       });
@@ -94,6 +98,7 @@ export class SupermarketScene extends Phaser.Scene {
       .setName("supermarket-customer")
       .setVisible(false);
 
+    this.game.events.on("hero-evolution",this.evolveHero,this);
     this.game.events.on("answer-result", this.playReaction, this);
     this.game.events.on("learning-approved", this.playApproval, this);
     this.game.events.on("encounter-state", this.setEncounterState, this);
@@ -102,6 +107,7 @@ export class SupermarketScene extends Phaser.Scene {
     this.game.events.on("route-advance", this.advance, this);
     this.game.events.on("route-previous", this.previous, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off("hero-evolution",this.evolveHero,this);
       this.game.events.off("answer-result", this.playReaction, this);
       this.game.events.off("learning-approved", this.playApproval, this);
       this.reaction = undefined;
@@ -116,13 +122,27 @@ export class SupermarketScene extends Phaser.Scene {
     this.game.events.emit("ready");
   }
 
+  private evolveHero(stage:EvolutionStage):void{
+    if(stage<=this.stage||!this.player)return;
+    const texture="hero-evolution-"+stage;
+    if(!this.textures.exists(texture))return; // A new scene still reads the authoritative stage.
+    this.stage=stage;this.heroTexture=texture;
+    this.player.anims.stop();
+    this.anims.remove("hero-walk");
+    this.anims.create({key:"hero-walk",frames:heroWalkFrames(stage).map(frame=>({key:texture,frame})),frameRate:11,repeat:-1});
+    if(!this.reaction)this.player.setTexture(texture,0).setOrigin(.5,heroBaseline(this.character,stage)/SUPERMARKET_SPRITES.nerd.frameSize);
+    if(!this.rankBadge)this.rankBadge=this.add.text(this.player.x+44,this.player.y-150,"★",{fontFamily:"monospace",fontSize:"26px",color:EVOLUTION_COLORS[stage],stroke:"#39245a",strokeThickness:5}).setDepth(601).setOrigin(.5);
+    else this.rankBadge.setColor(EVOLUTION_COLORS[stage]);
+    this.game.canvas.dataset.evolution=String(stage);
+  }
+
   private clearReaction(): void {
     if (!this.reaction) return;
     this.reaction = undefined;
     delete this.game.canvas.dataset.reaction;
     const { x, floorY }=roomPlacement(this.scenario.worldId,this.routeIndex);
     const scale = SUPERMARKET_WORLD.height * SUPERMARKET_LAYOUT.playerHeight / SUPERMARKET_SPRITES.nerd.frameSize;
-    this.player?.setTexture("hero",0).setOrigin(.5,heroBaseline(this.character,this.stage)/SUPERMARKET_SPRITES.nerd.frameSize).setPosition(x,floorY).setScale(scale).setAngle(0).setFlipX(false);
+    this.player?.setTexture(this.heroTexture,0).setOrigin(.5,heroBaseline(this.character,this.stage)/SUPERMARKET_SPRITES.nerd.frameSize).setPosition(x,floorY).setScale(scale).setAngle(0).setFlipX(false);
   }
 
   private playReaction(outcome: ReactionOutcome): void {

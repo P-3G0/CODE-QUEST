@@ -54,7 +54,25 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  if(viewport.width<600)await click("Chiudi scheda personaggio");else await page.keyboard.press("Escape");
  await dossier.waitFor({state:"hidden"});assert.equal(await page.getByRole("button",{name:"Apri scheda personaggio"}).count(),1);
  await page.getByText("Gestisci missioni",{exact:true}).click();const saved=await page.evaluate(()=>localStorage.getItem("code-quest:variables-mission:v3"));await click("ALLENATI");await page.getByText(/PYTHON · ALLENAMENTO/).waitFor();await page.getByRole("button",{name:"Ho capito, iniziamo",exact:true}).waitFor();await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await page.getByRole("button",{name:"Ho capito, iniziamo",exact:true}).waitFor();await click("Torna al percorso");assert.equal(await page.evaluate(()=>localStorage.getItem("code-quest:variables-mission:v3")),saved);
- await click("I miei corsi");await click("SQL · Prosegui corso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.close();
+ await click("I miei corsi");await click("SQL · Prosegui corso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ // The second SQL win crosses the three-mission global evolution threshold.
+ await page.evaluate(async()=>{const {SQL_MISSIONS}=await import("/src/learning/sqlCurriculum.ts");const key="code-quest:course:v1:nerd:sql:progress";const p=JSON.parse(localStorage.getItem(key));localStorage.setItem(key,JSON.stringify({...p,stage:5,passed:false,draft:SQL_MISSIONS[1].tasks[2].query}));});
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
+ assert.equal(await page.getByRole("dialog",{name:"Evoluzione personaggio"}).count(),0);
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await click("▶ Esegui e verifica query");
+ const evo=page.getByRole("dialog",{name:"Evoluzione personaggio"});await evo.waitFor();
+ assert.equal(await evo.getAttribute("data-from"),"1");assert.equal(await evo.getAttribute("data-to"),"2");
+ await evo.locator(".evolution-old").evaluate(img=>img.decode());await evo.locator(".evolution-new").evaluate(img=>img.decode());
+ assert.match(await evo.locator(".evolution-new").getAttribute("src"),/evolution-2-portrait/);
+ await evo.getByText("Apprendista!",{exact:true}).waitFor();await page.screenshot({path:"responsive-artifacts/evolution-"+viewport.width+".png"});
+ await click("Continua");await evo.waitFor({state:"hidden"});
+ await click("Prossima missione →");await click("Apri scheda personaggio");await dossier.waitFor();
+ assert.match(await dossier.locator(".character-sheet-xp").innerText(),/300 XP/);
+ await click("▶ Rivedi evoluzione");await evo.waitFor();assert.equal(await evo.getAttribute("data-replay"),"true");
+ await evo.getByRole("button",{name:/Salta animazione|Chiudi/}).click();await evo.waitFor({state:"hidden"});
+ assert.match(await dossier.locator(".character-sheet-xp").innerText(),/300 XP/);
+ await click("Chiudi scheda personaggio");await page.close();
  console.log("PASS SQL real SQLite, incorrect/retry, exact draft, global XP and independent course",viewport.width);
 }}finally{await browser.close();}
 

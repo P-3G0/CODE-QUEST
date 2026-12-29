@@ -86,7 +86,14 @@ try{
   }else await editor.fill(m.practice?m.practice.autonomous.solution:legacy[m.topic].autonomous);
   if(m.topic!=="conditions")await click("▶ Esegui e verifica");await click("Vai al Mini-Boss");await stage("5/5");
   await page.getByRole("textbox",{name:"Codice Python per il mini-Boss"}).fill(m.practice?m.practice.boss.solution:legacy[m.topic].boss);
-  await click("▶ Esegui mini-Boss");await page.getByRole("heading",{name:"VITTORIA!",exact:true}).waitFor();
+  await click("▶ Esegui mini-Boss");
+  if(index===2){
+   const evo=page.getByRole("dialog",{name:"Evoluzione personaggio"});await evo.waitFor();
+   assert.equal(await evo.getAttribute("data-from"),"1");assert.equal(await evo.getAttribute("data-to"),"2");
+   assert.equal(await page.locator(".game-host canvas").getAttribute("data-evolution"),"2");
+   await evo.waitFor({state:"hidden"});
+  }
+  await page.getByRole("heading",{name:"VITTORIA!",exact:true}).waitFor();
   assert.match(await page.getByRole("region",{name:"Ricompensa missione"}).innerText(),/100 XP/);
   const mark=await page.evaluate(topic=>JSON.parse(localStorage.getItem(topic==="variables"?"code-quest:variables-mission:v3":"code-quest:"+topic+"-mission:v1")),m.topic);
   assert.equal(mark.bossDone,true);assert.equal(mark.quizScore,20);

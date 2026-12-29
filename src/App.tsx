@@ -23,6 +23,8 @@ import { roomPlacement } from "./game/roomPlacement";
 import CourseHub from "./learning/CourseHub";
 import SqlCourse from "./learning/SqlCourse";
 import { readAcademy } from "./game/academy";
+import type { EvolutionStage } from "./game/evolution";
+import EvolutionAnimation,{type EvolutionTransition} from "./learning/EvolutionAnimation";
 import CharacterSelect from "./learning/CharacterSelect";
 import { CHARACTERS, readCharacter, saveCharacter, type CharacterId } from "./game/characters";
 import { readDestination, saveDestination, sceneKey, topicUnlocked, tierExamUnlocked, readCareer, lordAvailable, courseCheckpoint, lastActivity, type Destination } from "./game/navigation";
@@ -46,6 +48,8 @@ export default function App() {
   const [examOpen,setExamOpen]=useState(false);
   const [tierExam,setTierExam]=useState<TierExamId|null>(null);
   const [,refreshCareer]=useState(0);
+  const [evolutionTransition,setEvolutionTransition]=useState<EvolutionTransition|null>(null);
+  const observedEvolution=useRef<{character:CharacterId;stage:EvolutionStage}|null>(null);
   const [topic, setTopic] = useState<Topic>("variables");
   const [practiceRun,setPracticeRun]=useState<number|undefined>(undefined);
   const [practiceProgress,setPracticeProgress]=useState<Progress|null>(null);
@@ -154,6 +158,16 @@ export default function App() {
   const openExamFor=(id:CharacterId,tier?:TierExamId)=>{if(tier?!tierExamUnlocked(id,tier):!readCareer(id).examUnlocked)return;setLordOpen(null);selectHero(id);setTierExam(tier??null);saveDestination(tier?{character:id,kind:"tier-exam",tier}:{character:id,kind:"exam"});setView("courses");setResumePlacement(false);setInGame(false);setBossOpen(false);setExamOpen(true);};
   const openExam=()=>{if(character)openExamFor(character);};
   const academy=character?readAcademy(character,career):null;
+  const evolution=academy?.evolution;
+  useEffect(()=>{
+    if(!character||!evolution){observedEvolution.current=null;return;}
+    const previous=observedEvolution.current;
+    observedEvolution.current={character,stage:evolution};
+    if(previous?.character===character&&evolution>previous.stage){
+      setEvolutionTransition({character,from:previous.stage,to:evolution});
+      gameRef.current?.events.emit("hero-evolution",evolution);
+    }
+  },[character,evolution]);
   const resume=readDestination();
   const menuHero=character??readCharacter();
   const courseNodes=TOPIC_ORDER.map(t=>({topic:t,unlocked:isTopicUnlocked(menuHero,t),progress:readProgress(menuHero,t)}));
@@ -235,6 +249,7 @@ export default function App() {
           </div>
         </section>
       </main>}
+      {evolutionTransition&&<EvolutionAnimation key={evolutionTransition.character+":"+evolutionTransition.from+":"+evolutionTransition.to} transition={evolutionTransition} onFinish={()=>setEvolutionTransition(null)}/>}
     </>
   );
 }

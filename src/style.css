@@ -811,3 +811,36 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
  .character-sheet-evolution li small{font-size:inherit}
  .character-sheet .trophy-grid{grid-template-columns:1fr}
 }
+
+/* A one-shot transformation, reusing the actual before/after pixel sprites. */
+.evolution-replay{margin:12px auto 0;min-height:44px}
+.evolution-dialog{position:fixed;inset:0;box-sizing:border-box;width:min(520px,calc(100% - 22px));max-width:none;max-height:calc(100dvh - 22px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:2px solid var(--evolution-glow);border-radius:16px;background:#0b1530;color:#eaf5ff;box-shadow:0 0 42px color-mix(in srgb,var(--evolution-glow) 25%,transparent)}
+.evolution-dialog::backdrop{background:#030611d9;backdrop-filter:blur(4px)}
+.evolution-dialog-content{text-align:center;padding:clamp(12px,4vw,25px);display:grid;gap:12px;min-width:0}
+.evolution-kicker{margin:0;color:var(--evolution-glow);font:800 .75rem/1.5 system-ui,sans-serif;letter-spacing:.13em}
+.evolution-dialog h2{margin:0;font-size:clamp(1rem,4vw,1.35rem)}
+.evolution-stage-transition{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;font:600 .85rem/1.4 system-ui,sans-serif;color:#bacce7}
+.evolution-stage-transition strong{color:var(--evolution-glow)}
+.evolution-transformation{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;height:clamp(220px,43vh,340px);border:1px solid #495f93;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#273858 0,#121f3a 49%,#080f25 84%);}
+.evolution-transformation img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:12px;object-fit:contain;image-rendering:pixelated;z-index:2;transform-origin:50% 85%}
+.evolution-old{opacity:1}.evolution-new{opacity:0}
+.evolution-platform{position:absolute;bottom:9%;left:14%;right:14%;height:15%;border-radius:50%;border:2px solid var(--evolution-glow);background:#142c48;box-shadow:0 0 22px color-mix(in srgb,var(--evolution-glow) 45%,transparent);transform:perspective(220px) rotateX(56deg)}
+.evolution-aura{position:absolute;width:60%;aspect-ratio:1;left:20%;top:12%;border-radius:50%;border:3px solid var(--evolution-glow);background:radial-gradient(circle,color-mix(in srgb,var(--evolution-glow) 28%,transparent),transparent 68%);opacity:0;z-index:1}
+.evolution-energy{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0}
+.evolution-energy i{position:absolute;left:50%;top:50%;width:7px;height:7px;background:var(--evolution-glow);box-shadow:0 0 9px var(--evolution-glow);transform:rotate(calc(var(--particle)*30deg)) translateX(100px);image-rendering:pixelated}
+.evolution-playing:not(.evolution-reduced) .evolution-old{animation:evolution-old-pose 2.3s ease-in-out both}
+.evolution-playing:not(.evolution-reduced) .evolution-new{animation:evolution-new-pose 3.1s ease-out both}
+.evolution-playing:not(.evolution-reduced) .evolution-aura{animation:evolution-ring 3.2s ease-out both}
+.evolution-playing:not(.evolution-reduced) .evolution-energy{animation:evolution-sparks 2.8s ease-out both}
+.evolution-playing:not(.evolution-reduced) .evolution-energy i{animation:evolution-particle 2.8s ease-out both;animation-delay:calc(var(--particle)*18ms)}
+@keyframes evolution-old-pose{0%,32%{opacity:1;transform:scale(1);filter:none}64%{opacity:1;transform:scale(1.05);filter:brightness(1.7) drop-shadow(0 0 10px var(--evolution-glow))}90%,100%{opacity:0;transform:scale(.88);filter:brightness(1.9)}}
+@keyframes evolution-new-pose{0%,54%{opacity:0;transform:scale(.86);filter:brightness(1.6)}72%{opacity:1;transform:scale(1.08);filter:brightness(1.25) drop-shadow(0 0 16px var(--evolution-glow))}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 7px var(--evolution-glow))}}
+@keyframes evolution-ring{0%,18%{opacity:0;transform:scale(.4)}48%{opacity:.9;transform:scale(.9)}72%{opacity:.8;transform:scale(1.35)}100%{opacity:.16;transform:scale(1.5)}}
+@keyframes evolution-sparks{0%,20%{opacity:0}48%,72%{opacity:.85}100%{opacity:0}}
+@keyframes evolution-particle{0%,20%{transform:rotate(calc(var(--particle)*30deg)) translateX(20px) scale(.5)}70%{transform:rotate(calc(var(--particle)*30deg)) translateX(112px) scale(1.2)}100%{transform:rotate(calc(var(--particle)*30deg)) translateX(165px) scale(.1)}}
+.evolution-message{margin:0;color:var(--evolution-glow);font:800 clamp(1.05rem,4vw,1.5rem)/1.4 system-ui,sans-serif;min-height:2em}
+.evolution-dismiss{min-height:44px;justify-self:center;min-width:min(100%,210px)}
+.evolution-reduced .evolution-transformation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(160px,35vh,260px)}
+.evolution-reduced .evolution-transformation img{position:relative;inset:auto;opacity:1;min-width:0;max-height:100%;padding:5px}
+.evolution-reduced .evolution-platform,.evolution-reduced .evolution-aura,.evolution-reduced .evolution-energy{display:none}
+@media(max-height:500px){.evolution-transformation{height:180px}.evolution-dialog-content{gap:7px}}

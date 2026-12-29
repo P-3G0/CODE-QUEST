@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import type { AcademyProfile, AcademyAward } from "../game/academy";
 import { COURSE_CATALOG } from "../game/courseCatalog";
+import EvolutionAnimation from "./EvolutionAnimation";
 import {REWARD_ART_FILE,REWARD_ART_COLUMNS,REWARD_ART_ROWS,rewardArtPosition} from "../game/rewardArt";
 import { TROPHIES, type Career, type TrophyId } from "../game/career";
 function RewardIcon({id,symbol}:{id:string;symbol:string}){
@@ -20,6 +21,7 @@ export function Award({award}:{award:AcademyAward}){
 const EVOLUTION_STAGES:EvolutionStage[]=[1,2,3,4,5];
 export function CharacterProfile({character,career,academy,awards,onClose}:{character:CharacterId;career:Career;academy?:AcademyProfile;awards:AcademyAward[];onClose:()=>void}){
  const ref=useRef<HTMLDialogElement>(null),titleId=useId();
+ const [replay,setReplay]=useState(false);
  const profile=academy??career;
  const courses=academy?.courses.filter(c=>c.started||c.xp>0||c.completed>0||c.awards.length>0)??[];
  const groups=COURSE_CATALOG.map(course=>({course,items:awards.filter(award=>award.course===course.id)})).filter(group=>group.items.length>0);
@@ -30,13 +32,13 @@ export function CharacterProfile({character,career,academy,awards,onClose}:{char
   const previous=document.body.style.overflow;document.body.style.overflow="hidden";
   return ()=>{document.body.style.overflow=previous;};
  },[]);
- return <dialog ref={ref} className="character-sheet" aria-labelledby={titleId} onClose={onClose} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}>
+ return <><dialog ref={ref} className="character-sheet" aria-labelledby={titleId} onClose={onClose} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}>
   <div className="character-sheet-inner">
    <header className="character-sheet-header"><h2 id={titleId}>Scheda personaggio</h2><button type="button" className="scene-back character-sheet-close" aria-label="Chiudi scheda personaggio" onClick={()=>ref.current?.close()}>✕</button></header>
    <div className="character-sheet-layout">
     <div className="character-sheet-identity">
      <div className="character-sheet-hero" style={{borderColor:EVOLUTION_COLORS[profile.evolution]}}><img src={import.meta.env.BASE_URL+"assets/characters/"+heroPortraitFile(character,profile.evolution)} alt={CHARACTERS[character].name+" · "+profile.evolutionName}/></div>
-     <div className="character-sheet-name"><h3>{CHARACTERS[character].name}</h3><span style={{color:EVOLUTION_COLORS[profile.evolution]}}>{profile.evolutionName} · Livello {profile.level}</span><strong className="character-sheet-xp">{profile.xp} XP</strong><small>Esperienza globale</small></div>
+     <div className="character-sheet-name"><h3>{CHARACTERS[character].name}</h3><span style={{color:EVOLUTION_COLORS[profile.evolution]}}>{profile.evolutionName} · Livello {profile.level}</span><strong className="character-sheet-xp">{profile.xp} XP</strong><small>Esperienza globale</small>{profile.evolution>1&&<button type="button" className="scene-back evolution-replay" onClick={()=>setReplay(true)}>▶ Rivedi evoluzione</button>}</div>
      <section className="character-sheet-evolution" aria-label="Evoluzione personaggio"><h3>Evoluzione {profile.evolution}/5</h3><ol>{EVOLUTION_STAGES.map(stage=><li key={stage} className={stage===profile.evolution?"evolution-current":stage<profile.evolution?"evolution-unlocked":"evolution-locked"} aria-current={stage===profile.evolution?"step":undefined}><span style={{color:stage<=profile.evolution?EVOLUTION_COLORS[stage]:undefined}}>{stage}</span><small>{EVOLUTION_NAMES[stage]}</small></li>)}</ol><p>{next}</p></section>
      {academy&&<div className="character-sheet-stats"><div><strong>{academy.completed}</strong><small>Missioni</small></div><div><strong>{academy.started}</strong><small>Corsi iniziati</small></div><div><strong>{academy.certificates}</strong><small>Attestati</small></div></div>}
     </div>
@@ -50,7 +52,7 @@ export function CharacterProfile({character,career,academy,awards,onClose}:{char
     </div>
    </div>
   </div>
- </dialog>;
+ </dialog>{replay&&profile.evolution>1&&<EvolutionAnimation transition={{character,from:(profile.evolution-1) as EvolutionStage,to:profile.evolution}} replay onFinish={()=>setReplay(false)}/>}</>;
 }
 
 export default function CareerCard({career,character,compact=false,academy}:{career:Career;character:CharacterId;compact?:boolean;academy?:AcademyProfile}){
