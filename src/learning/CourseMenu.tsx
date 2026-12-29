@@ -11,19 +11,13 @@ import PlacementCharacter, { type PlacementReaction } from "./PlacementCharacter
 import type { ReactionOutcome } from "../game/characterReactions";
 import WorldPreview from "./WorldPreview";
 import CareerCard from "./CareerCard";
+import type { AcademyProfile } from "../game/academy";
+import { COURSE_CATALOG } from "../game/courseCatalog";
 import type { Career } from "../game/career";
 import type { CharacterId } from "../game/characters";
 import { PLACEMENT_QUESTIONS, PLACEMENT_KEY, PLACEMENT_PASS, TIER_NAMES, placementResult, placementScore, readPlacement, type PlacementTier, type PlacementResult } from "./placement";
 
-const courses = [
-  { title: "Python", icon: "assets/course-logos/python.svg", description: "Programmazione, logica e automazione.", available: true },
-  { title: "SQL", icon: "sql-logo.svg", description: "Interroga e organizza i database." },
-  { title: "Data Analytics", icon: "data-analytics-logo.svg", description: "Trasforma i dati in informazioni." },
-  { title: "Excel", icon: "assets/course-logos/excel.svg", description: "Formule, tabelle e automazione." },
-  { title: "Power BI", icon: "assets/course-logos/power-bi.svg", description: "Analisi e dashboard interattive." },
-  { title: "Statistica", icon: "assets/course-logos/statistics.svg", description: "Comprendi e interpreta i dati." },
-  { title: "AI", icon: "assets/course-logos/ai.svg", description: "Impara a usare l’intelligenza artificiale." }
-] as const;
+const python=COURSE_CATALOG[0];
 
 type PlacementDraft={tier:PlacementTier;answers:number[];selected:number|null;confirmed:boolean;mediumScore:number|null;regressing:boolean};
 const draftKey=(id:CharacterId)=>"code-quest:placement-draft:v1:"+id;
@@ -36,7 +30,7 @@ function placementDraft(id:CharacterId):PlacementDraft|null{
   return d;
  }catch{return null;}
 }
-export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayLord, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam, onPlayTierExam, tierExamState={}, onHome, resumePlacement=false, onPlacementChanged, checkpoint, last, onCheckpoint, onLast }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayLord?:(id:LordEncounterId)=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void;onPlayTierExam?:(tier:TierExamId)=>void;tierExamState?:Partial<Record<TierExamId,{unlocked:boolean;passed:boolean}>>;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void;checkpoint?:Destination|null;last?:Destination|null;onCheckpoint?:()=>void;onLast?:()=>void }) {
+export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCharacter, characterName, variablesComplete = false, conditionProgress, onPlayConditions, onRestartConditions, career, onPlayBoss, onPlayLord, onPlayCycles, cycleProgress, onRestartCycles, characterId = "nerd", courseNodes=[], onPlayTopic, onRestartTopic, onPlayExam, onPlayTierExam, tierExamState={}, onHome, resumePlacement=false, onPlacementChanged, checkpoint, last, onCheckpoint, onLast, academy, onCourses }: { onPlay: () => void; hasProgress: boolean; onRestart?: () => boolean; onSelectCharacter?: () => void; characterName?: string; variablesComplete?: boolean; conditionProgress?: {briefingDone:boolean;bossDone:boolean;xp:number}; onPlayConditions?:()=>void; onRestartConditions?:()=>boolean; characterId?: CharacterId; career:Career; onPlayBoss:()=>void; onPlayLord?:(id:LordEncounterId)=>void; onPlayCycles:()=>void; cycleProgress:{briefingDone:boolean;bossDone:boolean;xp:number}; onRestartCycles:()=>boolean; courseNodes?:CourseNode[]; onPlayTopic?:(topic:Topic)=>void; onRestartTopic?:(topic:Topic)=>boolean; onPlayExam?:()=>void;onPlayTierExam?:(tier:TierExamId)=>void;tierExamState?:Partial<Record<TierExamId,{unlocked:boolean;passed:boolean}>>;onHome?:()=>void;resumePlacement?:boolean;onPlacementChanged?:(kind:"placement"|"courses")=>void;checkpoint?:Destination|null;last?:Destination|null;onCheckpoint?:()=>void;onLast?:()=>void;academy?:AcademyProfile;onCourses?:()=>void }) {
   const [resetTopic,setResetTopic]=useState<Topic|null>(null);
   const [showWorlds, setShowWorlds] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -101,7 +95,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
   const nextLord=LORD_ENCOUNTERS.find(e=>!career.lordAwards.includes(e.id)&&lordUnlocked(e.id,courseNodes.map(n=>n.progress.bossDone)));
   const image=checkpointImage(checkpoint??null,import.meta.env.BASE_URL);
   const showLast=last&&last.kind!=="placement"&&JSON.stringify(last)!==JSON.stringify(checkpoint);
-  if (showWorlds) return <WorldPreview stage={career.evolution} examUnlocked={career.examUnlocked} certified={career.certified} onPlayExam={onPlayExam} courseNodes={courseNodes} onPlayTopic={onPlayTopic} character={characterId} onBack={() => setShowWorlds(false)} />;
+  if (showWorlds) return <WorldPreview stage={academy?.evolution??career.evolution} examUnlocked={career.examUnlocked} certified={career.certified} onPlayExam={onPlayExam} courseNodes={courseNodes} onPlayTopic={onPlayTopic} character={characterId} onBack={() => setShowWorlds(false)} />;
 
   return (
     <main className={"app-shell course-shell" + (testing ? " placement-play" : "")}>
@@ -109,7 +103,7 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
       {testing ? <section className="placement-panel mission-card" aria-label="Test di livello Python">
         <header className="mission-header"><div><p className="eyebrow">PYTHON · TEST DI LIVELLO</p><h2>{TIER_NAMES[tier]}</h2></div></header>
         <div className="placement-layout">
-        <PlacementCharacter key={characterId} stage={career.evolution} character={characterId} reaction={reaction} />
+        <PlacementCharacter key={characterId} stage={academy?.evolution??career.evolution} character={characterId} reaction={reaction} />
         <div className="mission-content placement-activity" role="region" aria-label="Domande del test" tabIndex={0}>
         {failedBasic ? <>
           <div className="quiz-status is-incorrect" role="status"><strong>TEST NON SUPERATO · {result?.basicScore}/10</strong></div>
@@ -128,9 +122,9 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
         </div>
         </div>
       </section> : <>
-        <div className="dashboard-heading"><div><p className="eyebrow">PYTHON</p><h1>Il tuo percorso</h1></div><img src={import.meta.env.BASE_URL+courses[0].icon} alt="Python"/></div>
+        <div className="dashboard-heading"><div><p className="eyebrow">PYTHON</p><h1>Il tuo percorso</h1></div><img src={import.meta.env.BASE_URL+python.icon} alt="Python"/></div>
         <div className="dashboard-grid">
-          <CareerCard career={career} character={characterId} compact/>
+          <CareerCard career={career} character={characterId} compact academy={academy}/>
           <section className="dashboard-current" aria-label="Punto del percorso">
             <div className="dashboard-progress"><strong>{completed} / {courseNodes.length} missioni completate</strong><progress value={completed} max={Math.max(1,courseNodes.length)} aria-label="Avanzamento Python"/></div>
             {checkpoint?<><p className="eyebrow">PUNTO IN CUI SEI ARRIVATO</p><h2>{checkpointWorld(checkpoint)??destinationLabel(checkpoint).replace("Python · ","")}</h2><p className="dashboard-stage">{destinationLabel(checkpoint)}</p>
@@ -140,11 +134,11 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
           </section>
         </div>
         {nextLord&&checkpoint?.kind!=="lord-python"&&<section className="dashboard-boss"><div><p className="eyebrow">SFIDA FACOLTATIVA</p><strong>{nextLord.title}</strong><p>+{nextLord.reward} XP bonus</p></div><button className="scene-back" onClick={()=>onPlayLord?.(nextLord.id)}>Sfida Lord Python →</button></section>}
-        <div className="dashboard-actions"><button className="scene-back" onClick={start}>{result?"Ripeti test di livello":"Fai il test di livello"}</button><button className="scene-back" onClick={()=>setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
-        <details className="dashboard-details dashboard-management"><summary>Gestisci missioni e corsi</summary>
+        <div className="dashboard-actions">{onCourses&&<button className="scene-back" onClick={onCourses}>I miei corsi</button>}<button className="scene-back" onClick={start}>{result?"Ripeti test di livello":"Fai il test di livello"}</button><button className="scene-back" onClick={()=>setShowWorlds(true)}>ESPLORA LE AMBIENTAZIONI</button></div>
+        <details className="dashboard-details dashboard-management"><summary>Gestisci missioni Python</summary>
         <section className="course-grid" aria-label="Corsi">
           <article className="course-card course-active">
-            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + courses[0].icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · {courseNodes.length||15} missioni</span></div></div>
+            <div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + python.icon} alt="" /><div><h3>Python</h3><span className="course-available">Disponibile · {courseNodes.length||15} missioni</span></div></div>
             <p>Dalle variabili alla programmazione a oggetti. 20 esercizi per argomento, codice reale ed esami.</p>
             {result ? <div className="placement-summary">
               <span>Livello consigliato</span><strong>{TIER_NAMES[result.recommended]}</strong>
@@ -182,7 +176,6 @@ export default function CourseMenu({ onPlay, hasProgress, onRestart, onSelectCha
             {career.bossUnlocked&&<section className="placement-summary"><strong>Boss finale del corso Python · Lord Python {career.trophies.includes("supermarket")?"✓ Sconfitto":""}</strong><p>Hai completato tutti gli argomenti e gli esami. Ora affronta l’ultima sfida.</p><button className="mission-primary" onClick={onPlayBoss}>{career.trophies.includes("supermarket")?"Rivedi vittoria":"Affronta il Boss finale →"}</button></section>}
             {onRestart && <div className="reset-mission"><button className="scene-back reset-button" onClick={() => {setConfirmReset(true);setResetError(false);}}>RICOMINCIA MISSIONI</button>{confirmReset && <div className="reset-confirm" role="group" aria-label="Conferma riavvio"><p>Riparti dall’ingresso con domande e problemi nuovi. Il progresso e gli XP di Variabili del personaggio attivo saranno azzerati. Condizioni, il Boss e Cicli resteranno salvati; l’accesso richiederà di nuovo i prerequisiti. Il test di livello e gli altri personaggi resteranno intatti.</p><div className="course-actions"><button className="mission-primary" onClick={() => {if (!onRestart()) setResetError(true);}}>Conferma riavvio</button><button className="scene-back" onClick={() => setConfirmReset(false)}>Annulla</button></div>{resetError && <p role="alert">Salvataggio non disponibile: riavvio non eseguito.</p>}</div>}</div>}
           </article>
-          {courses.slice(1).map(course => <article key={course.title} className="course-card course-locked"><div className="course-card-heading"><img className="course-icon" src={import.meta.env.BASE_URL + course.icon} alt="" /><div><h3>{course.title}</h3><span className="course-coming">COMING SOON</span></div></div><p>{course.description}</p></article>)}
         </section>
         </details>
       </>}

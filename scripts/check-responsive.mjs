@@ -189,7 +189,7 @@ try {
   const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   try {
     await page.goto(url);
-    await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();
+    await page.getByRole("button",{name:/PERSONAGGI/}).click();
     await page.getByRole("button",{name:/Il Nerd/}).click();
     await page.getByRole("button",{name:"ESPLORA LE AMBIENTAZIONI"}).click();
     const catalogue=page.getByRole("combobox",{name:"Ambiente"});

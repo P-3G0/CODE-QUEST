@@ -9,14 +9,15 @@ import { TOPIC_NAMES, type Topic } from "../learning/conditions";
 import { readExamCertificate } from "../learning/finalExamLogic";
 import { SCENE_STORAGE_KEY, getUnlockedRouteIndex, restoreSceneIndex } from "./supermarketProgress";
 import { MISSION_SCENARIOS, missionBackground, missionWorld } from "../learning/missionContract";
+import { courseStorageKey } from "./courseCatalog";
 import { SUPERMARKET_ROUTE } from "./SupermarketEnvironment";
 
-export type Destination = {character:CharacterId;kind:"mission";topic:Topic}|{character:CharacterId;kind:"boss"|"exam"|"placement"|"courses"}|{character:CharacterId;kind:"tier-exam";tier:TierExamId}|{character:CharacterId;kind:"lord-python";encounter:LordEncounterId};
+export type Destination = ({character:CharacterId;kind:"mission";topic:Topic}|{character:CharacterId;kind:"boss"|"exam"|"placement"|"courses"}|{character:CharacterId;kind:"tier-exam";tier:TierExamId}|{character:CharacterId;kind:"lord-python";encounter:LordEncounterId}) & {course?:"python"};
 export const RESUME_KEY="code-quest:last-activity:v1";
 export const MOTION_KEY="code-quest:reduced-motion:v1";
 export const sceneKey=(id:CharacterId,topic:Topic)=>(topic==="variables"?SCENE_STORAGE_KEY:SCENE_STORAGE_KEY+":"+topic)+(id==="nerd"?"":":"+id);
 export function stored(key:string){try{return localStorage.getItem(key);}catch{return null;}}
-export function saveDestination(d:Destination){try{localStorage.setItem(RESUME_KEY,JSON.stringify(d));if(d.kind!=="courses")localStorage.setItem(RESUME_KEY+":"+d.character,JSON.stringify(d));}catch{/* storage unavailable */}}
+export function saveDestination(d:Destination){try{const value=JSON.stringify({...d,course:"python"});localStorage.setItem(RESUME_KEY,value);if(d.kind!=="courses"){localStorage.setItem(RESUME_KEY+":"+d.character,value);localStorage.setItem(courseStorageKey(d.character,"python","checkpoint"),value);}}catch{/* storage unavailable */}}
 export function reducedMotion(){return stored(MOTION_KEY)==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 export function readCareer(id:CharacterId){
  return careerSnapshot(readProgress(id),readProgress(id,"conditions"),readProgress(id,"cycles"),readLevelBoss(id),Object.fromEntries(EXTRA_TOPIC_IDS.map(t=>[t,readProgress(id,t)])),Boolean(readExamCertificate(id)),TIER_IDS.filter(t=>Boolean(readTierCertificate(id,t))),readLordWins(id));
@@ -38,7 +39,7 @@ export function tierExamUnlocked(id:CharacterId,t:TierExamId){
 export function validDestination(value:unknown):Destination|null{
  if(!value||typeof value!=="object")return null;
  const d=value as Destination;
- if(!CHARACTER_IDS.includes(d.character))return null;
+ if(!CHARACTER_IDS.includes(d.character)||(d.course!==undefined&&d.course!=="python"))return null;
  if(d.kind==="mission")return TOPIC_ORDER.includes(d.topic)&&topicUnlocked(d.character,d.topic)?d:null;
  if(d.kind==="boss")return readCareer(d.character).bossUnlocked?d:null;
  if(d.kind==="lord-python")return isLordEncounterId(d.encounter)&&lordAvailable(d.character,d.encounter)?d:null;
@@ -78,7 +79,7 @@ export function destinationHero(d:Destination|null){return d?CHARACTERS[d.charac
 
 /** A per-character checkpoint, with migration from the old global save. */
 export function lastActivity(id:CharacterId):Destination|null{
- for(const key of [RESUME_KEY,RESUME_KEY+":"+id]){
+ for(const key of [RESUME_KEY,courseStorageKey(id,"python","checkpoint"),RESUME_KEY+":"+id]){
   try{const d=validDestination(JSON.parse(stored(key)??"null"));if(d?.character===id&&d.kind!=="courses")return d;}catch{/* corrupt checkpoint */}
  }
  return null;

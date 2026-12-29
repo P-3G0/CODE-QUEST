@@ -14,7 +14,7 @@ const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest
 const shot=async(name)=>page.screenshot({path:output+"/playthrough-"+name+".png"});
 try{
   await page.goto(url);
-  await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();
+  await page.getByRole("button",{name:/PERSONAGGI/}).click();
   await page.getByRole("button",{name:/Il Nerd/}).click();
   await click("Inizia senza test →");
   await stage("0/5");

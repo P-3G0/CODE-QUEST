@@ -22,8 +22,9 @@ for(const [width,height] of [[360,640],[1366,850]]){
   await control.check();assert.equal(await page.evaluate(()=>localStorage.getItem("code-quest:reduced-motion:v1")),"true");
   await click("← Menu principale");
   await click(/ESPLORA IL MONDO/);await page.getByRole("heading",{name:"MAPPA PYTHON"}).waitFor();await click("← Menu principale");
+  await click(/I MIEI CORSI/);await page.getByRole("main",{name:"I miei corsi"}).waitFor();assert.equal(await page.locator(".academy-course").count(),7);assert.equal(await page.locator(".academy-playable").count(),1);assert.equal(await page.locator(".academy-locked").count(),6);await page.getByRole("button",{name:"Python · Inizia corso"}).click();await page.getByRole("heading",{name:"Il tuo percorso"}).waitFor();await click("← Menu principale");
   await click(/I TUOI TRAGUARDI/);await page.getByRole("region",{name:"Progressi e inventario"}).waitFor();await click("← Menu principale");
-  await click(/NUOVA MISSIONE/);await page.getByRole("button",{name:/La Hacker/}).click();
+  await click(/PERSONAGGI/);await page.getByRole("button",{name:/La Hacker/}).click();
   await page.getByRole("heading",{name:"Il tuo percorso"}).waitFor();assert.equal(await page.locator(".dashboard-management").getAttribute("open"),null);assert.ok(!(await page.getByRole("button",{name:"Conferma e continua →"}).count()));await click("Fai il test di livello");await click("B 10");await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
   await page.reload();await click(/^CONTINUA/);await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
   await click("← Menu corsi");await click("Inizia senza test →");await stage("0/5");
@@ -33,8 +34,8 @@ for(const [width,height] of [[360,640],[1366,850]]){
   const question=await page.locator(".quiz-question").innerText();
   await page.reload();await click(/^CONTINUA/);await page.locator(".dashboard-resume").click();await stage("2/5");await page.locator(".quiz-next").waitFor();
   assert.equal(await page.locator(".quiz-question").innerText(),question);
-  await click("Prossimo esercizio");
-  await click("Menu corsi");await click("← Menu principale");await click(/NUOVA MISSIONE/);await page.getByRole("button",{name:/Il Nerd/}).click();
+  await click("Prossimo esercizio");assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest:course:v1:hacker:python:checkpoint")).course),"python");
+  await click("Menu corsi");await click("I miei corsi");await page.getByRole("main",{name:"I miei corsi"}).waitFor();assert.match(await page.locator(".academy-playable").innerText(),/Verifica/);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:"responsive-artifacts/academy-"+width+".png"});await page.getByRole("button",{name:"Python · Prosegui corso"}).click();await click("← Menu principale");await click(/PERSONAGGI/);await page.getByRole("button",{name:/Il Nerd/}).click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest:variables-mission:v3:hacker")).lessonDone),true);
   assert.equal(await page.evaluate(()=>localStorage.getItem("code-quest:variables-mission:v3")),null);
   await click("← Menu principale");await click(/^CONTINUA/);await page.locator(".dashboard-resume").click();await stage("2/5");assert.match(await page.locator(".quiz-progress-header").innerText(),/ESERCIZIO 2\s*\/\s*20/);

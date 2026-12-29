@@ -23,8 +23,8 @@ const legacy={
 const terminal="if prezzo < 0 or quantita <= 0:\n    print('ERRORE')\nelse:\n    totale=prezzo*quantita\n    if totale>=20 and tessera:\n        totale-=3\n    else:\n        totale=totale\n    print(totale)";
 try{
  await page.goto(process.env.SMOKE_URL||"http://127.0.0.1:4173/");
- await page.getByRole("button",{name:/NUOVA MISSIONE/}).click();await page.getByRole("button",{name:/Il Nerd/}).click();
- assert.match(await page.locator(".exam-entry").innerText(),/Completa tutte le 15/);
+ await page.getByRole("button",{name:/PERSONAGGI/}).click();await page.getByRole("button",{name:/Il Nerd/}).click();
+ await page.locator(".dashboard-management>summary").click();assert.match(await page.locator(".exam-entry").innerText(),/Completa tutte le 15/);await page.locator(".dashboard-management>summary").click();
  const data=await page.evaluate(async()=>{
   const {TOPIC_ORDER,PYTHON_MODULES}=await import("/src/learning/pythonModules.ts");
   const {MISSION_SCENARIOS}=await import("/src/learning/missionContract.ts");
