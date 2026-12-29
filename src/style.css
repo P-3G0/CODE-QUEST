@@ -751,3 +751,63 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .puzzle-empty{padding:.75rem;border:1px dashed #647aa0;border-radius:.4rem;color:#acbad5}
 .puzzle-actions button{min-height:44px}
 @media(max-width:480px){.code-puzzle{padding:.6rem}.puzzle-actions>*{flex:1 1 auto}.puzzle-selected li code{flex-basis:100%}}
+
+/* The shared, read-only character dossier, opened from any career portrait. */
+.career-portrait-trigger{padding:0;cursor:pointer;isolation:isolate;line-height:0}
+.career-portrait-trigger:hover,.career-portrait-trigger:focus-visible{outline:2px solid #8ce7fa;outline-offset:3px}
+.career-portrait-expand{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:22px;height:22px;border:1px solid #75d8f6;border-radius:4px;background:#0d1832e8;color:#b8f5ff;font:700 16px/1 system-ui}
+.character-sheet{box-sizing:border-box;position:fixed;inset:0;width:min(940px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:2px solid #7060c4;border-radius:16px;background:#111b34;color:#edf4ff;box-shadow:0 20px 70px #000b;overflow:auto;overscroll-behavior:contain}
+.character-sheet::backdrop{background:#050919c9;backdrop-filter:blur(4px)}
+.character-sheet-inner{min-width:0}
+.character-sheet-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#17284b;border-bottom:1px solid #5d5296}
+.character-sheet-header h2{margin:0;color:#d7eaff;font-size:clamp(.95rem,2.4vw,1.3rem)}
+.character-sheet-close{flex:none;min-height:44px;min-width:44px;padding:8px;font-size:1.2rem}
+.character-sheet-layout{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:start;gap:22px;padding:20px}
+.character-sheet-identity,.character-sheet-records{display:grid;gap:16px;min-width:0}
+.character-sheet-hero{position:relative;display:grid;place-items:center;min-height:240px;height:clamp(240px,36vw,340px);overflow:hidden;border:2px solid;border-radius:12px;background:radial-gradient(ellipse at 50% 70%,#344b77 0,#1b2c4d 45%,#0d162d 80%);box-shadow:inset 0 0 24px #080f24}
+.character-sheet-hero img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;padding:14px;box-sizing:border-box;filter:drop-shadow(0 5px 0 #08102288)}
+.character-sheet-name{text-align:center}
+.character-sheet-name h3{margin:0 0 7px;font-size:1.2rem}
+.character-sheet-name>span,.character-sheet-name>small{display:block;font:600 .85rem/1.5 system-ui,sans-serif}
+.character-sheet-xp{display:block;color:#ffdf71;font:800 clamp(1.7rem,5vw,2.25rem)/1.3 system-ui,sans-serif;margin:7px 0 1px}
+.character-sheet-name>small{color:#a7b9da;font-weight:400}
+.character-sheet-evolution{background:#0d172e;border:1px solid #435b86;border-radius:10px;padding:12px;min-width:0}
+.character-sheet-evolution h3,.character-sheet-records h3{font-size:.92rem;margin:0 0 12px;color:#b4edff}
+.character-sheet-evolution ol{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.character-sheet-evolution li{display:flex;align-items:center;gap:9px;padding:5px 8px;border:1px solid transparent;border-radius:5px;font:600 .85rem/1.3 system-ui,sans-serif}
+.character-sheet-evolution li>span{display:grid;place-items:center;width:24px;height:24px;border:1px solid currentColor;border-radius:4px;font-weight:800;flex:none}
+.character-sheet-evolution li.evolution-current{border-color:#71d9ff;background:#1a3b54;color:#e5faff}
+.character-sheet-evolution li.evolution-locked{color:#92a0bc}
+.character-sheet-evolution li.evolution-unlocked{color:#c3d6e8}
+.character-sheet-evolution p{margin:10px 0 0;font:400 .8rem/1.45 system-ui,sans-serif;color:#bacce6}
+.character-sheet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+.character-sheet-stats>div{border:1px solid #435b86;border-radius:6px;padding:9px 3px;background:#182a47}
+.character-sheet-stats strong,.character-sheet-stats small{display:block;font-family:system-ui,sans-serif}
+.character-sheet-stats strong{color:#8ce7fa;font-size:1.25rem}.character-sheet-stats small{color:#bdcbe2;font-size:.7rem;overflow-wrap:anywhere}
+.character-course{display:grid;gap:8px;padding:12px;margin:0 0 9px;background:#192944;border:1px solid #3e718b;border-radius:9px;min-width:0}
+.character-course-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.character-course-heading img,.character-inventory-group h4 img{width:26px;height:26px;object-fit:contain;flex:none}
+.character-course-heading h4{margin:0;flex:1;font:700 1rem/1.3 system-ui,sans-serif}
+.character-course-heading strong{color:#ffdc65;font:700 .88rem/1.4 system-ui,sans-serif;white-space:nowrap}
+.character-course-progress{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:500 .85rem/1.3 system-ui,sans-serif;color:#c2d7ee}
+.character-course progress{width:100%;height:8px;accent-color:#00d9eb}
+.character-course>small{color:#bfcfe7;font:400 .8rem/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.character-inventory-group{margin:0 0 16px}
+.character-inventory-group h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 0;border-bottom:1px solid #3d527b;font:700 .95rem/1.3 system-ui,sans-serif}
+.character-inventory-group h4 small{margin-left:auto;color:#adc3e0;font-size:.8rem}
+.character-sheet .trophy-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px}
+.character-sheet .quest-trophy{padding:9px;gap:8px}
+.character-sheet .quest-trophy strong{font:700 .88rem/1.35 system-ui,sans-serif}
+.character-sheet .quest-trophy small{font:400 .76rem/1.4 system-ui,sans-serif;margin-top:3px}
+.character-sheet .quest-trophy .trophy-icon.reward-art{width:52px;height:52px}
+.character-sheet-empty{background:#0d172d;border:1px dashed #47628e;padding:12px;border-radius:8px;color:#adc0de;font:400 .9rem/1.5 system-ui,sans-serif}
+@media(max-width:680px){
+ .character-sheet{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:11px}
+ .character-sheet-header{padding:9px 12px}
+ .character-sheet-layout{grid-template-columns:minmax(0,1fr);padding:12px;gap:24px}
+ .character-sheet-hero{height:clamp(230px,70vw,310px);min-height:0}
+ .character-sheet-evolution ol{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .character-sheet-evolution li{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:5px 2px;font-size:.69rem;line-height:1.25;overflow-wrap:anywhere}
+ .character-sheet-evolution li small{font-size:inherit}
+ .character-sheet .trophy-grid{grid-template-columns:1fr}
+}

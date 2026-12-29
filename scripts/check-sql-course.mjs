@@ -42,6 +42,17 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await page.getByText("Gestisci missioni",{exact:true}).click();await click("ALLENATI");await page.getByText(/ALLENAMENTO/).waitFor();await click("Ho capito, iniziamo →");await click("Torna al percorso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();
  await click("I miei corsi");await click("Python · Inizia corso");await page.getByRole("heading",{name:"Il tuo percorso"}).waitFor();assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/100 XP/);
  await page.evaluate(()=>{localStorage.setItem("code-quest:variables-mission:v3",JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,autonomousCodePassed:true,bossDone:true,xp:100}));localStorage.setItem("code-quest:supermarket:active-scene:v3","5");});await page.reload();await page.getByRole("button",{name:/I MIEI CORSI/}).click();await click("Python · Prosegui corso");
+ await click("Apri scheda personaggio");
+ const dossier=page.getByRole("dialog",{name:"Scheda personaggio"});await dossier.waitFor();
+ assert.match(await dossier.locator(".character-sheet-xp").innerText(),/200 XP/);
+ assert.equal(await dossier.getByRole("region",{name:"Oggetti Python"}).locator("[data-reward-art]").count(),1);
+ assert.equal(await dossier.getByRole("region",{name:"Oggetti SQL"}).locator("[data-reward-art]").count(),1);
+ assert.equal(await dossier.locator(".character-course").count(),2);
+ const hero=dossier.locator(".character-sheet-hero img");await hero.evaluate(img=>img.decode());assert.ok((await hero.boundingBox()).height>=200);
+ assert.ok(await dossier.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await page.screenshot({path:"responsive-artifacts/character-profile-"+viewport.width+".png"});
+ if(viewport.width<600)await click("Chiudi scheda personaggio");else await page.keyboard.press("Escape");
+ await dossier.waitFor({state:"hidden"});assert.equal(await page.getByRole("button",{name:"Apri scheda personaggio"}).count(),1);
  await page.getByText("Gestisci missioni",{exact:true}).click();const saved=await page.evaluate(()=>localStorage.getItem("code-quest:variables-mission:v3"));await click("ALLENATI");await page.getByText(/PYTHON · ALLENAMENTO/).waitFor();await page.getByRole("button",{name:"Ho capito, iniziamo",exact:true}).waitFor();await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await page.getByRole("button",{name:"Ho capito, iniziamo",exact:true}).waitFor();await click("Torna al percorso");assert.equal(await page.evaluate(()=>localStorage.getItem("code-quest:variables-mission:v3")),saved);
  await click("I miei corsi");await click("SQL · Prosegui corso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.close();
  console.log("PASS SQL real SQLite, incorrect/retry, exact draft, global XP and independent course",viewport.width);

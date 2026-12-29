@@ -40,6 +40,10 @@ for(const [width,height] of [[1366,850],[390,720]]){
    await page.locator(".quiz-next").click();
   }
   await click("Vai al laboratorio");await stage("3/5");
+  const puzzle=page.getByRole("region",{name:"Ricomponi il codice"});await puzzle.waitFor();
+  const blockCount=await puzzle.locator("[data-block-id]").count();
+  for(let i=0;i<blockCount-1;i++)await puzzle.locator('[data-block-id="'+i+'"]').click();
+  await click("Porta nell’editor →");
   await click("▶ Esegui e verifica codice");
   await page.getByRole("button",{name:"Ho imparato il codice →",exact:true}).waitFor();
   assert.equal((await page.locator(".code-result .python-output").innerText()).trim(),"3");
