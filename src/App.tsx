@@ -1,7 +1,6 @@
 import { TIER_IDS,tierForCompletion,type TierExamId } from "./learning/tierExamRules";
 import { readTierCertificate } from "./learning/tierExamLogic";
 import FinalExam from "./learning/FinalExam";
-import { readExamCertificate } from "./learning/finalExamLogic";
 import { ALL_TOPIC_ORDER as TOPIC_ORDER } from "./learning/pythonModules";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
