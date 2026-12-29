@@ -36,6 +36,8 @@ export function puzzleBlocks(solution:string,language:PuzzleLanguage,seed:number
  const blocks=[...lines,decoy].map((text,id)=>({text,id}));
  // Deterministic shuffle survives refresh; avoid displaying the solution in order.
  let state=(seed+1)>>>0;
+ // Different exercises of the same length must not reuse a positional pattern.
+ for(let i=0;i<solution.length;i++)state=Math.imul(state^solution.charCodeAt(i),16777619)>>>0;
  for(let i=blocks.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=state%(i+1);[blocks[i],blocks[j]]=[blocks[j],blocks[i]];}
  if(blocks.filter(b=>b.id<lines.length).every((b,i)=>b.id===i))blocks.reverse();
  return blocks;

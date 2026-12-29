@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {assembledCode,puzzleBlocks,solutionBlocks,validSelection} from "./codePuzzle";
+import {assembledCode,puzzleBlocks,solutionBlocks,validSelection} from "./codePuzzleLogic";
 import {SQL_MISSIONS} from "./sqlCurriculum";
 import {getModule,ALL_EXTRA_TOPIC_IDS} from "./pythonModules";
 describe("code puzzles",()=>{

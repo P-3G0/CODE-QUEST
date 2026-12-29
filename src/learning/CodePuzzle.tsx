@@ -1,4 +1,4 @@
-import {assembledCode,puzzleBlocks,solutionBlocks,validSelection,type PuzzleLanguage} from "./codePuzzle";
+import {assembledCode,puzzleBlocks,solutionBlocks,validSelection,type PuzzleLanguage} from "./codePuzzleLogic";
 type Props={solution:string;language:PuzzleLanguage;seed:number;selected:number[];onChange:(ids:number[])=>void;onComplete:(code:string)=>void};
 export default function CodePuzzle({solution,language,seed,selected,onChange,onComplete}:Props){
  const blocks=puzzleBlocks(solution,language,seed),target=solutionBlocks(solution,language).length;
