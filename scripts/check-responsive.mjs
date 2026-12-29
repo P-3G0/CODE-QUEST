@@ -150,6 +150,41 @@ try {
       throw error;
     } finally {await page.close();}
   }
+  // Lord Python: real sprites, all five art files, and a touch-safe arena.
+  for(const [width,height] of [[390,720],[1366,850]]){
+    const lordPage=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600});
+    try{
+      await lordPage.goto(url);
+      await lordPage.evaluate(async()=>{
+        const {missionStorageKey}=await import("/src/learning/VariablesMission.tsx");
+        const {ALL_TOPIC_ORDER}=await import("/src/learning/pythonModules.ts");
+        const {saveDestination}=await import("/src/game/navigation.ts");
+        for(const topic of ALL_TOPIC_ORDER.slice(0,5))localStorage.setItem(missionStorageKey("nerd",topic),JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,autonomousDone:true,bossDone:true,xp:100}));
+        saveDestination({character:"nerd",kind:"lord-python",encounter:1});
+      });
+      await lordPage.reload();
+      await lordPage.getByRole("button",{name:/^CONTINUA/}).click();
+      const sprite=lordPage.locator(".lord-sprite");
+      await sprite.waitFor();
+      assert.equal(await sprite.getAttribute("data-form"),"1");
+      assert.equal(await sprite.getAttribute("data-pose"),"idle");
+      const dims=await lordPage.evaluate(async()=>{
+        const {lordAtlasFile,lordArenaFile}=await import("/src/game/lordPythonArt.ts");
+        return await Promise.all([1,2,3,4,5].map(lordAtlasFile).concat(lordArenaFile).map(path=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve([img.naturalWidth,img.naturalHeight]);img.onerror=reject;img.src="/"+path;})));
+      });
+      assert.deepEqual(dims,[[1280,320],[1280,320],[1280,320],[1280,320],[1280,320],[1280,720]]);
+      const correct=await lordPage.evaluate(async()=>{const {lordQuestions}=await import("/src/learning/lordPythonQuiz.ts");return lordQuestions(1,0)[0].correctIndex;});
+      await lordPage.locator(".quiz-option").nth((correct+1)%4).click();
+      assert.equal(await sprite.getAttribute("data-pose"),"triumph");
+      await lordPage.locator(".quiz-next").click();
+      assert.equal(await sprite.getAttribute("data-pose"),"idle");
+      const hero=await lordPage.locator(".lord-hero").boundingBox(),boss=await sprite.boundingBox();
+      assert.ok(hero&&boss&&Math.abs(hero.y+hero.height-boss.y-boss.height)<2,"Characters stand on the same floor baseline");
+      assert.ok(await lordPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),"No horizontal overflow in Lord Python arena");
+      await lordPage.screenshot({path:output+"/"+width+"-lord-python.png"});
+      console.log("PASS Lord Python sprites and responsive arena "+width+"×"+height);
+    }finally{await lordPage.close();}
+  }
   // The new official catalogue includes 47 worlds, including 16 unassigned ones.
   const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   try {

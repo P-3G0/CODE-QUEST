@@ -1,9 +1,9 @@
 import PythonEditor from "./PythonEditor";
-import { heroAtlasFile, heroBackgroundSize, type EvolutionStage } from "../game/evolution";
+import type { EvolutionStage } from "../game/evolution";
 import { FinalBossExercise } from "./ExerciseBriefs";
 import { ExerciseError } from "./TeachingContent";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CHARACTERS, type CharacterId } from "../game/characters";
+import type { CharacterId } from "../game/characters";
 import { LEVEL_BOSS_XP, saveLevelBoss } from "../game/career";
 
 import { levelBossCases, levelBossStructure } from "./levelBossLogic";
@@ -12,7 +12,8 @@ import FailureReaction from "./FailureReaction";
 import CaseResults from "./CaseResults";
 import { compareTests, conditionTests, type CaseExecution, type CaseReport } from "./codeVerification";
 import { Trophy } from "./CareerCard";
-import "./worldPreview.css";
+import LordPythonArena from "./LordPythonArena";
+import {lordFinalPose} from "../game/lordPythonArt";
 
 export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1}:{character:CharacterId;stage?:EvolutionStage;won:boolean;onBack:()=>void;onVictory:()=>void;onNext:()=>void}){
  const [code,setCode]=useState(()=>{try{return localStorage.getItem("code-quest:level-boss:draft:"+character)??"";}catch{return "";}});
@@ -52,12 +53,10 @@ export default function LevelBoss({character,won,onBack,onVictory,onNext,stage=1
   w.onerror=()=>fail("Errore di caricamento del motore Python.");
   try{w.postMessage({code,programs:tests.map(t=>t.code)});}catch{fail("Impossibile avviare la verifica. Riprova.");}
  };
- const base=import.meta.env.BASE_URL;
  return <main className="app-shell level-boss-shell">
   <header className="topbar"><div><p className="eyebrow">PYTHON · SFIDA CONCLUSIVA DEL CORSO</p><h1>Lord Python · Il Terminale Centrale</h1></div><button className="scene-back menu-return" disabled={running} onClick={onBack}>← Menu corsi</button></header>
-  <div className="game-panel"><div className="game-heading"><h2>{won?"BOSS SCONFITTO":"BOSS FINALE"}</h2></div><div className="world-stage boss-arena"><img className="world-background" src={base+"assets/worlds/centro-estetico-x-manichini/05-miniboss.webp"} alt="Controllo spedizioni del centro estetico per manichini"/>
-  <span className="world-hero" style={{backgroundImage:"url("+base+"assets/characters/"+heroAtlasFile(character,stage)+")",backgroundSize:heroBackgroundSize(stage)}} role="img" aria-label={CHARACTERS[character].name}/>
-  <div className={"central-boss"+(won?" central-boss-won":"")} aria-label="Terminale di Lord Python"><div className="central-boss-screen"><strong>{won?"✓":"!"}</strong><span>{won?"SISTEMA OK":"ERRORE"}</span></div><div className="central-boss-controls"><i/><i/><i/></div></div></div></div>
+  <LordPythonArena character={character} stage={stage} form={5} pose={lordFinalPose(won,showLoss,running)} animationKey={lossCount}/>
+
   <section className="mission-card"><div className="mission-content">{won?<><div ref={rewardRef} className="victory-banner" role="status"><p className="eyebrow">CORSO PYTHON COMPLETATO</p><h2>BOSS SCONFITTO!</h2><div className="victory-character"><PlacementCharacter character={character} stage={stage} reaction={reaction}/></div><Trophy id="supermarket"/><strong className="career-xp">+{LEVEL_BOSS_XP} XP · Corso completato</strong><p>Hai ottenuto la medaglia e il nuovo distintivo del personaggio.</p></div><button className="mission-primary" onClick={onNext}>Torna al menu corsi</button></>:<>
    <FinalBossExercise/>
    <PythonEditor value={code} disabled={running} onChange={text=>{setCode(text);setReports([]);setError("");setOutput("");setShowLoss(false);try{localStorage.setItem("code-quest:level-boss:draft:"+character,text);}catch{/* no storage */}}} label="Codice per il Boss finale" placeholder="# Scrivi il programma da zero"/>
