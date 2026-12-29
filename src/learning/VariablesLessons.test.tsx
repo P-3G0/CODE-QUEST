@@ -168,3 +168,21 @@ it("starts practice at the briefing instead of restoring the earned victory",()=
  vi.stubGlobal("localStorage",{getItem:()=>JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,autonomousCodePassed:true,bossDone:true,xp:100})});
  try{const html=renderToStaticMarkup(<VariablesMission stopId="entrance" practiceRun={1} onAdvance={()=>{}} onWorkingChanged={()=>{}} onUnlockRoute={()=>{}} onPriceUpdated={()=>{}} onEncounterUpdated={()=>{}}/>);expect(html).toContain("Ho capito, iniziamo");expect(html).not.toContain("Vai alla lezione");}finally{vi.unstubAllGlobals();}
 });
+
+
+it("shows the new block puzzle, restores selection and keeps edited legacy drafts",()=>{
+ const props={onAdvance:()=>{},onWorkingChanged:()=>{},onUnlockRoute:()=>{},onPriceUpdated:()=>{},onEncounterUpdated:()=>{}};
+ const baseline={run:0,briefingDone:true,lessonDone:true,exercisePassed:true};
+ const draft={run:0,guidedCode:"print(7)",autonomousCode:"",bossCode:"",quizAttempt:0,quizIndex:0,answers:[],feedback:false,quizScore:null};
+ let saved:unknown=null;
+ vi.stubGlobal("localStorage",{getItem:(key:string)=>JSON.stringify(key===missionDraftKey("nerd","variables")?saved:baseline)});
+ try{
+  const fresh=renderToStaticMarkup(<VariablesMission stopId="shelves" {...props}/>);
+  expect(fresh).toContain("Ricomponi il codice");expect(fresh).not.toContain('aria-label="Laboratorio guidato Python"');
+  saved={...draft,guidedCode:"",guidedPuzzle:[0]};
+  expect(renderToStaticMarkup(<VariablesMission stopId="shelves" {...props}/>)).toContain("Rimuovi il blocco 1");
+  saved=draft;
+  const legacy=renderToStaticMarkup(<VariablesMission stopId="shelves" {...props}/>);
+  expect(legacy).toContain("print(7)");expect(legacy).toContain('aria-label="Laboratorio guidato Python"');
+ }finally{vi.unstubAllGlobals();}
+});

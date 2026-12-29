@@ -13,6 +13,16 @@ const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,is
 page.setDefaultTimeout(45000);
 const errors=[];page.on("pageerror",error=>errors.push(String(error)));
 const click=async name=>page.getByRole("button",{name,exact:true}).click();
+const assemble=async()=>{
+ const puzzle=page.getByRole("region",{name:"Ricomponi il codice"});await puzzle.waitFor();
+ const count=await puzzle.locator("[data-block-id]").count();
+ assert.ok(count>=3);
+ await puzzle.locator('[data-block-id="0"]').click();
+ await puzzle.getByRole("button",{name:"Rimuovi il blocco 1"}).click();
+ for(let i=0;i<count-1;i++)await puzzle.locator('[data-block-id="'+i+'"]').click();
+ await click("Porta nell’editor →");
+ assert.ok((await page.getByRole("textbox",{name:"Laboratorio guidato Python"}).inputValue()).trim());
+};
 const stage=async label=>{await page.locator(".mission-stage").filter({hasText:label}).waitFor();await page.locator(".route-status").waitFor({state:"hidden"});};
 const shot=async label=>page.screenshot({path:dir+"/"+(mobile?"mobile":"desktop")+"-"+label+".png"});
 const legacy={
@@ -56,7 +66,7 @@ try{
    await page.locator(".quiz-next").click();
   }
   await click("Vai al laboratorio");await stage("3/5");
-  await click("▶ Esegui e verifica codice");
+  await assemble();await click("▶ Esegui e verifica codice");
   await page.getByRole("button",{name:"Ho imparato il codice →",exact:true}).waitFor();
   await click("Ho imparato il codice →");await stage("4/5");
   const editor=page.getByRole("textbox",{name:"Scrivi autonomamente il programma Python"});
@@ -162,7 +172,7 @@ try{
    await page.locator(".quiz-next").click();
   }
   await click("Vai al laboratorio");await stage("3/5");
-  await click("▶ Esegui e verifica codice");
+  await assemble();await click("▶ Esegui e verifica codice");
   await click("Ho imparato il codice →");await stage("4/5");
   await page.getByRole("textbox",{name:"Scrivi autonomamente il programma Python"}).fill(m.practice.autonomous.solution);
   await click("▶ Esegui e verifica");await click("Vai al Mini-Boss");await stage("5/5");
@@ -191,5 +201,6 @@ try{
  console.log("PASS COMPLETE PYTHON",mobile?"mobile":"desktop","31/31 missions, five exams, real practical code, cumulative rewards and saved certificates.");
 }catch(error){await shot("failure").catch(()=>{});console.error("Page errors:",errors);throw error;}
 finally{await browser.close();}
+
 
 

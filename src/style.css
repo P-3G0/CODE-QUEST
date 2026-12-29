@@ -729,3 +729,25 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .mission-reward .quest-trophy .trophy-icon.reward-art,.victory-banner .quest-trophy .trophy-icon.reward-art{width:80px;height:80px}
 .victory-banner .quest-trophy{margin:8px 0;text-align:left}
 @media(max-width:650px){.quest-trophy .trophy-icon.reward-art{width:56px;height:56px}.mission-reward .quest-trophy .trophy-icon.reward-art,.victory-banner .quest-trophy .trophy-icon.reward-art{width:72px;height:72px}}
+
+
+/* Shared touch-first code assembly laboratory */
+.code-puzzle{display:grid;gap:.75rem;padding:.85rem;border:1px solid #536a9d;border-radius:.65rem;background:#111c35;min-width:0}
+.code-puzzle h3,.code-puzzle p{margin:0}
+.code-puzzle h3{color:#8ce7fa}
+.puzzle-pool,.puzzle-selected{display:grid;gap:.45rem;min-width:0}
+.puzzle-block,.puzzle-selected li{min-width:0;text-align:left;background:#182b46;border:1px solid #60769f;border-radius:.4rem;padding:.55rem;color:#c4f6ff}
+.puzzle-block{min-height:44px;cursor:pointer}
+.puzzle-block:disabled{opacity:.55;cursor:default}
+.puzzle-block code,.puzzle-selected code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-size:.86rem;line-height:1.55}
+.puzzle-heading,.puzzle-actions{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.puzzle-heading span{color:#9ad9ef}
+.puzzle-selected{list-style:none;padding:0;margin:0}
+.puzzle-selected li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem;background:#0d172b}
+.puzzle-selected li code{flex:1 1 11rem;min-width:0}
+.puzzle-controls{display:flex;gap:.3rem;margin-left:auto}
+.puzzle-controls button{min-width:44px;min-height:44px;border:1px solid #7790bf;border-radius:.35rem;background:#253c61;color:#e3f7ff;font-size:1.2rem}
+.puzzle-controls button:disabled{opacity:.35}
+.puzzle-empty{padding:.75rem;border:1px dashed #647aa0;border-radius:.4rem;color:#acbad5}
+.puzzle-actions button{min-height:44px}
+@media(max-width:480px){.code-puzzle{padding:.6rem}.puzzle-actions>*{flex:1 1 auto}.puzzle-selected li code{flex-basis:100%}}

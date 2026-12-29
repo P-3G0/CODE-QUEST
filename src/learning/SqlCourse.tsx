@@ -9,6 +9,7 @@ import CareerCard,{Award} from "./CareerCard";
 import {futureEncounterFlip} from "../game/futureWorlds";
 import PlacementCharacter,{type PlacementReaction} from "./PlacementCharacter";
 import QuizInteraction from "./QuizInteraction";
+import CodePuzzle from "./CodePuzzle";
 import MissionActions from "./MissionActions";
 import SceneDialogue,{useSpeaking} from "./SceneDialogue";
 import "./sqlCourse.css";
@@ -47,15 +48,19 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const score=p.answers.reduce((n,a,i)=>n+Number(a===questions[i]?.correctIndex),0);
  const quizFinished=p.answers.length===quizTotal;
  const task:SqlTask=exam?SQL_EXAM_TASK:boss?SQL_BOSS_TASK:mission.tasks[p.stage===3?0:p.stage===4?1:2];
+ const inGuided=!exam&&!boss&&p.stage===3;
+ // Legacy in-progress edited queries remain editable, while untouched starter
+ // queries migrate to the block exercise.
+ const guidedPuzzle=inGuided&&!p.passed?(p.guidedPuzzle===null?null:Array.isArray(p.guidedPuzzle)?p.guidedPuzzle:p.draft===task.query?[]:null):null;
  const dataMission=exam||boss?SQL_MISSIONS[3]:mission;
  const variant=exam?6:boss?9:p.stage===3?0:p.stage===4?1:4;
- const nextStage=(stage:number)=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:2 as const}:{}),draft:stage===3?mission.tasks[0].query:""});};
+ const nextStage=(stage:number)=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:2 as const}:{}),draft:"",guidedPuzzle:stage===3?[]:undefined});};
  const begin=()=>{saveDestination({character,kind:"sql",course:"sql"});if(!p.started)commit({...p,started:true});setDashboard(false);};
  const answer=(i:number)=>{if(p.selected!==null||quizFinished)return;react(i===questions[p.answers.length].correctIndex);commit({...p,selected:i,...(!legacyQuiz?{quizVersion:2 as const}:{})});};
  const nextAnswer=()=>{if(p.selected===null)return;const answers=[...p.answers,p.selected];if(answers.length===quizTotal)react(answers.reduce((n,a,i)=>n+Number(a===questions[i].correctIndex),0)>=pass);else setReaction(null);commit({...p,answers,selected:null});};
  const retry=()=>{setReaction(null);commit({...p,answers:[],selected:null,attempt:p.attempt+1,passed:false,quizVersion:2});};
  const verify=async()=>{
-  if(running.current||p.passed||!p.draft.trim())return;
+  if(running.current||p.passed||guidedPuzzle!==null||!p.draft.trim())return;
   running.current=true;setBusy(true);setResult(null);
   try{
    if(!worker.current)worker.current=new Worker(new URL("./python.worker.ts",import.meta.url),{type:"module"});
@@ -113,9 +118,12 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
     <div className="exercise-brief"><h3>Obiettivo</h3><p>{task.prompt}</p><p>Restituisci esattamente le colonne richieste{task.ordered?", nell’ordine richiesto":""}. Il database è in sola lettura.</p></div>
     <DataPanel mission={dataMission} variant={variant}/>
     {p.passed&&!exam&&!boss&&p.stage===5?<div className="victory-banner"><h2>VITTORIA!</h2>{practice?<p>Allenamento completato · nessun XP aggiuntivo</p>:<><Award award={{id:"sql:"+mission.id,course:"sql",symbol:"SQL",name:mission.award,description:mission.topic}}/><p>+100 XP · Oggetto conquistato</p></>}<button className="mission-primary" onClick={progressNext}>{practice?"Torna al percorso":p.completed===SQL_MISSIONS.length-1?"Vai all’esame SQL →":"Prossima missione →"}</button></div>:<>
+    {guidedPuzzle!==null?<CodePuzzle solution={task.query} language="sql" seed={p.attempt} selected={guidedPuzzle} onChange={ids=>commit({...p,guidedPuzzle:ids,draft:""})} onComplete={code=>{setResult(null);commit({...p,draft:code,guidedPuzzle:null});}}/>:<>
+    {inGuided&&<><h3>2 · Modifica ed esegui la query</h3>{!p.passed&&<button type="button" className="scene-back" disabled={busy} onClick={()=>{setResult(null);commit({...p,guidedPuzzle:[],draft:""});}}>Ricomponi i blocchi</button>}</>}
     <label className="sql-editor-label" htmlFor="sql-editor">Query SQL</label><textarea id="sql-editor" className="python-editor sql-editor" value={p.draft} disabled={busy||p.passed} onChange={e=>{setResult(null);commit({...p,draft:e.target.value});}} spellCheck={false} autoCapitalize="off" autoCorrect="off" placeholder="SELECT ... FROM ..."/>
     {!p.passed&&<div className="sql-editor-toolbar">{["SELECT","FROM","WHERE","JOIN","GROUP BY","ORDER BY"].map(k=><button type="button" className="scene-back" disabled={busy} key={k} onClick={()=>{const e=document.getElementById("sql-editor") as HTMLTextAreaElement;const a=e.selectionStart,b=e.selectionEnd;commit({...p,draft:p.draft.slice(0,a)+k+" "+p.draft.slice(b)});requestAnimationFrame(()=>{e.focus();e.setSelectionRange(a+k.length+1,a+k.length+1);});}}>{k}</button>)}</div>}
     {!p.passed&&<button className="mission-primary" disabled={busy||!p.draft.trim()} onClick={verify}>{busy?(ready?"Verifica in corso…":"Avvio SQLite…"):"▶ Esegui e verifica query"}</button>}
+    </>}
     {result&&<div className="sql-result" role="status">{result.ok?<><h3>{result.cases.filter(c=>c.pass).length}/{result.cases.length} casi superati</h3>{result.cases[0]?.error?<p role="alert">{result.cases[0].error}</p>:<DataTable columns={result.cases[0]?.columns??[]} rows={result.cases[0]?.rows??[]}/>}<p>Righe attese nel caso visibile: {result.cases[0]?.expectedRows}. {result.cases.every(c=>c.pass)?"Query corretta.":"Controlla colonne, filtri, valori e ordinamento; puoi riprovare."}</p></>:<p role="alert">{result.error}</p>}</div>}
     {p.passed&&<div className="quiz-status is-correct">QUERY CORRETTA</div>}{p.passed&&!exam&&!boss&&p.stage<5&&<button className="mission-primary" onClick={()=>nextStage(p.stage+1)}>{p.stage===3?"Ho imparato la query →":"Vai al Mini-Boss →"}</button>}
     {!exam&&!boss&&<><button className="scene-back" onClick={()=>setReview(!review)}>Ripassa la lezione</button>{review&&<p>{mission.lesson}</p>}</>}
@@ -126,3 +134,4 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
   </div>
  </main>;
 }
+

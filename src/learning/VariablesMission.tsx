@@ -1,4 +1,5 @@
 import PythonEditor from "./PythonEditor";
+import CodePuzzle from "./CodePuzzle";
 import { tierForCompletion,TIER_NAMES } from "./tierExamRules";
 import { getModule, ALL_TOPIC_ORDER as TOPIC_ORDER, type Practice } from "./pythonModules";
 import { questionsForTopic, QUIZ_BANK_VERSION } from "./questionBank";
@@ -83,7 +84,7 @@ export const missionStorageKey = (characterId = "nerd", topic: Topic = "variable
   const key = topic==="variables" ? STORAGE_KEY : "code-quest:"+topic+"-mission:v1";
   return characterId === "nerd" ? key : key + ":" + characterId;
 };
-type MissionDraft = {run:number;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
+type MissionDraft = {run:number;guidedPuzzle?:number[]|null;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
 export const missionDraftKey=(characterId:string,topic:Topic)=>missionStorageKey(characterId,topic)+":draft";
 export function validDraft(value:unknown,run:number):MissionDraft|null {
   if(!value || typeof value!=="object")return null;
@@ -130,7 +131,11 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const world = missionWorld(MISSION_SCENARIOS[topic]);
   const variant = getMissionVariant(progress.run);
   const [draft] = useState(()=>practiceRun===undefined?readDraft(characterId,topic,progress.run):null);
-  const [guidedCode, setGuidedCode] = useState(() => draft?.guidedCode ?? (practical ? practical.guided.solution : looping ? cyclesGuidedCode(progress.run) : conditional ? conditionGuidedCode(progress.run) : guidedProgram(variant.guided)));
+  const guidedSolution = practical ? practical.guided.solution : looping ? cyclesGuidedCode(progress.run) : conditional ? conditionGuidedCode(progress.run) : guidedProgram(variant.guided);
+  // Preserve previously edited or validated drafts; only untouched starter code
+  // is replaced by the new puzzle. null means the learner has opened the editor.
+  const [guidedPuzzle, setGuidedPuzzle] = useState<number[]|null>(()=>progress.guidedLabDone?null:draft?.guidedPuzzle===null?null:Array.isArray(draft?.guidedPuzzle)?draft.guidedPuzzle:draft&&draft.guidedCode!==guidedSolution?null:[]);
+  const [guidedCode, setGuidedCode] = useState(() => guidedPuzzle===null?(draft?.guidedCode??guidedSolution):"");
   const [autonomousCode, setAutonomousCode] = useState(draft?.autonomousCode??"");
   const [bossCode, setBossCode] = useState(draft?.bossCode??"");
   const [output, setOutput] = useState("");
@@ -163,9 +168,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
 
   useEffect(()=>{
     if(practiceRun!==undefined)return;
-    const saved:MissionDraft={run:progress.run,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
+    const saved:MissionDraft={run:progress.run,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
-  },[progress.run,characterId,topic,practiceRun,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
+  },[progress.run,characterId,topic,practiceRun,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
   useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); setReports([]); }, [stopId]);
 
@@ -232,6 +237,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     setProgress(current=>({...current,...(phase==="guided"?{guidedLabDone:true,guidedOutput:result.output,xp:Math.max(current.xp,65)}:phase==="autonomous"?{autonomousCodePassed:true,autonomousOutput:result.output,xp:Math.max(current.xp,75)}:{bossDone:true,bossOutput:result.output,xp:100}),shelfTotal:"Verificato"}));
   };
   const runGuidedLab = async () => {
+    if(guidedPuzzle!==null||!guidedCode.trim())return;
     if(practical){await runExtra(guidedCode,practical.guided,"guided");return;}
     const expected=looping?String(cycleBatch(progress.run)):conditional?"RIORDINA":String(productTotal(variant.guided));
     const data=looping?"lotto = "+cycleBatch(progress.run):conditional?"scorta = "+(conditionThreshold(progress.run)-1)+"\nsoglia = "+conditionThreshold(progress.run):"prezzo = "+variant.guided.price+"\nquantita = "+variant.guided.qty;
@@ -487,11 +493,15 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           <div className="mission-content">
             {method}
             {practical?<ExtraExercise exercise={practical.guided} guided/>:<GuidedExercise topic={topic} run={progress.run} variant={variant}/>} 
+            {guidedPuzzle!==null&&!progress.guidedLabDone?<CodePuzzle solution={guidedSolution} language="python" seed={progress.run} selected={guidedPuzzle} onChange={setGuidedPuzzle} onComplete={code=>{setGuidedCode(code);setGuidedPuzzle(null);clearFeedback();}}/>:<>
+            <h3>2 · Modifica ed esegui il codice</h3>
+            {!progress.guidedLabDone&&<button type="button" className="scene-back" disabled={running} onClick={()=>{setGuidedPuzzle([]);setGuidedCode("");clearFeedback();}}>Ricomponi i blocchi</button>}
             <PythonEditor value={guidedCode} onChange={(text) => { setGuidedCode(text); clearFeedback(); }} disabled={running} label="Laboratorio guidato Python"/>
             <div className="mission-actions">
-              <button className="mission-primary" onClick={runGuidedLab} disabled={running}>{running ? "Avvio Python…" : "▶ Esegui e verifica codice"}</button>
+              <button className="mission-primary" onClick={runGuidedLab} disabled={running||!guidedCode.trim()}>{running ? "Avvio Python…" : "▶ Esegui e verifica codice"}</button>
               <span className="runtime-note">Python nel browser · limite 10 secondi</span>
             </div>
+            </>}
             {resultPanel(progress.guidedOutput)}
             {progress.guidedLabDone && !running && !runtimeError && <><div className="mission-callout">✓ Laboratorio superato. Controlla il risultato prima di proseguire.</div><button className="mission-primary" disabled={acknowledging} onClick={()=>approveLearning(true)}>{acknowledging?"✓ Codice imparato!":"Ho imparato il codice →"}</button></>}
           </div>
@@ -543,6 +553,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
     </section>
   );
 }
+
 
 
 

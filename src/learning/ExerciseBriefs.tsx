@@ -9,17 +9,17 @@ export function GuidedExercise({topic,run,variant}:Props) {
   if(topic==="cycles") return <ExerciseBrief title="Conta il lotto" objective="Esegui il ciclo guidato per verificare quanti pezzi contiene il lotto."
     variables={[{name:"lotto",source:"fixed",description:"Numero iniziale di pezzi: "+cycleBatch(run)+". Il codice guidato contiene già il valore."},{name:"contati",source:"create",description:"Contatore inizializzato a zero nel codice guidato."},{name:"numero",source:"create",description:"Indice utilizzato dal ciclo for."}]}
     data={[<>Lotto iniziale: <strong>{cycleBatch(run)} pezzi</strong>.</>,<>Contatore: <ConceptCode>contati = 0</ConceptCode>.</>]}
-    steps={[<>Leggi il codice già presente nell'editor.</>,<>Esegui il ciclo <ConceptCode>for</ConceptCode> e osserva il risultato.</>,<>Modifica il numero di pezzi per sperimentare, anche con un lotto vuoto.</>]}
+    steps={[<>Ricomponi le istruzioni del ciclo, rispettando i rientri.</>,<>Esegui il ciclo <ConceptCode>for</ConceptCode> e osserva il risultato.</>,<>Modifica il numero di pezzi per sperimentare, anche con un lotto vuoto.</>]}
     output={<>Un solo numero. Con i dati iniziali: <strong>{cycleBatch(run)}</strong>.</>}
     checks={[<>Per superare il laboratorio ripristina il lotto iniziale.</>,<>Usa <ConceptCode>for</ConceptCode>, <ConceptCode>range</ConceptCode> e <ConceptCode>print()</ConceptCode>.</>]}/>;
   if(topic==="conditions") return <ExerciseBrief title="Riordino automatico" objective="Osserva come la condizione decide se ordinare nuovi pezzi di ricambio."
     variables={[{name:"scorta",source:"fixed",description:"Quantità iniziale nel codice guidato: "+(conditionThreshold(run)-1)+". Puoi cambiarla per provare le alternative."},{name:"soglia",source:"fixed",description:"Limite di riordino: "+conditionThreshold(run)+". Il codice usa direttamente il valore numerico."}]}
     data={[<>Scorta: <strong>{conditionThreshold(run)-1} pezzi di ricambio</strong>.</>,<>Soglia di riordino: <strong>{conditionThreshold(run)}</strong>.</>]}
-    steps={[<>Leggi la condizione nell'editor.</>,<>Se la scorta è inferiore alla soglia, stampa <ConceptCode>RIORDINA</ConceptCode>.</>,<>Altrimenti stampa <ConceptCode>OK</ConceptCode>.</>,<>Prova a cambiare la scorta e osserva entrambi i rami.</>]}
+    steps={[<>Ricomponi la condizione e i suoi due rami.</>,<>Se la scorta è inferiore alla soglia, stampa <ConceptCode>RIORDINA</ConceptCode>.</>,<>Altrimenti stampa <ConceptCode>OK</ConceptCode>.</>,<>Prova a cambiare la scorta e osserva entrambi i rami.</>]}
     output={<>Con i dati iniziali: <ConceptCode>RIORDINA</ConceptCode>.</>}
     checks={[<>Ripristina la scorta iniziale per completare il laboratorio.</>,<>Mantieni i blocchi <ConceptCode>if</ConceptCode> ed <ConceptCode>else</ConceptCode>.</>]}/>;
   const p=variant.guided;
-  return <ExerciseBrief title="Calcola il totale" objective="Calcola la spesa di Lucia con il codice già pronto nell'editor."
+  return <ExerciseBrief title="Calcola il totale" objective="Calcola la spesa di Lucia ricomponendo le istruzioni del programma."
     variables={[{name:"prodotto",source:"fixed",description:"Nome del prodotto nel codice guidato: "+p.name},{name:"prezzo",source:"fixed",description:"Prezzo unitario iniziale: "+p.price},{name:"quantita",source:"fixed",description:"Quantità iniziale: "+p.qty},{name:"totale",source:"create",description:"Risultato da calcolare nel codice guidato."}]}
     data={[<>Prodotto: <strong>{p.label}</strong>.</>,<>Prezzo unitario: <strong>€{money(p.price)}</strong> (<ConceptCode>float</ConceptCode>).</>,<>Quantità: <strong>{p.qty}</strong> (<ConceptCode>int</ConceptCode>).</>]}
     steps={[<>Individua le variabili che contengono i dati.</>,<>Osserva come <ConceptCode>*</ConceptCode> moltiplica prezzo e quantità.</>,<>Esegui <ConceptCode>print()</ConceptCode> e verifica il valore.</>]}
@@ -79,4 +79,5 @@ export function FinalBossExercise() {
     output={<>Per ogni ordine, una sola riga: <ConceptCode>ERRORE</ConceptCode> oppure il totale numerico.</>}
     checks={[<>Il sistema fornisce i tre dati. <strong>Non assegnarli.</strong></>,<>Usa la moltiplicazione, <ConceptCode>if</ConceptCode>, <ConceptCode>else</ConceptCode>, <ConceptCode>and</ConceptCode> e <ConceptCode>print()</ConceptCode>.</>,<>Devono riuscire tutti gli 8 casi, inclusi quelli al limite.</>]}/>;
 }
+
 
