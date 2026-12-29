@@ -1,3 +1,4 @@
+import {chooseQuizAnswer} from "./answer-quiz.mjs";
 // Smoke test of a new, actual-code mission. Seed earlier awards only to enter the expansion.
 import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
@@ -35,7 +36,7 @@ for(const [width,height] of [[1366,850],[390,720]]){
   await click("Ho imparato la lezione");await click("Vai alla verifica");await stage("2/5");
   const questions=await page.evaluate(async()=>{const {questionsForTopic}=await import("/src/learning/questionBank.ts");return questionsForTopic("io",0,0);});
   for(const q of questions){
-   await page.locator(".quiz-option").nth(q.correctIndex).click();
+   await chooseQuizAnswer(page,q);
    await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
    await page.locator(".quiz-next").click();
   }

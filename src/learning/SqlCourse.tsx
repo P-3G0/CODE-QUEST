@@ -54,11 +54,11 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const guidedPuzzle=inGuided&&!p.passed?(p.guidedPuzzle===null?null:Array.isArray(p.guidedPuzzle)?p.guidedPuzzle:p.draft===task.query?[]:null):null;
  const dataMission=exam||boss?SQL_MISSIONS[3]:mission;
  const variant=exam?6:boss?9:p.stage===3?0:p.stage===4?1:4;
- const nextStage=(stage:number)=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:SQL_QUIZ_VERSION}:{}),draft:"",guidedPuzzle:stage===3?[]:undefined});};
+ const nextStage=(stage:number)=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:SQL_QUIZ_VERSION}:{}),draft:"",quizBlocks:[],guidedPuzzle:stage===3?[]:undefined});};
  const begin=()=>{saveDestination({character,kind:"sql",course:"sql"});if(!p.started)commit({...p,started:true});setDashboard(false);};
  const answer=(i:number)=>{if(p.selected!==null||quizFinished)return;react(i===questions[p.answers.length].correctIndex);commit({...p,selected:i,quizVersion});};
- const nextAnswer=()=>{if(p.selected===null)return;const answers=[...p.answers,p.selected];if(answers.length===quizTotal)react(answers.reduce((n,a,i)=>n+Number(a===questions[i].correctIndex),0)>=pass);else setReaction(null);commit({...p,answers,selected:null});};
- const retry=()=>{setReaction(null);commit({...p,answers:[],selected:null,attempt:p.attempt+1,passed:false,quizVersion:SQL_QUIZ_VERSION});};
+ const nextAnswer=()=>{if(p.selected===null)return;const answers=[...p.answers,p.selected];if(answers.length===quizTotal)react(answers.reduce((n,a,i)=>n+Number(a===questions[i].correctIndex),0)>=pass);else setReaction(null);commit({...p,answers,selected:null,quizBlocks:[]});};
+ const retry=()=>{setReaction(null);commit({...p,answers:[],selected:null,attempt:p.attempt+1,passed:false,quizBlocks:[],quizVersion:SQL_QUIZ_VERSION});};
  const verify=async()=>{
   if(running.current||p.passed||guidedPuzzle!==null||!p.draft.trim())return;
   running.current=true;setBusy(true);setResult(null);
@@ -110,7 +110,7 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
    :(exam&&p.stage<4||!exam&&!boss&&p.stage===2)?<>
     <h2>{exam?"Esame finale SQL · Teoria":"Verifica · "+mission.topic}</h2><p>Soglia: {pass}/{quizTotal} risposte corrette.</p>{legacyQuiz&&<div className="placement-summary"><strong>Nuove domande disponibili</strong><p>Puoi finire questa verifica con le risposte già date oppure ricominciare solo la verifica con gli esercizi diversificati. Le missioni completate, i tuoi XP e le ricompense non cambiano.</p><button type="button" className="scene-back" onClick={retry}>Ricomincia solo la verifica</button></div>}
     {quizFinished?<><div className={"quiz-status "+(score>=pass?"is-correct":"is-incorrect")} role="status">{score>=pass?"VERIFICA SUPERATA":"VERIFICA NON SUPERATA"} · {score}/{quizTotal}</div><button className="mission-primary" onClick={score>=pass?()=>nextStage(exam?4:3):retry}>{score>=pass?(exam?"Vai alla prova pratica →":"Vai al laboratorio →"):"Ripeti la verifica →"}</button></>
-    :<QuizInteraction {...questions[p.answers.length]} selectedIndex={p.selected} index={p.answers.length} total={quizTotal} label="ESERCIZIO" onAnswer={answer} onNext={nextAnswer} nextLabel={p.answers.length===quizTotal-1?"Vedi risultato":"Prossimo esercizio"}/>}
+    :<QuizInteraction {...questions[p.answers.length]} selectedIndex={p.selected} puzzleSelection={p.quizBlocks??[]} onPuzzleChange={ids=>commit({...p,quizBlocks:ids})} index={p.answers.length} total={quizTotal} label="ESERCIZIO" onAnswer={answer} onNext={nextAnswer} nextLabel={p.answers.length===quizTotal-1?"Vedi risultato":"Prossimo esercizio"}/>}
     {!exam&&<><button className="scene-back" onClick={()=>setReview(!review)}>Ripassa la lezione</button>{review&&<div className="placement-summary">{mission.lesson}<pre className="lesson-code">{mission.tasks[0].query}</pre></div>}</>}
    </>:<>
     <h2>{exam?"Esame SQL · Prova pratica":boss?"Barone Query · Sfida finale":p.stage===3?"Laboratorio guidato":p.stage===4?"Scrittura autonoma":"Mini-Boss · "+world.miniBoss.name}</h2>

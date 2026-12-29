@@ -1,3 +1,4 @@
+import {chooseQuizAnswer} from "./answer-quiz.mjs";
 // Fresh storage. All 15 missions, actual quizzes and code, intermediate boss,
 // final theory failure/retry, final practice failure/success and persisted award.
 // Reduced motion eliminates walk/gesture wait in this marathon; ordinary responsive
@@ -51,7 +52,7 @@ try{
   if(index===0){
    // A correct last answer must still trigger a loss at the failed overall score.
    for(const [i,q] of m.questions.entries()){
-    await page.locator(".quiz-option").nth(i<3?(q.correctIndex+1)%4:q.correctIndex).click();
+    await chooseQuizAnswer(page,q,i<3?(q.correctIndex+1)%4:q.correctIndex);
     await page.locator(".quiz-next").click();
    }
    await page.getByText("VERIFICA NON SUPERATA · 17/20",{exact:true}).waitFor();
@@ -61,7 +62,7 @@ try{
    m.questions=await page.evaluate(async()=>{const {questionsForTopic}=await import("/src/learning/questionBank.ts");return questionsForTopic("variables",0,1);});
   }
   for(const q of m.questions){
-   await page.locator(".quiz-option").nth(q.correctIndex).click();
+   await chooseQuizAnswer(page,q);
    await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
    await page.locator(".quiz-next").click();
   }
@@ -174,7 +175,7 @@ try{
   await click("Ho capito, iniziamo");await click("Vai alla lezione");await stage("1/5");
   await click("Ho imparato la lezione");await click("Vai alla verifica");await stage("2/5");
   for(const q of m.questions){
-   await page.locator(".quiz-option").nth(q.correctIndex).click();
+   await chooseQuizAnswer(page,q);
    await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
    await page.locator(".quiz-next").click();
   }

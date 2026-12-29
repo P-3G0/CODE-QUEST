@@ -3,12 +3,12 @@ import {SQL_MISSIONS,SQL_QUIZ_VERSION,sqlQuestions,sqlExamQuestions} from "./sql
 import {activeSqlQuizVersion,newSqlProgress,restartSqlMission} from "../game/sqlProgress";
 
 describe("SQL diverse verification bank",()=>{
- it("provides 20 distinct exercises and 5 of each skill for every lesson, interleaved",()=>{
+ it("provides 20 distinct exercises and 4 of each skill and 4 puzzles for every lesson, interleaved",()=>{
   for(const mission of SQL_MISSIONS)for(let attempt=0;attempt<12;attempt++){
    const questions=sqlQuestions(mission,attempt);
    expect(questions).toHaveLength(20);
    expect(new Set(questions.map(q=>q.question+"|"+(q.code??""))).size).toBe(20);
-   for(const kind of ["concept","choose","read","debug"])expect(questions.filter(q=>q.kind===kind)).toHaveLength(5);
+   for(const kind of ["concept","choose","read","debug","puzzle"])expect(questions.filter(q=>q.kind===kind)).toHaveLength(4);
    for(let i=0;i<questions.length;i++){
     const q=questions[i];expect(new Set(q.options).size).toBe(3);
     expect(q.correctIndex).toBeGreaterThanOrEqual(0);expect(q.correctIndex).toBeLessThan(3);
@@ -24,7 +24,7 @@ describe("SQL diverse verification bank",()=>{
    expect(sqlQuestions(mission,1).filter(q=>!initial.has(q.question)).length).toBeGreaterThanOrEqual(3);
   }
  });
- it("keeps a legacy attempt's exact questions and switches new attempts to version 3",()=>{
+ it("keeps a legacy attempt's exact questions and switches new attempts to version 4",()=>{
   const mission=SQL_MISSIONS[1];
   expect(sqlQuestions(mission,0,2)[9].question).toContain("Quante righe soddisfano la condizione?");
   expect(sqlQuestions(mission,0,2)).not.toEqual(sqlQuestions(mission,0,3));
@@ -32,7 +32,7 @@ describe("SQL diverse verification bank",()=>{
   expect(activeSqlQuizVersion(p)).toBe(2);
   expect(activeSqlQuizVersion({...p,quizVersion:undefined})).toBe(1);
   expect(activeSqlQuizVersion({...p,answers:[],selected:null})).toBe(SQL_QUIZ_VERSION);
-  expect(restartSqlMission(p)).toMatchObject({completed:1,quizVersion:3,answers:[],stage:0});
+  expect(restartSqlMission(p)).toMatchObject({completed:1,quizVersion:4,answers:[],stage:0});
  });
  it("has a 30-question diverse final exam without exact duplicated prompts",()=>{
   for(let attempt=0;attempt<12;attempt++){

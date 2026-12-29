@@ -1,3 +1,4 @@
+import {chooseQuizAnswer} from "./answer-quiz.mjs";
 // Complete a real playthrough with fresh storage; no pre-seeded progress or mocked Python.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
@@ -32,7 +33,7 @@ try{
     // The question bank rotates the correct answer by index. Intentionally miss
     // question 1, check both feedback outcomes and still meet the 90% threshold.
     const expected=questions[i].correctIndex;
-    await page.locator(".quiz-option").nth(i===0?(expected+1)%4:expected).click();
+    await chooseQuizAnswer(page,questions[i],i===0?(expected+1)%4:expected);
     await page.getByText(i===0?"RISPOSTA ERRATA":"RISPOSTA CORRETTA",{exact:true}).waitFor();
     await page.locator(".quiz-next").click();
   }

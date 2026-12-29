@@ -1,3 +1,4 @@
+import {chooseQuizAnswer} from "./answer-quiz.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir} from "node:fs/promises";
@@ -20,7 +21,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await click("RICOMINCIA MISSIONE");await click("Annulla");await page.locator(".quiz-question").waitFor();
  await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);
  const questions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[0],1);});
- for(const q of questions){await page.locator(".quiz-option").nth(q.correctIndex).click();await page.locator(".quiz-next").click();}
+ for(const q of questions){await chooseQuizAnswer(page,q);await page.locator(".quiz-next").click();}
  await page.getByText("VERIFICA SUPERATA · 20/20",{exact:true}).waitFor();await click("Vai al laboratorio →");
  const puzzle=page.getByRole("region",{name:"Ricomponi il codice"});
  await puzzle.waitFor();assert.equal(await page.locator("#sql-editor").count(),0);
@@ -44,9 +45,9 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
  await page.getByText("Nuove domande disponibili",{exact:true}).waitFor();await click("Ricomincia solo la verifica");
  const upgraded=await page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest:course:v1:nerd:sql:progress")));
- assert.equal(upgraded.completed,1);assert.equal(upgraded.stage,2);assert.equal(upgraded.quizVersion,3);assert.equal(upgraded.answers.length,0);
+ assert.equal(upgraded.completed,1);assert.equal(upgraded.stage,2);assert.equal(upgraded.quizVersion,4);assert.equal(upgraded.answers.length,0);
  const freshQuestions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[1],1);});
- for(const q of freshQuestions.slice(0,4)){await page.locator(".quiz-option").nth(q.correctIndex).click();await page.locator(".quiz-next").click();}
+ for(const q of freshQuestions.slice(0,4)){await chooseQuizAnswer(page,q);await page.locator(".quiz-next").click();}
  await click("Menu corsi");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();
  await page.getByText("Gestisci missioni",{exact:true}).click();await click("ALLENATI");await page.getByText(/ALLENAMENTO/).waitFor();await click("Ho capito, iniziamo →");await click("Torna al percorso");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();
  await click("I miei corsi");await click("Python · Inizia corso");await page.getByRole("heading",{name:"Il tuo percorso"}).waitFor();assert.match(await page.getByRole("region",{name:"Progressi e inventario"}).innerText(),/100 XP/);

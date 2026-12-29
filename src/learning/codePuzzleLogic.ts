@@ -1,7 +1,7 @@
 export type PuzzleLanguage = "python" | "sql";
 export type CodeBlock = {id:number; text:string};
 
-export function solutionBlocks(solution:string,language:PuzzleLanguage):string[]{
+export function solutionBlocks(solution:string,language:PuzzleLanguage,fine=false):string[]{
  if(language==="python"){
   const lines=solution.split("\n");
   // A single print expression still makes a meaningful puzzle: keep the
@@ -25,14 +25,22 @@ export function solutionBlocks(solution:string,language:PuzzleLanguage):string[]
  }
  if(solution.slice(start).trim())parts.push(solution.slice(start).trim());
  // JOIN is already part of INNER/LEFT/etc.; keep the compound keyword together.
- return parts.reduce<string[]>((out,part)=>{if(out.length&&/^(INNER|LEFT|RIGHT|CROSS|FULL)$/i.test(out[out.length-1]))out[out.length-1]+=" "+part;else out.push(part);return out;},[]);
+ const clauses=parts.reduce<string[]>((out,part)=>{if(out.length&&/^(INNER|LEFT|RIGHT|CROSS|FULL)$/i.test(out[out.length-1]))out[out.length-1]+=" "+part;else out.push(part);return out;},[]);
+ if(!fine)return clauses;
+ return clauses.flatMap(clause=>{
+  if(/^SELECT\s/i.test(clause))return clause.split(/\s+(?=CASE WHEN\b|THEN\b|ELSE\b|END\b|OVER\s*\()/i).flatMap((part,i)=>i===0?part.split(/^(SELECT)\s+/i).filter(Boolean):[part]);
+  if(/^WITH\s/i.test(clause))return clause.split(/\s+(?=\(SELECT\b)/i);
+  return [clause];
+ });
 }
-export function puzzleBlocks(solution:string,language:PuzzleLanguage,seed:number):CodeBlock[]{
- const lines=solutionBlocks(solution,language);
+export function puzzleBlocks(solution:string,language:PuzzleLanguage,seed:number,fine=false):CodeBlock[]{
+ const lines=solutionBlocks(solution,language,fine);
  const alternative=lines.find(line=>/ [*+%] /.test(line));
  const changed=alternative?.replace(/ [*+%] /," - ");
  const sqlSelect=lines.find(line=>/^SELECT /i.test(line));
- const decoy=language==="python"?(changed&&!lines.includes(changed)?changed:lines.includes("print(None)")?'print("ERRORE")':"print(None)"):(sqlSelect&&!lines.includes("SELECT *")?"SELECT *":"LIMIT 0");
+ const where=lines.find(line=>/^WHERE\s/i.test(line));
+ const sqlDecoy=fine?(where&&!lines.includes("WHERE 1 = 0")?"WHERE 1 = 0":lines.includes("*")?"id":"*"):(sqlSelect&&!lines.includes("SELECT *")?"SELECT *":"LIMIT 0");
+ const decoy=language==="python"?(changed&&!lines.includes(changed)?changed:lines.includes("print(None)")?'print("ERRORE")':"print(None)"):sqlDecoy;
  const blocks=[...lines,decoy].map((text,id)=>({text,id}));
  // Deterministic shuffle survives refresh; avoid displaying the solution in order.
  let state=(seed+1)>>>0;

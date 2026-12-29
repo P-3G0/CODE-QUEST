@@ -84,13 +84,13 @@ export const missionStorageKey = (characterId = "nerd", topic: Topic = "variable
   const key = topic==="variables" ? STORAGE_KEY : "code-quest:"+topic+"-mission:v1";
   return characterId === "nerd" ? key : key + ":" + characterId;
 };
-type MissionDraft = {run:number;guidedPuzzle?:number[]|null;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
+type MissionDraft = {run:number;guidedPuzzle?:number[]|null;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizBlocks?:number[];quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
 export const missionDraftKey=(characterId:string,topic:Topic)=>missionStorageKey(characterId,topic)+":draft";
 export function validDraft(value:unknown,run:number):MissionDraft|null {
   if(!value || typeof value!=="object")return null;
   const d=value as Partial<MissionDraft>;
   if(d.run!==run || !Number.isInteger(d.quizAttempt) || (d.quizAttempt??-1)<0 || !Number.isInteger(d.quizIndex) || (d.quizIndex??-1)<0 || (d.quizIndex??20)>=QUIZ_LENGTH || !Array.isArray(d.answers) || d.answers.some(a=>!Number.isInteger(a)||a<0||a>3) || typeof d.feedback!=="boolean" || typeof d.guidedCode!=="string" || typeof d.autonomousCode!=="string" || typeof d.bossCode!=="string")return null;
-  if(d.quizVersion!==undefined&&d.quizVersion!==1&&d.quizVersion!==QUIZ_BANK_VERSION)return null;
+  if(d.quizVersion!==undefined&&d.quizVersion!==1&&d.quizVersion!==2&&d.quizVersion!==QUIZ_BANK_VERSION)return null;
   const final=d.quizScore!==null;
   if(final && (!Number.isInteger(d.quizScore) || (d.quizScore??-1)<0 || (d.quizScore??21)>QUIZ_LENGTH || d.quizIndex!==QUIZ_LENGTH-1 || d.feedback || d.answers.length!==QUIZ_LENGTH))return null;
   if(!final && d.answers.length!==d.quizIndex!+Number(d.feedback))return null;
@@ -147,8 +147,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const approvalBusy=useRef(false);
   const [review, setReview] = useState<"briefing" | "variables" | "method" | null>(null);
   const [quizAttempt, setQuizAttempt] = useState(draft?.quizAttempt??0);
-  const [quizVersion,setQuizVersion]=useState(draft ? draft.quizVersion??1 : QUIZ_BANK_VERSION);
+  const [quizVersion,setQuizVersion]=useState(draft?.answers.length ? draft.quizVersion??1 : QUIZ_BANK_VERSION);
   const questions=questionsForTopic(topic,progress.run,quizAttempt,quizVersion);
+  const [quizBlocks,setQuizBlocks]=useState<number[]>(Array.isArray(draft?.quizBlocks)?draft.quizBlocks:[]);
   const [quizIndex, setQuizIndex] = useState(draft?.quizIndex??0);
   const [answers, setAnswers] = useState<number[]>(draft?.answers??[]);
   const answeredIndexRef = useRef(draft?.feedback?draft.quizIndex:-1);
@@ -168,9 +169,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
 
   useEffect(()=>{
     if(practiceRun!==undefined)return;
-    const saved:MissionDraft={run:progress.run,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
+    const saved:MissionDraft={run:progress.run,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizBlocks,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
-  },[progress.run,characterId,topic,practiceRun,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizIndex,answers,answerFeedback,quizScore]);
+  },[progress.run,characterId,topic,practiceRun,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizBlocks,quizIndex,answers,answerFeedback,quizScore]);
   useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); setReports([]); }, [stopId]);
 
@@ -278,6 +279,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   };
 
   const continueQuiz = () => {
+    setQuizBlocks([]);
     // Every explanation must be read/acknowledged, including the last question.
     setAnswerFeedback(null);
     if (quizIndex === questions.length - 1) {
@@ -297,6 +299,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   };
 
   const retryQuiz = () => {
+    setQuizBlocks([]);
     setQuizAttempt((current) => current + 1);
     setQuizVersion(QUIZ_BANK_VERSION);
     setQuizIndex(0);
@@ -465,7 +468,8 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
         ) : stopId === "produce" ? (
           <div className="mission-content">
             {!progress.exercisePassed ? quizScore === null ? <>
-              <QuizInteraction question={activeQuizQuestion.question} code={activeQuizQuestion.code} options={activeQuizQuestion.options}
+              {quizVersion!==QUIZ_BANK_VERSION&&<div className="placement-summary"><strong>Nuovi esercizi disponibili</strong><p>Puoi completare la verifica già iniziata oppure ricominciare solo questa verifica, senza perdere le missioni completate.</p><button type="button" className="scene-back" onClick={retryQuiz}>Ricomincia solo la verifica</button></div>}
+              <QuizInteraction puzzle={activeQuizQuestion.puzzle} puzzleSelection={quizBlocks} onPuzzleChange={setQuizBlocks} question={activeQuizQuestion.question} code={activeQuizQuestion.code} options={activeQuizQuestion.options}
                 correctIndex={activeQuizQuestion.correctIndex} selectedIndex={answerFeedback !== null ? answers[quizIndex] ?? null : null}
                 explanation={activeQuizQuestion.explanation} example={activeQuizQuestion.example}
                 index={quizIndex} total={questions.length} label="ESERCIZIO" difficulty={activeQuizQuestion.difficulty} attempt={quizAttempt + 1}

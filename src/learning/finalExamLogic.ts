@@ -15,7 +15,7 @@ export function examQuestions(attempt:number):ExamQuestion[]{
  // Sample every single topic twice, once from the first two difficulty
  // groups and once from the last two. Rotate the route on each attempt.
  const ordered=[...TOPIC_ORDER.slice(n%TOPIC_ORDER.length),...TOPIC_ORDER.slice(0,n%TOPIC_ORDER.length)];
- const sets=ordered.map((topic,i)=>({topic,q:questionsForTopic(topic,n+17,n+13+i)}));
+ const sets=ordered.map((topic,i)=>({topic,q:questionsForTopic(topic,n+17,n+13+i,2)}));
  return [...sets.map(({topic,q},i)=>({...q[(n+i*3)%10],topic})),...sets.map(({topic,q},i)=>({...q[10+(n+i*7)%10],topic}))];
 }
 export function examScore(answers:readonly number[],questions:readonly ExamQuestion[]){

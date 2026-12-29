@@ -1,3 +1,4 @@
+import {pythonPuzzle} from "./quizPuzzles";
 import { isAdvancedTopic, type AdvancedTopic } from "./advancedModules";
 import { advancedQuestions } from "./advancedQuiz";
 import type { QuizQuestion } from "./missionLogic";
@@ -8,7 +9,7 @@ import { questionsForRun, safeRun } from "./missionVariants";
 import { isExtraTopic } from "./pythonModules";
 import { moduleQuestions } from "./pythonQuiz";
 
-export const QUIZ_BANK_VERSION=2;
+export const QUIZ_BANK_VERSION=3;
 type Row=[stem:string,correct:string,a:string,b:string,c:string,explanation:string,code?:string];
 // Eight independent item templates per topic. Two templates at each difficulty.
 // Code snippets are intentionally short and run in ordinary Python.
@@ -178,6 +179,7 @@ export function addedQuestions(topic:Topic):QuizQuestion[]{
  return ITEMS[topic].map(([question,correct,a,b,c,explanation,code],i)=>({question,code,options:[correct,a,b,c],correctIndex:0,explanation,difficulty:levels[Math.floor(i/2)]}));
 }
 export function questionsForTopic(topic:Topic,run:number,attempt:number,version=QUIZ_BANK_VERSION):QuizQuestion[]{
+ if(version>=3){const prior=questionsForTopic(topic,run,attempt,2);return prior.map((q,i)=>i%5===4?pythonPuzzle(topic,run,attempt,Math.floor(i/5),q.difficulty):q);}
  if(isAdvancedTopic(topic))return advancedQuestions(topic,run,attempt);
  const old=legacyQuestions(topic,run,attempt);
  if(version===1)return old;

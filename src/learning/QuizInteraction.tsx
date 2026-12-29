@@ -1,8 +1,12 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ExplanationText, QuestionText } from "./TeachingContent";
+import CodePuzzle from "./CodePuzzle";
+import { matchesQuizPuzzle,type QuizPuzzle } from "./quizPuzzles";
+import { assembledCode,puzzleBlocks } from "./codePuzzleLogic";
 import type { QuizExample } from "./missionLogic";
 
 type Props = {
+  puzzle?: QuizPuzzle; puzzleSelection?: number[]; onPuzzleChange?: (ids:number[])=>void;
   question: string; code?: string; options: readonly string[];
   correctIndex: number; selectedIndex: number | null;
   explanation: string; example?: QuizExample;
@@ -11,7 +15,7 @@ type Props = {
   onAnswer: (index: number) => void; onNext: () => void; nextLabel: string;
 };
 
-export default function QuizInteraction({ question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
+export default function QuizInteraction({ puzzle,puzzleSelection=[],onPuzzleChange,question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
   const answered = selectedIndex !== null;
   const correct = selectedIndex === correctIndex;
   const statusRef = useRef<HTMLDivElement>(null);
@@ -52,7 +56,7 @@ export default function QuizInteraction({ question, code, options, correctIndex,
     <progress className="quiz-progress-bar" max={total} value={index + Number(answered)} aria-label="Risposte registrate" />
     <h3 className={"quiz-question"+(question.includes("\n")?" quiz-question-multiline":"")} ref={questionRef} tabIndex={-1}><QuestionText text={question}/></h3>
     {code && <pre className="lesson-code quiz-question-code"><code>{code}</code></pre>}
-    {selectedIndex === null ? <div className={"quiz-options" + (options.every(option => option.length <= 30) ? " quiz-options-short" : "")}>
+    {selectedIndex === null ? puzzle ? <CodePuzzle mode="quiz" {...puzzle} selected={puzzleSelection} onChange={ids=>onPuzzleChange?.(ids)} onComplete={code=>onAnswer(matchesQuizPuzzle(puzzle,code)?correctIndex:1)}/> : <div className={"quiz-options" + (options.every(option => option.length <= 30) ? " quiz-options-short" : "")}>
       {options.map((option, i) => <button key={i} type="button" className="quiz-option" onClick={() => onAnswer(i)}>
         <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span><span>{option}</span>
       </button>)}
@@ -62,10 +66,10 @@ export default function QuizInteraction({ question, code, options, correctIndex,
           <span className="quiz-status-icon" aria-hidden="true">{correct ? "✓" : "×"}</span>
           <strong>{correct ? "RISPOSTA CORRETTA" : "RISPOSTA ERRATA"}</strong>
         </div>
-        <div className={"quiz-answer-grid" + (correct ? "" : " is-incorrect")}>
+        {puzzle ? <div className="quiz-explanation">{!correct&&<><h3>La tua composizione</h3><pre className="lesson-code"><code>{assembledCode(puzzleBlocks(puzzle.solution,puzzle.language,puzzle.seed,true),puzzleSelection)}</code></pre></>}<h3>{correct?"Composizione corretta":"Soluzione corretta"}</h3><pre className="lesson-code"><code>{puzzle.solution}</code></pre></div> : <div className={"quiz-answer-grid" + (correct ? "" : " is-incorrect")}>
           {!correct && <div className="quiz-answer-tile is-incorrect"><span>La tua risposta</span><strong>{options[selectedIndex]}</strong></div>}
           <div className="quiz-answer-tile is-correct"><span>{correct ? "La tua risposta" : "Risposta corretta"}</span><strong>{options[correctIndex]}</strong></div>
-        </div>
+        </div>}
         <section className="quiz-explanation" aria-label="Spiegazione">
           <h3>Spiegazione</h3>
           <ExplanationText text={explanation}/>
