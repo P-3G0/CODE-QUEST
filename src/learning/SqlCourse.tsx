@@ -45,6 +45,8 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const startPractice=(index:number)=>{const next=sqlPractice(mainProgress,index,practiceRun.current++);if(!next)return;setPractice(next);clearActivity();setDashboard(false);};
  const react=(ok:boolean)=>setReaction({outcome:ok?"win":"loss",count:count.current++});
  const exam=p.completed===SQL_MISSIONS.length&&!p.certified,boss=p.certified&&!p.bossWon,complete=p.bossWon;
+ const inLesson=!exam&&!boss&&!complete&&p.stage===1;
+ useEffect(()=>{if(!dashboard&&inLesson){window.scrollTo({top:0,behavior:"auto"});}},[dashboard,inLesson,p.completed,p.attempt]);
  const mission=SQL_MISSIONS[Math.min(p.completed,SQL_MISSIONS.length-1)];
  const world=sqlWorld(mission), career=readCareer(character),academy=readAcademy(character,career);
  const quizVersion=activeSqlQuizVersion(p),legacyQuiz=quizVersion!==SQL_QUIZ_VERSION;
@@ -61,7 +63,7 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
  const variant=exam?6:boss?9:p.stage===3?0:p.stage===4?1:4;
  const nextStage=(stage:number)=>{
   if(walkBusy.current)return;
-  const apply=()=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,...(stage===2?{quizVersion:SQL_QUIZ_VERSION}:{}),draft:"",quizBlocks:[],guidedPuzzle:stage===3?[]:undefined});};
+  const apply=()=>{setResult(null);setReview(false);setReaction(null);commit({...p,stage,passed:false,selected:null,lessonPosition:undefined,...(stage===2?{quizVersion:SQL_QUIZ_VERSION}:{}),draft:"",quizBlocks:[],guidedPuzzle:stage===3?[]:undefined});};
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||exam||boss){apply();return;}
   walkBusy.current=true;setReaction(null);setWalk("exit");
   visual.current?.scrollIntoView({block:"start",behavior:"auto"});
@@ -110,15 +112,16 @@ export default function SqlCourse({character,onHome,onCourses,onProgress}:{chara
   <details className="dashboard-details"><summary>Gestisci missioni</summary>{SQL_MISSIONS.map((m,i)=><div className="course-mission-row" key={m.id}><div><strong>{i+1} · {m.topic}</strong><p>{sqlWorld(m).title}</p><small>{i<sqlCompleted(p)?"✓ Completata":i===p.completed?"Disponibile":"🔒 Da sbloccare"}</small></div>{i<sqlCompleted(mainProgress)&&<MissionActions onPractice={()=>startPractice(i)}/>}</div>)}</details>
   {saveError&&<p role="alert">Salvataggio non disponibile sul dispositivo.</p>}
  </main>;
- return <main className="app-shell sql-shell sql-play">
-  <header className="mission-topbar"><div className="mission-title"><p className="eyebrow">{practice?"SQL · ALLENAMENTO (senza XP)":"SQL"} · {exam||boss||complete?"ARCHIVIO CENTRALE":mission.topic.toUpperCase()}</p><h1>{exam||boss||complete?stageTitle:world.title}</h1><p className="mission-stage">{exam||boss||complete?stageTitle:p.stage+"/5 · "+stageTitle} · {academy.xp} XP</p></div><button className="scene-back" disabled={busy||!!walk} onClick={()=>{if(practice)leavePractice();else{setDashboard(true);clearActivity();}}}>{practice?"Torna al percorso":"Menu corsi"}</button></header>
-  {restartControl}
+ const menuButton=<button className="scene-back" disabled={busy||!!walk} onClick={()=>{if(practice)leavePractice();else{setDashboard(true);clearActivity();}}}>{practice?"Torna al percorso":"Menu corsi"}</button>;
+ return <main className={"app-shell sql-shell sql-play"+(inLesson?" sql-lesson-shell":"")}>
+  {!inLesson&&<><header className="mission-topbar"><div className="mission-title"><p className="eyebrow">{practice?"SQL · ALLENAMENTO (senza XP)":"SQL"} · {exam||boss||complete?"ARCHIVIO CENTRALE":mission.topic.toUpperCase()}</p><h1>{exam||boss||complete?stageTitle:world.title}</h1><p className="mission-stage">{exam||boss||complete?stageTitle:p.stage+"/5 · "+stageTitle} · {academy.xp} XP</p></div>{menuButton}</header>
+  {restartControl}</>}
   <div className="sql-layout">
    <div ref={visual} className={"sql-visual"+(walk?" sql-walk-"+walk:"")} style={!exam&&!boss&&!complete?{backgroundImage:"url("+sqlBackground(mission,p.stage,base)+")"}:undefined}><PlacementCharacter character={character} stage={academy.evolution} reaction={reaction} walking={!!walk} showName={false}/>{npc&&<div className={"sql-npc"+(npcFlip?" npc-flipped":"")+(npcTalking?(mixedTalk?" sql-npc-speaking-mixed":" sql-npc-speaking"):"")} role="img" aria-label={npc.name} style={{backgroundImage:"url("+base+"assets/characters/"+npc.atlas+")",backgroundPosition:`${npcFrame*100/3}% 0`}}/>}{(exam||boss||complete)&&<div className={"sql-terminal"+(boss&&speaking==="boss"&&!busy?" sql-terminal-speaking":"")}><span>SQL</span><strong>{exam?"ESAME":complete?"VITTORIA":"BARONE QUERY"}</strong></div>}{!walk&&(npc&&!(p.stage===5&&p.passed)||boss)&&<SceneDialogue key={boss?"sql-final":mission.id+":"+p.stage} lines={[boss?{name:"Barone Query",text:"I miei archivi custodiscono ogni record! Dimostra che sai unire le tabelle e non perdere nessuna categoria.",actor:"boss",x:72}:p.stage===0?{name:world.presenter.name,text:world.briefing,actor:"presenter",x:75}:{name:world.miniBoss.name,text:world.miniBoss.taunt,actor:"boss",x:75}]} onSpeak={speak}/>}</div>
    <section className="mission-card sql-activity" aria-label="Attività SQL" inert={!!walk}><div className="mission-content">
    {complete?<div className="victory-banner"><h2>BOSS SCONFITTO!</h2><p>{CHARACTERS[character].name} ha sconfitto il boss finale. +150 XP.</p><Award award={{id:"sql:barone",course:"sql",symbol:"★",name:"Sigillo del Barone Query",description:"Boss finale SQL sconfitto"}}/><button className="mission-primary" onClick={()=>setDashboard(true)}>Torna al percorso</button></div>
    :!exam&&!boss&&p.stage===0?<><p className="eyebrow">BRIEFING · {world.presenter.name}</p><h2>{mission.topic}</h2><p><strong>Obiettivo:</strong> risolvi il problema consultando il database con SQL.</p><button className="mission-primary" onClick={()=>nextStage(1)}>Ho capito, iniziamo →</button></>
-   :!exam&&!boss&&p.stage===1?<><h2>Lezione · {mission.topic}</h2><SqlLesson key={mission.id} mission={mission}/><button className="mission-primary" onClick={()=>nextStage(2)}>Ho imparato la lezione →</button></>
+   :!exam&&!boss&&p.stage===1?<><h2 className="sql-lesson-title">{mission.topic}</h2><SqlLesson key={mission.id} mission={mission} position={p.lessonPosition} onPositionChange={lessonPosition=>commit({...p,lessonPosition})} onFinish={()=>nextStage(2)}/><footer className="sql-lesson-footer">{menuButton}{restartControl}</footer></>
    :(exam&&p.stage<4||!exam&&!boss&&p.stage===2)?<>
     <h2>{exam?"Esame finale SQL · Teoria":"Verifica · "+mission.topic}</h2><p>Soglia: {pass}/{quizTotal} risposte corrette.</p>{legacyQuiz&&<div className="placement-summary"><strong>Nuove domande disponibili</strong><p>Puoi finire questa verifica con le risposte già date oppure ricominciare solo la verifica con gli esercizi diversificati. Le missioni completate, i tuoi XP e le ricompense non cambiano.</p><button type="button" className="scene-back" onClick={retry}>Ricomincia solo la verifica</button></div>}
     {quizFinished?<><div className={"quiz-status "+(score>=pass?"is-correct":"is-incorrect")} role="status">{score>=pass?"VERIFICA SUPERATA":"VERIFICA NON SUPERATA"} · {score}/{quizTotal}</div><button className="mission-primary" onClick={score>=pass?()=>nextStage(exam?4:3):retry}>{score>=pass?(exam?"Vai alla prova pratica →":"Vai al laboratorio →"):"Ripeti la verifica →"}</button></>

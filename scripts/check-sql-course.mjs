@@ -18,10 +18,26 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await page.getByRole("button",{name:"Nascondi dialogo"}).click();await page.getByRole("button",{name:/Riapri dialogo/}).click();
  await page.emulateMedia({reducedMotion:"no-preference"});
  await click("Ho capito, iniziamo →");await page.locator(".sql-walk-exit canvas[data-reaction=walk]").waitFor();await page.locator(".sql-walk-enter").waitFor();await page.locator(".sql-visual canvas[data-reaction=idle]").waitFor();
- const lesson=page.getByRole("region",{name:"Lezione SQL interattiva"});await lesson.waitFor();assert.equal(await lesson.locator(".sql-demo-table tbody tr").count(),5);assert.equal(await lesson.locator(".sql-demo-table thead th").count(),4);await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);assert.match(await lesson.locator(".sql-demo-step").innerText(),/SELECT/);await lesson.getByRole("button",{name:"Tutte le colonne con *",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);await page.screenshot({path:"responsive-artifacts/sql-interactive-"+viewport.width+".png"});await page.emulateMedia({reducedMotion:"reduce"});await click("Ho imparato la lezione →");
+ const lesson=page.getByRole("region",{name:"Lezione SQL interattiva"});await lesson.waitFor();
+ assert.equal(await page.locator(".sql-lesson-shell .mission-topbar").count(),0);
+ const layout=await page.locator(".sql-lesson-shell .sql-layout").evaluate(el=>({scene:el.firstElementChild?.getBoundingClientRect().bottom,lesson:el.lastElementChild?.getBoundingClientRect().top,overflow:document.documentElement.scrollWidth>innerWidth+1}));assert.ok(layout.scene<=layout.lesson&&!layout.overflow,"Scene above lesson, no horizontal overflow");
+ assert.equal(await lesson.locator(".sql-demo-index").evaluate(el=>el.open),false);
+ assert.equal(await lesson.getByRole("button",{name:"Ho imparato la lezione →",exact:true}).count(),0);
+ assert.equal(await lesson.locator(".sql-demo-table tbody tr").count(),5);assert.equal(await lesson.locator(".sql-demo-table thead th").count(),4);
+ await lesson.getByRole("button",{name:"▶ Riproduci",exact:true}).click();await lesson.getByRole("button",{name:"❚❚ Pausa",exact:true}).click();
+ await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);assert.match(await lesson.locator(".sql-demo-step-top").innerText(),/SELECT/);
+ await lesson.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
+ assert.match(await lesson.locator(".sql-lesson-progress-label").innerText(),/Esempio 2 di 2/);
+ await lesson.getByRole("button",{name:"Esempio precedente",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);
+ await lesson.locator(".sql-demo-index summary").click();await lesson.getByRole("button",{name:/2\. Tutte le colonne con/}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
+ await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.ok(await lesson.getByRole("button",{name:"Ho imparato la lezione →",exact:true}).isVisible());
+ await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
+ assert.match(await lesson.locator(".sql-demo-step-top").innerText(),/Passaggio 2 di 2/);assert.match(await lesson.locator(".sql-lesson-progress-label").innerText(),/Esempio 2 di 2/);
+ await page.screenshot({path:"responsive-artifacts/sql-interactive-"+viewport.width+".png"});
+ await page.emulateMedia({reducedMotion:"reduce"});await click("Ho imparato la lezione →");
  const first=await page.locator(".quiz-question").innerText();await page.locator(".quiz-option").first().click();await page.locator(".quiz-next").click();
  await click("RICOMINCIA MISSIONE");await click("Annulla");await page.locator(".quiz-question").waitFor();
- await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);
+ await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Avanti →");await click("Prossimo esempio →");await click("Avanti →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);
  const questions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[0],1);});
  for(const q of questions){await chooseQuizAnswer(page,q);await page.locator(".quiz-next").click();}
  await page.getByText("VERIFICA SUPERATA · 20/20",{exact:true}).waitFor();await click("Vai al laboratorio →");
