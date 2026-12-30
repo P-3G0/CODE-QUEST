@@ -8,7 +8,7 @@ import { assembledCode,puzzleBlocks } from "./codePuzzleLogic";
 import type { QuizExample } from "./missionLogic";
 
 type Props = {
-  language?:"sql"|"python"; feedbackExtra?:ReactNode;
+  language?:"sql"|"python"; feedbackExtra?:ReactNode; secondaryAction?:ReactNode;
   puzzle?: QuizPuzzle; puzzleSelection?: number[]; onPuzzleChange?: (ids:number[])=>void;
   question: string; code?: string; options: readonly string[];
   correctIndex: number; selectedIndex: number | null;
@@ -18,7 +18,7 @@ type Props = {
   onAnswer: (index: number) => void; onNext: () => void; nextLabel: string;
 };
 
-export default function QuizInteraction({ language,feedbackExtra,puzzle,puzzleSelection=[],onPuzzleChange,question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
+export default function QuizInteraction({ language,feedbackExtra,secondaryAction,puzzle,puzzleSelection=[],onPuzzleChange,question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
   const renderAnswer=(value:string)=>language==="sql"&&/^(SELECT|WITH)\b/i.test(value)&&/\bFROM\b/i.test(value)?<code className="sql-option-code"><SqlTokens text={formatSql(value)}/></code>:value;
   const answered = selectedIndex !== null;
   const correct = selectedIndex === correctIndex;
@@ -81,7 +81,7 @@ export default function QuizInteraction({ language,feedbackExtra,puzzle,puzzleSe
         </section>
         {feedbackExtra}
       </div>
-      <button type="button" className="mission-primary quiz-next" onClick={onNext}>{nextLabel}<span aria-hidden="true">→</span></button>
+      {secondaryAction?<div className="quiz-action-row"><button type="button" className="mission-primary quiz-next" onClick={onNext}>{nextLabel}<span aria-hidden="true">→</span></button>{secondaryAction}</div>:<button type="button" className="mission-primary quiz-next" onClick={onNext}>{nextLabel}<span aria-hidden="true">→</span></button>}
     </>}
   </div>;
 }

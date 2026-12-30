@@ -54,3 +54,12 @@
 .sql-lesson-compact .sql-demo-toolbar{position:static;background:#142039}.sql-lesson-compact .sql-demo{gap:9px}
 @media(min-width:821px){.sql-lesson-shell .sql-visual .placement-character{width:40%;bottom:6%}}
 @media(max-width:480px){.sql-lesson-shell .mission-content{padding:11px}.sql-demo-table{font-size:12px}.sql-demo-table th,.sql-demo-table td{padding:7px 6px}.sql-demo-toolbar .sql-demo-controls button{font-size:11px}.sql-demo-line{font-size:12px}}
+
+/* Feedback stays full-width even when the status and answer share two columns. */
+.sql-activity .quiz-feedback>.sql-feedback-review{grid-column:1 / -1;justify-self:stretch;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.sql-feedback-review .sql-lesson,.sql-full-review,.sql-full-review .sql-lesson{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.sql-full-review{margin-top:12px;padding:10px;border:1px solid #435779;background:#142039;border-radius:7px}
+.sql-activity .quiz-action-row{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:stretch;gap:8px;margin:12px 0 0;width:100%;min-width:0}
+.sql-activity .quiz-action-row>button{width:100%;min-width:0;max-width:100%;min-height:48px;margin:0;padding:9px 10px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:14px}
+.sql-activity .quiz-action-row .quiz-next{gap:5px}.sql-activity .quiz-action-row .quiz-next span{font-size:18px;flex-shrink:0}
+@media(max-width:480px){.sql-activity .quiz-action-row>button{font-size:13px;padding:8px 6px;min-height:46px}.sql-activity .quiz-action-row{gap:6px}}
