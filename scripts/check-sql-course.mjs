@@ -16,7 +16,9 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  assert.equal(await page.locator(".dialogue-header strong").innerText(),"Ambra · Paleontologa");
  const bubble=await page.locator(".scene-dialogue").boundingBox(),scene=await page.locator(".sql-visual").boundingBox();assert.ok(bubble&&scene&&bubble.y>=scene.y&&bubble.y+bubble.height<=scene.y+scene.height);
  await page.getByRole("button",{name:"Nascondi dialogo"}).click();await page.getByRole("button",{name:/Riapri dialogo/}).click();
- await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await click("Ho capito, iniziamo →");await page.locator(".sql-walk-exit canvas[data-reaction=walk]").waitFor();await page.locator(".sql-walk-enter").waitFor();await page.locator(".sql-visual canvas[data-reaction=idle]").waitFor();
+ const lesson=page.getByRole("region",{name:"Lezione SQL interattiva"});await lesson.waitFor();assert.equal(await lesson.locator(".sql-demo-table tbody tr").count(),5);assert.equal(await lesson.locator(".sql-demo-table thead th").count(),4);await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);assert.match(await lesson.locator(".sql-demo-step").innerText(),/SELECT/);await lesson.getByRole("button",{name:"Tutte le colonne con *",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);await page.screenshot({path:"responsive-artifacts/sql-interactive-"+viewport.width+".png"});await page.emulateMedia({reducedMotion:"reduce"});await click("Ho imparato la lezione →");
  const first=await page.locator(".quiz-question").innerText();await page.locator(".quiz-option").first().click();await page.locator(".quiz-next").click();
  await click("RICOMINCIA MISSIONE");await click("Annulla");await page.locator(".quiz-question").waitFor();
  await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);

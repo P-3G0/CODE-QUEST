@@ -1,5 +1,5 @@
 import { reducedMotion } from "../game/navigation";
-import { heroAtlasFile, EVOLUTION_COLORS, type EvolutionStage } from "../game/evolution";
+import { heroAtlasFile, heroWalkFrames, EVOLUTION_COLORS, type EvolutionStage } from "../game/evolution";
 import { useEffect, useRef } from "react";
 import { CHARACTERS, type CharacterId } from "../game/characters";
 import { reactionAt, reactionFile, sampleReaction, REACTION_FRAME_SIZE, REACTION_ATLAS_COLUMNS, type ReactionOutcome } from "../game/characterReactions";
@@ -21,7 +21,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 // Preload only the selected protagonist; reuse the exact mission atlas and clock.
-export default function PlacementCharacter({ character, reaction,stage=1,showName=true }: { character: CharacterId; reaction: PlacementReaction | null;stage?:EvolutionStage;showName?:boolean }) {
+export default function PlacementCharacter({ character, reaction,stage=1,showName=true,walking=false }: { character: CharacterId; reaction: PlacementReaction | null;stage?:EvolutionStage;showName?:boolean;walking?:boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const atlases = useRef<Atlases | null>(null);
   useEffect(() => {
@@ -57,7 +57,9 @@ export default function PlacementCharacter({ character, reaction,stage=1,showNam
       const image = await images.idle;
       if (image && !cancelled) draw(image, 0);
     };
-    if (!reaction) void idle();
+    if(walking&&!reducedMotion()) {
+      void images.idle.then(image=>{if(!image||cancelled)return;const frames=heroWalkFrames(stage),start=performance.now();const tick=(now:number)=>{if(cancelled)return;draw(image,frames[Math.floor((now-start)/90)%frames.length]);raf=requestAnimationFrame(tick);};tick(start);});
+    } else if (!reaction) void idle();
     else {
       const config = reactionAt(character, reaction.outcome, reaction.count);
       // Load may finish after a fast tap; never play a stale reaction after navigation.
@@ -78,10 +80,10 @@ export default function PlacementCharacter({ character, reaction,stage=1,showNam
       });
     }
     return () => { cancelled = true; cancelAnimationFrame(raf); };
-  }, [character, reaction,stage]);
+  }, [character, reaction,stage,walking]);
 
   return <aside className="placement-character" aria-label={"Personaggio: " + CHARACTERS[character].name}>
-    <canvas ref={canvas} width={width} height={height} role="img" aria-label={CHARACTERS[character].name} data-reaction={reaction?.outcome??"idle"} />
+    <canvas ref={canvas} width={width} height={height} role="img" aria-label={CHARACTERS[character].name} data-reaction={walking?"walk":reaction?.outcome??"idle"} />
     {showName&&<strong>{CHARACTERS[character].name}</strong>}
   </aside>;
 }

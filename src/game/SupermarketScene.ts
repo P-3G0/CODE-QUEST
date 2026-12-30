@@ -316,7 +316,7 @@ export class SupermarketScene extends Phaser.Scene {
         onComplete: finish
       });
     };
-    if (missionBackground(this.scenario, this.routeIndex, ASSET_BASE) === missionBackground(this.scenario, target, ASSET_BASE) || reducedMotion()) {
+    if (reducedMotion()) {
       this.routeIndex = target;
       this.showActiveRoom();
       finish();

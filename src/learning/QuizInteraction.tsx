@@ -1,11 +1,14 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ExplanationText, QuestionText } from "./TeachingContent";
 import CodePuzzle from "./CodePuzzle";
+import {SqlCode,SqlTokens} from "./SqlCode";
+import {formatSql} from "./sqlFormat";
 import { matchesQuizPuzzle,type QuizPuzzle } from "./quizPuzzles";
 import { assembledCode,puzzleBlocks } from "./codePuzzleLogic";
 import type { QuizExample } from "./missionLogic";
 
 type Props = {
+  language?:"sql"|"python"; feedbackExtra?:ReactNode;
   puzzle?: QuizPuzzle; puzzleSelection?: number[]; onPuzzleChange?: (ids:number[])=>void;
   question: string; code?: string; options: readonly string[];
   correctIndex: number; selectedIndex: number | null;
@@ -15,7 +18,8 @@ type Props = {
   onAnswer: (index: number) => void; onNext: () => void; nextLabel: string;
 };
 
-export default function QuizInteraction({ puzzle,puzzleSelection=[],onPuzzleChange,question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
+export default function QuizInteraction({ language,feedbackExtra,puzzle,puzzleSelection=[],onPuzzleChange,question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
+  const renderAnswer=(value:string)=>language==="sql"&&/^(SELECT|WITH)\b/i.test(value)&&/\bFROM\b/i.test(value)?<code className="sql-option-code"><SqlTokens text={formatSql(value)}/></code>:value;
   const answered = selectedIndex !== null;
   const correct = selectedIndex === correctIndex;
   const statusRef = useRef<HTMLDivElement>(null);
@@ -55,10 +59,10 @@ export default function QuizInteraction({ puzzle,puzzleSelection=[],onPuzzleChan
     </div>
     <progress className="quiz-progress-bar" max={total} value={index + Number(answered)} aria-label="Risposte registrate" />
     <h3 className={"quiz-question"+(question.includes("\n")?" quiz-question-multiline":"")} ref={questionRef} tabIndex={-1}><QuestionText text={question}/></h3>
-    {code && <pre className="lesson-code quiz-question-code"><code>{code}</code></pre>}
+    {code && (language==="sql"?<SqlCode text={code} className="quiz-question-code"/>:<pre className="lesson-code quiz-question-code"><code>{code}</code></pre>)}
     {selectedIndex === null ? puzzle ? <CodePuzzle mode="quiz" {...puzzle} selected={puzzleSelection} onChange={ids=>onPuzzleChange?.(ids)} onComplete={code=>onAnswer(matchesQuizPuzzle(puzzle,code)?correctIndex:1)}/> : <div className={"quiz-options" + (options.every(option => option.length <= 30) ? " quiz-options-short" : "")}>
       {options.map((option, i) => <button key={i} type="button" className="quiz-option" onClick={() => onAnswer(i)}>
-        <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span><span>{option}</span>
+        <span className="quiz-option-letter">{String.fromCharCode(65 + i)}</span><span>{renderAnswer(option)}</span>
       </button>)}
     </div> : <>
       <div className="quiz-feedback">
@@ -66,15 +70,16 @@ export default function QuizInteraction({ puzzle,puzzleSelection=[],onPuzzleChan
           <span className="quiz-status-icon" aria-hidden="true">{correct ? "✓" : "×"}</span>
           <strong>{correct ? "RISPOSTA CORRETTA" : "RISPOSTA ERRATA"}</strong>
         </div>
-        {puzzle ? <div className="quiz-explanation">{!correct&&<><h3>La tua composizione</h3><pre className="lesson-code"><code>{assembledCode(puzzleBlocks(puzzle.solution,puzzle.language,puzzle.seed,true),puzzleSelection)}</code></pre></>}<h3>{correct?"Composizione corretta":"Soluzione corretta"}</h3><pre className="lesson-code"><code>{puzzle.solution}</code></pre></div> : <div className={"quiz-answer-grid" + (correct ? "" : " is-incorrect")}>
-          {!correct && <div className="quiz-answer-tile is-incorrect"><span>La tua risposta</span><strong>{options[selectedIndex]}</strong></div>}
-          <div className="quiz-answer-tile is-correct"><span>{correct ? "La tua risposta" : "Risposta corretta"}</span><strong>{options[correctIndex]}</strong></div>
+        {puzzle ? <div className="quiz-explanation">{!correct&&<><h3>La tua composizione</h3>{language==="sql"?<SqlCode text={assembledCode(puzzleBlocks(puzzle.solution,puzzle.language,puzzle.seed,true),puzzleSelection)}/>:<pre className="lesson-code"><code>{assembledCode(puzzleBlocks(puzzle.solution,puzzle.language,puzzle.seed,true),puzzleSelection)}</code></pre>}</>}<h3>{correct?"Composizione corretta":"Soluzione corretta"}</h3>{language==="sql"?<SqlCode text={puzzle.solution}/>:<pre className="lesson-code"><code>{puzzle.solution}</code></pre>}</div> : <div className={"quiz-answer-grid" + (correct ? "" : " is-incorrect")}>
+          {!correct && <div className="quiz-answer-tile is-incorrect"><span>La tua risposta</span><strong>{renderAnswer(options[selectedIndex])}</strong></div>}
+          <div className="quiz-answer-tile is-correct"><span>{correct ? "La tua risposta" : "Risposta corretta"}</span><strong>{renderAnswer(options[correctIndex])}</strong></div>
         </div>}
         <section className="quiz-explanation" aria-label="Spiegazione">
           <h3>Spiegazione</h3>
           <ExplanationText text={explanation}/>
           {example && <div className="quiz-example"><span>Esempio</span><div><code>{example.expression}</code><span aria-hidden="true">→</span><code>{example.result}</code></div></div>}
         </section>
+        {feedbackExtra}
       </div>
       <button type="button" className="mission-primary quiz-next" onClick={onNext}>{nextLabel}<span aria-hidden="true">→</span></button>
     </>}
