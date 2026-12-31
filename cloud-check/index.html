@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CODE QUEST · Collaudo cloud</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#10182c;color:#eef6ff}*{box-sizing:border-box}body{margin:0}main{max-width:680px;margin:auto;padding:20px}a{color:#8ce5f4}h1{font-size:clamp(23px,5vw,34px);letter-spacing:.025em;margin:12px 0}h2{font-size:19px;color:#8ce5f4;margin:0 0 10px}.panel{border:1px solid #53648a;border-radius:12px;padding:18px;background:#17243f;margin:18px 0}button{font:inherit;font-weight:650;min-height:48px;border:1px solid #6f84bb;border-radius:9px;padding:10px 14px;background:#253b70;color:#f6fbff;cursor:pointer}button.primary{background:#00d3e6;color:#111a2b;border-color:#00d3e6}button:disabled{opacity:.5;cursor:default}.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}p{margin:8px 0 16px}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:54px;padding:10px;background:#10182c;border-radius:8px}#state[data-kind=ok]{border:1px solid #53bf93;color:#a6f1c8}#state[data-kind=error]{border:1px solid #f49b9b;color:#f9b9b9}.warning{color:#ffdc91}.token{font-family:monospace;font-size:1.15rem;letter-spacing:.05em}
+</style>
+</head>
+<body><main>
+<a href="/CODE-QUEST/">← Torna a CODE QUEST</a>
+<h1>COLLAUDO CLOUD</h1>
+<p>Ambiente temporaneo: nessun accesso ai salvataggi locali del gioco. Utilizza un account Google di prova se disponibile. Non inserire password in questa pagina.</p>
+<section class="panel"><h2>1. Accesso Google</h2><p id="account">Controllo sessione…</p><div class="actions"><button id="login" class="primary" disabled>Accedi con Google</button><button id="logout" disabled>Esci da Google</button></div></section>
+<section class="panel"><h2>2. Verifica PC e smartphone</h2><p>Apri la stessa pagina su entrambi i dispositivi e accedi con lo stesso account. Sul primo, crea un salvataggio fittizio; sull'altro, leggilo e confronta il codice. Nessun vero progresso viene sovrascritto.</p>
+<p class="warning">Se esiste già un salvataggio cloud reale, la prova di scrittura sarà bloccata. Non verrà sovrascritto o cancellato.</p>
+<div class="actions"><button id="read" disabled>Leggi il cloud</button><button id="create" class="primary" disabled>Crea salvataggio di prova</button><button id="advance" disabled>Aggiorna il salvataggio di prova</button></div>
+<p style="margin-top:16px">Esito</p><output id="state" role="status" aria-live="polite">In attesa di accesso.</output>
+</section>
+<section class="panel"><h2>3. Concludi la prova</h2><p>Solo dopo aver confrontato i risultati, rimuovi il salvataggio fittizio. La pagina riconosce e rimuove esclusivamente il documento di prova, mai un salvataggio reale.</p><button id="cleanup" disabled>Rimuovi solo il salvataggio di prova</button></section>
+</main><script type="module" src="../src/cloudCheck.ts"></script></body></html>

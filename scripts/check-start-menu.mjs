@@ -17,6 +17,14 @@ for(const [width,height] of [[360,640],[1366,850]]){
   await page.waitForFunction(()=>!document.querySelector(".intro-screen").classList.contains("is-visible"));
   await page.screenshot({path:"responsive-artifacts/menu-"+width+".png"});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const beforeCloud=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith("code-quest:")&&!k.startsWith("code-quest:sync:")).sort()));
+  await click(/SALVATAGGI CLOUD/);await page.getByRole("heading",{name:"SALVATAGGI CLOUD",exact:true}).waitFor();
+  await page.getByRole("button",{name:"Esporta una copia locale"}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.screenshot({path:"responsive-artifacts/cloud-guest-"+width+".png"});
+  await click("← Torna al gioco");await home.waitFor();
+  await page.waitForFunction(()=>!document.querySelector(".intro-screen").classList.contains("is-visible"));
+  assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith("code-quest:")&&!k.startsWith("code-quest:sync:")).sort())),beforeCloud);
   await click(/IMPOSTAZIONI/);
   const control=page.getByRole("checkbox");
   await control.check();assert.equal(await page.evaluate(()=>localStorage.getItem("code-quest:reduced-motion:v1")),"true");
