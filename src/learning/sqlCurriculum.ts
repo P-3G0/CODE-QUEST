@@ -53,7 +53,7 @@ export function sqlRows(mission:SqlMission,variant:number):SqlRow[]{
 }
 export function sqlWorld(mission:SqlMission){return futureWorld(mission.worldId)!;}
 export function sqlBackground(mission:SqlMission,stage:number,base:string){return base+"assets/worlds/"+mission.worldId+"/"+["01-ingresso","01-ingresso","02-verifica","03-laboratorio","04-scrittura","05-miniboss"][Math.min(5,stage)]+".webp";}
-export type SqlQuestion={question:string;options:string[];correctIndex:number;explanation:string;code?:string;kind?:SqlQuestionKind|"puzzle";puzzle?:QuizPuzzle};
+export type SqlQuestion={question:string;options:string[];correctIndex:number;explanation:string;code?:string;solutionCode?:string;kind?:SqlQuestionKind|"puzzle";puzzle?:QuizPuzzle};
 export const SQL_QUIZ_VERSION=5 as const;
 export type SqlQuizVersion=1|2|3|4|5;
 const concept=(q:readonly [string,string,string,string],seed:number):SqlQuestion=>{
