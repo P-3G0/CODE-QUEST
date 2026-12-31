@@ -471,7 +471,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
         ) : stopId === "produce" ? (
           <div className="mission-content">
             {!progress.exercisePassed ? quizScore === null ? <>
-              <QuizInteraction puzzle={activeQuizQuestion.puzzle} puzzleSelection={quizBlocks} onPuzzleChange={setQuizBlocks} question={activeQuizQuestion.question} code={activeQuizQuestion.code} options={activeQuizQuestion.options}
+              <QuizInteraction puzzle={activeQuizQuestion.puzzle} puzzleSelection={quizBlocks} onPuzzleChange={setQuizBlocks} question={activeQuizQuestion.question} code={activeQuizQuestion.code} kind={activeQuizQuestion.kind} solutionCode={activeQuizQuestion.solutionCode} options={activeQuizQuestion.options}
                 correctIndex={activeQuizQuestion.correctIndex} selectedIndex={answerFeedback !== null ? answers[quizIndex] ?? null : null}
                 explanation={activeQuizQuestion.explanation} example={activeQuizQuestion.example}
                 index={quizIndex} total={questions.length} label="ESERCIZIO" difficulty={activeQuizQuestion.difficulty} attempt={quizAttempt + 1}
