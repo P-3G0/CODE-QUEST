@@ -882,3 +882,9 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 
 - Ogni verifica delle 12 missioni: quattro concetti, quattro interpretazioni di risultati con dati espliciti, quattro completamenti, quattro correzioni di query e quattro ricomposizioni. Alternare le tipologie durante tutta la verifica; mantenere soglia 18/20, progressione, XP e premi. Nuove banche versionate; nessuna sovrascrittura dei tentativi v1–v4 già iniziati, passaggio alla nuova versione quando si ricomincia. Esame finale invariato.
 - Obiettivo verificabile: massimo 8/20 ripetizioni medie tra tentativi consecutivi (campione di sei) e zero duplicati esatti interni SQL. Controllo effettivo delle nuove letture e delle soluzioni di clausola in SQLite; gate CI dedicato. Replicare il principio di varietà in Python e nei corsi futuri, rispettando le specifiche di ciascun linguaggio; Python resta da correggere, non è ancora equivalente a SQL.
+
+
+### Banca Python v4 (31/12/2026)
+
+- Estendere a tutte le 31 missioni Python la distribuzione verificabile adottata per SQL: 4 concetti, 4 letture, 4 completamenti, 4 correzioni, 4 ricomposizioni; cinque esercizi per ogni fascia, soglia 18/20. Consegna esplicita, punto da completare o correggere identificato, feedback con risultato atteso e motivazione. I 124 scenari mirati hanno due obiettivi distinti ciascuno, 248 soluzioni verificate con interprete Python.
+- Zero duplicati esatti campionati in una stessa verifica; obiettivo CI massimo 8/20 ripetuti in media tra tentativi consecutivi. Non invalidare i salvataggi v1–v3: il versionamento vale per i nuovi tentativi. Esami, XP, premio e cloud invariati. Lezioni interattive Python e ulteriore revisione pedagogica restano da completare.
