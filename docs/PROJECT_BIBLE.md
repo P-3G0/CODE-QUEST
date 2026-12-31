@@ -865,3 +865,8 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 - [x] Confermato dal proprietario il collaudo dei salvataggi reali PC/smartphone.
 - Riconoscimento automatico della sessione Google già collegata al dispositivo, sincronizzazione all'avvio senza conferma se non esistono conflitti, upload automatico durante il gioco. Un solo clic su **Sincronizza ora** per account collegato senza conflitti; in caso di conflitto o prima importazione rimane la conferma esplicita. Le modifiche remote non vengono applicate durante una missione attiva; verificare stato prima di cambiare dispositivo. Mostrare l'ora dell'ultima conferma cloud effettiva nella sessione, senza indicare come salvati dati non confermati.
 - Backup JSON, recupero e disconnessione raggruppati in Impostazioni avanzate, chiuse di default. Test unitari locali 29/29, TypeScript mirato passato. Test browser isolato con autenticazione e remoto simulati aggiunto alla CI; nessuna richiesta reale a Firebase durante il test. Attendere esito prima del merge. Il browser locale non dispone del binario Chromium, perciò il collaudo UI è affidato alla CI.
+
+
+### Priorità visiva delle verifiche (31/12/2026)
+
+- Su PC e smartphone la consegna, il codice, le risposte, il feedback e il comando Prossimo esercizio precedono gli avvisi accessori. L'avviso di disponibilità di nuove domande e il comando Ricomincia solo la verifica vanno in fondo all'attività, senza occupare spazio sopra la consegna. Applicare a tutti i corsi, mantenendo invariati il salvataggio, la banca della verifica in corso, XP, ricompense e funzioni di riavvio. I nuovi tentativi continuano a usare la banca più recente.
