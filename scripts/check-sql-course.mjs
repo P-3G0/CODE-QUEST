@@ -40,10 +40,10 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await chooseQuizAnswer(page,firstQuestion);
  await page.getByText("RISPOSTA CORRETTA",{exact:true}).waitFor();
  const inlineReview=page.locator(".sql-feedback-review");
- await inlineReview.locator("summary").click();
+ await inlineReview.locator(":scope > summary").click();
  const wideReview=await inlineReview.evaluate(el=>({review:el.getBoundingClientRect().width,feedback:el.parentElement.getBoundingClientRect().width,lesson:el.querySelector(".sql-lesson").getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth+1}));
  assert.ok(Math.abs(wideReview.review-wideReview.feedback)<=2&&wideReview.lesson>wideReview.review-30&&!wideReview.overflow,"Inline review uses both feedback columns");
- await inlineReview.locator("summary").click();
+ await inlineReview.locator(":scope > summary").click();
  const actions=await page.locator(".quiz-action-row").evaluate(el=>{const [a,b]=Array.from(el.querySelectorAll("button")).map(x=>x.getBoundingClientRect());return {sameRow:Math.abs(a.top-b.top)<=1,sideBySide:a.right<=b.left,height:a.height,secondHeight:b.height,overflow:document.documentElement.scrollWidth>innerWidth+1};});
  assert.ok(actions.sameRow&&actions.sideBySide&&actions.height>=44&&actions.secondHeight>=44&&!actions.overflow,"Quiz buttons sit side by side and remain touchable");
  await click("Ripassa la lezione");await page.locator(".sql-full-review").waitFor();await click("Chiudi ripasso");assert.equal(await page.locator(".sql-full-review").count(),0);
