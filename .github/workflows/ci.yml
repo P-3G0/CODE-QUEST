@@ -42,6 +42,8 @@ jobs:
         run: npm install --no-save --package-lock=false playwright@1.51.1 pyodide@0.27.7
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Check cloud panel without contacting Firebase
+        run: node scripts/check-cloud-panel.mjs
       - name: Prepare local Python runtime for real-code browser tests
         run: |
           mkdir -p public/test-python && cp -R node_modules/pyodide/. public/test-python/
