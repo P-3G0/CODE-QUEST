@@ -74,7 +74,9 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  // A saved v2 quiz can switch just its verification, without resetting the course.
  await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");const k="code-quest:course:v1:nerd:sql:progress";const p=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...p,stage:2,quizVersion:2,answers:sqlQuestions(SQL_MISSIONS[1],0,2).slice(0,5).map(q=>q.correctIndex),selected:null}));});
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
- await page.getByText("Nuove domande disponibili",{exact:true}).waitFor();await click("Ricomincia solo la verifica");
+ await page.getByText("Nuove domande disponibili",{exact:true}).waitFor();
+ assert.equal(await page.locator(".quiz-question").evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".quiz-bank-notice"))&Node.DOCUMENT_POSITION_FOLLOWING)),true,"Optional update notice follows SQL question");
+ await click("Ricomincia solo la verifica");
  const upgraded=await page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest:course:v1:nerd:sql:progress")));
  assert.equal(upgraded.completed,1);assert.equal(upgraded.stage,2);assert.equal(upgraded.quizVersion,4);assert.equal(upgraded.answers.length,0);
  const freshQuestions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[1],1);});
