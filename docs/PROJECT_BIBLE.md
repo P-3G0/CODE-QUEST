@@ -888,3 +888,9 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 
 - Estendere a tutte le 31 missioni Python la distribuzione verificabile adottata per SQL: 4 concetti, 4 letture, 4 completamenti, 4 correzioni, 4 ricomposizioni; cinque esercizi per ogni fascia, soglia 18/20. Consegna esplicita, punto da completare o correggere identificato, feedback con risultato atteso e motivazione. I 124 scenari mirati hanno due obiettivi distinti ciascuno, 248 soluzioni verificate con interprete Python.
 - Zero duplicati esatti campionati in una stessa verifica; obiettivo CI massimo 8/20 ripetuti in media tra tentativi consecutivi. Non invalidare i salvataggi v1–v3: il versionamento vale per i nuovi tentativi. Esami, XP, premio e cloud invariati. Lezioni interattive Python e ulteriore revisione pedagogica restano da completare.
+
+
+### Lezioni Python interattive (31/12/2026)
+
+- Tutte le 31 missioni Python hanno animazione didattica per gli esempi: 84 esempi, 625 snapshot reali dell'interprete Python, codice evidenziato, variabili e tipo, output incrementale; dati e istruzioni in italiano, comandi Indietro/Riproduci-Pausa/Avanti affiancati e indice esempi. Non simulare a mano valori arbitrari: rigenerare e verificare gli snapshot quando cambiano gli esempi tramite `node scripts/generate-python-lesson-traces.mjs --check`. Nessun codice dell'utente eseguito dall'animazione; laboratorio separato.
+- Schermata lezione: ambientazione sopra, spiegazione su unica colonna, navigazione generale sotto. Teoria di riferimento disponibile in un pannello espandibile; ripasso separato senza modifica di XP. Posizione manuale e fine/pausa riproduzione salvate nel draft già esistente, non inviare ogni singolo frame automatico. I vecchi salvataggi senza posizione partono dal primo esempio. CI verifica anche layout e navigazione su smartphone e PC. La verifica resta accessibile senza obbligo di scorrere tutte le animazioni.
