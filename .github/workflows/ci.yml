@@ -32,6 +32,7 @@ jobs:
           node scripts/check-python-extension.mjs
           node scripts/audit-didactic.mjs
           node scripts/check-sql-quiz-v5.mjs
+          node scripts/check-python-quiz-v4.mjs
 
   responsive:
     runs-on: ubuntu-24.04
