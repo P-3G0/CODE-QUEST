@@ -1,5 +1,5 @@
 import type {SqlMission,SqlQuestion} from "./sqlCurriculum";
-export type SqlQuestionKind="concept"|"choose"|"read"|"debug";
+export type SqlQuestionKind="concept"|"choose"|"read"|"debug"|"complete";
 type E=[string,string,string,string,string,string?];
 type Banks=[E[],E[],E[]];
 // Tasks vary the operation the learner performs, not just the input numbers.

@@ -1,3 +1,4 @@
+import {revisedSqlQuestions} from "./sqlQuizV5";
 import {sqlPuzzle,type QuizPuzzle} from "./quizPuzzles";
 import { futureWorld } from "../game/futureWorlds";
 import {diverseSqlQuestions,type SqlQuestionKind} from "./sqlQuestionBank";
@@ -53,8 +54,8 @@ export function sqlRows(mission:SqlMission,variant:number):SqlRow[]{
 export function sqlWorld(mission:SqlMission){return futureWorld(mission.worldId)!;}
 export function sqlBackground(mission:SqlMission,stage:number,base:string){return base+"assets/worlds/"+mission.worldId+"/"+["01-ingresso","01-ingresso","02-verifica","03-laboratorio","04-scrittura","05-miniboss"][Math.min(5,stage)]+".webp";}
 export type SqlQuestion={question:string;options:string[];correctIndex:number;explanation:string;code?:string;kind?:SqlQuestionKind|"puzzle";puzzle?:QuizPuzzle};
-export const SQL_QUIZ_VERSION=4 as const;
-export type SqlQuizVersion=1|2|3|4;
+export const SQL_QUIZ_VERSION=5 as const;
+export type SqlQuizVersion=1|2|3|4|5;
 const concept=(q:readonly [string,string,string,string],seed:number):SqlQuestion=>{
  const options=[q[1],q[2],q[3]],n=seed%3;const rotated=[...options.slice(n),...options.slice(0,n)];
  return {question:q[0],options:rotated,correctIndex:rotated.indexOf(q[1]),explanation:"Risposta: "+q[1]+". "+(q[0].includes("NULL")?"Controlla il trattamento dei valori mancanti.":"Riprendi la regola vista nella lezione.")};
@@ -137,6 +138,7 @@ function selectQuestions(attempt:number):SqlQuestion[]{
 const quizVersion=(version:SqlQuizVersion|boolean):SqlQuizVersion=>version===true?1:version===false?2:version;
 export function sqlQuestions(mission:SqlMission,attempt=0,version:SqlQuizVersion|boolean=SQL_QUIZ_VERSION):SqlQuestion[]{
  const v=quizVersion(version);
+ if(v===5)return revisedSqlQuestions(mission,attempt,sqlQuestions(mission,attempt,3));
  if(v===4){const prior=sqlQuestions(mission,attempt,3).slice(0,16);return Array.from({length:4},(_,i)=>[...prior.slice(i*4,i*4+4),sqlPuzzle(mission,attempt,i)]).flat();}
  if(v===3){
   if(mission.id!=="select")return diverseSqlQuestions(mission,attempt);
@@ -147,7 +149,7 @@ export function sqlQuestions(mission:SqlMission,attempt=0,version:SqlQuizVersion
  return [...mission.concepts.map((q,i)=>concept(q,i+attempt)),...Array.from({length:15},(_,i)=>probe(mission,i,attempt))];
 }
 export function sqlExamQuestions(attempt=0,version:SqlQuizVersion|boolean=SQL_QUIZ_VERSION){
- const v=quizVersion(version)===4?3:quizVersion(version);
+ const requested=quizVersion(version),v=requested>=4?3:requested;
  return Array.from({length:30},(_,i)=>{const mission=SQL_MISSIONS[i%SQL_MISSIONS.length];
   const index=v===3?(Math.floor(i/SQL_MISSIONS.length)*7+i%SQL_MISSIONS.length+attempt)%20:(i*7+attempt)%20;
   return sqlQuestions(mission,attempt,v)[index];

@@ -78,7 +78,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  assert.equal(await page.locator(".quiz-question").evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".quiz-bank-notice"))&Node.DOCUMENT_POSITION_FOLLOWING)),true,"Optional update notice follows SQL question");
  await click("Ricomincia solo la verifica");
  const upgraded=await page.evaluate(()=>JSON.parse(localStorage.getItem("code-quest:course:v1:nerd:sql:progress")));
- assert.equal(upgraded.completed,1);assert.equal(upgraded.stage,2);assert.equal(upgraded.quizVersion,4);assert.equal(upgraded.answers.length,0);
+ assert.equal(upgraded.completed,1);assert.equal(upgraded.stage,2);assert.equal(upgraded.quizVersion,5);assert.equal(upgraded.answers.length,0);
  const freshQuestions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[1],1);});
  for(const q of freshQuestions.slice(0,4)){await chooseQuizAnswer(page,q);await page.locator(".quiz-next").click();}
  await click("Menu corsi");await page.getByText("1/12 missioni · 100 XP SQL",{exact:true}).waitFor();

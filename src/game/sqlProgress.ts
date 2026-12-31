@@ -8,7 +8,7 @@ export const newSqlProgress=():SqlProgress=>({started:false,completed:0,stage:0,
 /** Keep saved answer indexes tied to their original bank. A fresh quiz always uses the latest version. */
 export function activeSqlQuizVersion(p:Pick<SqlProgress,"answers"|"selected"|"quizVersion">):SqlQuizVersion{
  if(!p.answers.length&&p.selected===null)return SQL_QUIZ_VERSION;
- return p.quizVersion===4?4:p.quizVersion===3?3:p.quizVersion===2?2:1;
+ return p.quizVersion===5?5:p.quizVersion===4?4:p.quizVersion===3?3:p.quizVersion===2?2:1;
 }
 export function readSqlProgress(id:CharacterId):SqlProgress{
  try{
