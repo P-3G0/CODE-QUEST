@@ -30,6 +30,7 @@ jobs:
           node --experimental-strip-types scripts/check-python-course.mjs
           node scripts/check-python-final.mjs
           node scripts/check-python-extension.mjs
+          node scripts/audit-didactic.mjs
 
   responsive:
     runs-on: ubuntu-24.04
