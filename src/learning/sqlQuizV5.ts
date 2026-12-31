@@ -166,7 +166,6 @@ export function sqlReadCases(m:SqlMission,attempt:number):SqlReadCase[]{
    const q=make(data+"\n\n"+ask,opts,why,"read",attempt*5+cases.length,query);
    cases.push({question:q,table:t,rows,categories,query,mode,expected});
  };
- const one=(v:Cell)=>result([[v]]);
  const ids=(...xs:number[])=>result(xs.map(x=>[x]));
  const num=String;
  switch(m.id){
