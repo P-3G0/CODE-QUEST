@@ -3,6 +3,7 @@ import {onAuthStateChanged,type User} from 'firebase/auth';
 import {firebaseClient} from '../game/firebaseClient';
 import {captureSave,resolveMerge,type ConflictChoice,type SaveStorage,type SaveSnapshot} from '../game/saveSync';
 import {prepareSync,commitSync,type SyncPreparation} from '../game/saveSyncSession';
+import {parseBackupFile,prepareRestore,previousRestore,restoreLocal,MAX_BACKUP_FILE_BYTES,type RestorePreview} from '../game/saveRestore';
 import {activeUid,activateAccount,cachedAccount,emptySave,leaveAccount,readBase,recoverWorkspace,sameSave,saveBackup,writeBase} from '../game/saveWorkspace';
 
 type Props={renderGame:(open:()=>void,status:string)=>ReactNode};
@@ -29,11 +30,12 @@ export default function CloudSaveGate({renderGame}:Props){
  const [ready,setReady]=useState(false);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  const [status,setStatus]=useState('Salvataggio locale');const [prepared,setPrepared]=useState<SyncPreparation|null>(null);
  const [choices,setChoices]=useState<Record<string,ConflictChoice>>({});const [source,setSource]=useState<SaveStorage|null>(null);
+ const [restorePreview,setRestorePreview]=useState<RestorePreview|null>(null);
  const [recoveryFailed,setRecoveryFailed]=useState(false);const [blocked,setBlocked]=useState(false);
  const inFlight=useRef(false);const mounted=useRef(true);const initialized=useRef(false);const startup=useRef(false);
  const appMode=useRef<Mode>('loading');appMode.current=mode;
  const work=useRef<{release:()=>void}|null>(null);
- const clearPlan=()=>{setPrepared(null);setChoices({});setSource(null);};
+ const clearPlan=()=>{setPrepared(null);setChoices({});setSource(null);setRestorePreview(null);};
  useEffect(()=>{
   mounted.current=true;
   // The actual game still uses single-browser localStorage keys. A Web Lock
@@ -119,19 +121,41 @@ export default function CloudSaveGate({renderGame}:Props){
  async function logout(){if(inFlight.current||busy)return;setBusy(true);setMessage('');try{leaveAccount(localStorage);await firebaseClient().logout();clearPlan();setStatus('Salvataggio locale');setMode('game');}catch(e){setMessage(err(e));}finally{setBusy(false);}}
  const open=()=>{clearPlan();setMode('panel');setMessage('');};
  const exportLocal=()=>{try{const blob=new Blob([JSON.stringify(captureSave(localStorage),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='codequest-salvataggio.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){setMessage(err(e));}};
+ async function readBackup(file:File|undefined){
+  if(!file||inFlight.current||busy)return;
+  inFlight.current=true;setBusy(true);setMessage('');clearPlan();
+  try{if(file.size>MAX_BACKUP_FILE_BYTES)throw Error('File di backup troppo grande.');
+   const uid=activeUid(localStorage);const backup=parseBackupFile(await file.text());
+   if(uid!==activeUid(localStorage)||(uid&&firebaseClient().auth.currentUser?.uid!==uid))throw Error('Il profilo è cambiato. Riprova.');
+   setRestorePreview(prepareRestore(localStorage,backup));
+  }catch(e){setMessage(err(e));}finally{inFlight.current=false;setBusy(false);}
+ }
+ function previewPrevious(){
+  try{clearPlan();setMessage('');const backup=previousRestore(localStorage);if(!backup)throw Error('Nessuna copia precedente disponibile.');setRestorePreview(prepareRestore(localStorage,backup));}catch(e){setMessage(err(e));}
+ }
+ function confirmRestore(){
+  if(!restorePreview||inFlight.current||busy||blocked||recoveryFailed)return;
+  try{
+   if(restorePreview.uid&&firebaseClient().auth.currentUser?.uid!==restorePreview.uid)throw Error('Il profilo è cambiato. Riprova.');
+   restoreLocal(localStorage,restorePreview);clearPlan();
+   setStatus(restorePreview.uid?'Modifiche locali da sincronizzare':'Salvataggio locale');
+   setMessage(restorePreview.uid?'Backup ripristinato sul dispositivo. Premi Sincronizza ora prima di cambiare dispositivo. Eventuali modifiche cloud saranno confrontate.':'Backup ripristinato. La versione precedente è ancora disponibile.');
+  }catch(e){setMessage(err(e));}
+ }
  if(mode==='game')return <>{renderGame(open,status)}</>;
  const active=mode!=='loading'&&!recoveryFailed?activeUid(localStorage):null;
  const compatible=Boolean(user&&(!active||active===user.uid));
+ let hasPrevious=false;try{if(!blocked&&!recoveryFailed&&mode!=='loading'&&(!active||compatible))hasPrevious=previousRestore(localStorage)!==null;}catch{/* invalid previous copy must not affect export */}
  let cached:SaveSnapshot|null=null;let cacheError='';try{if(compatible&&!active&&user)cached=cachedAccount(localStorage,user.uid);}catch(e){cacheError=err(e);}
- return <main className="app-shell course-shell start-subpage cloud-save"><header className="course-top"><h1>SALVATAGGI CLOUD</h1>{mode!=='loading'&&!blocked&&!recoveryFailed&&!busy&&(!active||active===user?.uid)&&<button className="scene-back" onClick={()=>{clearPlan();setMode('game');}}>← Torna al gioco</button>}</header>
- <section className="mission-card"><div className="mission-content"><h2>{blocked?'Gioco aperto in un’altra scheda':recoveryFailed?'Controllo salvataggi necessario':mode==='loading'?'Caricamento…':active?'Profilo sincronizzato':'Collega il tuo account'}</h2>
+ return <main className="app-shell course-shell start-subpage cloud-save"><header className="course-top"><h1>SALVATAGGI CLOUD</h1>{mode!=='loading'&&!blocked&&!recoveryFailed&&!busy&&!restorePreview&&(!active||active===user?.uid)&&<button className="scene-back" onClick={()=>{clearPlan();setMode('game');}}>← Torna al gioco</button>}</header>
+ <section className="mission-card"><div className="mission-content"><h2>{blocked?'Gioco aperto in un’altra scheda':recoveryFailed?'Controllo salvataggi necessario':mode==='loading'?'Caricamento…':active?(status==='Sincronizzato'?'Profilo sincronizzato':'Profilo collegato'):'Collega il tuo account'}</h2>
  {blocked?<p>Chiudi le altre schede di CODE QUEST e ricarica questa pagina.</p>:recoveryFailed?<p>Non abbiamo modificato i progressi. Non proseguire finché il recupero non è riuscito.</p>:mode==='loading'?<p>Controllo del profilo in corso.</p>:<>
  <p>{active?'I salvataggi del profilo sono separati da quelli dell’ospite.':'Usa Google per ritrovare gli stessi progressi su PC e smartphone. Il collegamento non carica dati senza il tuo consenso. Le modifiche vengono caricate automaticamente quando sei online; prima di cambiare dispositivo controlla lo stato.'}</p>
  {user&&<p><strong>{user.displayName??user.email??'Account Google'}</strong></p>}
- {!ready?<p>Controllo accesso…</p>:!user?<button className="mission-primary" disabled={busy} onClick={()=>void login()}>Accedi con Google</button>:null}
+ {!ready?<p>Controllo accesso…</p>:!user?<button className="mission-primary" disabled={busy||!!restorePreview} onClick={()=>void login()}>Accedi con Google</button>:null}
  {ready&&(!user||!compatible)&&active&&<button className="scene-back" disabled={busy} onClick={()=>void logout()}>Conserva il profilo locale e torna ospite</button>}
  {cacheError&&<p role="alert" className="cloud-error">Il profilo locale non è leggibile: {cacheError}</p>}
- {compatible&&!prepared&&!cacheError&&<div className="cloud-actions">
+ {compatible&&!prepared&&!restorePreview&&!cacheError&&<div className="cloud-actions">
  {active?<button className="mission-primary" disabled={busy||inFlight.current} onClick={()=>void compare('active')}>Sincronizza ora</button>:cached?<button className="mission-primary" disabled={busy} onClick={()=>void compare('cached')}>Riprendi il profilo salvato</button>:<><button className="mission-primary" disabled={busy} onClick={()=>void compare('guest')}>Confronta e importa i progressi locali</button><button className="scene-back" disabled={busy} onClick={()=>void compare('cloud')}>Usa solo il salvataggio cloud</button></>}
  <button className="scene-back" disabled={busy||inFlight.current} onClick={()=>void logout()}>Esci dall’account e torna ospite</button></div>}
  {prepared&&<section aria-label="Confronto salvataggi"><h3>Confronto prima della sincronizzazione</h3><p>Salvataggio locale: {Object.keys(prepared.local.entries).length} dati · Cloud: {Object.keys(prepared.remote?.snapshot.entries??{}).length} dati.</p>
@@ -139,7 +163,18 @@ export default function CloudSaveGate({renderGame}:Props){
  {prepared.plan.conflicts.map(c=><fieldset key={c.group} className="cloud-conflict"><legend>{groupName(c.group)}</legend><label><input type="radio" name={c.group} checked={choices[c.group]==='local'} disabled={busy} onChange={()=>setChoices(x=>({...x,[c.group]:'local'}))}/> Questo dispositivo — {brief(c.local)}</label><label><input type="radio" name={c.group} checked={choices[c.group]==='remote'} disabled={busy} onChange={()=>setChoices(x=>({...x,[c.group]:'remote'}))}/> Cloud — {brief(c.remote)}</label></fieldset>)}
  <div className="cloud-actions"><button className="scene-back" disabled={busy} onClick={clearPlan}>Annulla</button><button className="mission-primary" disabled={busy||prepared.plan.conflicts.some(c=>!choices[c.group])} onClick={()=>void confirm()}>Conferma sincronizzazione</button></div></section>}
  </>}
- {!blocked&&!recoveryFailed&&mode!=='loading'&&(!active||compatible)&&<button className="scene-back" disabled={busy} onClick={exportLocal}>Esporta una copia locale</button>}
+ {!blocked&&!recoveryFailed&&mode!=='loading'&&(!active||compatible)&&!prepared&&<section aria-label="Copie di sicurezza">
+ <h3>Copie di sicurezza</h3>
+ <div className="cloud-actions"><button className="scene-back" disabled={busy} onClick={exportLocal}>Esporta una copia locale</button>
+ {!restorePreview&&<label style={{display:'grid',gap:8,minWidth:0}}>Ripristina da un file JSON<input style={{maxWidth:'100%',minWidth:0}} type="file" accept=".json,application/json" disabled={busy} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void readBackup(file);}}/></label>}
+ {!restorePreview&&hasPrevious&&<button className="scene-back" disabled={busy} onClick={previewPrevious}>Recupera la versione precedente</button>}</div>
+ {restorePreview&&<section aria-label="Conferma ripristino"><h3>Conferma ripristino del backup</h3>
+ <p>Profilo di destinazione: {restorePreview.uid?'account Google attivo':'ospite (solo questo dispositivo)'}.</p>
+ <p>Attuale: {Object.keys(restorePreview.before.entries).length} dati · Backup: {Object.keys(restorePreview.next.entries).length} dati.</p>
+ <p>Il backup sostituirà i progressi locali, anche quelli più recenti. Verrà conservata la versione precedente. Usa soltanto file esportati da CODE QUEST e appartenenti al profilo che vuoi recuperare.</p>
+ {restorePreview.uid&&<p>Le modifiche potranno essere inviate al cloud alla prossima sincronizzazione, anche automatica. Se un altro dispositivo ha modificato gli stessi dati, verrà richiesto un confronto.</p>}
+ <div className="cloud-actions"><button className="scene-back" disabled={busy} onClick={clearPlan}>Annulla</button><button className="mission-primary" disabled={busy} onClick={confirmRestore}>Conferma ripristino</button></div></section>}
+ </section>}
  {busy&&<p role="status">Operazione in corso…</p>}{message&&<p role="alert" className="cloud-error">{message}</p>}
  {(blocked||recoveryFailed)&&<button className="scene-back" onClick={()=>location.reload()}>Ricarica la pagina</button>}
  </div></section></main>;
