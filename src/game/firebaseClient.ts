@@ -9,4 +9,4 @@ const config = {
  messagingSenderId: '1054938145216',
 };
 let service:ReturnType<typeof createFirebaseSaveService>|undefined;
-export const firebaseClient=()=>service??=createFirebaseSaveService(config);
+export const firebaseClient=()=>service??=createFirebaseSaveService(config,import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY);
