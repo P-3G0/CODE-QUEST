@@ -189,6 +189,32 @@ try {
       console.log("PASS Lord Python sprites and responsive arena "+width+"×"+height);
     }finally{await lordPage.close();}
   }
+  // A legacy Python quiz keeps the question and feedback above the optional restart.
+  for(const [width,height] of [[390,720],[1366,850]]) {
+    const legacy=await browser.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600,reducedMotion:"reduce"});
+    try {
+      await legacy.addInitScript(()=>{
+        localStorage.setItem("code-quest:variables-mission:v3",JSON.stringify({run:0,briefingDone:true,lessonDone:true,xp:25}));
+        localStorage.setItem("code-quest:supermarket:active-scene:v3","2");
+        localStorage.setItem("code-quest:variables-mission:v3:draft",JSON.stringify({run:0,guidedCode:"",autonomousCode:"",bossCode:"",quizAttempt:0,quizVersion:2,quizIndex:0,answers:[0],feedback:true,quizScore:null}));
+      });
+      await legacy.goto(url);
+      await legacy.getByRole("button",{name:/^CONTINUA/}).click();await legacy.locator(".dashboard-resume").click();
+      const notice=legacy.locator(".quiz-bank-notice");
+      await notice.waitFor();
+      assert.equal(await legacy.locator(".quiz-next").evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector(".quiz-bank-notice"))&Node.DOCUMENT_POSITION_FOLLOWING)),true,"Optional update notice follows feedback and next button");
+      await visibleIn(legacy.locator(".quiz-question"),legacy.locator(".scene-activity"));
+      await legacy.getByRole("button",{name:"Prossimo esercizio"}).click();
+      assert.match(await legacy.locator(".quiz-progress-header").innerText(),/ESERCIZIO 2\s*\/\s*20/);
+      assert.equal(await notice.count(),1,"Continuing preserves the old quiz");
+      await notice.getByRole("button",{name:"Ricomincia solo la verifica"}).click();
+      await notice.waitFor({state:"detached"});
+      assert.match(await legacy.locator(".quiz-progress-header").innerText(),/ESERCIZIO 1\s*\/\s*20/);
+      const saved=await legacy.evaluate(()=>JSON.parse(localStorage.getItem("code-quest:variables-mission:v3")));
+      assert.equal(saved.lessonDone,true);assert.equal(saved.run,0);assert.equal(saved.xp,25);
+      console.log("PASS legacy Python quiz notice footer",width);
+    } finally {await legacy.close();}
+  }
   // The new official catalogue includes 47 worlds, including 12 SQL and 4 unassigned worlds.
   const page=await browser.newPage({viewport:{width:390,height:720},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   try {
