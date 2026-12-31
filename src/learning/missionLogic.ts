@@ -1,6 +1,6 @@
 import type { QuizPuzzle } from "./quizPuzzles";
 export type QuizExample = { expression: string; result: string };
-export type QuizQuestion = { puzzle?: QuizPuzzle; question: string; code?: string; options: string[]; correctIndex: number; explanation: string; example?: QuizExample; difficulty: "Base" | "Intermedio" | "Applicazione" | "Avanzato" };
+export type QuizQuestion = { kind?: "concept"|"read"|"complete"|"debug"|"puzzle"; puzzle?: QuizPuzzle; question: string; code?: string; options: string[]; correctIndex: number; explanation: string; example?: QuizExample; difficulty: "Base" | "Intermedio" | "Applicazione" | "Avanzato" };
 export const QUIZ_LENGTH = 20;
 export const QUIZ_PASS = 18;
 export function scoreQuiz(answers: number[], questions: QuizQuestion[]): number {
