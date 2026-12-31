@@ -77,8 +77,7 @@ print('PASS',len(demos),'SQL lesson snapshots')
   const r=spawnSync("python3",["-c",driver],{input:JSON.stringify(demos),encoding:"utf8",timeout:10000});
   assert.equal(r.status,0,r.stderr);console.log(r.stdout.trim());
   const dup=rows.reduce((n,r)=>n+r.duplicates,0);
-  // Current known debt: report, but do not claim perfect diversity or break
-  // an existing save. Tighten this gate as each versioned bank is improved.
-  assert.ok(dup<=17,"More exact repeats than the 31/12/2026 audit baseline: "+dup);
+  assert.equal(dup,0,"Exact repetitions in the sampled mission quizzes");
+  for(const row of rows.filter(r=>r.course==="Python"))assert.ok(row.repeatNext<=8,row.id+" Python consecutive overlap: "+row.repeatNext);
   console.log("PASS",rows.reduce((n,r)=>n+r.questions,0),"sampled questions; known duplicate instances:",dup);
 }finally{await vite.close();}
