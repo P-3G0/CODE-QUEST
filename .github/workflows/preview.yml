@@ -36,27 +36,6 @@ jobs:
         run: npm test
       - name: Build preview
         run: npm run build
-      - name: Checkout isolated cloud diagnostic (pinned revision)
-        uses: actions/checkout@v4
-        with:
-          ref: 873c336ddddf3dfe78345e77991e20967fe5c96a
-          path: cloud-check-source
-          persist-credentials: false
-          sparse-checkout: |
-            cloud-check
-            src
-      - name: Build isolated cloud diagnostic
-        working-directory: cloud-check-source
-        run: |
-          npm install
-          npx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler src/cloudCheck.ts
-          npx vite build cloud-check --base /CODE-QUEST/cloud-check/ --outDir ../cloud-check-dist --emptyOutDir
-      - name: Add diagnostic without replacing the game
-        run: |
-          mkdir -p dist/cloud-check
-          cp -R cloud-check-source/cloud-check-dist/. dist/cloud-check/
-          test -s dist/index.html
-          test -s dist/cloud-check/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
