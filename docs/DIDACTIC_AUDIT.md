@@ -70,3 +70,9 @@ Le colonne riportano gli esercizi distinti nei sei tentativi, le duplicazioni **
 
 ## Controllo ripetibile
 Run: `node scripts/audit-didactic.mjs` (richiede dipendenze del progetto e Python 3 con sqlite3). La CI verifica l'integrità strutturale, il numero di puzzle, le risposte, la riproducibilità, le fasce Python e i risultati finali SQL. Le duplicazioni esistenti sono debito esplicito, non un test didattico superato: il gate impedisce di peggiorare oltre 17 occorrenze aggregate; ridurre il limite a zero quando i banchi saranno corretti. Il campione non sostituisce la revisione pedagogica o l'usabilità reale.
+
+## Aggiornamento SQL — banca v5
+- Tutte le 12 missioni: 4 concetti, 4 letture di risultati, 4 completamenti, 4 correzioni di query e 4 ricomposizioni, alternate in quattro gruppi di cinque. Soglia e progressione invariate.
+- 96 scenari di completamento/correzione; 48 letture per tentativo con dati visibili e risultati calcolati. 672 letture su 14 tentativi e 96 query corrette eseguite con SQLite, oltre ai 29 esempi delle lezioni.
+- Nel campione a sei tentativi la sovrapposizione media per missione scende da 7–17 a 6–8 su 20; zero duplicati esatti interni SQL. Il gate CI richiede ora entrambi i risultati. Le 17 duplicazioni Python e il lavoro semantico rimangono aperti.
+- Le versioni v1–v4 restano disponibili per verifiche iniziate; il nuovo tentativo/riavvio utilizza v5. L'esame finale SQL mantiene il comportamento precedente. Nessuna modifica a Firebase, salvataggi cloud o premi.
