@@ -1,4 +1,5 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app';
+import { configureFirebaseAppCheck } from './firebaseAppCheck';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { parseSnapshot, type RemoteSave, type SaveRemote, type SaveSnapshot } from './saveSync';
@@ -13,9 +14,10 @@ function decode(value: unknown): RemoteSave {
   return {revision:data.revision,snapshot:parseSnapshot(JSON.parse(data.payload))};
 }
 /** Only called after explicit account setup. No automatic sign-in or upload. */
-export function createFirebaseSaveService(config: FirebaseOptions){
+export function createFirebaseSaveService(config: FirebaseOptions,appCheckSiteKey?:string){
   if(!config.apiKey||!config.projectId||!config.authDomain||!config.appId)throw new Error('Configurazione Firebase incompleta.');
   const app=initializeApp(config,'codequest-saves');
+  configureFirebaseAppCheck(app,appCheckSiteKey);
   const auth=getAuth(app), db=getFirestore(app);
   function remoteFor(user:User):SaveRemote{
     const ref=doc(db,'codequestSaves',user.uid);
