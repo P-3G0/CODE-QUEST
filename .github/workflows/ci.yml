@@ -33,6 +33,7 @@ jobs:
           node scripts/audit-didactic.mjs
           node scripts/check-sql-quiz-v5.mjs
           node scripts/check-python-quiz-v4.mjs
+          node scripts/generate-python-lesson-traces.mjs --check
 
   responsive:
     runs-on: ubuntu-24.04
@@ -61,6 +62,7 @@ jobs:
           node scripts/check-scene-anchors.mjs
           node scripts/check-start-menu.mjs
           node scripts/check-sql-course.mjs
+          node scripts/check-python-lesson.mjs
           node scripts/check-responsive.mjs
           node scripts/check-future-worlds.mjs
           node scripts/play-first-mission.mjs
