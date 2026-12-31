@@ -468,7 +468,6 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
         ) : stopId === "produce" ? (
           <div className="mission-content">
             {!progress.exercisePassed ? quizScore === null ? <>
-              {quizVersion!==QUIZ_BANK_VERSION&&<div className="placement-summary"><strong>Nuovi esercizi disponibili</strong><p>Puoi completare la verifica già iniziata oppure ricominciare solo questa verifica, senza perdere le missioni completate.</p><button type="button" className="scene-back" onClick={retryQuiz}>Ricomincia solo la verifica</button></div>}
               <QuizInteraction puzzle={activeQuizQuestion.puzzle} puzzleSelection={quizBlocks} onPuzzleChange={setQuizBlocks} question={activeQuizQuestion.question} code={activeQuizQuestion.code} options={activeQuizQuestion.options}
                 correctIndex={activeQuizQuestion.correctIndex} selectedIndex={answerFeedback !== null ? answers[quizIndex] ?? null : null}
                 explanation={activeQuizQuestion.explanation} example={activeQuizQuestion.example}
@@ -481,6 +480,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
                   </nav>
                 </details>}
                 onAnswer={submitAnswer} onNext={continueQuiz} nextLabel={quizIndex === questions.length - 1 ? "Vedi risultato" : "Prossimo esercizio"} />
+              {quizVersion!==QUIZ_BANK_VERSION&&<div className="placement-summary quiz-bank-notice"><strong>Nuovi esercizi disponibili</strong><p>Puoi completare la verifica già iniziata oppure ricominciare solo questa verifica, senza perdere le missioni completate.</p><button type="button" className="scene-back" onClick={retryQuiz}>Ricomincia solo la verifica</button></div>}
             </> : <>
               <div className="quiz-status is-incorrect" role="status"><strong>VERIFICA NON SUPERATA · {quizScore}/{QUIZ_LENGTH}</strong></div>
               <p>{quizScore >= QUIZ_PASS ? "Verifica superata! Hai dimostrato di aver compreso la lezione." : "Non hai ancora raggiunto 18/20. Ripassa i punti indicati e riprova con un set differente. Non perdi XP o progressi."}</p>
