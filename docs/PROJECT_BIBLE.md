@@ -870,3 +870,9 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 ### Priorità visiva delle verifiche (31/12/2026)
 
 - Su PC e smartphone la consegna, il codice, le risposte, il feedback e il comando Prossimo esercizio precedono gli avvisi accessori. L'avviso di disponibilità di nuove domande e il comando Ricomincia solo la verifica vanno in fondo all'attività, senza occupare spazio sopra la consegna. Applicare a tutti i corsi, mantenendo invariati il salvataggio, la banca della verifica in corso, XP, ricompense e funzioni di riavvio. I nuovi tentativi continuano a usare la banca più recente.
+
+
+### Audit didattico trasversale (31/12/2026)
+
+- Rapporto `docs/DIDACTIC_AUDIT.md`: campione ripetibile di 5.340 esercizi (31 missioni Python, 12 SQL e sei tentativi esame SQL). Non dichiarare qualità didattica completa per il solo esito della CI: restano ripetizioni, tipi di esercizi sbilanciati e revisione semantica. Obiettivi: zero duplicati esatti nella stessa verifica, ridurre la ripetizione tra tentativi con nuovi problemi e mantenere quattro ricomposizioni per 20 esercizi; lezioni a passaggi e feedback chiari. Le banche nuove devono essere versionate mantenendo riproducibili i tentativi già iniziati e senza perdita di XP, oggetti o salvataggi cloud.
+- 29 esempi SQL confrontati con SQLite e 1.155 frammenti quiz Python verificati nel campione locale. Corretto ORDER BY esterno del caso PARTITION BY nel ramo di audit. Aggiunto controllo automatico strutturale e SQL in CI, con debito di 17 duplicati esplicito e limite da ridurre fino a zero. Correzione delle banche, lezioni Python interattive e verifica umana rimangono prioritarie prima di estendere l'accademia.
