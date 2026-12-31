@@ -5,6 +5,7 @@ import { getModule, ALL_TOPIC_ORDER as TOPIC_ORDER, type Practice } from "./pyth
 import { questionsForTopic, QUIZ_BANK_VERSION } from "./questionBank";
 import { ExtraBriefing, ExtraLesson, ExtraMethod, ExtraExercise } from "./ExtraMissionContent";
 import QuizInteraction from "./QuizInteraction";
+import PythonLessonPlayer,{normalisePythonLessonPosition,type PythonLessonPosition} from "./PythonLessonPlayer";
 import CaseResults from "./CaseResults";
 import { compareTests, conditionTests, practiceTests, singleTest, type TestProgram, type CaseExecution, type CaseReport } from "./codeVerification";
 import { GuidedExercise, AutonomousExercise, MiniBossExercise } from "./ExerciseBriefs";
@@ -84,7 +85,7 @@ export const missionStorageKey = (characterId = "nerd", topic: Topic = "variable
   const key = topic==="variables" ? STORAGE_KEY : "code-quest:"+topic+"-mission:v1";
   return characterId === "nerd" ? key : key + ":" + characterId;
 };
-type MissionDraft = {run:number;guidedPuzzle?:number[]|null;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizBlocks?:number[];quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
+type MissionDraft = {run:number;lessonPosition?:PythonLessonPosition;guidedPuzzle?:number[]|null;guidedCode:string;autonomousCode:string;bossCode:string;quizAttempt:number;quizVersion?:number;quizBlocks?:number[];quizIndex:number;answers:number[];feedback:boolean;quizScore:number|null};
 export const missionDraftKey=(characterId:string,topic:Topic)=>missionStorageKey(characterId,topic)+":draft";
 export function validDraft(value:unknown,run:number):MissionDraft|null {
   if(!value || typeof value!=="object")return null;
@@ -131,6 +132,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const world = missionWorld(MISSION_SCENARIOS[topic]);
   const variant = getMissionVariant(progress.run);
   const [draft] = useState(()=>practiceRun===undefined?readDraft(characterId,topic,progress.run):null);
+  const [lessonPosition,setLessonPosition]=useState(()=>normalisePythonLessonPosition(topic,draft?.lessonPosition));
   const guidedSolution = practical ? practical.guided.solution : looping ? cyclesGuidedCode(progress.run) : conditional ? conditionGuidedCode(progress.run) : guidedProgram(variant.guided);
   // Preserve previously edited or validated drafts; only untouched starter code
   // is replaced by the new puzzle. null means the learner has opened the editor.
@@ -169,9 +171,9 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
 
   useEffect(()=>{
     if(practiceRun!==undefined)return;
-    const saved:MissionDraft={run:progress.run,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizBlocks,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
+    const saved:MissionDraft={run:progress.run,lessonPosition,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizBlocks,quizIndex,answers,feedback:answerFeedback!==null,quizScore};
     try{localStorage.setItem(missionDraftKey(characterId,topic),JSON.stringify(saved));}catch{/* storage unavailable */}
-  },[progress.run,characterId,topic,practiceRun,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizBlocks,quizIndex,answers,answerFeedback,quizScore]);
+  },[progress.run,characterId,topic,practiceRun,lessonPosition,guidedPuzzle,guidedCode,autonomousCode,bossCode,quizAttempt,quizVersion,quizBlocks,quizIndex,answers,answerFeedback,quizScore]);
   useEffect(() => { onWorkingChanged(running || acknowledging); }, [running, acknowledging, onWorkingChanged]);
   useEffect(() => { setReview(null); setOutput(""); setRuntimeError(""); setReports([]); }, [stopId]);
 
@@ -405,7 +407,8 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
 
   const activeQuizQuestion = questions[quizIndex];
   const briefing = extra ? <ExtraBriefing module={extra} characterName={characterName}/> : looping ? <CyclesBriefing characterName={characterName}/> : conditional ? <ConditionsBriefing characterName={characterName} /> : <MissionBriefing variant={variant} characterName={characterName} />;
-  const lesson = extra ? <ExtraLesson module={extra}/> : looping ? <CyclesLesson/> : conditional ? <ConditionsLesson /> : <VariablesLesson />;
+  const lessonTheory = extra ? <ExtraLesson module={extra}/> : looping ? <CyclesLesson/> : conditional ? <ConditionsLesson /> : <VariablesLesson />;
+  const lesson = <><PythonLessonPlayer key={topic+(review==="variables"?":review":":live")} topic={topic} position={review==="variables"?undefined:lessonPosition} onPosition={review==="variables"?undefined:setLessonPosition}/><details className="python-lesson-reference" open={review==="variables"||undefined}><summary>Concetti e spiegazione completa</summary>{lessonTheory}</details></>;
   const method = practical ? <ExtraMethod practice={practical.guided}/> : looping ? <CyclesMethod/> : conditional ? <ConditionsMethod /> : <MethodLesson />;
   const canReview = progress.briefingDone;
   const activeQuiz = stopId === "produce" && !review && !showLocked && !progress.exercisePassed && quizScore === null;
