@@ -1,0 +1,72 @@
+# Audit didattico — Python e SQL
+Data: 31/12/2026. Baseline: ramo reboot/clean-foundation, pubblicazione successiva alla PR #9.
+
+## Metodo e risultati
+- 31 missioni Python e 12 missioni SQL, sei tentativi per missione, run Python 0 e sei tentativi dell'esame finale SQL da 30 domande. Totale 5.340 esercizi campionati (non tutti i seed possibili).
+- Si confronta consegna + codice + soluzione puzzle normalizzando gli spazi; non solo testo generico o ordine delle opzioni. Una ripetizione può essere utile nel ripasso: qui è un indicatore di varietà, non una misura pedagogica assoluta.
+- Nessuna anomalia strutturale nelle opzioni o nei riferimenti alle risposte; ogni verifica da 20 ha quattro ricomposizioni e Python conserva le fasce 5+5+5+5. Riproducibilità verificata nello script aggiunto.
+- 1.155 coppie distinte codice/risposta dei quiz Python eseguite localmente in directory temporanee: 1.144 confronti stdout e 11 valutazioni dello stato delle variabili o della regola esplicita nella consegna. Nessuna discordanza nel campione. Non equivale alla verifica semantica di tutte le domande teoriche.
+- 29 esempi SQL eseguiti con sqlite3, colonne e dati finali corretti. Un esempio PARTITION BY rendeva visibile l'ordine per id senza ORDER BY esterno; correzione: ORDER BY id ASC e chiarimento nel passo finale, senza incrementare il numero di passi. Gli esempi non ordinati sono confrontati come multinsieme.
+- 17 duplicazioni esatte intra-verifica distribuite su 8 missioni Python. SQL: 14–17 ripetizioni medie su 20 tra tentativi consecutivi in 11 missioni; SELECT è meno ripetitivo (7/20). Python avanzato: fino a 12 formulazioni identiche nella stessa verifica, anche quando il frammento di codice cambia.
+- Le lezioni SQL presentano 2–3 demo interattive; Python presenta componenti didattici statici, con esempi e output ma senza il flusso di esecuzione passo-passo di SQL. Per 16 moduli avanzati sono presenti solo due blocchi teorici ciascuno. La lunghezza mediana delle spiegazioni è un indicatore, non prova di scarsa qualità.
+
+## Risultati per missione
+Le colonne riportano gli esercizi distinti nei sei tentativi, le duplicazioni **all'interno** delle verifiche (somma su sei), la sovrapposizione media rispetto al tentativo precedente e il massimo numero di consegne testualmente identiche in un tentativo (anche se il codice differisce). L'esame ha 180 esercizi campionati; le missioni 120 ciascuna.
+
+| Corso | Missione | Distinti | Duplicati interni | Ripetuti al tentativo successivo (media) | Stessa consegna (max) | Mediana parole spiegazione |
+|---|---|---:|---:|---:|---:|---:|
+| Python | variables | 77 | 0 | 3 | 3 | 11 |
+| Python | conditions | 64 | 0 | 4,8 | 4 | 11 |
+| Python | cycles | 64 | 0 | 4 | 4 | 11 |
+| Python | io | 59 | 2 | 5,6 | 9 | 8 |
+| Python | arithmetic | 67 | 0 | 5,2 | 9 | 7 |
+| Python | while-loops | 66 | 0 | 5,6 | 9 | 8 |
+| Python | strings | 65 | 2 | 5,8 | 8 | 8 |
+| Python | lists | 64 | 0 | 6,4 | 8 | 6 |
+| Python | collections | 64 | 3 | 5,6 | 8 | 6 |
+| Python | functions | 63 | 0 | 6,8 | 8 | 7 |
+| Python | exceptions | 58 | 1 | 7,8 | 8 | 7 |
+| Python | files | 57 | 3 | 7,2 | 7 | 7 |
+| Python | modules | 62 | 2 | 7,2 | 8 | 6 |
+| Python | objects | 65 | 1 | 6,4 | 8 | 7 |
+| Python | project | 57 | 3 | 7,8 | 8 | 7 |
+| Python | comprehensions | 63 | 0 | 7,8 | 12 | 18 |
+| Python | functional | 63 | 0 | 7,8 | 12 | 19 |
+| Python | json | 63 | 0 | 7,8 | 12 | 16 |
+| Python | regex | 57 | 0 | 9,2 | 12 | 17 |
+| Python | datetime | 80 | 0 | 5,8 | 12 | 17 |
+| Python | oop-advanced | 63 | 0 | 7,8 | 12 | 22 |
+| Python | inheritance | 63 | 0 | 7,8 | 12 | 20 |
+| Python | logging | 56 | 0 | 9,4 | 12 | 21 |
+| Python | testing | 70 | 0 | 6,4 | 12 | 20 |
+| Python | http-api | 74 | 0 | 6,2 | 12 | 16 |
+| Python | sqlite | 78 | 0 | 5,6 | 12 | 23 |
+| Python | environments | 52 | 0 | 10,4 | 12 | 20 |
+| Python | iterators | 63 | 0 | 7,8 | 12 | 18 |
+| Python | decorators | 67 | 0 | 7,2 | 12 | 21 |
+| Python | typing | 63 | 0 | 7,8 | 12 | 20 |
+| Python | async | 63 | 0 | 7,8 | 12 | 24 |
+| SQL | select | 52 | 0 | 7 | 1 | 8 |
+| SQL | where | 32 | 0 | 15 | 1 | 10 |
+| SQL | order | 29 | 0 | 16 | 1 | 8 |
+| SQL | functions | 26 | 0 | 17 | 1 | 8 |
+| SQL | groups | 26 | 0 | 17 | 1 | 7 |
+| SQL | having | 35 | 0 | 14 | 1 | 7 |
+| SQL | inner | 29 | 0 | 16 | 1 | 6 |
+| SQL | left | 26 | 0 | 17 | 1 | 10 |
+| SQL | case | 29 | 0 | 16 | 1 | 10 |
+| SQL | subquery | 26 | 0 | 17 | 1 | 8 |
+| SQL | cte | 32 | 0 | 15 | 1 | 8 |
+| SQL | window | 26 | 0 | 17 | 1 | 8 |
+| SQL | final-exam | 141 | 0 | 0 | 1 | 7 |
+
+
+## Piano di correzione prioritario
+1. SQL: nuova banca versionata con più quesiti realmente distinti per missione (progettare query, interpretare risultati, individuare errori, scegliere strategia, ricomporre). Ridurre sovrapposizione senza limitarsi a cambiare numeri o rimescolare opzioni. Conservare quattro puzzle/20 e le vecchie versioni per i tentativi in corso; mirare a non oltre 8/20 ripetuti in media su sei tentativi, verificando anche le tipologie.
+2. Python: eliminare ripetizioni esatte in una verifica, sostituire parte dei quesiti avanzati di sola lettura con completamento, debug, scelta dell'istruzione e ragionamento sui casi limite. Nuova banca versionata; non modificare indici di risposte già salvate. Obiettivo zero duplicati interni.
+3. Lezioni Python: introdurre percorso guidato a passaggi, variabili e output evidenziati, comando manuale avanti/indietro e riproduzione facoltativa; una schermata didattica chiara alla volta. Non modificare la progressione o le soglie. Estendere esempi per coprire prerequisiti, casi normali e limite.
+4. Spiegazioni e prove: revisione semantica manuale missione per missione; spiegare perché la risposta è corretta e quali errori tipici evitare, senza fornire soluzione completa delle prove autonome. Verificare anche la visibilità su PC/smartphone, ripasso e possibilità di ritentare.
+5. Convalidare tutte le modifiche con CI completa, prove reali del runtime e collaudo umano. Solo allora usare Python e SQL come riferimento per altri corsi.
+
+## Controllo ripetibile
+Run: `node scripts/audit-didactic.mjs` (richiede dipendenze del progetto e Python 3 con sqlite3). La CI verifica l'integrità strutturale, il numero di puzzle, le risposte, la riproducibilità, le fasce Python e i risultati finali SQL. Le duplicazioni esistenti sono debito esplicito, non un test didattico superato: il gate impedisce di peggiorare oltre 17 occorrenze aggregate; ridurre il limite a zero quando i banchi saranno corretti. Il campione non sostituisce la revisione pedagogica o l'usabilità reale.
