@@ -844,3 +844,13 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .evolution-reduced .evolution-transformation img{position:relative;inset:auto;opacity:1;min-width:0;max-height:100%;padding:5px}
 .evolution-reduced .evolution-platform,.evolution-reduced .evolution-aura,.evolution-reduced .evolution-energy{display:none}
 @media(max-height:500px){.evolution-transformation{height:180px}.evolution-dialog-content{gap:7px}}
+
+/* Cloud save gate: one full-width reading column, responsive controls. */
+.cloud-save .mission-content{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere;}
+.cloud-save .cloud-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:stretch;}
+.cloud-save button{white-space:normal;min-height:44px;max-width:100%;}
+.cloud-save .cloud-conflict{display:grid;gap:10px;border:1px solid #546788;border-radius:10px;padding:12px;margin:12px 0;min-width:0;}
+.cloud-save .cloud-conflict legend{color:#8ce5f4;font-weight:700;}
+.cloud-save .cloud-conflict label{display:flex;align-items:center;gap:10px;min-height:44px;}
+.cloud-save .cloud-conflict input{flex:0 0 auto;accent-color:#00d9ee;}
+.cloud-save .cloud-error{padding:10px;border:1px solid #e6a786;border-radius:8px;color:#ffd2b8;background:#3a2331;}
