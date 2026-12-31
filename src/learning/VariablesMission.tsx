@@ -90,7 +90,7 @@ export function validDraft(value:unknown,run:number):MissionDraft|null {
   if(!value || typeof value!=="object")return null;
   const d=value as Partial<MissionDraft>;
   if(d.run!==run || !Number.isInteger(d.quizAttempt) || (d.quizAttempt??-1)<0 || !Number.isInteger(d.quizIndex) || (d.quizIndex??-1)<0 || (d.quizIndex??20)>=QUIZ_LENGTH || !Array.isArray(d.answers) || d.answers.some(a=>!Number.isInteger(a)||a<0||a>3) || typeof d.feedback!=="boolean" || typeof d.guidedCode!=="string" || typeof d.autonomousCode!=="string" || typeof d.bossCode!=="string")return null;
-  if(d.quizVersion!==undefined&&d.quizVersion!==1&&d.quizVersion!==2&&d.quizVersion!==QUIZ_BANK_VERSION)return null;
+  if(d.quizVersion!==undefined&&d.quizVersion!==1&&d.quizVersion!==2&&d.quizVersion!==3&&d.quizVersion!==QUIZ_BANK_VERSION)return null;
   const final=d.quizScore!==null;
   if(final && (!Number.isInteger(d.quizScore) || (d.quizScore??-1)<0 || (d.quizScore??21)>QUIZ_LENGTH || d.quizIndex!==QUIZ_LENGTH-1 || d.feedback || d.answers.length!==QUIZ_LENGTH))return null;
   if(!final && d.answers.length!==d.quizIndex!+Number(d.feedback))return null;
