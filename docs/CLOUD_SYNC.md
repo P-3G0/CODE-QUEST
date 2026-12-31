@@ -1,8 +1,8 @@
 # Sincronizzazione CODE QUEST — fase tecnica sperimentale
 
-Non è ancora abilitata nella versione pubblicata. Questa branch prepara il motore di riconciliazione, la preparazione e il commit condizionale, l'adattatore Firestore e le regole di isolamento. Il salvataggio locale esistente è intatto; nessun dato è stato caricato.
+Non è ancora abilitata nella versione pubblicata. Questa branch integra il motore di riconciliazione, il commit condizionale, l'adattatore Firestore, le regole di isolamento e l'interfaccia nel menu principale e nelle impostazioni. Il salvataggio locale esistente è intatto; nessun dato è stato caricato.
 
-## Attivazione (solo dopo configurazione e test)
+## Configurazione e collaudo prima del rilascio
 
 1. Creare un progetto Firebase dedicato a CODE QUEST, senza attivare servizi a pagamento. Scegliere una regione UE per Firestore; predisporre un ambiente di test separato.
 2. Registrare la Web App, attivare provider Google in Authentication, autorizzare il dominio GitHub Pages effettivo. Il login usa solo l'identità di base. Non richiedere scope Gmail o Drive. Conservare la configurazione pubblica del client in variabili di build; mai chiavi amministrative o token nel repository.
@@ -19,4 +19,10 @@ Non è ancora abilitata nella versione pubblicata. Questa branch prepara il moto
 
 ## Limiti attuali
 
-Il limite applicativo di 750 kB sullo snapshot deve essere validato anche con una carriera completa; oltre soglia si interrompe la sincronizzazione senza troncare dati. Per archivi più grandi progettare shard versionati. Il backend non assegna XP: carica salvataggi privati, non una classifica pubblica. Il meccanismo non è ancora collegato alle schermate e non ha ancora effettuato accessi Google reali. La riconciliazione pura è testata, ma l'adattatore Firebase, le regole Firestore e il flusso completo necessitano collaudo con SDK/emulatore e progetto configurato.
+Il limite applicativo di 750 kB sullo snapshot deve essere validato anche con una carriera completa; oltre soglia si interrompe la sincronizzazione senza troncare dati. Per archivi più grandi progettare shard versionati. Il backend non assegna XP: carica salvataggi privati, non una classifica pubblica. Il meccanismo è collegato alle schermate e non ha ancora effettuato accessi Google reali. I 22 test unitari del motore, della preparazione/commit e dell'isolamento locale sono passati; il flusso completo deve superare la CI e il collaudo reale.
+
+## Implementazione 31/12/2026
+
+- Firebase Spark, progetto dedicato `code-quest-f54ba`, Firestore Milano, Google Authentication e dominio GitHub Pages configurati; regole pubblicate e tre scenari di lettura simulati. Nessun dato di gioco reale migrato.
+- Accesso facoltativo, confronto prima del primo caricamento, copie locali e journal per recupero, profilo ospite separato, esportazione JSON locale, revisione condizionale e upload automatico delle modifiche (controllo ogni cinque secondi). Il gioco non riceve modifiche remote mentre è in corso: al cambio dispositivo ricaricare la pagina o usare Sincronizza ora prima di proseguire. Attendere lo stato Sincronizzato prima di cambiare dispositivo. Nessuna garanzia di upload nell'istante di chiusura del browser.
+- L'accesso Google con popup, recupero account, esportazione/importazione completa, cancellazione dal cloud, utilizzo su itch.io e scenari di concorrenza reale sono ancora da collaudare/completare. Non avviare il rilascio pubblico prima di tali controlli. La modalità ospite resta disponibile senza credenziali.
