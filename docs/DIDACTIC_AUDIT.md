@@ -76,3 +76,9 @@ Run: `node scripts/audit-didactic.mjs` (richiede dipendenze del progetto e Pytho
 - 96 scenari di completamento/correzione; 48 letture per tentativo con dati visibili e risultati calcolati. 672 letture su 14 tentativi e 96 query corrette eseguite con SQLite, oltre ai 29 esempi delle lezioni.
 - Nel campione a sei tentativi la sovrapposizione media per missione scende da 7–17 a 6–8 su 20; zero duplicati esatti interni SQL. Il gate CI richiede ora entrambi i risultati. Le 17 duplicazioni Python e il lavoro semantico rimangono aperti.
 - Le versioni v1–v4 restano disponibili per verifiche iniziate; il nuovo tentativo/riavvio utilizza v5. L'esame finale SQL mantiene il comportamento precedente. Nessuna modifica a Firebase, salvataggi cloud o premi.
+
+## Aggiornamento Python — banca v4
+- Tutte le 31 missioni hanno quattro quesiti concettuali, quattro letture di codice, quattro completamenti, quattro correzioni e quattro ricomposizioni. Restano cinque esercizi per ciascuna fascia di difficoltà, soglia 18/20.
+- 124 scenari mirati, ciascuno con due obiettivi distinti; 248 soluzioni Python sottoposte all'interprete e 32 ulteriori domande teoriche sui moduli avanzati.
+- Nel campione di sei tentativi: zero duplicati esatti interni, sovrapposizione media tra tentativi 1,4–5,6/20. Il gate richiede zero duplicati e massimo 8/20 per entrambi i corsi. Gli esami finali non cambiano.
+- Versioni precedenti disponibili per i tentativi avviati; nuova banca solo al prossimo avvio o riavvio della verifica. Le lezioni interattive Python e revisione semantica completa restano da realizzare/testare.
