@@ -910,3 +910,10 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 ### Ergonomia del terminale Python su smartphone (01/01/2027)
 - Nelle prove guidate, autonome e mini-boss, collocare il riepilogo delle variabili dopo la consegna, vicino agli strumenti di scrittura, mantenendo nomi, provenienza e descrizioni leggibili. Su mobile ridurre gli spazi, non le informazioni.
 - Navigazione Briefing / Ripassa / Metodo in una sola riga, con area tattile di almeno 44 px e nomi accessibili completi; conservare le etichette estese e l'ordine didattico su desktop. Verificare assenza di overflow e vicinanza delle variabili al terminale nella CI responsive.
+
+
+### Modalità studio — sperimentazione Python/SQL (01/01/2027)
+- Lezioni principali senza ambientazione a schermo; mantenere l'identità ludica tramite animazione del codice/dati, avanzamento a segmenti e checkpoint a due esercizi con feedback immediato. Briefing, verifiche e sfide mantengono le scene e le animazioni dei personaggi.
+- Microlezioni sequenziali con indice richiudibile, navigazione manuale e riproduzione, ripetizione del singolo esempio e avanzamento esplicito. Checkpoint formativi facoltativi senza XP o impatto sulla verifica di 20 esercizi (18/20); non alterare progressi o schema del cloud. Ripasso rapido conserva la visualizzazione compatta. Testare prima su PC e smartphone; eventuale estensione agli altri corsi dopo il collaudo.
+
+- I checkpoint usano dati e risultati effettivi delle dimostrazioni; integrare progressivamente domande di trasferimento con nuovi casi (prima serie Python inclusa). Nessun checkpoint può bloccare la verifica o attribuire XP.

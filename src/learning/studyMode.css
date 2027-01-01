@@ -1,0 +1,30 @@
+/* Studio mode is isolated from narrative, scores and game assets. */
+.study-heading{margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid #416685}
+.study-heading h2{color:#a7efff;font:750 clamp(22px,4vw,30px)/1.2 system-ui,sans-serif;margin:5px 0 0}
+.study-kicker{color:#80e7f1;font:750 12px/1.35 system-ui,sans-serif;letter-spacing:.08em}
+.study-steps{display:flex;gap:5px;margin:6px 0 4px;align-items:center}
+.study-steps i{flex:1;height:5px;background:#344462;border-radius:4px}
+.study-steps i.done{background:#75d7a6}.study-steps i.current{background:#00dae8;box-shadow:0 0 9px #0df5}
+.study-index{border:1px solid #405977;border-radius:8px;padding:7px 10px;color:#a6d9eb;font:600 14px/1.4 system-ui,sans-serif}
+.study-index summary{cursor:pointer;padding:4px 0}.study-index label{margin-top:7px}
+.study-check{scroll-margin:12px;min-width:0;border:1px solid #8e75cc;border-radius:13px;padding:clamp(12px,2.4vw,20px);background:linear-gradient(145deg,#222345,#14243c);display:grid;gap:10px;font:400 16px/1.55 system-ui,sans-serif;box-shadow:inset 0 3px #8e75cc}
+.study-check header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.study-check-dots{display:flex;gap:5px}.study-check-dots i{width:12px;height:12px;border-radius:3px;background:#425576}.study-check-dots i.lit{background:#c1a7ff;box-shadow:0 0 6px #b58aff66}
+.study-check h4{margin:0;color:#e3ddff;font:750 20px/1.3 system-ui,sans-serif}
+.study-note{font:400 14px/1.45 system-ui,sans-serif;color:#b8c5dd;margin:0}
+.study-question{font-weight:750;color:#f0f5ff;margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-options{display:grid;gap:7px;min-width:0}
+.study-option{min-height:44px;width:100%;margin:0;text-align:left;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d9ecff;background:#172945;border:1px solid #627ab5;border-radius:8px;font:500 15px/1.4 ui-monospace,monospace;cursor:pointer}
+.study-option:disabled{opacity:1;cursor:default}.study-option.correct{background:#143f36;border-color:#65dba0;color:#d2ffdf}.study-option.wrong{background:#482a3b;border-color:#ed8eab;color:#ffe0e8}
+.study-feedback{padding:10px 12px;border-radius:8px;background:#23334d;border-left:3px solid #d5bd71;overflow-wrap:anywhere}.study-feedback.success{border-color:#60d7a1;background:#173c36}.study-feedback p{margin:4px 0 0;white-space:pre-wrap}
+.study-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:center}.study-actions button{width:100%;margin:0;min-height:44px;white-space:normal;font:700 14px/1.3 system-ui,sans-serif}.study-complete{color:#b4edc9;font-weight:700;font-size:14px;text-align:center}
+.study-next{margin:4px 0 10px}.study-next button{margin:0}
+.mission-play.study-focused .scene-layout{position:relative;grid-template-rows:auto;gap:0}
+.mission-play.study-focused .scene-visual{position:absolute!important;inset:0 auto auto 0;width:min(760px,100%);visibility:hidden;pointer-events:none}
+.mission-play.study-focused .scene-activity{width:100%;min-width:0}
+.sql-lesson-shell .sql-visual:not(.sql-walk-enter):not(.sql-walk-exit){display:none}
+.sql-lesson-shell.app-shell{width:min(980px,100%)}
+.sql-lesson-shell .sql-lesson-title{margin:4px 0 12px}
+.study-lesson .python-lesson-head h3,.sql-lesson-shell .sql-lesson-heading h3{font:750 clamp(22px,4vw,28px)/1.3 system-ui,sans-serif}
+.study-lesson .python-lesson-concepts,.sql-lesson-shell .lesson-concept-card,.sql-lesson-shell .sql-demo-step{font-size:clamp(16px,2vw,18px);line-height:1.55}
+@media(max-width:480px){.study-check{padding:12px}.study-actions button{font-size:13px}.study-heading{margin-bottom:10px}}
