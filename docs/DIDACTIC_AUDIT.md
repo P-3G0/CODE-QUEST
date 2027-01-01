@@ -82,3 +82,7 @@ Run: `node scripts/audit-didactic.mjs` (richiede dipendenze del progetto e Pytho
 - 124 scenari mirati, ciascuno con due obiettivi distinti; 248 soluzioni Python sottoposte all'interprete e 32 ulteriori domande teoriche sui moduli avanzati.
 - Nel campione di sei tentativi: zero duplicati esatti interni, sovrapposizione media tra tentativi 1,4–5,6/20. Il gate richiede zero duplicati e massimo 8/20 per entrambi i corsi. Gli esami finali non cambiano.
 - Versioni precedenti disponibili per i tentativi avviati; nuova banca solo al prossimo avvio o riavvio della verifica. Le lezioni interattive Python e revisione semantica completa restano da realizzare/testare.
+
+
+## Lezioni Python interattive
+- 84 esempi eseguiti con Python 3.12, 625 snapshot di righe, variabili semplici e output, in 31 missioni. La CI confronta gli snapshot rigenerati e l'output finale con il materiale approvato. Le animazioni usano snapshot deterministici, non eseguono codice utente. La verifica visiva desktop/mobile e il collaudo umano rimangono necessari.

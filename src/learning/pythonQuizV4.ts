@@ -286,7 +286,7 @@ export function revisedPythonQuestions(topic:Topic,run:number,attempt:number,pri
      const opts=[c.correct,c.other,c.c,c.d];
      const faulty=seed%2?c.c:c.d;
      const goal=c.goal+"\n"+(debug?"Parte da correggere: "+faulty+"\nQuale sostituzione rispetta la richiesta?":"Quale istruzione o espressione completa il punto ___?");
-     return make(goal,opts,c.why+"\nRisultato atteso: "+c.expected,level,debug?"debug":"complete",seed+i+(debug?2:0),debug?c.code.replace("___",faulty):c.code);
+     return {...make(goal,opts,c.why+"\nRisultato atteso: "+c.expected,level,debug?"debug":"complete",seed+i+(debug?2:0),debug?c.code.replace("___",faulty):c.code),solutionCode:c.code.replace("___",c.correct)};
    };
    const batch=[concept,trace,fill(a,false),fill(b,true)];
    out.push(...rotate(batch,seed+i),{...pythonPuzzle(topic,run,attempt,i,level),kind:"puzzle" as const});

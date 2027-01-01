@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import {mkdir} from "node:fs/promises";
+await mkdir("responsive-artifacts",{recursive:true});
+const browser=await chromium.launch({headless:true,args:["--enable-unsafe-swiftshader"]});
+try{
+ for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
+  const page=await browser.newPage({viewport,isMobile:viewport.width<600,hasTouch:viewport.width<600,reducedMotion:"reduce"});page.setDefaultTimeout(60000);
+  await page.addInitScript(()=>{
+   if(!localStorage.getItem("cq-lesson-smoke")){
+    localStorage.setItem("code-quest:variables-mission:v3",JSON.stringify({run:0,briefingDone:true,lessonDone:false,xp:10}));
+    localStorage.setItem("code-quest:supermarket:active-scene:v3","1");
+    localStorage.setItem("cq-lesson-smoke","1");
+   }
+  });
+  const resume=async()=>{await page.getByRole("button",{name:/^CONTINUA/}).click();await page.locator(".dashboard-resume").click();};
+  await page.goto(process.env.SMOKE_URL||"http://127.0.0.1:4173/");await resume();
+  const player=page.getByRole("region",{name:"Lezione Python interattiva"});
+  await player.waitFor();
+  assert.equal(await page.locator(".python-lesson-focus").count(),1);
+  const scene=await page.locator(".scene-visual").boundingBox(),body=await player.boundingBox();
+  assert.ok(scene&&body&&scene.y+scene.height<=body.y+2,"Scene above lesson");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"No horizontal overflow");
+  const head=player.locator(".python-lesson-progress strong");
+  assert.match(await head.innerText(),/Passaggio 1 di/);
+  const buttons=player.locator(".python-lesson-buttons button");const boxes=await Promise.all((await buttons.all()).map(b=>b.boundingBox()));
+  assert.ok(boxes.every(b=>b&&b.height>=44&&Math.abs(b.y-boxes[0].y)<2),"Three manual controls on one row");
+  await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  assert.match(await head.innerText(),/Passaggio 2 di/);
+  assert.match(await player.locator(".python-var-list").innerText(),/prezzo/);
+  assert.match(await player.locator(".python-trace-line.is-current").innerText(),/print/);
+  await player.getByRole("button",{name:"▶ Riproduci",exact:true}).click();
+  await player.getByRole("button",{name:"❚❚ Pausa",exact:true}).click();
+  await player.getByRole("button",{name:"← Indietro",exact:true}).click();
+  assert.match(await head.innerText(),/Passaggio 1 di/);
+  await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("code-quest:variables-mission:v3:draft"))?.lessonPosition?.step===1);
+  await page.reload();await resume();await player.waitFor();
+  assert.match(await head.innerText(),/Passaggio 2 di/);
+  await player.getByRole("combobox",{name:"Indice degli esempi Python"}).selectOption("1");
+  assert.match(await player.locator("h3").innerText(),/Aggiornare la scorta/);
+  await page.screenshot({path:"responsive-artifacts/python-interactive-"+viewport.width+".png"});
+  await page.getByRole("button",{name:"Ho imparato la lezione",exact:true}).click();
+  await page.getByRole("button",{name:"Vai alla verifica",exact:true}).click();
+  await page.locator(".quiz-question").waitFor();
+  assert.equal(await page.locator(".python-lesson-focus").count(),0);
+  await page.close();
+ }
+ console.log("PASS Python interactive lesson, manual controls, persisted position, and mobile/desktop layout");
+}finally{await browser.close();}

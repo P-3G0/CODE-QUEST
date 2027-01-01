@@ -138,10 +138,10 @@ function clauseQuestion(m:SqlMission,attempt:number,i:number,debug:boolean):SqlQ
  const idx=(i+(debug?4:0)+4*(attempt%2))%8;
  const [goal,template,correct,a,b,why]=CLAUSES[m.id][idx].map(s=>fill(s,m)) as Clause;
  const seed=attempt*7+i+(debug?1:0);
- if(!debug)return make(goal+"\nQuale parte manca nel punto ___?",[correct,a,b],why,"complete",seed,template);
+ if(!debug)return {...make(goal+"\nQuale parte manca nel punto ___?",[correct,a,b],why,"complete",seed,template),solutionCode:template.replace("___",correct)};
  // Replace the same well-defined part with a plausible wrong instruction.
  const faulty=attempt%4<2?a:b;
- return make(goal+"\nSostituisci la parte errata con la clausola corretta.",[correct,a,b],why,"debug",seed,template.replace("___",faulty));
+ return {...make(goal+"\nParte da correggere: "+faulty+"\nQuale sostituzione rispetta la richiesta?",[correct,a,b],why,"debug",seed,template.replace("___",faulty)),solutionCode:template.replace("___",correct)};
 }
 
 type Cell=string|number|null;

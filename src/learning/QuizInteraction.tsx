@@ -10,7 +10,7 @@ import type { QuizExample } from "./missionLogic";
 type Props = {
   language?:"sql"|"python"; feedbackExtra?:ReactNode; secondaryAction?:ReactNode;
   puzzle?: QuizPuzzle; puzzleSelection?: number[]; onPuzzleChange?: (ids:number[])=>void;
-  question: string; code?: string; options: readonly string[];
+  question: string; code?: string; solutionCode?:string; kind?:"concept"|"read"|"choose"|"complete"|"debug"|"puzzle"; options: readonly string[];
   correctIndex: number; selectedIndex: number | null;
   explanation: string; example?: QuizExample;
   index: number; total: number; label: "ESERCIZIO" | "DOMANDA";
@@ -18,8 +18,9 @@ type Props = {
   onAnswer: (index: number) => void; onNext: () => void; nextLabel: string;
 };
 
-export default function QuizInteraction({ language,feedbackExtra,secondaryAction,puzzle,puzzleSelection=[],onPuzzleChange,question, code, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
-  const renderAnswer=(value:string)=>language==="sql"&&/^(SELECT|WITH)\b/i.test(value)&&/\bFROM\b/i.test(value)?<code className="sql-option-code"><SqlTokens text={formatSql(value)}/></code>:value;
+export default function QuizInteraction({ language,feedbackExtra,secondaryAction,puzzle,puzzleSelection=[],onPuzzleChange,question, code, solutionCode, kind, options, correctIndex, selectedIndex, explanation, example, index, total, label, difficulty, attempt, utility, onAnswer, onNext, nextLabel }: Props) {
+  const kindLabel=kind?({concept:"CONCETTO",read:"LETTURA",choose:"SCELTA",complete:"COMPLETA",debug:"CORREGGI",puzzle:"RICOMPONI"} as const)[kind]:null;
+  const renderAnswer=(value:string)=>language==="sql"&&/^(SELECT|WITH)\b/i.test(value)&&/\bFROM\b/i.test(value)?<code className="sql-option-code"><SqlTokens text={formatSql(value)}/></code>:kind==="complete"||kind==="debug"?<code>{value}</code>:value;
   const answered = selectedIndex !== null;
   const correct = selectedIndex === correctIndex;
   const statusRef = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export default function QuizInteraction({ language,feedbackExtra,secondaryAction
     <div className="quiz-progress-header">
       <span>{label} {index + 1} / {total}</span>
       <div className="quiz-progress-tools">
-        {difficulty && <span className="quiz-difficulty">{difficulty.toUpperCase()}{attempt !== undefined && attempt > 1 ? " · Tent. " + attempt : ""}</span>}
+        {(difficulty||kindLabel) && <span className="quiz-difficulty">{[difficulty?.toUpperCase(),kindLabel].filter(Boolean).join(" · ")}{attempt !== undefined && attempt > 1 ? " · Tent. " + attempt : ""}</span>}
         {utility}
       </div>
     </div>
@@ -77,6 +78,7 @@ export default function QuizInteraction({ language,feedbackExtra,secondaryAction
         <section className="quiz-explanation" aria-label="Spiegazione">
           <h3>Spiegazione</h3>
           <ExplanationText text={explanation}/>
+          {solutionCode&&<div className="quiz-solved-code"><h4>{language==="sql"?"Query corretta":"Script corretto"}</h4>{language==="sql"?<SqlCode text={solutionCode}/>:<pre className="lesson-code"><code>{solutionCode}</code></pre>}</div>}
           {example && <div className="quiz-example"><span>Esempio</span><div><code>{example.expression}</code><span aria-hidden="true">→</span><code>{example.result}</code></div></div>}
         </section>
         {feedbackExtra}
