@@ -19,7 +19,7 @@ try{
   await player.waitFor();
   assert.equal(await page.locator(".python-lesson-focus").count(),1);
   const scene=await page.locator(".scene-visual").boundingBox(),body=await player.boundingBox();
-  assert.ok(scene&&body&&scene.y+scene.height<=body.y+2,"Scene above lesson");
+  assert.ok(body&&await page.locator(".scene-visual").evaluate(el=>getComputedStyle(el).visibility==="hidden"),"Scene hidden in study mode");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"No horizontal overflow");
   const head=player.locator(".python-lesson-progress strong");
   assert.match(await head.innerText(),/Passaggio 1 di/);
@@ -37,7 +37,12 @@ try{
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem("code-quest:variables-mission:v3:draft"))?.lessonPosition?.step===1);
   await page.reload();await resume();await player.waitFor();
   assert.match(await head.innerText(),/Passaggio 2 di/);
-  await player.getByRole("combobox",{name:"Indice degli esempi Python"}).selectOption("1");
+  while(await player.getByRole("button",{name:"Avanti →",exact:true}).isVisible())await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  const checkpoint=player.getByRole("region",{name:"Checkpoint di comprensione"});await checkpoint.waitFor();
+  await checkpoint.getByRole("button",{name:"2.5 prezzo",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);
+  await checkpoint.getByRole("button",{name:"Esercizio 2 →"}).click();await checkpoint.locator(".study-option").first().click();
+  await player.getByRole("button",{name:"↻ Ripeti microlezione"}).click();assert.match(await head.innerText(),/Passaggio 1 di/);
+  await player.locator(".study-index summary").click();await player.getByRole("combobox",{name:"Indice degli esempi Python"}).selectOption("1");
   assert.match(await player.locator("h3").innerText(),/Aggiornare la scorta/);
   await player.getByText("Prova tu · Laboratorio libero",{exact:true}).click();
   const free=player.locator(".lesson-playground"),editor=free.getByRole("textbox",{name:"Codice del laboratorio libero"});
