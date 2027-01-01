@@ -6,8 +6,10 @@ import {sqlPracticeExample} from "./sqlPracticeExamples";
 import {SqlTokens} from "./SqlCode";
 import {lessonStepDuration,moveLessonPosition,normalizeLessonPosition,type LessonPosition} from "./sqlLessonNavigation";
 
-import {StudyCheckpoint,studyQuestion,showStudyCheckpoint} from "./StudyCheckpoint";
+import {StudyCheckpoint,studyQuestion,focusStudy} from "./StudyCheckpoint";
+import {sqlCoreQuestions} from "./studyCoreContent";
 function sqlChecks(demo:SqlDemo,index:number){
+ const fresh=sqlCoreQuestions(demo.title);if(fresh)return fresh;
  const final=demo.steps[demo.steps.length-1].table,initial=demo.steps[0].table;
  const count=String(final.rows.length),cols=final.columns.join(", ");
  const q1=studyQuestion("Quante righe restituisce questa query?",count,[String(initial.rows.length),String(final.rows.length+1),String(Math.max(0,final.rows.length-1)),String(final.rows.length+2)],"Il risultato finale contiene "+count+" righe. "+demo.tip);
@@ -35,18 +37,18 @@ function AnimatedTable({step,stepIndex}:{step:SqlStep;stepIndex:number}){
 type Props={mission:SqlMission;compact?:boolean;position?:LessonPosition;onPositionChange?:(p:LessonPosition)=>void;onFinish?:()=>void};
 export default function SqlLesson({mission,compact=false,position,onPositionChange,onFinish}:Props){
  const demos=useMemo(()=>sqlDemos(mission),[mission]);
- const [localPosition,setLocalPosition]=useState<LessonPosition>({demo:0,step:0}),[playing,setPlaying]=useState(false);
+ const [localPosition,setLocalPosition]=useState<LessonPosition>({demo:0,step:0}),[playing,setPlaying]=useState(false),[checkpoint,setCheckpoint]=useState(false);
  const current=normalizeLessonPosition(demos,onPositionChange?position:localPosition),demoIndex=current.demo,stepIndex=current.step;
  const demo=demos[demoIndex],step=demo.steps[stepIndex],last=stepIndex===demo.steps.length-1;
  const previous=moveLessonPosition(demos,current,-1),next=moveLessonPosition(demos,current,1);
- const lessonRef=useRef<HTMLElement>(null),playerRef=useRef<HTMLDivElement>(null),indexRef=useRef<HTMLDetailsElement>(null),checkRef=useRef<HTMLDivElement>(null);
+ const lessonRef=useRef<HTMLElement>(null),playerRef=useRef<HTMLDivElement>(null),indexRef=useRef<HTMLDetailsElement>(null);
  const change=(p:LessonPosition)=>{if(onPositionChange)onPositionChange(p);else setLocalPosition(p);};
  const reveal=(example:boolean)=>{
   if(compact)return;
   const target=example?lessonRef.current:playerRef.current;
   if(target&&target.getBoundingClientRect().top<0)target.scrollIntoView({block:"start",behavior:"auto"});
  };
- const go=(p:LessonPosition)=>{setPlaying(false);change(p);reveal(p.demo!==demoIndex);};
+ const go=(p:LessonPosition)=>{setPlaying(false);setCheckpoint(false);change(p);reveal(p.demo!==demoIndex);if(checkpoint)focusStudy();};
  const selectDemo=(i:number)=>{go({demo:i,step:0});if(indexRef.current)indexRef.current.open=false;};
  useEffect(()=>{
   if(!playing)return;
@@ -61,23 +63,29 @@ export default function SqlLesson({mission,compact=false,position,onPositionChan
  };
  const total=demos.reduce((sum,d)=>sum+d.steps.length,0);
  const progress=demos.slice(0,demoIndex).reduce((sum,d)=>sum+d.steps.length,0)+stepIndex+1;
+ if(!compact&&checkpoint)return <section className="sql-lesson study-checkpoint-screen" aria-label="Lezione SQL interattiva">
+  <header className="study-challenge-head"><button type="button" className="scene-back" onClick={()=>{setCheckpoint(false);focusStudy();}}>← Torna alla spiegazione</button><span className="study-kicker">MICROLEZIONE {demoIndex+1} / {demos.length}</span><h3>{demo.title}</h3></header>
+  <StudyCheckpoint key={demoIndex} questions={[...sqlChecks(demo,demoIndex)]}/>
+  <div className="study-actions study-next"><button type="button" className="scene-back" onClick={()=>selectDemo(demoIndex)}>↻ Ripeti microlezione</button>{next?<button type="button" className="mission-primary" onClick={()=>go(next)}>Prossimo esempio →</button>:onFinish?<button type="button" className="mission-primary" aria-label="Ho imparato la lezione →" onClick={()=>{setPlaying(false);onFinish();}}>Verifica →</button>:<button type="button" className="mission-primary" onClick={()=>go({demo:0,step:0})}>Rivedi tutto ↻</button>}</div>
+  <p className="study-note">Puoi proseguire anche senza rispondere.</p>
+ </section>;
  return <section ref={lessonRef} className={"sql-lesson"+(compact?" sql-lesson-compact":"")} aria-label="Lezione SQL interattiva">
-  {!compact&&<div className="lesson-concept-card"><strong>Cos’è e a cosa serve</strong><p>{sqlPracticeExample(mission).concept}</p></div>}
   <div className="sql-lesson-heading">
    <div className="sql-lesson-progress-label"><span>{compact?"Esempio":"Microlezione"} {demoIndex+1} di {demos.length}</span><span>{progress}/{total} passaggi</span></div>
    <progress className="sql-lesson-progress" max={total} value={progress} aria-label="Avanzamento nella lezione"/>
    {!compact&&<div className="study-steps" aria-hidden="true">{demos.map((_,i)=><i key={i} className={i<demoIndex?"done":i===demoIndex?"current":""}/>)}</div>}
    <h3>{demo.title}</h3>
    <p className="sql-lesson-goal">{demo.goal}</p>
-   <details ref={indexRef} className="sql-demo-index"><summary>Indice degli esempi</summary><div role="group" aria-label="Scegli un esempio">{demos.map((item,i)=><button type="button" className={"scene-back"+(i===demoIndex?" active":"")} aria-current={i===demoIndex?"true":undefined} onClick={()=>selectDemo(i)} key={item.title}>{i+1}. {item.title}</button>)}</div></details>
+   {compact&&<details ref={indexRef} className="sql-demo-index"><summary>Indice degli esempi</summary><div role="group" aria-label="Scegli un esempio">{demos.map((item,i)=><button type="button" className={"scene-back"+(i===demoIndex?" active":"")} aria-current={i===demoIndex?"true":undefined} onClick={()=>selectDemo(i)} key={item.title}>{i+1}. {item.title}</button>)}</div></details>}
   </div>
+  {!compact&&<section className="study-concept"><h4>Come funziona</h4><p>{sqlPracticeExample(mission).concept}</p><p>{demo.tip}</p></section>}
   <div ref={playerRef} className="sql-demo">
    <div className="sql-demo-toolbar">
     <div className="sql-demo-step-top"><span>Passaggio {stepIndex+1} di {demo.steps.length}</span><strong>{step.clause}</strong></div>
     <div className="sql-demo-controls">
      <button type="button" className="scene-back" disabled={!previous} onClick={()=>previous&&go(previous)} aria-label={stepIndex===0&&previous?"Esempio precedente":"Indietro"}>← Indietro</button>
      <button type="button" className="scene-back sql-demo-play" onClick={togglePlay}>{playing?"❚❚ Pausa":last?"↻ Rivedi":"▶ Riproduci"}</button>
-     {last&&!compact?<button type="button" className="mission-primary" onClick={()=>showStudyCheckpoint(checkRef.current)}>Esercitati ↓</button>:next?<button type="button" className="mission-primary" onClick={()=>go(next)}>{last?"Prossimo esempio →":"Avanti →"}</button>:onFinish?<button type="button" className="mission-primary" aria-label="Ho imparato la lezione →" onClick={()=>{setPlaying(false);onFinish();}}>Verifica →</button>:<button type="button" className="mission-primary" onClick={()=>go({demo:0,step:0})}>Rivedi tutto ↻</button>}
+     {last&&!compact?<button type="button" className="mission-primary" onClick={()=>{setPlaying(false);setCheckpoint(true);focusStudy();}}>Esercitati →</button>:next?<button type="button" className="mission-primary" onClick={()=>go(next)}>{last?"Prossimo esempio →":"Avanti →"}</button>:onFinish?<button type="button" className="mission-primary" aria-label="Ho imparato la lezione →" onClick={()=>{setPlaying(false);onFinish();}}>Verifica →</button>:<button type="button" className="mission-primary" onClick={()=>go({demo:0,step:0})}>Rivedi tutto ↻</button>}
     </div>
    </div>
    <div className="sql-demo-step" aria-live="polite">
@@ -87,8 +95,8 @@ export default function SqlLesson({mission,compact=false,position,onPositionChan
    <AnimatedTable step={step} stepIndex={stepIndex} key={demoIndex}/>
    {last&&<div className="sql-demo-tip"><strong>Da ricordare</strong><p>{demo.tip}</p></div>}
   </div>
-  {!compact&&last&&<div ref={checkRef}><StudyCheckpoint key={demoIndex} questions={[...sqlChecks(demo,demoIndex)]}/><div className="study-actions study-next"><button type="button" className="scene-back" onClick={()=>selectDemo(demoIndex)}>↻ Ripeti microlezione</button>{next?<button type="button" className="mission-primary" onClick={()=>go(next)}>Prossimo esempio →</button>:onFinish?<button type="button" className="mission-primary" aria-label="Ho imparato la lezione →" onClick={()=>{setPlaying(false);onFinish();}}>Verifica →</button>:<button type="button" className="mission-primary" onClick={()=>go({demo:0,step:0})}>Rivedi tutto ↻</button>}</div></div>}
+  {!compact&&last&&<button type="button" className="mission-primary study-start-challenge" onClick={()=>{setPlaying(false);setCheckpoint(true);focusStudy();}}>Metti alla prova →</button>}
   {!compact&&<SqlPlayground mission={mission}/>}
-  {!compact&&!next&&<details className="sql-lesson-recap"><summary>Riepilogo della lezione</summary><p>{mission.lesson}</p></details>}
+  {!compact&&!next&&<section className="study-concept"><h4>Riepilogo della lezione</h4><p>{mission.lesson}</p></section>}
  </section>;
 }

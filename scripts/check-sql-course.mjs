@@ -21,7 +21,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  const lesson=page.getByRole("region",{name:"Lezione SQL interattiva"});await lesson.waitFor();
  assert.equal(await page.locator(".sql-lesson-shell .mission-topbar").count(),0);
  const layout=await page.locator(".sql-lesson-shell .sql-layout").evaluate(el=>({scene:el.firstElementChild?.getBoundingClientRect().bottom,lesson:el.lastElementChild?.getBoundingClientRect().top,overflow:document.documentElement.scrollWidth>innerWidth+1}));assert.ok(!layout.overflow&&await page.locator(".sql-visual").isHidden(),"Scene hidden in study mode, no horizontal overflow");
- assert.equal(await lesson.locator(".sql-demo-index").evaluate(el=>el.open),false);
+ assert.equal(await lesson.locator(".sql-demo-index").count(),0,"No index during study");
  await lesson.getByText("Prova tu · Scegliere solo i dati che servono",{exact:true}).click();
  const freeSql=lesson.locator(".lesson-playground"),sqlEditor=freeSql.getByRole("textbox",{name:"Query del laboratorio libero"});
  await sqlEditor.fill("SELECT COUNT(*) AS totale FROM reperti");
@@ -37,16 +37,17 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  assert.equal(await lesson.locator(".sql-demo-table tbody tr").count(),5);assert.equal(await lesson.locator(".sql-demo-table thead th").count(),4);
  await lesson.getByRole("button",{name:"▶ Riproduci",exact:true}).click();await lesson.getByRole("button",{name:"❚❚ Pausa",exact:true}).click();
  await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);assert.match(await lesson.locator(".sql-demo-step-top").innerText(),/SELECT/);
- const checkpoint=lesson.getByRole("region",{name:"Checkpoint di comprensione"});await checkpoint.waitFor();await checkpoint.getByRole("button",{name:"5",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);await checkpoint.getByRole("button",{name:"Esercizio 2 →"}).click();await checkpoint.locator(".study-option").first().click();
+ await lesson.getByRole("button",{name:"Esercitati →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table").count(),0,"Checkpoint replaces query simulation");
+ const checkpoint=lesson.getByRole("region",{name:"Checkpoint di comprensione"});await checkpoint.waitFor();await checkpoint.getByRole("button",{name:"SELECT nome, prezzo FROM prodotti;",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);await checkpoint.getByRole("button",{name:"Esercizio 2 →"}).click();await checkpoint.locator(".study-option").first().click();
  await lesson.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
  assert.match(await lesson.locator(".sql-lesson-progress-label").innerText(),/Microlezione 2 di 2/);
  await lesson.getByRole("button",{name:"Esempio precedente",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);
- await lesson.locator(".sql-demo-index summary").click();await lesson.getByRole("button",{name:/2\. Tutte le colonne con/}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
- await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.ok(await lesson.getByRole("button",{name:"Ho imparato la lezione →",exact:true}).isVisible());
+ await lesson.getByRole("button",{name:"Esercitati →",exact:true}).click();await lesson.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
+ await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();await lesson.getByRole("button",{name:"Esercitati →",exact:true}).click();assert.ok(await lesson.getByRole("button",{name:"Ho imparato la lezione →",exact:true}).isVisible());
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
  assert.match(await lesson.locator(".sql-demo-step-top").innerText(),/Passaggio 2 di 2/);assert.match(await lesson.locator(".sql-lesson-progress-label").innerText(),/Microlezione 2 di 2/);
  await page.screenshot({path:"responsive-artifacts/sql-interactive-"+viewport.width+".png"});
- await page.emulateMedia({reducedMotion:"reduce"});await click("Ho imparato la lezione →");
+ await page.emulateMedia({reducedMotion:"reduce"});await click("Esercitati →");await click("Ho imparato la lezione →");
  const first=await page.locator(".quiz-question").innerText();
  const firstQuestion=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[0],0)[0];});
  await chooseQuizAnswer(page,firstQuestion);
@@ -62,7 +63,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await page.screenshot({path:"responsive-artifacts/sql-feedback-"+viewport.width+".png"});
  await page.locator(".quiz-next").click();
  await click("RICOMINCIA MISSIONE");await click("Annulla");await page.locator(".quiz-question").waitFor();
- await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Avanti →");await click("Prossimo esempio →");await click("Avanti →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);
+ await click("RICOMINCIA MISSIONE");await click("Conferma riavvio");await click("Ho capito, iniziamo →");await click("Avanti →");await click("Esercitati →");await click("Prossimo esempio →");await click("Avanti →");await click("Esercitati →");await click("Ho imparato la lezione →");assert.notEqual(await page.locator(".quiz-question").innerText(),first);
  const questions=await page.evaluate(async()=>{const {SQL_MISSIONS,sqlQuestions}=await import("/src/learning/sqlCurriculum.ts");return sqlQuestions(SQL_MISSIONS[0],1);});
  for(const q of questions){await chooseQuizAnswer(page,q);await page.locator(".quiz-next").click();}
  await page.getByText("VERIFICA SUPERATA · 20/20",{exact:true}).waitFor();await click("Vai al laboratorio →");

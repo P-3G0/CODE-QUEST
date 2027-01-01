@@ -44,7 +44,7 @@ describe("independent mission screens",()=>{
       const lab=renderToStaticMarkup(<VariablesMission stopId="shelves" {...props}/>);
       expect(lab).toContain("Risultato del codice");expect(lab).toContain("5.0");expect(lab).toContain("Laboratorio guidato Python");expect(lab).toContain("Ho imparato il codice");
       const lesson=renderToStaticMarkup(<VariablesMission stopId="lesson" {...props}/>);
-      expect(lesson).toContain("che cos");expect(lesson).not.toContain("Laboratorio guidato Python");
+      expect(lesson).toContain("Una variabile è un nome associato a un valore");expect(lesson).toContain("Come funziona");expect(lesson).toContain("Riepilogo completo della lezione");expect(lesson).not.toContain("Checkpoint di comprensione");expect(lesson).not.toContain("lesson-review-nav");expect(lesson).not.toContain("Laboratorio guidato Python");
       const briefing=renderToStaticMarkup(<VariablesMission stopId="entrance" {...props}/>);
       expect(briefing).toContain("Vai alla lezione");expect(briefing).not.toContain("Laboratorio guidato Python");
     } finally {vi.unstubAllGlobals();}

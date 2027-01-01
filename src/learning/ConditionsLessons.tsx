@@ -20,7 +20,7 @@ export function ConditionsLesson() {
         <li>Scrivi i due punti <ConceptCode>:</ConceptCode> e indenta le istruzioni del blocco.</li>
       </ul>
       <pre className="lesson-code"><code>{'temperatura = 8\nif temperatura > 5:\n    print("Controlla il deposito")\nelse:\n    print("Temperatura OK")'}</code></pre>
-      <div className="teaching-note"><strong>Output:</strong> Controlla il frigo, perché 8 è maggiore di 5.</div>
+      <div className="teaching-note"><strong>Output:</strong> Controlla il deposito, perché 8 è maggiore di 5.</div>
     </TeachingBlock>
     <TeachingBlock title="Operatori di confronto">
       <ul className="operator-grid">

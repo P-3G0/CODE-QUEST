@@ -18,6 +18,8 @@ try{
   const player=page.getByRole("region",{name:"Lezione Python interattiva"});
   await player.waitFor();
   assert.equal(await page.locator(".python-lesson-focus").count(),1);
+  assert.equal(await page.locator(".lesson-review-nav").count(),0,"No duplicate briefing navigation during study");
+  assert.equal(await player.getByRole("combobox",{name:"Indice degli esempi Python"}).count(),0,"No index during study");
   const scene=await page.locator(".scene-visual").boundingBox(),body=await player.boundingBox();
   assert.ok(body&&await page.locator(".scene-visual").evaluate(el=>getComputedStyle(el).visibility==="hidden"),"Scene hidden in study mode");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"No horizontal overflow");
@@ -38,11 +40,17 @@ try{
   await page.reload();await resume();await player.waitFor();
   assert.match(await head.innerText(),/Passaggio 2 di/);
   while(await player.getByRole("button",{name:"Avanti →",exact:true}).isVisible())await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  await player.getByRole("button",{name:"Esercitati →",exact:true}).click();
+  assert.equal(await player.locator(".python-trace-code").count(),0,"Checkpoint replaces the demonstration");
   const checkpoint=player.getByRole("region",{name:"Checkpoint di comprensione"});await checkpoint.waitFor();
-  await checkpoint.getByRole("button",{name:"2.5 prezzo",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);
+  await checkpoint.getByRole("button",{name:"quantita",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Non ancora/);
+  await checkpoint.getByRole("button",{name:"Riprova",exact:true}).click();
+  await checkpoint.getByRole("button",{name:"7",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);
   await checkpoint.getByRole("button",{name:"Esercizio 2 →"}).click();await checkpoint.locator(".study-option").first().click();
   await player.getByRole("button",{name:"↻ Ripeti microlezione"}).click();assert.match(await head.innerText(),/Passaggio 1 di/);
-  await player.locator(".study-index summary").click();await player.getByRole("combobox",{name:"Indice degli esempi Python"}).selectOption("1");
+  while(await player.getByRole("button",{name:"Avanti →",exact:true}).isVisible())await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  await player.getByRole("button",{name:"Esercitati →",exact:true}).click();
+  await player.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();
   assert.match(await player.locator("h3").innerText(),/Aggiornare la scorta/);
   await player.getByText("Prova tu · Laboratorio libero",{exact:true}).click();
   const free=player.locator(".lesson-playground"),editor=free.getByRole("textbox",{name:"Codice del laboratorio libero"});
