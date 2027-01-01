@@ -69,7 +69,7 @@ export default function SqlLesson({mission,compact=false,position,onPositionChan
    {!compact&&<div className="study-steps" aria-hidden="true">{demos.map((_,i)=><i key={i} className={i<demoIndex?"done":i===demoIndex?"current":""}/>)}</div>}
    <h3>{demo.title}</h3>
    <p className="sql-lesson-goal">{demo.goal}</p>
-   <details ref={indexRef} className="sql-demo-index"><summary>Indice degli esempi</summary><div role="group" aria-label="Scegli un esempio">{demos.map((item,i)=><button type="button" className={"scene-back"+(i===demoIndex?" active":"")} aria-current={i===demoIndex?"true":undefined} onClick={()=>selectDemo(i)} key={item.title}>{i+1}. {item.title}</button>)}</div></details>
+   {compact&&<details ref={indexRef} className="sql-demo-index"><summary>Indice degli esempi</summary><div role="group" aria-label="Scegli un esempio">{demos.map((item,i)=><button type="button" className={"scene-back"+(i===demoIndex?" active":"")} aria-current={i===demoIndex?"true":undefined} onClick={()=>selectDemo(i)} key={item.title}>{i+1}. {item.title}</button>)}</div></details>}
   </div>
   <div ref={playerRef} className="sql-demo">
    <div className="sql-demo-toolbar">

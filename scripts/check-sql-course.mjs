@@ -21,7 +21,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  const lesson=page.getByRole("region",{name:"Lezione SQL interattiva"});await lesson.waitFor();
  assert.equal(await page.locator(".sql-lesson-shell .mission-topbar").count(),0);
  const layout=await page.locator(".sql-lesson-shell .sql-layout").evaluate(el=>({scene:el.firstElementChild?.getBoundingClientRect().bottom,lesson:el.lastElementChild?.getBoundingClientRect().top,overflow:document.documentElement.scrollWidth>innerWidth+1}));assert.ok(!layout.overflow&&await page.locator(".sql-visual").isHidden(),"Scene hidden in study mode, no horizontal overflow");
- assert.equal(await lesson.locator(".sql-demo-index").evaluate(el=>el.open),false);
+ assert.equal(await lesson.locator(".sql-demo-index").count(),0,"No index during study");
  await lesson.getByText("Prova tu · Scegliere solo i dati che servono",{exact:true}).click();
  const freeSql=lesson.locator(".lesson-playground"),sqlEditor=freeSql.getByRole("textbox",{name:"Query del laboratorio libero"});
  await sqlEditor.fill("SELECT COUNT(*) AS totale FROM reperti");
@@ -41,7 +41,7 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  await lesson.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
  assert.match(await lesson.locator(".sql-lesson-progress-label").innerText(),/Microlezione 2 di 2/);
  await lesson.getByRole("button",{name:"Esempio precedente",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),2);
- await lesson.locator(".sql-demo-index summary").click();await lesson.getByRole("button",{name:/2\. Tutte le colonne con/}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
+ await lesson.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();assert.equal(await lesson.locator(".sql-demo-table thead th").count(),6);
  await lesson.getByRole("button",{name:"Avanti →",exact:true}).click();assert.ok(await lesson.getByRole("button",{name:"Ho imparato la lezione →",exact:true}).isVisible());
  await page.reload();await page.getByRole("button",{name:/^CONTINUA/}).click();await click("Prosegui il percorso →");
  assert.match(await lesson.locator(".sql-demo-step-top").innerText(),/Passaggio 2 di 2/);assert.match(await lesson.locator(".sql-lesson-progress-label").innerText(),/Microlezione 2 di 2/);

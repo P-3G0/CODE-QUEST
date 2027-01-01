@@ -917,3 +917,5 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 - Microlezioni sequenziali con indice richiudibile, navigazione manuale e riproduzione, ripetizione del singolo esempio e avanzamento esplicito. Checkpoint formativi facoltativi senza XP o impatto sulla verifica di 20 esercizi (18/20); non alterare progressi o schema del cloud. Ripasso rapido conserva la visualizzazione compatta. Testare prima su PC e smartphone; eventuale estensione agli altri corsi dopo il collaudo.
 
 - I checkpoint usano dati e risultati effettivi delle dimostrazioni; integrare progressivamente domande di trasferimento con nuovi casi (prima serie Python inclusa). Nessun checkpoint può bloccare la verifica o attribuire XP.
+
+- Modalità studio principale (revisione feedback smartphone, 01/01/2027): niente pulsante Briefing e niente indice delle microlezioni; mantenere progressione a segmenti, avanti/indietro, replay e checkpoint. L'indice rimane nel ripasso compatto, dove la selezione diretta di un esempio è utile. Applicare la regola a Python, SQL e futuri corsi.

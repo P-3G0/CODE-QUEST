@@ -297,7 +297,7 @@ export default function PythonLessonPlayer({topic,position,onPosition,compact=fa
   <header ref={headRef} className="python-lesson-head">
    {!compact&&<><span className="study-kicker">MICROLEZIONE {ex+1} / {demos.length}</span><div className="study-steps" aria-hidden="true">{demos.map((_,i)=><i key={i} className={i<ex?"done":i===ex?"current":""}/>)}</div></>}
    <h3>{demo.title}</h3>
-   {compact?<label>Esempio {ex+1} di {demos.length}<select aria-label="Indice degli esempi Python" value={ex} onChange={e=>nextExample(Number(e.target.value))}>{demos.map((d,i)=><option value={i} key={i}>{i+1}. {d.title}</option>)}</select></label>:<details className="study-index"><summary>Indice delle microlezioni</summary><label>Esempio {ex+1} di {demos.length}<select aria-label="Indice degli esempi Python" value={ex} onChange={e=>nextExample(Number(e.target.value))}>{demos.map((d,i)=><option value={i} key={i}>{i+1}. {d.title}</option>)}</select></label></details>}
+   {compact&&<label>Esempio {ex+1} di {demos.length}<select aria-label="Indice degli esempi Python" value={ex} onChange={e=>nextExample(Number(e.target.value))}>{demos.map((d,i)=><option value={i} key={i}>{i+1}. {d.title}</option>)}</select></label>}
   </header>
   <ul className="python-lesson-concepts">{demo.points.map((p,i)=><li key={i}><InlineConcepts text={p}/></li>)}</ul>
   {demo.input&&<p className="python-lesson-input">Dato inserito dall'utente: <code>{demo.input.trim()}</code></p>}

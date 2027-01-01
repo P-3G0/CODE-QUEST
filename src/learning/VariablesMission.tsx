@@ -444,7 +444,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           </div>
         </header>}
 
-        {canReview && !activeQuiz && !review && <nav className="lesson-review-nav" aria-label="Consulta le lezioni">
+        {stopId !== "lesson" && canReview && !activeQuiz && !review && <nav className="lesson-review-nav" aria-label="Consulta le lezioni">
           <button type="button" className="scene-back" disabled={running} aria-pressed={review === "briefing"} onClick={() => setReview("briefing")}>Briefing</button>
           {progress.lessonDone && <button type="button" className="scene-back" disabled={running} aria-label={"Ripassa "+TOPIC_NAMES[topic]} aria-pressed={review === "variables"} onClick={() => setReview("variables")}><span className="review-label-full">Ripassa {TOPIC_NAMES[topic]}</span><span className="review-label-short" aria-hidden="true">Ripassa</span></button>}
           {progress.exercisePassed && <button type="button" className="scene-back" disabled={running} aria-label="Dal problema al codice" aria-pressed={review === "method"} onClick={() => setReview("method")}><span className="review-label-full">Dal problema al codice</span><span className="review-label-short" aria-hidden="true">Metodo</span></button>}
