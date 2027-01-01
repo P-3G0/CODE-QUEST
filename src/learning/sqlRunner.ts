@@ -3,8 +3,8 @@ export type SqlCase={pass:boolean;columns:string[];rows:(string|number|null)[][]
 export type SqlRun={ok:true;cases:SqlCase[]}|{ok:false;error:string};
 /** Each case is an isolated in-memory SQLite database. Only SELECT/CTE reads are
  * authorized. No user query is executed as Python source. */
-export function buildSqlProgram(mission:SqlMission,query:string,task:SqlTask,variants:number[]){
- const payload={table:mission.table,query,reference:task.query,ordered:!!task.ordered,categories:CATEGORIES,datasets:variants.map(v=>sqlRows(mission,v))};
+export function buildSqlProgram(mission:SqlMission,query:string,task:SqlTask,variants:number[],demo?:{rows:ReturnType<typeof sqlRows>;categories:readonly {id:number;nome:string}[]}){
+ const payload={table:mission.table,query,reference:task.query,ordered:!!task.ordered,categories:demo?.categories??CATEGORIES,datasets:demo?[demo.rows]:variants.map(v=>sqlRows(mission,v))};
  return [
  "import sqlite3, json, collections",
  "payload=json.loads("+JSON.stringify(JSON.stringify(payload))+")",

@@ -86,3 +86,8 @@ Run: `node scripts/audit-didactic.mjs` (richiede dipendenze del progetto e Pytho
 
 ## Lezioni Python interattive
 - 84 esempi eseguiti con Python 3.12, 625 snapshot di righe, variabili semplici e output, in 31 missioni. La CI confronta gli snapshot rigenerati e l'output finale con il materiale approvato. Le animazioni usano snapshot deterministici, non eseguono codice utente. La verifica visiva desktop/mobile e il collaudo umano rimangono necessari.
+
+## Potenziamento Accademia — fase 1 (01/01/2027)
+- 34 nuovi esempi Python con consegne di sperimentazione, 118 totali e 942 snapshot dall'interprete Python 3.12. I nuovi esempi sono accodati per mantenere le posizioni di ripresa. Esempi di contrasto: testo/numero, condizioni ai confini, mutabilità delle liste, print/return e più moduli avanzati.
+- 12 laboratori SQL nuovi con concetto, errore comune, query di partenza e modifiche da provare; usano gli stessi cinque record delle animazioni. Test SQLite: esito delle 12 query, dati dimostrativi esatti, errore di sintassi/colonna e blocco scrittura. Il laboratorio libero Python e SQL usa un worker separato, reset e timeout, senza XP o salvataggi.
+- Test browser aggiunti per esecuzione, errore e ripetizione su PC e smartphone; attendere CI completa. Il banco quiz e la valutazione restano invariati. Questa fase non sostituisce la revisione pedagogica integrale, i ripassi cumulativi, manuale delle competenze o progetti integrati.

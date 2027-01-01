@@ -27,6 +27,9 @@ try {
    title:l.title,code:l.example,expected:l.example.includes("input()")?"Pratiche: 4":l.result,points:l.points,
    ...(l.example.includes("input()")?{input:"4\n"}:{})
  }));
+ const expansion=JSON.parse(readFileSync("src/learning/pythonLessonExpansion.json","utf8"));
+ assert.deepEqual(Object.keys(expansion).sort(),[...ALL_TOPIC_ORDER].sort());
+ for(const topic of ALL_TOPIC_ORDER)demos[topic].push(...expansion[topic]);
  assert.deepEqual(Object.keys(demos),[...ALL_TOPIC_ORDER]);
  const r=spawnSync("python3",["scripts/python-lesson-trace.py"],{input:JSON.stringify(demos),encoding:"utf8",timeout:20000,maxBuffer:8*1024*1024});
  assert.equal(r.status,0,r.stderr);

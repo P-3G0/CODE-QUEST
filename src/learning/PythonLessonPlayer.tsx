@@ -1,11 +1,12 @@
 import {useEffect,useState} from "react";
 import type {Topic} from "./conditions";
 import traceData from "./pythonLessonTraces.json";
+import {PythonPlayground} from "./LessonPlayground";
 import {InlineConcepts} from "./TeachingContent";
 import "./pythonLessonPlayer.css";
 
 type Step={line:number;event:string;scope:string;variables:{name:string;value:string;type:string}[];output:string;detail?:string|null};
-type Demo={title:string;code:string;expected:string;points:string[];input?:string;steps:Step[]};
+type Demo={title:string;code:string;expected:string;points:string[];input?:string;experiment?:string;steps:Step[]};
 function describe(step:Step,code:string):string{
  if(step.event==="finish")return "Il programma è terminato. Le variabili e l'output mostrano lo stato finale.";
  if(step.event==="exception")return "Python ha sollevato "+(step.detail??"un'eccezione")+". Può proseguire se trova un gestore except adatto.";
@@ -39,6 +40,7 @@ export default function PythonLessonPlayer({topic,position,onPosition}:{topic:To
  // Store deliberate navigation and the end of playback; autoplay itself does not
  // create a cloud write for every frame.
  useEffect(()=>{if(!playing)onPosition?.({example:ex,step:index});},[playing,ex,index,onPosition]);
+ const practice=demos.find(d=>d.experiment)!;
  const demo=demos[ex],step=demo.steps[index],last=index===demo.steps.length-1;
  const lines=demo.code.split("\n");
  const previous=demo.steps[index-1];
@@ -80,5 +82,6 @@ export default function PythonLessonPlayer({topic,position,onPosition}:{topic:To
    </section>
    <section aria-label="Output accumulato"><h4>Output</h4><pre className="python-output">{step.output||"Nessuna stampa"}</pre></section>
   </div>
+  <PythonPlayground key={topic} initial={practice.code} experiment={practice.experiment!}/>
  </section>;
 }
