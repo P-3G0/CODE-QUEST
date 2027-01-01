@@ -854,3 +854,23 @@ body:has(.mission-play), body:has(.placement-play) { min-height:0; overflow:hidd
 .cloud-save .cloud-conflict label{display:flex;align-items:center;gap:10px;min-height:44px;}
 .cloud-save .cloud-conflict input{flex:0 0 auto;accent-color:#00d9ee;}
 .cloud-save .cloud-error{padding:10px;border:1px solid #e6a786;border-radius:8px;color:#ffd2b8;background:#3a2331;}
+
+
+/* Python mobile: keep review shortcuts on one row and the exercise variables
+   immediately above the writing tools. Long definitions still wrap naturally. */
+.lesson-review-nav .review-label-short {display:none;}
+@media (max-width:700px) {
+  .mission-play .lesson-review-nav {display:flex;flex-wrap:nowrap;gap:4px;padding:4px 8px;}
+  .mission-play .lesson-review-nav .scene-back {flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:5px 3px;white-space:nowrap;font:700 12px/1.2 system-ui,sans-serif;}
+  .lesson-review-nav .review-label-full {display:none;}
+  .lesson-review-nav .review-label-short {display:inline;}
+  .exercise-brief {margin-bottom:6px;}
+  .exercise-brief > .variable-guide {order:1;margin:0;padding:8px;}
+  .exercise-brief > .variable-guide h4 {margin:0 0 5px;}
+  .exercise-brief > .variable-guide ul {gap:4px;}
+  .exercise-brief > .variable-guide li {padding:5px 7px;}
+  .exercise-brief > .variable-guide li p {margin:3px 0 0;overflow-wrap:anywhere;}
+  .exercise-brief > .variable-guide li > div {gap:4px;}
+  .exercise-brief > .variable-guide .variable-source {font-size:10px;}
+  .python-lesson-player .python-trace-state {gap:5px;}
+}

@@ -105,7 +105,7 @@ try {
       throw error;
     } finally {await page.close();}
   }
-  for(const [width,height] of [[390,720],[1366,850]]) {
+  for(const [width,height] of [[390,720],[360,640],[1366,850]]) {
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600});
     await page.addInitScript(()=>{
       localStorage.setItem("code-quest:variables-mission:v3",JSON.stringify({run:0,briefingDone:true,lessonDone:true,exercisePassed:true,guidedLabDone:true,xp:65}));
@@ -119,6 +119,20 @@ try {
       for(const title of ["Dati disponibili","Cosa devi fare","Output richiesto","Verifica e vincoli"])assert.ok((await brief.innerText()).includes(title));
       const scene=page.locator(".scene-visual");
       const before=await scene.evaluate(rect);
+      const reviewNav=page.getByRole("navigation",{name:"Consulta le lezioni"});
+      assert.equal(await reviewNav.getByRole("button").count(),3);
+      if(width<600){
+        const nav=await reviewNav.evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,buttons:[...el.querySelectorAll("button")].map(b=>{const r=b.getBoundingClientRect();return {top:r.top,height:r.height,text:b.innerText};})}));
+        assert.ok(nav.scrollWidth<=nav.width+1,"Review shortcuts fit the viewport");
+        assert.ok(nav.buttons.every(b=>Math.abs(b.top-nav.buttons[0].top)<2&&b.height>=44),"Review shortcuts on one touch-friendly row");
+        assert.deepEqual(nav.buttons.map(b=>b.text),["Briefing","Ripassa","Metodo"]);
+        const positions=await brief.evaluate(el=>{const guide=el.querySelector(".variable-guide").getBoundingClientRect(),editor=el.parentElement.querySelector(".python-editor-shell").getBoundingClientRect(),checks=el.querySelector(".teaching-check").getBoundingClientRect();return {guideTop:guide.top,guideBottom:guide.bottom,editorTop:editor.top,checksBottom:checks.bottom};});
+        assert.ok(positions.guideTop>=positions.checksBottom-1,"Variables follow all the instructions on mobile");
+        assert.ok(positions.editorTop>=positions.guideBottom-1&&positions.editorTop-positions.guideBottom<=32,"Variables immediately before the writing tools");
+      } else {
+        const labels=await reviewNav.getByRole("button").allTextContents();
+        assert.ok(labels[1].includes("Ripassa Variabili")&&labels[2].includes("Dal problema al codice"),"Desktop retains complete labels");
+      }
       await page.screenshot({path:output+"/"+width+"-writing-brief.png"});
       const editor=page.getByRole("textbox",{name:"Scrivi autonomamente il programma Python"});
       await editor.scrollIntoViewIfNeeded();
