@@ -39,6 +39,7 @@ jobs:
           node scripts/check-python-quiz-v4.mjs
           python3 --version
           node scripts/generate-python-lesson-traces.mjs --check
+          node scripts/check-lesson-playground.mjs
 
   responsive:
     runs-on: ubuntu-24.04

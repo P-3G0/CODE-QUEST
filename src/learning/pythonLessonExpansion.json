@@ -1,0 +1,435 @@
+{
+  "variables": [
+    {
+      "title": "Numero o testo?",
+      "code": "pezzi = 4\ntesto = '4'\nprint(pezzi + 2)\nprint(testo + '2')",
+      "expected": "6\n42",
+      "points": [
+        "Una variabile è un nome associato a un valore: il tipo determina le operazioni disponibili.",
+        "Il simbolo = assegna; non chiede se i valori sono uguali.",
+        "Il + somma numeri, ma concatena stringhe. Le virgolette cambiano il significato."
+      ],
+      "experiment": "Cambia 4 in 7 nelle due assegnazioni. Prevedi le due stampe."
+    },
+    {
+      "title": "Un totale riutilizzabile",
+      "code": "prezzo = 3\nquantita = 2\ntotale = prezzo * quantita\nquantita = 4\nprint(totale)\ntotale = prezzo * quantita\nprint(totale)",
+      "expected": "6\n12",
+      "points": [
+        "L'assegnazione memorizza il risultato calcolato in quel momento, non una formula che si aggiorna automaticamente.",
+        "Quando cambia una variabile di ingresso, ricalcola il totale se ti serve il nuovo valore."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "conditions": [
+    {
+      "title": "Tutti i casi di una soglia",
+      "code": "scorta = 4\nsoglia = 4\nif scorta < soglia:\n    print('RIORDINA')\nelse:\n    print('OK')",
+      "expected": "OK",
+      "points": [
+        "Prima traduci la regola in parole: riordina solo al di sotto della soglia.",
+        "Il caso di uguaglianza appartiene a else perché < non include =.",
+        "I due punti e il rientro definiscono le istruzioni da eseguire."
+      ],
+      "experiment": "Prova scorta = 3, 4 e 5. Poi sostituisci < con <= e confronta i risultati."
+    },
+    {
+      "title": "AND e OR non sono equivalenti",
+      "code": "tessera = False\ntotale = 8\nprint(tessera and totale >= 5)\nprint(tessera or totale >= 5)",
+      "expected": "False\nTrue",
+      "points": [
+        "and richiede entrambi i requisiti, or almeno uno.",
+        "Usa parentesi per rendere esplicito il ragionamento quando combini più operatori."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "cycles": [
+    {
+      "title": "Contatore: dentro o fuori dal ciclo",
+      "code": "totale = 0\nfor pezzo in [2, 4, 3]:\n    totale += pezzo\n    print(totale)\nprint('Finale:', totale)",
+      "expected": "2\n6\n9\nFinale: 9",
+      "points": [
+        "Un ciclo evita di scrivere la stessa operazione per ogni elemento.",
+        "Inizializza il totale prima del ciclo: altrimenti azzereresti il risultato ad ogni giro.",
+        "Il rientro distingue la stampa intermedia da quella finale."
+      ],
+      "experiment": "Sposta la stampa intermedia fuori dal ciclo e cambia i tre valori."
+    }
+  ],
+  "io": [
+    {
+      "title": "Il testo non è un numero",
+      "code": "dato = '12'\nprint(dato + '3')\nprint(int(dato) + 3)",
+      "expected": "123\n15",
+      "points": [
+        "I dati letti da input() sono stringhe, anche quando contengono cifre.",
+        "int converte solo testi che rappresentano numeri interi; 12.5 richiede float.",
+        "Confrontare o sommare dati prima della conversione può produrre risultati sbagliati."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "arithmetic": [
+    {
+      "title": "Divisione e lotti completi",
+      "code": "pezzi = 17\nlotto = 5\nprint(pezzi // lotto)\nprint(pezzi % lotto)",
+      "expected": "3\n2",
+      "points": [
+        "// permette di contare gruppi completi e % quelli rimasti; / darebbe una quantità frazionaria.",
+        "Il divisore non può essere zero. Per numeri negativi // arrotonda verso il basso."
+      ],
+      "experiment": "Cambia pezzi in 20 e poi in 3. Quanti lotti completi e quanti pezzi avanzano?"
+    }
+  ],
+  "while-loops": [
+    {
+      "title": "La condizione iniziale può essere falsa",
+      "code": "scorta = 0\nwhile scorta > 0:\n    print(scorta)\n    scorta -= 1\nprint('Fine')",
+      "expected": "Fine",
+      "points": [
+        "while si usa quando il numero di ripetizioni dipende da una condizione.",
+        "La verifica precede ogni iterazione, quindi il blocco può non partire.",
+        "Se dimentichi di aggiornare scorta quando è positiva, il ciclo rischia di non finire."
+      ],
+      "experiment": "Imposta scorta = 3 e prevedi l'ordine delle stampe."
+    }
+  ],
+  "strings": [
+    {
+      "title": "I metodi producono nuovo testo",
+      "code": "nome = '  Ada  '\nnome.strip()\nprint(repr(nome))\nnome = nome.strip()\nprint(repr(nome))",
+      "expected": "'  Ada  '\n'Ada'",
+      "points": [
+        "Le stringhe sono immutabili: strip() non modifica la variabile da sola.",
+        "repr permette di vedere gli spazi e le virgolette.",
+        "Assegna il risultato del metodo quando vuoi conservare il testo pulito."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "lists": [
+    {
+      "title": "Due nomi, una lista condivisa",
+      "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)\nc = a.copy()\nc.append(4)\nprint(a, c)",
+      "expected": "[1, 2, 3]\n[1, 2, 3] [1, 2, 3, 4]",
+      "points": [
+        "Le liste sono modificabili. b = a non crea una nuova lista.",
+        "copy() crea una copia superficiale: qui gli elementi sono semplici numeri.",
+        "Se le liste contengono altre liste, anche la copia superficiale può condividere oggetti interni."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "collections": [
+    {
+      "title": "Contare senza conoscere tutte le chiavi",
+      "code": "conteggi = {}\nfor tipo in ['carta', 'vetro', 'carta']:\n    conteggi[tipo] = conteggi.get(tipo, 0) + 1\nprint(conteggi)",
+      "expected": "{'carta': 2, 'vetro': 1}",
+      "points": [
+        "Un dizionario è adatto a cercare o accumulare dati per una chiave.",
+        "get(tipo, 0) fornisce zero quando la chiave manca; leggere conteggi[tipo] direttamente darebbe KeyError.",
+        "Un set invece conserva soltanto le chiavi distinte, non i conteggi."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "functions": [
+    {
+      "title": "Stampare non significa restituire",
+      "code": "def mostra(n):\n    print(n * 2)\ndef calcola(n):\n    return n * 2\na = mostra(3)\nb = calcola(3)\nprint(a, b)",
+      "expected": "6\nNone 6",
+      "points": [
+        "Una funzione raggruppa un compito riutilizzabile con ingressi e risultato.",
+        "print mostra 6, ma mostra() non ha return: a diventa None.",
+        "calcola() restituisce 6; il chiamante può salvarlo e usarlo in altri calcoli."
+      ],
+      "experiment": "Fai restituire il valore anche a mostra(), invece di stamparlo. Prevedi come cambia l'output."
+    },
+    {
+      "title": "Interrompere una funzione con return",
+      "code": "def sconto(totale):\n    if totale < 0:\n        return 0\n    return totale * 0.1\nprint(sconto(-2))\nprint(sconto(50))",
+      "expected": "0\n5.0",
+      "points": [
+        "return termina quella chiamata: nel caso negativo la seconda istruzione non viene eseguita.",
+        "Un controllo iniziale evita di calcolare con valori non validi.",
+        "Prova sempre un caso normale e uno al confine."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "exceptions": [
+    {
+      "title": "Gestire l'errore e continuare",
+      "code": "for dato in ['3', 'no', '5']:\n    try:\n        print(int(dato))\n    except ValueError:\n        print('Dato non valido')\nprint('Fine')",
+      "expected": "3\nDato non valido\n5\nFine",
+      "points": [
+        "Gestire un'eccezione permette di recuperare quando un dato non è utilizzabile.",
+        "Il blocco except ValueError cattura solo l'errore previsto.",
+        "Il try dentro il ciclo permette di continuare con il dato successivo."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "files": [
+    {
+      "title": "Sovrascrivere o aggiungere?",
+      "code": "with open('prova.txt', 'w') as f:\n    f.write('A')\nwith open('prova.txt', 'a') as f:\n    f.write('B')\nwith open('prova.txt') as f:\n    print(f.read())",
+      "expected": "AB",
+      "points": [
+        "La modalità w elimina il contenuto precedente quando apre un file esistente.",
+        "La modalità a conserva il contenuto e scrive alla fine.",
+        "with chiude il file anche in caso di errore; qui si usa un file temporaneo."
+      ],
+      "experiment": "Cambia la seconda modalità da a a w e confronta il contenuto."
+    }
+  ],
+  "modules": [
+    {
+      "title": "Importare un nome con alias",
+      "code": "import math as m\nprint(m.sqrt(25))\nprint(m.ceil(3.1))",
+      "expected": "5.0\n4",
+      "points": [
+        "I moduli raccolgono codice riutilizzabile e funzioni già pronte.",
+        "as crea un nome alternativo locale: dopo import math as m usa m.sqrt.",
+        "Importare un modulo non equivale a installare un pacchetto."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "objects": [
+    {
+      "title": "Due oggetti indipendenti",
+      "code": "class Contatore:\n    def __init__(self):\n        self.valore = 0\n    def aumenta(self):\n        self.valore += 1\na = Contatore()\nb = Contatore()\na.aumenta()\nprint(a.valore, b.valore)",
+      "expected": "1 0",
+      "points": [
+        "Una classe è il modello, ogni istanza contiene i propri dati.",
+        "self identifica l'oggetto che riceve il metodo.",
+        "Gli attributi definiti su self appartengono all'istanza. Modificare a non modifica b."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "project": [
+    {
+      "title": "Validare, elaborare, riepilogare",
+      "code": "def valido(n):\n    return n >= 0\ndati = [3, -1, 5]\naccettati = [n for n in dati if valido(n)]\nprint(len(accettati), sum(accettati))",
+      "expected": "2 8",
+      "points": [
+        "Un progetto combina più competenze: validazione, elaborazione, output.",
+        "Separare la regola di validazione facilita test e modifiche.",
+        "Conserva i dati originali: non confondere assenza di dati con un totale zero."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "comprehensions": [
+    {
+      "title": "Comprensione e ciclo equivalente",
+      "code": "dati = [1, 2, 3, 4]\na = []\nfor n in dati:\n    if n % 2 == 0:\n        a.append(n * 2)\nb = [n * 2 for n in dati if n % 2 == 0]\nprint(a, b)",
+      "expected": "[4, 8] [4, 8]",
+      "points": [
+        "Una list comprehension esprime trasformazione e filtro in una sola espressione.",
+        "Leggila da for: per ogni elemento, verifica if, poi calcola l'espressione a sinistra.",
+        "Se la logica è complessa, un normale ciclo è spesso più leggibile."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "functional": [
+    {
+      "title": "Map e filter sono operazioni diverse",
+      "code": "dati = [1, 2, 3]\nprint(list(map(lambda n: n*2, dati)))\nprint(list(filter(lambda n: n>1, dati)))",
+      "expected": "[2, 4, 6]\n[2, 3]",
+      "points": [
+        "map trasforma ogni elemento; filter ne conserva solo alcuni.",
+        "Una lambda esprime una piccola funzione; usa def se serve più logica.",
+        "map e filter restituiscono iteratori: list li materializza."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "json": [
+    {
+      "title": "JSON: testo e oggetto Python",
+      "code": "import json\ntesto = '{\"attivo\": true, \"pezzi\": 4}'\ndati = json.loads(testo)\nprint(dati['attivo'], dati['pezzi'] + 1)\nprint(json.dumps(dati))",
+      "expected": "True 5\n{\"attivo\": true, \"pezzi\": 4}",
+      "points": [
+        "JSON è un formato di scambio testuale, non un dizionario Python.",
+        "loads decodifica il testo; dumps lo codifica.",
+        "In JSON true è minuscolo; Python usa True. Non usare eval per leggere JSON."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "regex": [
+    {
+      "title": "Cerca un formato completo",
+      "code": "import re\nfor codice in ['AB12', 'XAB12Y', 'AB1']:\n    print(bool(re.fullmatch(r'[A-Z]{2}[0-9]{2}', codice)))",
+      "expected": "True\nFalse\nFalse",
+      "points": [
+        "Una regex descrive una forma, non un singolo valore.",
+        "fullmatch richiede che tutto il testo rispetti il formato; search cerca anche una parte.",
+        "Le parentesi quadre definiscono i caratteri ammessi, le graffe il numero di ripetizioni."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "datetime": [
+    {
+      "title": "Date reali, non testo",
+      "code": "from datetime import date, timedelta\nscadenza = date(2027, 1, 31)\nprint(scadenza + timedelta(days=1))\nprint((scadenza - date(2027, 1, 28)).days)",
+      "expected": "2027-02-01\n3",
+      "points": [
+        "Gli oggetti date gestiscono mesi e anni senza calcoli manuali.",
+        "timedelta rappresenta una durata; sottrarre due date restituisce una durata.",
+        "Per orari reali considera anche fuso orario e ora legale."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "oop-advanced": [
+    {
+      "title": "Proprietà calcolate senza duplicare i dati",
+      "code": "class Riga:\n    def __init__(self, prezzo, quantita):\n        self.prezzo = prezzo\n        self.quantita = quantita\n    @property\n    def totale(self):\n        return self.prezzo * self.quantita\nr = Riga(3, 2)\nprint(r.totale)\nr.quantita = 4\nprint(r.totale)",
+      "expected": "6\n12",
+      "points": [
+        "Una property presenta un valore calcolato come attributo, senza duplicare uno stato che potrebbe diventare incoerente.",
+        "Il metodo è eseguito a ogni accesso, senza parentesi.",
+        "Una property senza setter non è direttamente assegnabile."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "inheritance": [
+    {
+      "title": "Estendere un comportamento senza riscriverlo",
+      "code": "class Base:\n    def descrivi(self):\n        return 'Oggetto'\nclass Speciale(Base):\n    def descrivi(self):\n        return super().descrivi() + ' speciale'\nprint(Base().descrivi())\nprint(Speciale().descrivi())",
+      "expected": "Oggetto\nOggetto speciale",
+      "points": [
+        "L'ereditarietà modella una relazione di tipo è-un: Speciale è una Base.",
+        "Ridefinire un metodo consente di cambiarne il comportamento; super() richiama quello della classe base.",
+        "Se un oggetto usa semplicemente un altro oggetto, preferisci la composizione."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "logging": [
+    {
+      "title": "Filtrare i messaggi per gravità",
+      "code": "import logging, sys\nlogger = logging.getLogger('lezione')\nlogger.setLevel(logging.WARNING)\nlogger.addHandler(logging.StreamHandler(sys.stdout))\nlogger.info('Dettaglio')\nlogger.warning('Scorta bassa')",
+      "expected": "Scorta bassa",
+      "points": [
+        "Il logging fornisce informazioni diagnostiche senza confonderle con le normali stampe del programma.",
+        "Il livello WARNING esclude INFO e DEBUG; gli errori più gravi passano.",
+        "Non scrivere password o dati sensibili nei log."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "testing": [
+    {
+      "title": "Verificare il caso al confine",
+      "code": "def passa(voto):\n    return voto >= 6\nassert passa(6) is True\nassert passa(5) is False\nprint('Test superati')",
+      "expected": "Test superati",
+      "points": [
+        "Un test confronta un risultato effettivo con quello richiesto, non con una propria intuizione.",
+        "Verifica sia il caso che passa sia quello appena sotto la soglia.",
+        "assert è utile nei test; non usarlo come unica validazione di dati in produzione."
+      ],
+      "experiment": "Cambia >= con > e riesegui: quale controllo fallisce?"
+    }
+  ],
+  "http-api": [
+    {
+      "title": "Distinguere successo ed errore",
+      "code": "risposta = {'status': 404, 'body': '{\"errore\": \"assente\"}'}\nif risposta['status'] == 200:\n    print('Leggi i dati')\nelse:\n    print('Errore HTTP:', risposta['status'])",
+      "expected": "Errore HTTP: 404",
+      "points": [
+        "Una risposta HTTP ha uno stato oltre al contenuto. Verifica prima lo stato.",
+        "404 indica che la risorsa richiesta non è stata trovata; non trattare il corpo come dati validi.",
+        "Questo esempio simula la risposta: non contatta un servizio reale."
+      ],
+      "experiment": "Prova status 200 e 500. Il comportamento cambia? In un'app reale gestiresti anche timeout e risposte malformate."
+    }
+  ],
+  "sqlite": [
+    {
+      "title": "Parametri: dati separati dalla query",
+      "code": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE pezzi (nome TEXT, scorta INTEGER)')\ndb.executemany('INSERT INTO pezzi VALUES (?, ?)', [('A', 2), ('B', 5)])\nsoglia = 3\nprint(db.execute('SELECT nome FROM pezzi WHERE scorta < ?', (soglia,)).fetchall())\ndb.close()",
+      "expected": "[('A',)]",
+      "points": [
+        "sqlite3 permette a Python di interrogare dati strutturati con SQL.",
+        "Il segnaposto ? riceve il dato separatamente: non concatenare valori nella query.",
+        "La virgola in (soglia,) crea una tupla di un elemento. Il database qui è in memoria."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "environments": [
+    {
+      "title": "Verificare quale versione esegue il codice",
+      "code": "import sys\nprint(sys.version_info.major)\nprint(sys.version_info.major >= 3)",
+      "expected": "3\nTrue",
+      "points": [
+        "Un ambiente virtuale separa le dipendenze di un progetto da quelle di altri progetti.",
+        "Con python -m venv .venv crei l'ambiente; con python -m pip install installi pacchetti nell'interprete scelto.",
+        "Nel browser l'ambiente è già predisposto; comandi da terminale, installazione e attivazione si esercitano su PC."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "iterators": [
+    {
+      "title": "Consumare un iteratore",
+      "code": "it = iter([4, 5])\nprint(next(it))\nprint(next(it))\nprint(next(it, 'fine'))",
+      "expected": "4\n5\nfine",
+      "points": [
+        "Un iteratore consegna un elemento alla volta, quindi può evitare di caricare tutti i dati in memoria.",
+        "next avanza lo stato: il secondo next non riparte dal primo elemento.",
+        "Il secondo argomento di next è il valore di riserva quando l'iteratore è esaurito."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "decorators": [
+    {
+      "title": "Aggiungere un comportamento senza cambiare la funzione",
+      "code": "def registra(funzione):\n    def wrapper(n):\n        print('Chiamata')\n        return funzione(n)\n    return wrapper\n@registra\ndef doppio(n):\n    return n * 2\nprint(doppio(5))",
+      "expected": "Chiamata\n10",
+      "points": [
+        "Un decoratore riceve una funzione e restituisce un'altra funzione.",
+        "@registra equivale a doppio = registra(doppio); il wrapper chiama l'originale.",
+        "Restituisci il risultato dell'originale, altrimenti il chiamante riceve None."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "typing": [
+    {
+      "title": "Annotazione non significa controllo automatico",
+      "code": "def doppio(n: int) -> int:\n    return n * 2\nprint(doppio(3))\nprint(doppio('a'))",
+      "expected": "6\naa",
+      "points": [
+        "Le annotazioni dichiarano il tipo atteso e aiutano editor e strumenti di analisi.",
+        "Python normalmente non applica le annotazioni in automatico durante l'esecuzione.",
+        "Per input esterni serve una validazione esplicita, anche se le funzioni sono annotate."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ],
+  "async": [
+    {
+      "title": "Creare una coroutine non la esegue",
+      "code": "import asyncio\nasync def calcola(n):\n    return n * 2\nasync def main():\n    lavoro = calcola(3)\n    print('Prima')\n    print(await lavoro)\nasyncio.run(main())",
+      "expected": "Prima\n6",
+      "points": [
+        "async def produce una funzione coroutine: la chiamata crea il lavoro, await ne attende l'esito.",
+        "La concorrenza è utile quando ci sono attese; non fa diventare parallelo ogni calcolo.",
+        "Nel laboratorio del browser usa await main() come ultima riga, perché il loop è già attivo."
+      ],
+      "experiment": "Modifica un dato dell'esempio. Prima di eseguirlo, prova a prevedere il nuovo risultato."
+    }
+  ]
+}

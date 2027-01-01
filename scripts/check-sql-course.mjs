@@ -22,6 +22,17 @@ try{for(const viewport of [{width:390,height:720},{width:1366,height:850}]){
  assert.equal(await page.locator(".sql-lesson-shell .mission-topbar").count(),0);
  const layout=await page.locator(".sql-lesson-shell .sql-layout").evaluate(el=>({scene:el.firstElementChild?.getBoundingClientRect().bottom,lesson:el.lastElementChild?.getBoundingClientRect().top,overflow:document.documentElement.scrollWidth>innerWidth+1}));assert.ok(layout.scene<=layout.lesson&&!layout.overflow,"Scene above lesson, no horizontal overflow");
  assert.equal(await lesson.locator(".sql-demo-index").evaluate(el=>el.open),false);
+ await lesson.getByText("Prova tu · Scegliere solo i dati che servono",{exact:true}).click();
+ const freeSql=lesson.locator(".lesson-playground"),sqlEditor=freeSql.getByRole("textbox",{name:"Query del laboratorio libero"});
+ await sqlEditor.fill("SELECT COUNT(*) AS totale FROM reperti");
+ await freeSql.getByRole("button",{name:"▶ Esegui esperimento"}).click();
+ await freeSql.getByRole("cell",{name:"5",exact:true}).waitFor();
+ await sqlEditor.fill("SELECT colonna_inesistente FROM reperti");
+ await freeSql.getByRole("button",{name:"▶ Esegui esperimento"}).click();
+ await freeSql.getByText("Da correggere",{exact:true}).waitFor();
+ await freeSql.getByRole("button",{name:"Ripristina esempio"}).click();
+ assert.match(await sqlEditor.inputValue(),/SELECT nome, quantita/);
+ await lesson.getByText("Prova tu · Scegliere solo i dati che servono",{exact:true}).click();
  assert.equal(await lesson.getByRole("button",{name:"Ho imparato la lezione →",exact:true}).count(),0);
  assert.equal(await lesson.locator(".sql-demo-table tbody tr").count(),5);assert.equal(await lesson.locator(".sql-demo-table thead th").count(),4);
  await lesson.getByRole("button",{name:"▶ Riproduci",exact:true}).click();await lesson.getByRole("button",{name:"❚❚ Pausa",exact:true}).click();

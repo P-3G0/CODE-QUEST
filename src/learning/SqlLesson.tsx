@@ -1,6 +1,8 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import type {SqlMission} from "./sqlCurriculum";
 import {sqlDemos,type SqlStep} from "./sqlLessonData";
+import {SqlPlayground} from "./LessonPlayground";
+import {sqlPracticeExample} from "./sqlPracticeExamples";
 import {SqlTokens} from "./SqlCode";
 import {lessonStepDuration,moveLessonPosition,normalizeLessonPosition,type LessonPosition} from "./sqlLessonNavigation";
 
@@ -52,6 +54,7 @@ export default function SqlLesson({mission,compact=false,position,onPositionChan
  const total=demos.reduce((sum,d)=>sum+d.steps.length,0);
  const progress=demos.slice(0,demoIndex).reduce((sum,d)=>sum+d.steps.length,0)+stepIndex+1;
  return <section ref={lessonRef} className={"sql-lesson"+(compact?" sql-lesson-compact":"")} aria-label="Lezione SQL interattiva">
+  {!compact&&<div className="lesson-concept-card"><strong>Cos’è e a cosa serve</strong><p>{sqlPracticeExample(mission).concept}</p></div>}
   <div className="sql-lesson-heading">
    <div className="sql-lesson-progress-label"><span>Esempio {demoIndex+1} di {demos.length}</span><span>{progress}/{total} passaggi</span></div>
    <progress className="sql-lesson-progress" max={total} value={progress} aria-label="Avanzamento nella lezione"/>
@@ -75,6 +78,7 @@ export default function SqlLesson({mission,compact=false,position,onPositionChan
    <AnimatedTable step={step} stepIndex={stepIndex} key={demoIndex}/>
    {last&&<div className="sql-demo-tip"><strong>Da ricordare</strong><p>{demo.tip}</p></div>}
   </div>
+  {!compact&&<SqlPlayground mission={mission}/>}
   {!compact&&!next&&<details className="sql-lesson-recap"><summary>Riepilogo della lezione</summary><p>{mission.lesson}</p></details>}
  </section>;
 }
