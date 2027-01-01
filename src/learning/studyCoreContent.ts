@@ -334,6 +334,23 @@ export function coreQuestions(title:string):[StudyQuestion,StudyQuestion]|undefi
 }
 
 const sqlCore:Record<string,[Prompt,Prompt]>={
+ "Trovare i record orfani": [
+ [
+  "Quale condizione lascia solo i prodotti senza una categoria corrispondente?",
+  "WHERE c.id IS NULL",
+  "WHERE c.id = NULL",
+  "WHERE c.id IS NOT NULL",
+  "Dopo LEFT JOIN, la chiave della tabella destra vale NULL se non esiste una corrispondenza.",
+  "SELECT p.nome\nFROM prodotti p\nLEFT JOIN categorie c ON p.categoria_id = c.id"
+ ],
+ [
+  "Un prodotto ha categoria_id = 99, ma la tabella categorie contiene solo gli id 1 e 2. Compare tra i record orfani?",
+  "Sì, perché non esiste una categoria con id 99",
+  "No, perché categoria_id non è NULL",
+  "No, perché il prodotto ha un id valido",
+  "Anche una chiave esterna non NULL può non avere corrispondenza. Il filtro controlla c.id nella tabella destra, non p.categoria_id."
+ ]
+],
  "Scegliere le colonne": [
   [
    "Un database contiene id, nome, prezzo e scorta. Quale query mostra solo nome e prezzo?",
