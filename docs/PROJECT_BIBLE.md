@@ -919,3 +919,9 @@ Stato attuale verificato: l'applicazione Web usa localStorage per progressi di P
 - I checkpoint usano dati e risultati effettivi delle dimostrazioni; integrare progressivamente domande di trasferimento con nuovi casi (prima serie Python inclusa). Nessun checkpoint può bloccare la verifica o attribuire XP.
 
 - Modalità studio principale (revisione feedback smartphone, 01/01/2027): niente pulsante Briefing e niente indice delle microlezioni; mantenere progressione a segmenti, avanti/indietro, replay e checkpoint. L'indice rimane nel ripasso compatto, dove la selezione diretta di un esempio è utile. Applicare la regola a Python, SQL e futuri corsi.
+
+### Studio — revisione didattica 01/01/2027
+- Flusso a schermate distinte: concetto esplicito, animazione con stato del codice e risultato, mini-sfida separata (non semplice scroll), poi ripeti o prosegui. Nessun risultato del precedente esempio visibile durante la mini-sfida. Tornare alla spiegazione deve essere sempre possibile; nessun XP o penalità.
+- Le spiegazioni essenziali precedono l'esempio; riepilogo completo Python in una schermata di consultazione, non un pannello annidato nella verifica. Per SQL mantenere teoria e obiettivo dell'esempio ben visibili.
+- Usare casi nuovi, soprattutto Variabili, Condizioni, Cicli Python e microlezioni SQL: verificare applicazione, non lettura del valore davanti al giocatore. Per il resto dei moduli Python completare progressivamente il trasferimento con domande specifiche. Visualizzare l'esito True/False nei rami if/elif delle condizioni, ricavato dalla traccia reale.
+- Non modificare la verifica di 20 esercizi, schema salvataggi, XP, ambientazioni narrative o ripasso. Se la pagina si ricarica durante una mini-sfida, si torna al passaggio di lezione già salvato; il tentativo formativo non modifica il progresso.

@@ -40,11 +40,16 @@ try{
   await page.reload();await resume();await player.waitFor();
   assert.match(await head.innerText(),/Passaggio 2 di/);
   while(await player.getByRole("button",{name:"Avanti →",exact:true}).isVisible())await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  await player.getByRole("button",{name:"Esercitati →",exact:true}).click();
+  assert.equal(await player.locator(".python-trace-code").count(),0,"Checkpoint replaces the demonstration");
   const checkpoint=player.getByRole("region",{name:"Checkpoint di comprensione"});await checkpoint.waitFor();
-  await checkpoint.getByRole("button",{name:"2.5 prezzo",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);
+  await checkpoint.getByRole("button",{name:"quantita",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Non ancora/);
+  await checkpoint.getByRole("button",{name:"Riprova",exact:true}).click();
+  await checkpoint.getByRole("button",{name:"7",exact:true}).click();assert.match(await checkpoint.getByRole("status").innerText(),/Esatto/);
   await checkpoint.getByRole("button",{name:"Esercizio 2 →"}).click();await checkpoint.locator(".study-option").first().click();
   await player.getByRole("button",{name:"↻ Ripeti microlezione"}).click();assert.match(await head.innerText(),/Passaggio 1 di/);
   while(await player.getByRole("button",{name:"Avanti →",exact:true}).isVisible())await player.getByRole("button",{name:"Avanti →",exact:true}).click();
+  await player.getByRole("button",{name:"Esercitati →",exact:true}).click();
   await player.getByRole("button",{name:"Prossimo esempio →",exact:true}).click();
   assert.match(await player.locator("h3").innerText(),/Aggiornare la scorta/);
   await player.getByText("Prova tu · Laboratorio libero",{exact:true}).click();

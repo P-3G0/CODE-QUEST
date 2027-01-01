@@ -4,7 +4,9 @@ import traceData from "./pythonLessonTraces.json";
 import {PythonPlayground} from "./LessonPlayground";
 import {InlineConcepts} from "./TeachingContent";
 import "./pythonLessonPlayer.css";
-import {StudyCheckpoint,studyQuestion,showStudyCheckpoint} from "./StudyCheckpoint";
+import {StudyCheckpoint,studyQuestion,focusStudy} from "./StudyCheckpoint";
+import {coreTheory,coreQuestions} from "./studyCoreContent";
+import type {ReactNode} from "react";
 import {useRef} from "react";
 
 type Step={line:number;event:string;scope:string;variables:{name:string;value:string;type:string}[];output:string;detail?:string|null};
@@ -236,13 +238,14 @@ const conceptChecks:Record<string,[string,string,string,string,string]>={
  ]
 };
 function pythonChecks(demo:Demo){
+ const fresh=coreQuestions(demo.title);if(fresh)return fresh;
  const final=demo.steps[demo.steps.length-1],display=(v:string)=>v.trimEnd()||"Nessuna stampa";
  const output=display(final.output);
- const q1=studyQuestion("Che cosa stampa il programma al termine?",output,[...demo.steps.slice(0,-1).reverse().map(s=>display(s.output)),"Nessuna stampa","Errore prima di completare la stampa",output+"\n"+output],"L’output accumulato al termine è:\n"+output);
+ const q1=studyQuestion("Che cosa stampa il programma al termine?",output,[...demo.steps.slice(0,-1).reverse().map(s=>display(s.output)),"Nessuna stampa","Errore prima di completare la stampa",output+"\n"+output],"L’output accumulato al termine è:\n"+output,demo.code);
  const snapshot=[...demo.steps].reverse().find(s=>s.variables.length);
  const variable=snapshot?.variables[0];
  const concept=conceptChecks[demo.title];
- const q2=concept?studyQuestion(concept[0],concept[1],concept.slice(2,4),concept[4]):variable&&snapshot?studyQuestion("Nel passaggio "+(demo.steps.indexOf(snapshot)+1)+", quale valore ha la variabile "+variable.name+"?",variable.value,[...demo.steps.flatMap(s=>s.variables.filter(v=>v.name===variable.name).map(v=>v.value)),...snapshot.variables.filter(v=>v.name!==variable.name).map(v=>v.value),"Non definita","None","0"],"Nel passaggio indicato "+variable.name+" vale "+variable.value+" (tipo "+variable.type+")."):studyQuestion("Quale istruzione compare nella prima riga del programma?",demo.code.split("\n")[0],[...demo.code.split("\n").slice(1),"pass","print(0)"],"Il programma comincia con questa istruzione: "+demo.code.split("\n")[0]);
+ const q2=concept?studyQuestion(concept[0],concept[1],concept.slice(2,4),concept[4]):variable&&snapshot?studyQuestion("Nel passaggio "+(demo.steps.indexOf(snapshot)+1)+", "+(snapshot.event==="finish"?"al termine del programma":"prima della riga "+snapshot.line+" (blocco "+snapshot.scope+")")+", quale valore ha "+variable.name+"?",variable.value,[...demo.steps.flatMap(s=>s.variables.filter(v=>v.name===variable.name).map(v=>v.value)),...snapshot.variables.filter(v=>v.name!==variable.name).map(v=>v.value),"Non definita","None","0"],"Nel passaggio indicato "+variable.name+" vale "+variable.value+" (tipo "+variable.type+").",demo.code):studyQuestion("Quale istruzione compare nella prima riga del programma?",demo.code.split("\n")[0],[...demo.code.split("\n").slice(1),"pass","print(0)"],"Il programma comincia con questa istruzione: "+demo.code.split("\n")[0]);
  return [q1,q2] as const;
 }
 function describe(step:Step,code:string):string{
@@ -271,10 +274,10 @@ export function normalisePythonLessonPosition(topic:Topic,position:unknown):Pyth
  if(!p||!Number.isInteger(p.example)||p.example!<0||p.example!>=demos.length)return {example:0,step:0};
  return {example:p.example!,step:Number.isInteger(p.step)&&p.step!>=0&&p.step!<demos[p.example!].steps.length?p.step!:0};
 }
-export default function PythonLessonPlayer({topic,position,onPosition,compact=false}:{topic:Topic;position?:PythonLessonPosition;onPosition?:(p:PythonLessonPosition)=>void;compact?:boolean}){
+export default function PythonLessonPlayer({topic,position,onPosition,compact=false,theory}:{topic:Topic;position?:PythonLessonPosition;onPosition?:(p:PythonLessonPosition)=>void;compact?:boolean;theory?:ReactNode}){
  const demos=traceData[topic] as Demo[];
  const [initial]=useState(()=>normalisePythonLessonPosition(topic,position));
- const [ex,setEx]=useState(initial.example),[index,setIndex]=useState(initial.step),[playing,setPlaying]=useState(false);
+ const [ex,setEx]=useState(initial.example),[index,setIndex]=useState(initial.step),[playing,setPlaying]=useState(false),[view,setView]=useState<"lesson"|"checkpoint"|"theory">("lesson");
  // Store deliberate navigation and the end of playback; autoplay itself does not
  // create a cloud write for every frame.
  useEffect(()=>{if(!playing)onPosition?.({example:ex,step:index});},[playing,ex,index,onPosition]);
@@ -282,8 +285,9 @@ export default function PythonLessonPlayer({topic,position,onPosition,compact=fa
  const demo=demos[ex],step=demo.steps[index],last=index===demo.steps.length-1;
  const lines=demo.code.split("\n");
  const previous=demo.steps[index-1];
- const checkRef=useRef<HTMLDivElement>(null),headRef=useRef<HTMLElement>(null);
- const nextExample=(n:number)=>{setPlaying(false);setEx(n);setIndex(0);if(!compact)headRef.current?.scrollIntoView({block:"start"});};
+ const headRef=useRef<HTMLElement>(null);
+ const switchView=(v:"lesson"|"checkpoint"|"theory")=>{setPlaying(false);setView(v);focusStudy();};
+ const nextExample=(n:number)=>{setPlaying(false);setEx(n);setIndex(0);setView("lesson");if(!compact)focusStudy();};
  useEffect(()=>{
   if(!playing)return;
   if(last){setPlaying(false);return;}
@@ -293,20 +297,34 @@ export default function PythonLessonPlayer({topic,position,onPosition,compact=fa
  const next=()=>{setPlaying(false);if(last&&ex<demos.length-1)nextExample(ex+1);else if(!last)setIndex(i=>i+1);};
  const back=()=>{setPlaying(false);if(index>0)setIndex(i=>i-1);else if(ex>0){setEx(ex-1);setIndex(demos[ex-1].steps.length-1);}};
  const toggle=()=>{if(playing){setPlaying(false);return;}if(last)setIndex(0);setPlaying(true);};
+ // Resolve the most recent conditional from actual trace events, never by evaluating user text.
+ let decisionIndex=-1;if(topic==="conditions")for(let j=0;j<=index;j++){const s=demo.steps[j];if(s.event==="line"&&/^\s*(if|elif)\s/.test(lines[s.line-1]??""))decisionIndex=j;}
+ const decision=decisionIndex>=0?demo.steps[decisionIndex]:undefined;
+ const afterDecision=decisionIndex>=0&&decisionIndex<index?demo.steps[decisionIndex+1]:undefined;
+ const indent=(line:string)=>line.length-line.trimStart().length;
+ let endBody=decision?.line??0;if(decision){const depth=indent(lines[decision.line-1]??"");while(endBody<lines.length&&(!lines[endBody].trim()||indent(lines[endBody])>depth))endBody++;}
+ const branch=decision&&afterDecision?afterDecision.event==="line"&&afterDecision.line>decision.line&&afterDecision.line<=endBody:undefined;
+ if(!compact&&view==="checkpoint")return <section className={"python-lesson-player study-checkpoint-screen"+(ex===demos.length-1?" study-checkpoint-final":"")} aria-label="Lezione Python interattiva">
+  <header className="study-challenge-head"><button type="button" className="scene-back" onClick={()=>switchView("lesson")}>← Torna alla spiegazione</button><span className="study-kicker">MICROLEZIONE {ex+1} / {demos.length}</span><h3>{demo.title}</h3></header>
+  <StudyCheckpoint key={ex} questions={[...pythonChecks(demo)]}/>
+  <div className="study-actions study-next"><button type="button" className="scene-back" onClick={()=>nextExample(ex)}>↻ Ripeti microlezione</button>{ex<demos.length-1?<button type="button" className="mission-primary" onClick={()=>nextExample(ex+1)}>Prossimo esempio →</button>:<button type="button" className="scene-back" onClick={()=>switchView("theory")}>Riepilogo →</button>}</div>
+  <p className="study-note">Puoi proseguire anche senza rispondere.</p>
+ </section>;
+ if(!compact&&view==="theory")return <section className="python-lesson-player study-theory-screen" aria-label="Lezione Python interattiva"><button type="button" className="scene-back" onClick={()=>switchView("lesson")}>← Torna alla microlezione</button>{theory}<PythonPlayground key={topic} initial={practice.code} experiment={practice.experiment!}/></section>;
  return <section className={"python-lesson-player"+(!compact?" study-lesson":"")} aria-label="Lezione Python interattiva">
   <header ref={headRef} className="python-lesson-head">
    {!compact&&<><span className="study-kicker">MICROLEZIONE {ex+1} / {demos.length}</span><div className="study-steps" aria-hidden="true">{demos.map((_,i)=><i key={i} className={i<ex?"done":i===ex?"current":""}/>)}</div></>}
    <h3>{demo.title}</h3>
    {compact&&<label>Esempio {ex+1} di {demos.length}<select aria-label="Indice degli esempi Python" value={ex} onChange={e=>nextExample(Number(e.target.value))}>{demos.map((d,i)=><option value={i} key={i}>{i+1}. {d.title}</option>)}</select></label>}
   </header>
-  <ul className="python-lesson-concepts">{demo.points.map((p,i)=><li key={i}><InlineConcepts text={p}/></li>)}</ul>
+  <section className="study-concept"><h4>Come funziona</h4>{(coreTheory(demo.title)??demo.points).map((p,i)=><p key={i}><InlineConcepts text={p}/></p>)}</section>
   {demo.input&&<p className="python-lesson-input">Dato inserito dall'utente: <code>{demo.input.trim()}</code></p>}
   <div className="python-lesson-controls">
    <div className="python-lesson-progress"><strong>Passaggio {index+1} di {demo.steps.length}</strong><progress max={demo.steps.length} value={index+1} aria-label="Avanzamento esempio"/></div>
    <div className="python-lesson-buttons">
     <button className="scene-back" disabled={index===0&&ex===0} onClick={back}>← Indietro</button>
     <button className="scene-back" onClick={toggle}>{playing?"❚❚ Pausa":"▶ Riproduci"}</button>
-    <button className="mission-primary" disabled={compact&&last&&ex===demos.length-1} onClick={()=>!compact&&last?showStudyCheckpoint(checkRef.current):next()}>{last?compact?"Prossimo esempio →":"Esercitati ↓":"Avanti →"}</button>
+    <button className="mission-primary" disabled={compact&&last&&ex===demos.length-1} onClick={()=>!compact&&last?switchView("checkpoint"):next()}>{last?compact?"Prossimo esempio →":"Esercitati →":"Avanti →"}</button>
    </div>
   </div>
   <div className="python-lesson-step" aria-live={playing?"off":"polite"}>
@@ -316,13 +334,15 @@ export default function PythonLessonPlayer({topic,position,onPosition,compact=fa
   <div className="python-trace-code" role="region" aria-label="Codice Python con riga evidenziata">
    {lines.map((line,i)=><div className={"python-trace-line"+(step.line===i+1&&step.event!=="finish"?" is-current":"")} key={i}><span aria-hidden="true">{i+1}</span><code>{line||" "}</code></div>)}
   </div>
+  {!compact&&decision&&<div className="study-decision" aria-live={playing?"off":"polite"}><div><span>Condizione</span><code>{(lines[decision.line-1]??"").trim().replace(/:$/,"")}</code></div><div className={branch===true?"decision-true":branch===false?"decision-false":""}><span>Esito</span><strong>{branch===undefined?"In valutazione…":branch?"True · vero":"False · falso"}</strong></div></div>}
   <div className="python-trace-state">
    <section aria-label="Stato delle variabili"><h4>Variabili {step.scope==="<module>"?"del programma":"· "+step.scope}</h4>
     {step.variables.length?<div className="python-var-list">{step.variables.map(v=><div key={v.name} className={"python-var"+(previous?.scope===step.scope&&previous.variables.some(p=>p.name===v.name&&p.value===v.value)?"":" changed")}><code>{v.name}</code><span>{v.value}</span><small>{v.type}</small></div>)}</div>:<p className="python-trace-empty">Nessun valore semplice ancora visibile in questo blocco.</p>}
    </section>
    <section aria-label="Output accumulato"><h4>Output</h4><pre className="python-output">{step.output||"Nessuna stampa"}</pre></section>
   </div>
-  {!compact&&last&&<div ref={checkRef}><StudyCheckpoint key={ex} questions={[...pythonChecks(demo)]}/><div className="study-actions study-next"><button type="button" className="scene-back" onClick={()=>nextExample(ex)}>↻ Ripeti microlezione</button>{ex<demos.length-1?<button type="button" className="mission-primary" onClick={()=>nextExample(ex+1)}>Prossimo esempio →</button>:<span className="study-complete">◆ Ultima microlezione</span>}</div></div>}
+  {!compact&&last&&<button type="button" className="mission-primary study-start-challenge" onClick={()=>switchView("checkpoint")}>Metti alla prova →</button>}
   <PythonPlayground key={topic} initial={practice.code} experiment={practice.experiment!}/>
+  {!compact&&<button type="button" className="scene-back study-theory-link" onClick={()=>switchView("theory")}>Riepilogo completo della lezione</button>}
  </section>;
 }

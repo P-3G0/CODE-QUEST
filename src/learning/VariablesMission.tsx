@@ -408,7 +408,7 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
   const activeQuizQuestion = questions[quizIndex];
   const briefing = extra ? <ExtraBriefing module={extra} characterName={characterName}/> : looping ? <CyclesBriefing characterName={characterName}/> : conditional ? <ConditionsBriefing characterName={characterName} /> : <MissionBriefing variant={variant} characterName={characterName} />;
   const lessonTheory = extra ? <ExtraLesson module={extra}/> : looping ? <CyclesLesson/> : conditional ? <ConditionsLesson /> : <VariablesLesson />;
-  const lesson = <><PythonLessonPlayer key={topic+(review==="variables"?":review":":live")} topic={topic} compact={review==="variables"} position={review==="variables"?undefined:lessonPosition} onPosition={review==="variables"?undefined:setLessonPosition}/><details className="python-lesson-reference" open={review==="variables"||undefined}><summary>Concetti e spiegazione completa</summary>{lessonTheory}</details></>;
+  const lesson = <><PythonLessonPlayer key={topic+(review==="variables"?":review":":live")} topic={topic} compact={review==="variables"} theory={lessonTheory} position={review==="variables"?undefined:lessonPosition} onPosition={review==="variables"?undefined:setLessonPosition}/>{review==="variables"&&<section className="python-lesson-reference">{lessonTheory}</section>}</>;
   const method = practical ? <ExtraMethod practice={practical.guided}/> : looping ? <CyclesMethod/> : conditional ? <ConditionsMethod /> : <MethodLesson />;
   const canReview = progress.briefingDone;
   const activeQuiz = stopId === "produce" && !review && !showLocked && !progress.exercisePassed && quizScore === null;
@@ -467,8 +467,8 @@ export default function VariablesMission({ stopId, topic = "variables", onNextMi
           <div className="mission-content">
             <header className="study-heading"><span className="study-kicker">PYTHON · MODALITÀ STUDIO</span><h2>{TOPIC_NAMES[topic]}</h2></header>
             {lesson}
-            <p className="study-note">Se conosci già l’argomento, puoi passare direttamente alla verifica da 20 esercizi.</p>
-            <button className="mission-primary" disabled={acknowledging} onClick={progress.lessonDone ? onAdvance : confirmLesson}>{acknowledging ? "✓ Lezione imparata!" : progress.lessonDone ? "Vai alla verifica" : "Ho imparato la lezione"}</button>
+            <p className="study-note study-quiz-shortcut">Se conosci già l’argomento, puoi passare direttamente alla verifica da 20 esercizi.</p>
+            <button className="mission-primary study-quiz-shortcut" disabled={acknowledging} onClick={progress.lessonDone ? onAdvance : confirmLesson}>{acknowledging ? "✓ Lezione imparata!" : progress.lessonDone ? "Vai alla verifica" : "Ho imparato la lezione"}</button>
           </div>
         ) : stopId === "produce" ? (
           <div className="mission-content">
